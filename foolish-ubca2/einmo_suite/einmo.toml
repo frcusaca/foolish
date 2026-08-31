@@ -1,0 +1,33 @@
+# einmo suite configuration — foolish-ubca2 (FOOP-16, copied from
+# foolish-ubca's suite in Phase 0; see that file's git history for FOOP-64
+# provenance)
+#
+# The UBCa FVM's approval corpus as migrated by FOOP-16, tested by einmo.
+# `checked/` was copied from foolish-ubca (never regenerated), so the checked
+# passphrase stays "foolish-ubca": the copied baselines are signed with that
+# key, and keeping it makes this suite's checked tier homogeneous — future
+# `output->checked` promotions (e.g. foop/16/comprehensive) sign with the same
+# key as the 178 copied baselines.
+#
+# Two tiers run against this one directory (FOOP-64 §Two-tier signing gate):
+#   * feature-complete test suite — output <-> checked; the computer key is
+#     acceptable here (AI promotion `output->checked` is the einmo design).
+#   * merge-ready test suite — output <-> verified; every stage:verified stamp
+#     must carry the human reviewer's key, and zero may carry the computer key.
+#
+# `verified` is deliberately NOT configured: with no passphrase tier set, the
+# cascade falls through to an interactive prompt, so a human must type their
+# passphrase to produce a verified stamp. An AI piping --passphrase "" gets the
+# well-known computer key, which the merge gate detects post-hoc.
+
+[signing.output]
+passphrase = ""
+
+[signing.checked]
+passphrase = "foolish-ubca"
+
+[suite]
+# Foolish sources may contain the default separator glyph; the suite uses the
+# Foolish line-comment separator instead (FOOP-92 §4.1).
+# (separator is set in code via TestConfig::foolish_separator())
+walk_depth_limit = 32
