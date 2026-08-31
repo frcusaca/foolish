@@ -39,33 +39,40 @@ einmo-adapter/harness wiring is correct in isolation, so that any failure
 in a later phase can only mean the migration itself broke something —
 not that the test plumbing is wrong.
 
-- [ ] Establish relevant tests for this phase. Use [these instructions](../../README.md#running-specific-tests) to run: `cargo test -p foolish-ubca2` (once the crate exists), `cargo test -p foolish-ubca --lib -- einmo_gate_checked` (sanity check that the original crate is untouched). Run this subset after each task below; add new tests to this list as they're written.
+- [x] Establish relevant tests for this phase. Use [these instructions](../../README.md#running-specific-tests) to run: `cargo test -p foolish-ubca2` (once the crate exists), `cargo test -p foolish-ubca --lib -- einmo_gate_checked` (sanity check that the original crate is untouched). Run this subset after each task below; add new tests to this list as they're written.
+      (2026-08-31 14:10) — subset ran after each task and again in the final full-suite run; no new tests written in this phase (the copy carried all of the crate's tests over), so the list is unchanged.
 
-- [ ] Copy `foolish-ubca` to `foolish-ubca2`
+- [x] Copy `foolish-ubca` to `foolish-ubca2`
+      (2026-08-31 14:10) — full `cp -r` including `einmo_suite/` (input/checked/output/verified); `verified/` (178 human-signed files) removed in the suite-tree task below, per its note; `output/` kept per the note under the copy command.
   ```bash
   cp -r foolish-ubca foolish-ubca2
   ```
   Do not yet delete `foolish-ubca2/einmo_suite/output/` — that gets rebuilt fresh in a later task in this phase.
 
-- [ ] Rename the package in `foolish-ubca2/Cargo.toml`
+- [x] Rename the package in `foolish-ubca2/Cargo.toml`
+      (2026-08-31 14:10) — no `lib.name`/binary target embedding the crate name existed (nothing else to rename); sibling path deps (`../foolish-core`, `../foolish-parser`, `../einmo`) resolve from the same depth — confirmed by a clean `cargo check`.
   - Change `name = "foolish-ubca"` to `name = "foolish-ubca2"`.
   - Update the `lib.name` / any binary/target names that embed `foolish-ubca` similarly.
   - Grep `foolish-ubca2/Cargo.toml` for any path-dependency lines pointing at sibling crates (`foolish-core`, `foolish-parser`) and confirm the relative paths (`../foolish-core`, etc.) still resolve correctly from `foolish-ubca2/`'s location — they should, since `foolish-ubca2` sits alongside `foolish-ubca` at the same depth.
 
-- [ ] Register `foolish-ubca2` in the root workspace `Cargo.toml`
+- [x] Register `foolish-ubca2` in the root workspace `Cargo.toml`
+      (2026-08-31 14:10) — `cargo check -p foolish-ubca2` exit 0, no warnings.
   - Add `"foolish-ubca2"` to `[workspace] members`.
   - Run `cargo check -p foolish-ubca2` — expect it to compile cleanly, since the copied source is unmodified except for the crate's own name; if it does not compile, the crate name is referenced somewhere inside `foolish-ubca2/src/` (e.g. in a doc comment, a `env!("CARGO_PKG_NAME")` use, or similar) — grep for the literal string `"foolish-ubca"` inside `foolish-ubca2/src/` and fix those references to `foolish-ubca2` before proceeding.
 
-- [ ] Rename every internal `foolish_ubca::`/`use foolish_ubca` reference inside `foolish-ubca2/src/` to `foolish_ubca2::`
+- [x] Rename every internal `foolish_ubca::`/`use foolish_ubca` reference inside `foolish-ubca2/src/` to `foolish_ubca2::`
+      (2026-08-31 14:10) — grep for the underscore form `foolish_ubca`: zero occurrences — the crate self-references via `crate::`, so the rename was vacuously satisfied. Also updated 6 dash-form references in doc comments and gate error messages (`lib.rs:1`, `ubca_snapshot_tester.rs:51,178,180,224`, `system_foo.rs:399`). `cargo check` clean.
   - Grep `foolish-ubca2/src/` for `foolish_ubca` (the crate's Rust identifier, underscore form) and update each occurrence.
   - `cargo check -p foolish-ubca2` must pass after this task.
 
-- [ ] Write `foolish-ubca2`'s self-contained einmo adapter
+- [x] Write `foolish-ubca2`'s self-contained einmo adapter
+      (2026-08-31 14:10) — copied adapter type `UbcaEinmoAdapter` (name embedded "ubca") renamed to `Ubca2EvaluatorAdapter` per the plan (5 occurrences, all in `ubca_snapshot_tester.rs`); it implements `einmo::Evaluator` and wraps this crate's own `crate::evaluator::UbcaEvaluator`, not `foolish-ubca`'s. Self-contained: `zweimomo` not added to the workspace. `einmo_gate_verified` marked `#[ignore]` with the re-enable path documented in its doc comment — this crate's `verified/` is intentionally empty per plan, so the gate would fail by construction (178 checked artifacts, no verified twins).
   - Copy `foolish-ubca2/src/ubca_snapshot_tester.rs` (already present from the Phase-0 copy) as the starting point — it already contains `foolish-ubca`'s own `Evaluator` adapter wiring; only crate-name references need updating (should already be covered by the previous task's grep, but re-check this file specifically).
   - Confirm the adapter type (name it `Ubca2EvaluatorAdapter` if the copied type's name embedded "ubca" specifically) implements `einmo::Evaluator` and wraps `foolish_ubca2`'s own evaluator entry point, not `foolish_ubca`'s.
   - Per FOOP-16.md §Specification "The `zweimomo` workspace gap": this adapter stays self-contained inside `foolish-ubca2`, not hosted in `zweimomo`. Do not add `zweimomo` to the workspace as part of this task.
 
-- [ ] Create `foolish-ubca2`'s own einmo suite directory tree, seeded from `foolish-ubca`'s
+- [x] Create `foolish-ubca2`'s own einmo suite directory tree, seeded from `foolish-ubca`'s
+      (2026-08-31 14:10) — the Phase-0 `cp -r` had already brought `verified/` (178 human-signed files); deleted per the note under the mkdir block — `verified/` is now empty. `output/` kept (the gate re-evaluates it byte-identical). `einmo.toml` header updated for the new crate; the checked passphrase is deliberately kept as "foolish-ubca" so the copied baselines and future promotions share a signing key (documented in the toml).
   ```bash
   mkdir -p foolish-ubca2/einmo_suite
   cp -r foolish-ubca/einmo_suite/input foolish-ubca2/einmo_suite/input
@@ -74,14 +81,17 @@ not that the test plumbing is wrong.
   ```
   Do NOT copy `foolish-ubca/einmo_suite/verified/` in this task — human-signed artifacts are a separate concern; `foolish-ubca2/einmo_suite/verified/` starts empty and is populated (if ever) only via the normal einmo promote-to-verified flow later, by a human.
 
-- [ ] Run `foolish-ubca2`'s einmo gate for the first time
+- [x] Run `foolish-ubca2`'s einmo gate for the first time
+      (2026-08-31 14:10) — `einmo_gate_output` and `einmo_gate_checked` both passed on the first run — the phase's acceptance criterion (harness wiring proven in isolation) met; no debug needed.
   - `cargo test -p foolish-ubca2 --lib -- einmo_gate_output` — every input must evaluate and self-sign.
   - `cargo test -p foolish-ubca2 --lib -- einmo_gate_checked` — must pass immediately, since Phase 0's code is byte-for-byte identical to `foolish-ubca`'s. If it does NOT pass immediately, do not proceed to Phase 1 — this means the copy or the adapter wiring is wrong, not that the "migration" (which hasn't started) is wrong. Debug the harness itself before continuing.
 
-- [ ] Copy relevant existing unit tests forward
+- [x] Copy relevant existing unit tests forward
+      (2026-08-31 14:10) — 25 `*_nyes_transitions` + 59 ContextfulSearch/search tests pass under `cargo test -p foolish-ubca2`; full crate: 327 passed / 0 failed / 1 ignored (the `#[ignore]`d verified gate).
   - Confirm the `*_nyes_transitions` tests (in `fir_kinds.rs`'s tests module) and the `ContextfulSearch` engine tests (also in `fir_kinds.rs`, search for `mod tests` near `ContextfulSearch engine tests`) came across intact with the Phase-0 copy (they should have, since the whole file was copied) and pass under `cargo test -p foolish-ubca2`.
 
-- [ ] Run all tests — old and new — and make sure they all pass correctly.
+- [x] Run all tests — old and new — and make sure they all pass correctly.
+      (2026-08-31 14:10) — `cargo test --workspace` exit 0: 934 passed, 0 failed (133 parser + 84 core + 62 einmo + 328 ubca incl. all three gates + 327 ubca2/1 ignored). Pre-existing trunk gate failures recorded, NOT fixed (out of FOOP-16 scope; copy kept verbatim per the literal-copy design): `cargo fmt --all --check` fails on `jia` itself — 6 test-code hunks in `foolish-ubca` (use-ordering `compiler.rs:660`; `assert_eq!` wrapping `fir_kinds.rs:8454,8478,8491,8508,8526`), inherited verbatim by the copy; `cargo clippy --all-targets --all-features -- -D warnings` fails on `jia` itself — 4 `.iter_mut.next()`-on-array errors in the shared `foolish-core` dependency. Reported to the human.
 
 ---
 
@@ -329,3 +339,15 @@ this phase's tasks strictly in the order listed.
   - [ ] Check that this plan file has all but Cleanup checkboxes completed
   - [ ] Remove `/yolo/foolish/../foolish_worktrees/foop-16-arena-storage`
   - [ ] This is the last sub-task checkbox to be checked in this block
+
+## Last Updated
+
+**Date**: 2026-08-31
+**Updated By**: opencode / cyankiwi/Qwen3.8-27B-AWQ-BF16-INT4
+**Changes**: Phase 0 complete — all ten checkboxes stamped (2026-08-31 14:10) with per-box
+notes: crate copied/renamed/registered, harness wired (adapter renamed `Ubca2EvaluatorAdapter`
+per plan; `einmo_gate_verified` `#[ignore]`d with re-enable path; `verified/` empty per plan;
+`einmo.toml` checked passphrase kept as "foolish-ubca"), both einmo gates green on first run,
+workspace suite 934/0. Pre-existing trunk gate failures recorded, not fixed (fmt: 6 test-code
+hunks in `foolish-ubca`; clippy: 4 `.iter_mut.next()` errors in `foolish-core` — both fail on
+`jia` independently of this FOOP).
