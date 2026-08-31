@@ -21,7 +21,8 @@ WORKTREE_FULL_FS_PATH=/yolo/foolish/../foolish_worktrees/foop-16-arena-storage
 - [x] Begin work: commit `FOOP-16.md` and `FOOP-16.plan.md` to origin, check `begun: [x]` in frontmatter
       (2026-08-30 15:14)
 
-- [ ] Create worktree at `/yolo/foolish/../foolish_worktrees/foop-16-arena-storage` with branch `foop-16-arena-storage`
+- [x] Create worktree at `/yolo/foolish/../foolish_worktrees/foop-16-arena-storage` with branch `foop-16-arena-storage`
+      (2026-08-31 12:40)
   ```bash
   cd /yolo/foolish
   git worktree add -b "foop-16-arena-storage" "/yolo/foolish/../foolish_worktrees/foop-16-arena-storage"
