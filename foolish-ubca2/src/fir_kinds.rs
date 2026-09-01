@@ -2010,6 +2010,27 @@ impl FoolRefFir {
     pub(crate) fn referent(&self) -> &FirRef {
         &self.referent
     }
+
+    /// Arena-storage constructor (FOOP-16): build a `FoolRefFir` with a
+    /// dormant `ProtoBrane` (empty child stores, a dangling parent weak) — the
+    /// arena, not the `ProtoBrane`, owns the real topology. `Constant` birth
+    /// matches `push_search_result_pair`'s FoolRefFir.
+    pub(crate) fn arena_new(referent: FirRef) -> Self {
+        // `Weak::new()` cannot target the unsized `dyn Fir` (Sized bound), so
+        // downgrade a throwaway self-cyclic node and let it drop — the Weak
+        // then upgrades to `None`. Idiom mirrors `root_parent` (compiler.rs).
+        let dummy: Rc<RefCell<dyn Fir>> = Rc::new_cyclic(|me: &Weak<RefCell<IndepIntFir>>| {
+            let me_dyn: Weak<RefCell<dyn Fir>> = me.clone();
+            RefCell::new(IndepIntFir {
+                core: ProtoBrane::new(vec![], me_dyn, Nyes::Prembrionic),
+                value: 0,
+            })
+        });
+        Self {
+            core: ProtoBrane::new(vec![], Rc::downgrade(&dummy), Nyes::Constant),
+            referent,
+        }
+    }
 }
 
 /// Push a search result AND its FoolRefFir bookkeeping entry to `ubc_children`.
