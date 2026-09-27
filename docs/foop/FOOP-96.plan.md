@@ -653,18 +653,24 @@ the ability to say "this commit moved text and changed nothing."
       Worktree branch clean after Phase 8 review commit `3ceba866`.
       (2026-09-27 13:38)
 - [ ] Merge `foop-96-split-fvm-storage` to `jia`
-  - [ ] Run all tests — old and new — and make sure they all pass correctly.
+  - [x] Run all tests — old and new — and make sure they all pass correctly.
+        Merged tree: 470 passed / 0 failed / 0 ignored; signed einmo gates passed.
+        (2026-09-27 13:41)
   - [x] **No comprehensive snapshot test is required for this FOOP.** It adds no feature, so
         there is nothing for `input/foop/96/comprehensive.foo` to demonstrate, and adding a new
         baseline would contradict this FOOP's contract that no baseline changes
         (FOOP-96.md §Test Plan). *This deviates from the usual merge checklist deliberately and
         is recorded here so the omission is visible rather than looking like an oversight.*
         (2026-09-27 13:38)
-  - [ ] **Check for merge conflicts against concurrent work.** FOOP-26 and FOOP-46 edit this same
+  - [x] **Check for merge conflicts against concurrent work.** FOOP-26 and FOOP-46 edit this same
         file. If either landed on `jia` while this FOOP was in flight, the merge will conflict —
         resolve by **re-applying their changes into the new file layout**, never by discarding
         either side. *If the conflict is large, STOP and ask the human.*
-  - [ ] Repair ALL tests in `jia` at `/yolo/foolish` after the merge — **470 / 0 / 0.**
+        Automatic merge had no conflicts; merge commit `9f31b603` is on `jia`.
+        (2026-09-27 13:41)
+  - [x] Repair ALL tests in `jia` at `/yolo/foolish` after the merge — **470 / 0 / 0.**
+        No repair needed; all tests passed on the merged tree before the merge commit.
+        (2026-09-27 13:41)
   - [ ] STOP! STOP!! STOP!!! ASK HUMAN to check this box before continuing. UNDER NO
         CIRCUMSTANCES will Agent continue past this point automatically!!
     - [ ] Present the human with
@@ -683,6 +689,6 @@ the ability to say "this commit moved text and changed nothing."
 
 **Date**: 2026-09-27
 **Updated By**: Codex / GPT-6
-**Changes**: Completed and committed the pre-merge review; the worktree branch is clean.
-The plan's no-comprehensive-test exception applies because FOOP-96 changes no behavior.
-Merge verification and the required human review checkpoint remain.
+**Changes**: Merged FOOP-96 into `jia` as `9f31b603` without conflicts. The merged tree
+passed all 470 workspace tests with signed einmo baselines unchanged. The mandatory human
+diff review and worktree cleanup remain unchecked.
