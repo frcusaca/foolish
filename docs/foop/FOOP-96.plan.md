@@ -17,13 +17,13 @@ new file, and changes nothing else. The governing rule, from FOOP-96.md §0:
 
 | metric | required value |
 |---|---|
-| `cargo test --workspace` passed | **467** |
+| `cargo test --workspace` passed | **470** |
 | failed | **0** |
 | ignored | **0** (the old `foolish-ubca` doctest went with that crate, FOOP-86) |
 | `cargo fmt --all --check` | clean |
 | `cargo clippy -p foolish-ubca2 --all-targets` | no NEW warnings |
 
-**467 must not move in EITHER direction.** A test that vanishes is as bad as one that fails —
+**470 must not move in EITHER direction.** A test that vanishes is as bad as one that fails —
 a `#[cfg(test)]` block that stops being compiled reports no error, it just stops running.
 
 *Known, NOT this FOOP's to fix:* 4 pre-existing `foolish-core` clippy errors in `sequencer.rs`
@@ -36,7 +36,7 @@ inside `foolish-ubca2` IS this FOOP's.
 
 - A compile error naming a **private** item (`Slot`, `.payload`, `self.slots`, `validate`,
   or any private field) — the move has found a real coupling. **Do NOT widen visibility.**
-- The test count is **not 467 passed / 0 failed**, in either direction.
+- The test count is **not 470 passed / 0 failed**, in either direction.
 - A **new** clippy warning appears inside `foolish-ubca2`.
 - **Any einmo `checked/` baseline diverges.** That is a regression this FOOP introduced —
   fix the move. **NEVER `einmo promote`** (see "No Promotion Review Gate" below).
@@ -83,33 +83,46 @@ WORKTREE_FULL_FS_PATH  = /yolo/foolish/../foolish_worktrees/foop-96-split-fvm-st
 - [x] Begin work: commit `FOOP-96.md` and `FOOP-96.plan.md` to `jia`, check `begun: [x]` in the
       `FOOP-96.md` frontmatter.
       (2026-09-27 13:05)
-- [ ] Create worktree at `/yolo/foolish/../foolish_worktrees/foop-96-split-fvm-storage` with
+- [x] Create worktree at `/yolo/foolish/../foolish_worktrees/foop-96-split-fvm-storage` with
       branch `foop-96-split-fvm-storage`:
       `git worktree add -b "foop-96-split-fvm-storage" "/yolo/foolish/../foolish_worktrees/foop-96-split-fvm-storage"`
       **From here until merge, ALL work — including edits to `FOOP-96.md` and this plan — happens
       ONLY in the worktree.**
+      (2026-09-27 13:05)
 - [x] **Determine whether FOOP-86 has landed.** — **RESOLVED 2026-09-24, before execution.**
       FOOP-86 merged to `jia` on 2026-09-21. Verified:
       `grep -c "fn proto_to_core_fir" foolish-ubca2/src/fvm_storage.rs` → **0**.
       **Phase 5 is struck** and Phase 7's dependent `core_fir_bridge` rename with it. Re-run the
       grep to confirm for yourself, but do not re-litigate the branch — it is decided.
-- [ ] **Re-measure the block boundaries** (they shift if FOOP-86 landed).
+- [x] **Re-measure the block boundaries** (they shift if FOOP-86 landed).
       *Verify, don't re-derive* — FOOP-96.md §1 gives the values RE-MEASURED at `0df1865b`
       (2026-09-24, post-FOOP-86). The 2026-09-16 `8c9043d8` figures are stale in EVERY row:
       `grep -n "^mod search_engine\|^pub(crate) mod search_engine\|^mod search_fir_dispatch\|^mod core_fir_conversion\|^mod arena_compiler\|^mod tests\|^pub(crate) use" foolish-ubca2/src/fvm_storage.rs`
       Record the CURRENT line numbers in this plan before moving anything.
-- [ ] **Re-verify safety property (2): ZERO private-internal reaches.** From the first inner
+      Current `jia` at `512c4a13`: core 1–2236; `search_engine` 2237–2607;
+      `search_fir_dispatch` 2608–3471 (declaration 2612); `core_fir_conversion`
+      3473–3570 (declaration 3483, now `pub mod`); `arena_compiler` 3572–4322;
+      re-exports 4324–4328; tests 4330–7987 (declaration 4331).
+      (2026-09-27 13:06)
+- [x] **Re-verify safety property (2): ZERO private-internal reaches.** From the first inner
       module's line to EOF:
       `sed -n '<first_mod_line>,$p' foolish-ubca2/src/fvm_storage.rs | grep -c "self\.slots\|\.payload\|validate("`
       **Expected: `0`.** Any non-zero result means FOOP-96.md §4(2) no longer holds — **STOP and
       report** before moving any block.
-- [ ] **Record the test baseline** in this plan: run `cargo test --workspace` and write down
-      passed / failed / ignored. *Expected 467 / 0 / 0.* If it differs, the baseline has moved —
+      Measured zero from line 2237 through EOF.
+      (2026-09-27 13:06)
+- [x] **Record the test baseline** in this plan: run `cargo test --workspace` and write down
+      passed / failed / ignored. *Expected 470 / 0 / 0.* If it differs, the baseline has moved —
       record the NEW number and use it as the invariant for every phase below.
-- [ ] Establish relevant tests for this FOOP. Use
+      Baseline on `jia`: **470 passed / 0 failed / 0 ignored**; `foolish-ubca2` lib
+      **186 passed**, with 117 `#[test]` functions in `fvm_storage.rs`. The environment's
+      `sccache` wrapper fails with `Operation not permitted`, so test commands use
+      `RUSTC_WRAPPER=` without changing repository configuration.
+      (2026-09-27 13:06)
+- [x] Establish relevant tests for this FOOP. Use
       [these instructions](../../README.md#running-specific-tests). **Every phase of this FOOP
       uses the SAME set — the whole workspace — because a move can break anything:**
-      `cargo test --workspace -- --test-threads=1` (all 467), plus the einmo gates
+      `cargo test --workspace -- --test-threads=1` (all 470), plus the einmo gates
       `einmo_gates::einmo_tests::einmo_gate_checked` and `einmo_gate_verified` as the
       byte-identity oracle. There is no smaller meaningful subset for a file split, and the plan
       says so rather than inventing one.
@@ -126,13 +139,16 @@ WORKTREE_FULL_FS_PATH  = /yolo/foolish/../foolish_worktrees/foop-96-split-fvm-st
       spurious `status: output-error` "catastrophe crumb" failures that look exactly like a
       regression you caused. If you see one: `git checkout -- foolish-ubca2/einmo_suite/output/`
       and re-run serially before concluding anything.
-- [ ] Run all tests — old and new — and make sure they all pass correctly.
+      (2026-09-27 13:06)
+- [x] Run all tests — old and new — and make sure they all pass correctly.
+      Baseline: 470 / 0 / 0; serial einmo gates passed.
+      (2026-09-27 13:06)
 
 ---
 
 ## Phase 1 — Move `mod search_engine` → `fvm_storage/search_engine.rs`
 
-*Execution phase — smaller model. Fixed target: 371 lines move, 467 still pass.*
+*Execution phase — smaller model. Fixed target: 371 lines move, 470 still pass.*
 
 **The block** (verify against Phase 0's re-measurement): `fvm_storage.rs:2237–2607`, ~371 lines,
 plus the doc comment immediately above the `mod` line, which moves WITH it.
@@ -146,28 +162,39 @@ use regex::Regex;
 `use super::{…}` becomes `use super::{…}` unchanged — a child module's `super` is still
 `fvm_storage`.
 
-- [ ] Establish relevant tests for this sub-section: the whole workspace (see Phase 0's
+- [x] Establish relevant tests for this sub-section: the whole workspace (see Phase 0's
       checkbox — a move can break anything). Run
       [these instructions](../../README.md#running-specific-tests) for `cargo test --workspace`
       and the einmo gates `einmo_gate_checked`, `einmo_gate_verified` (run with
       `-- --test-threads=1`; see Phase 0).
-- [ ] Create `foolish-ubca2/src/fvm_storage/` (the sibling directory; **no `mod.rs`** —
+      (2026-09-27 13:10)
+- [x] Create `foolish-ubca2/src/fvm_storage/` (the sibling directory; **no `mod.rs`** —
       `rust_instructions.md` §5).
-- [ ] Move the block **as text** into `foolish-ubca2/src/fvm_storage/search_engine.rs`: cut lines
+      (2026-09-27 13:10)
+- [x] Move the block **as text** into `foolish-ubca2/src/fvm_storage/search_engine.rs`: cut lines
       `2237–2607` plus the preceding doc comment, strip ONE level of indentation, drop the
       `mod search_engine {` wrapper and its closing `}`. **Retype nothing.**
-- [ ] Convert the module's `///` doc comment into a `//!` module-level doc at the top of the new
+      (2026-09-27 13:10)
+- [x] Convert the module's `///` doc comment into a `//!` module-level doc at the top of the new
       file (`rust_instructions.md` §2d.3).
-- [ ] In `fvm_storage.rs`, replace the removed block with the declaration, preserving visibility:
+      (2026-09-27 13:10)
+- [x] In `fvm_storage.rs`, replace the removed block with the declaration, preserving visibility:
       `pub(crate) mod search_engine;`
-- [ ] `cargo build -p foolish-ubca2` — **must compile with no new errors.**
+      (2026-09-27 13:10)
+- [x] `cargo build -p foolish-ubca2` — **must compile with no new errors.**
       *A compile error naming a private item → STOP and report (do not widen visibility).*
-- [ ] `cargo fmt --all` then `cargo fmt --all --check` — clean.
-- [ ] `cargo clippy -p foolish-ubca2 --all-targets` — no NEW warnings.
-- [ ] `cargo test --workspace` — **467 passed, 0 failed, 0 ignored.**
+      (2026-09-27 13:10)
+- [x] `cargo fmt --all` then `cargo fmt --all --check` — clean.
+      (2026-09-27 13:10)
+- [x] `cargo clippy -p foolish-ubca2 --all-targets` — no NEW warnings.
+      (2026-09-27 13:10)
+- [x] `cargo test --workspace` — **470 passed, 0 failed, 0 ignored.**
       *Any other number, in either direction → STOP and report.*
-- [ ] Commit, alone: `Major: Split fvm_storage.rs, Phase: move search_engine--complete`
-- [ ] Run all tests — old and new — and make sure they all pass correctly.
+      (2026-09-27 13:10)
+- [x] Commit, alone: `Major: Split fvm_storage.rs, Phase: move search_engine--complete`
+      (2026-09-27 13:10)
+- [x] Run all tests — old and new — and make sure they all pass correctly.
+      (2026-09-27 13:10)
 
 ---
 
@@ -193,18 +220,27 @@ use foolish_core::fir::Nyes;
 written produces an unresolved-`Nyes` compile error. Still verify against the file rather than
 trusting this listing; that is the standing *verify, don't re-derive* rule.
 
-- [ ] Establish relevant tests for this sub-section: the whole workspace (Phase 0's set). Use
+- [x] Establish relevant tests for this sub-section: the whole workspace (Phase 0's set). Use
       [these instructions](../../README.md#running-specific-tests).
-- [ ] Move the block **as text** into `foolish-ubca2/src/fvm_storage/search_fir_dispatch.rs`,
+      (2026-09-27 13:12)
+- [x] Move the block **as text** into `foolish-ubca2/src/fvm_storage/search_fir_dispatch.rs`,
       doc comment included; strip one indent level; drop the `mod` wrapper.
-- [ ] Convert the `///` module doc to `//!` at the top of the new file.
-- [ ] In `fvm_storage.rs`: `mod search_fir_dispatch;` (preserve the original visibility).
-- [ ] `cargo build -p foolish-ubca2` — compiles.
+      (2026-09-27 13:12)
+- [x] Convert the `///` module doc to `//!` at the top of the new file.
+      (2026-09-27 13:12)
+- [x] In `fvm_storage.rs`: `mod search_fir_dispatch;` (preserve the original visibility).
+      (2026-09-27 13:12)
+- [x] `cargo build -p foolish-ubca2` — compiles.
       *Private-item error → STOP and report.*
-- [ ] `cargo fmt --all` + `--check`; `cargo clippy -p foolish-ubca2 --all-targets` — clean.
-- [ ] `cargo test --workspace` — **467 / 0 / 0.**
-- [ ] Commit, alone: `Major: Split fvm_storage.rs, Phase: move search_fir_dispatch--complete`
-- [ ] Run all tests — old and new — and make sure they all pass correctly.
+      (2026-09-27 13:12)
+- [x] `cargo fmt --all` + `--check`; `cargo clippy -p foolish-ubca2 --all-targets` — clean.
+      (2026-09-27 13:12)
+- [x] `cargo test --workspace` — **470 / 0 / 0.**
+      (2026-09-27 13:12)
+- [x] Commit, alone: `Major: Split fvm_storage.rs, Phase: move search_fir_dispatch--complete`
+      (2026-09-27 13:12)
+- [x] Run all tests — old and new — and make sure they all pass correctly.
+      (2026-09-27 13:12)
 
 ---
 
@@ -229,24 +265,41 @@ use crate::identifier::{Characterizations, Identifier};
 ```
 **`use crate::…` lines move verbatim** — `crate` means the same thing in a child module.
 
-- [ ] Establish relevant tests for this sub-section: the whole workspace (Phase 0's set). Use
+- [x] Establish relevant tests for this sub-section: the whole workspace (Phase 0's set). Use
       [these instructions](../../README.md#running-specific-tests).
-- [ ] Move the block **as text** into `foolish-ubca2/src/fvm_storage/arena_compiler.rs`, doc
+      (2026-09-27 13:14)
+- [x] Move the block **as text** into `foolish-ubca2/src/fvm_storage/arena_compiler.rs`, doc
       comment included; strip one indent level; drop the `mod` wrapper.
-- [ ] Convert the `///` module doc to `//!`.
-- [ ] In `fvm_storage.rs`: `mod arena_compiler;` — and **leave the
+      (2026-09-27 13:14)
+- [x] Convert the `///` module doc to `//!`.
+      (2026-09-27 13:14)
+- [x] In `fvm_storage.rs`: `mod arena_compiler;` — and **leave the
       `pub(crate) use arena_compiler::{…}` re-export line exactly as it is.**
-- [ ] `cargo build -p foolish-ubca2` — compiles. *Private-item error → STOP and report.*
-- [ ] `cargo fmt --all` + `--check`; `cargo clippy -p foolish-ubca2 --all-targets` — clean.
-- [ ] `cargo test --workspace` — **467 / 0 / 0.**
-- [ ] Commit, alone: `Major: Split fvm_storage.rs, Phase: move arena_compiler--complete`
-- [ ] Run all tests — old and new — and make sure they all pass correctly.
+      (2026-09-27 13:14)
+- [x] `cargo build -p foolish-ubca2` — compiles. *Private-item error → STOP and report.*
+      (2026-09-27 13:14)
+- [x] `cargo fmt --all` + `--check`; `cargo clippy -p foolish-ubca2 --all-targets` — clean.
+      (2026-09-27 13:14)
+- [x] `cargo test --workspace` — **470 / 0 / 0.**
+      (2026-09-27 13:14)
+- [x] Commit, alone: `Major: Split fvm_storage.rs, Phase: move arena_compiler--complete`
+      (2026-09-27 13:14)
+- [x] Run all tests — old and new — and make sure they all pass correctly.
+      (2026-09-27 13:14)
 
 ---
 
 ## Phase 4 — Move the stepping driver → `fvm_storage/stepping.rs` (a RENAME, not a split)
 
 *Execution phase — smaller model. 94 lines, moved whole.*
+
+> **EXECUTION UPDATE 2026-09-27:** `jia` commit `f8134ac5` made
+> `fvm_storage::core_fir_conversion` and its debugger functions public API. Preserve that
+> existing path with `pub use stepping as core_fir_conversion;` while declaring
+> `pub mod stepping;`. The original inline module disappears, but the old public path remains
+> valid. The functions no longer have `expect(dead_code)` attributes; the module doc must
+> explain their current public debugger role. This update preserves FOOP-96 §0's explicit
+> no-public-API-change constraint and the later human ruling that FVM users can call them.
 
 > **REFRAMED 2026-09-24 (prep for execution).** This phase was written as "the one phase that
 > divides an existing module", because `core_fir_conversion` then bundled the stepping driver
@@ -292,16 +345,13 @@ deleted `display_stmt_name` along with the bridge it served (`grep -c display_st
 foolish-ubca2/src/fvm_storage.rs` → **0**). Nothing stays behind: the module holds only
 `MAX_STEPS` and the four `step_*` functions, so this phase empties it.
 
-**Preserve the `#[cfg_attr(not(test), expect(dead_code, …))]` attributes** on `step_until_*`
-verbatim — they have no production caller by design (they are the `foolish-debugging` skill's
-entry points), and dropping them produces exactly the new clippy/rustc warning the stop
-conditions name.
+**Current code has no `#[cfg_attr(not(test), expect(dead_code, …))]` attributes** on
+`step_until_*`: the public API commit removed them. Move the current text verbatim.
 
-**The re-export line**
-`pub(crate) use core_fir_conversion::{proto_to_core_fir, step_to_constanic};` must be updated:
-`step_to_constanic` now comes from `stepping`. Split it into two lines (one per source module).
+**The current re-export line** is
+`pub(crate) use core_fir_conversion::step_to_constanic;`; point it to `stepping`.
 
-- [ ] Establish relevant tests for this sub-section: the whole workspace (Phase 0's set). Use
+- [x] Establish relevant tests for this sub-section: the whole workspace (Phase 0's set). Use
       [these instructions](../../README.md#running-specific-tests). **The `step_until*` unit tests
       are a HARD GATE for this phase** — `foolish_ubca2::fvm_storage::tests::step_until_*` and
       `step_to_constanic_settles_a_simple_fir`. They are the only coverage of the debugger entry
@@ -317,35 +367,43 @@ conditions name.
       `core_fir_conversion` is now 94 lines holding nothing but the four `step_*` functions and
       `MAX_STEPS`. Nothing is left behind by this move; the module is emptied and its `mod` line
       removed.
-- [ ] Move `MAX_STEPS` + the four `step_*` functions **as text** into
-      `foolish-ubca2/src/fvm_storage/stepping.rs`, with their doc comments and `#[cfg_attr]`
-      attributes.
-- [ ] Give the new file a `//!` module doc: the stepping loop and the `step_until*` breakpoints.
-      **It must state that the `step_until*` functions are the project's Foolish debugger, that
-      the `foolish-debugging` skill is built on them, and that their
-      `expect(dead_code)` attributes mean "no PRODUCTION caller by design" — NOT that the code is
-      unused** (the human, 2026-09-25: *"very important for debugging and have been used a
-      lot!!! It must be maintained separately and kept in working order."*). A future reader who
-      mistakes these for dead code is the specific failure this doc prevents.
+      (2026-09-27 13:18)
+- [x] Move `MAX_STEPS` + the four `step_*` functions **as text** into
+      `foolish-ubca2/src/fvm_storage/stepping.rs`, with their current doc comments.
+      (2026-09-27 13:18)
+- [x] Give the new file a `//!` module doc: the stepping loop and the `step_until*` breakpoints.
+      State that the `step_until*` functions are the project's public Foolish debugger and that
+      the `foolish-debugging` skill is built on them. A future reader must not mistake these
+      public functions for dead code.
       (`rust_instructions.md` §2d.3.)
-- [ ] Move `core_fir_conversion`'s `use super::{…}` list across as well. Since the module holds
+      (2026-09-27 13:18)
+- [x] Move `core_fir_conversion`'s `use super::{…}` list across as well. Since the module holds
       ONLY these functions now, the whole list comes with them — there is no subset to narrow.
       Let the compiler flag anything unused; **do not widen anything to make it resolve.**
-- [ ] In `fvm_storage.rs`: replace `mod core_fir_conversion { … }` with `mod stepping;`, and
+      (2026-09-27 13:18)
+- [x] In `fvm_storage.rs`: replace `pub mod core_fir_conversion { … }` with `pub mod stepping;`
+      and `pub use stepping as core_fir_conversion;`, preserving the public API, and
       change the re-export at line ~4334 from
       `pub(crate) use core_fir_conversion::step_to_constanic;` to
       `pub(crate) use stepping::step_to_constanic;`. **That re-export is already the module's
       only one** — the earlier draft said "alongside the bridge's own re-export", which no
       longer exists.
-- [ ] Confirm `core_fir_conversion` is now EMPTY and its `mod` block is gone entirely. *If
-      anything is left in it → STOP and report: something was in that module that this plan did
-      not account for.*
-- [ ] `cargo build -p foolish-ubca2` — compiles. *Private-item error → STOP and report.*
-- [ ] `cargo fmt --all` + `--check`; `cargo clippy -p foolish-ubca2 --all-targets` — clean.
+      (2026-09-27 13:18)
+- [x] Confirm the inline `core_fir_conversion` module is gone and the old path resolves only
+      through the compatibility re-export. *If any implementation remains in the old module →
+      STOP and report: something was in that module that this plan did not account for.*
+      (2026-09-27 13:18)
+- [x] `cargo build -p foolish-ubca2` — compiles. *Private-item error → STOP and report.*
+      (2026-09-27 13:18)
+- [x] `cargo fmt --all` + `--check`; `cargo clippy -p foolish-ubca2 --all-targets` — clean.
       *An unused-import or dead-code warning here is THIS phase's and must be fixed.*
-- [ ] `cargo test --workspace` — **467 / 0 / 0.**
-- [ ] Commit, alone: `Major: Split fvm_storage.rs, Phase: stepping driver to its own file--complete`
-- [ ] Run all tests — old and new — and make sure they all pass correctly.
+      (2026-09-27 13:18)
+- [x] `cargo test --workspace` — **470 / 0 / 0.**
+      (2026-09-27 13:18)
+- [x] Commit, alone: `Major: Split fvm_storage.rs, Phase: stepping driver to its own file--complete`
+      (2026-09-27 13:18)
+- [x] Run all tests — old and new — and make sure they all pass correctly.
+      (2026-09-27 13:18)
 
 ---
 
@@ -379,24 +437,24 @@ the core is ~660 lines smaller.
 
 **Moved under its CURRENT name** (renamed to `core_fir_bridge.rs` in Phase 7).
 
-- [ ] Establish relevant tests for this sub-section: the whole workspace (Phase 0's set). Use
+- [-] Establish relevant tests for this sub-section: the whole workspace (Phase 0's set). Use
       [these instructions](../../README.md#running-specific-tests). **The einmo gates matter most
       here** — the bridge feeds the old rendering path, so `einmo_gate_checked` is the
       direct byte-identity check on this move.
-- [ ] Move the remaining `core_fir_conversion` body **as text** into
+- [-] Move the remaining `core_fir_conversion` body **as text** into
       `foolish-ubca2/src/fvm_storage/core_fir_conversion.rs`; strip one indent level; drop the
       `mod` wrapper.
-- [ ] Convert the module `///` doc to `//!` — and **correct only the sentence that Phase 4
+- [-] Convert the module `///` doc to `//!` — and **correct only the sentence that Phase 4
       falsified** (it currently opens "The stepping loop **and** the FIR→core-FIR
       output-serialization family"; the stepping loop is no longer here). Change nothing else in
       the doc (FOOP-96.md §Open Questions).
-- [ ] In `fvm_storage.rs`: `mod core_fir_conversion;` and keep
+- [-] In `fvm_storage.rs`: `mod core_fir_conversion;` and keep
       `pub(crate) use core_fir_conversion::proto_to_core_fir;`.
-- [ ] `cargo build -p foolish-ubca2` — compiles. *Private-item error → STOP and report.*
-- [ ] `cargo fmt --all` + `--check`; `cargo clippy -p foolish-ubca2 --all-targets` — clean.
-- [ ] `cargo test --workspace` — **467 / 0 / 0.**
-- [ ] Commit, alone: `Major: Split fvm_storage.rs, Phase: move core_fir bridge--complete`
-- [ ] Run all tests — old and new — and make sure they all pass correctly.
+- [-] `cargo build -p foolish-ubca2` — compiles. *Private-item error → STOP and report.*
+- [-] `cargo fmt --all` + `--check`; `cargo clippy -p foolish-ubca2 --all-targets` — clean.
+- [-] `cargo test --workspace` — **470 / 0 / 0.**
+- [-] Commit, alone: `Major: Split fvm_storage.rs, Phase: move core_fir bridge--complete`
+- [-] Run all tests — old and new — and make sure they all pass correctly.
 
 ---
 
@@ -405,8 +463,10 @@ the core is ~660 lines smaller.
 *Execution phase — smaller model, but this is the **largest and riskiest** block. Read
 FOOP-96.md §3.2 first.*
 
-**The block**: `fvm_storage.rs:4337–7736`, **3 400 lines, 115 `#[test]` functions** — 44% of the
-file. Moved as ONE file; **not** split by subject (FOOP-96.md §Rejected Alternatives G).
+**The execution block**: `fvm_storage.rs:4330–7987` at `512c4a13`, **3 658 lines,
+117 `#[test]` functions** — 46% of the source file. Moved as ONE file; **not** split by
+subject (FOOP-96.md §Rejected Alternatives G). The resulting `tests.rs` is 3 652 lines
+after rustfmt adjusted three line wraps.
 
 **Why this is the riskiest phase, stated concretely.** The block opens with `use super::*`, and
 then reaches its **sibling** modules by **bare path** — those paths resolve ONLY because the glob
@@ -424,6 +484,8 @@ were wrong**, and the 6861 entry named `proto_to_core_fir`, which FOOP-86 delete
 now `step_to_constanic` alone. Re-derive these yourself before moving anything:
 `awk 'NR>=4337 && /use / && /(search_engine|core_fir_conversion|arena_compiler)/ {print NR": "$0}' foolish-ubca2/src/fvm_storage.rs`
 
+At execution, the moved `tests.rs` imports are at lines 1146, 1741, 1752, and 1834.
+
 **Two consequences, both already handled:**
 - **`use super::*` keeps working.** A `#[cfg(test)] mod tests;` in a sibling file has the same
   `super` — `fvm_storage` — so all 229 `FirSpec` / 115 `FVMStorage` / 99 `FirCursor` / 14
@@ -432,34 +494,45 @@ now `step_to_constanic` alone. Re-derive these yourself before moving anything:
 - **Phase 4 already moved `step_until*` and `step_to_constanic`.** Line 6861's and 6981's
   imports were repointed in that phase. Confirm they still name the right modules here.
 
-- [ ] Establish relevant tests for this sub-section: the whole workspace (Phase 0's set). Use
+- [x] Establish relevant tests for this sub-section: the whole workspace (Phase 0's set). Use
       [these instructions](../../README.md#running-specific-tests). **This phase's specific
       risk is the test COUNT**, not just pass/fail — see the dedicated checkbox below.
-- [ ] **Record the pre-move `#[test]` count**:
-      `grep -c "^\s*#\[test\]" foolish-ubca2/src/fvm_storage.rs` → *expected 115.*
-- [ ] Move `mod tests`'s body **as text** into `foolish-ubca2/src/fvm_storage/tests.rs`; strip
+      (2026-09-27 13:22)
+- [x] **Record the pre-move `#[test]` count**:
+      `grep -c "^\s*#\[test\]" foolish-ubca2/src/fvm_storage.rs` → *expected 117.*
+      (2026-09-27 13:22)
+- [x] Move `mod tests`'s body **as text** into `foolish-ubca2/src/fvm_storage/tests.rs`; strip
       one indent level; drop the `#[cfg(test)] mod tests {` wrapper and its closing `}`.
       **Keep `use super::*;` as the first line** and keep every bare-path sibling import exactly
       as it is.
-- [ ] In `fvm_storage.rs`, replace the removed block with:
+      (2026-09-27 13:22)
+- [x] In `fvm_storage.rs`, replace the removed block with:
       ```rust
       #[cfg(test)]
       mod tests;
       ```
-- [ ] **Verify the test count moved intact**:
-      `grep -c "^\s*#\[test\]" foolish-ubca2/src/fvm_storage/tests.rs` → **must be 115**, and
+      (2026-09-27 13:22)
+- [x] **Verify the test count moved intact**:
+      `grep -c "^\s*#\[test\]" foolish-ubca2/src/fvm_storage/tests.rs` → **must be 117**, and
       `grep -c "^\s*#\[test\]" foolish-ubca2/src/fvm_storage.rs` → **must be 0**.
       *Any other numbers → STOP and report.*
-- [ ] `cargo build -p foolish-ubca2 --all-targets` — compiles (note `--all-targets`: a plain
+      (2026-09-27 13:22)
+- [x] `cargo build -p foolish-ubca2 --all-targets` — compiles (note `--all-targets`: a plain
       `build` does not compile `#[cfg(test)]` code, so it would not catch a broken test import).
-- [ ] `cargo fmt --all` + `--check`; `cargo clippy -p foolish-ubca2 --all-targets` — clean.
-- [ ] `cargo test --workspace` — **467 / 0 / 0.**
+      (2026-09-27 13:22)
+- [x] `cargo fmt --all` + `--check`; `cargo clippy -p foolish-ubca2 --all-targets` — clean.
+      (2026-09-27 13:22)
+- [x] `cargo test --workspace` — **470 / 0 / 0.**
       **This is the phase where a silent test-count drop is most likely.** Read the number; do
       not glance at "ok".
-- [ ] Additionally confirm the `foolish-ubca2` lib total is unchanged: `cargo test -p foolish-ubca2
-      --lib` → **184 passed** (its share of the 467, including all three einmo gates).
-- [ ] Commit, alone: `Major: Split fvm_storage.rs, Phase: move tests--complete`
-- [ ] Run all tests — old and new — and make sure they all pass correctly.
+      (2026-09-27 13:22)
+- [x] Additionally confirm the `foolish-ubca2` lib total is unchanged: `cargo test -p foolish-ubca2
+      --lib` → **186 passed** (its share of the 470, including all three einmo gates).
+      (2026-09-27 13:22)
+- [x] Commit, alone: `Major: Split fvm_storage.rs, Phase: move tests--complete`
+      (2026-09-27 13:22)
+- [x] Run all tests — old and new — and make sure they all pass correctly.
+      (2026-09-27 13:22)
 
 ---
 
@@ -471,38 +544,54 @@ All moves have landed. **Only now** do the modules get their final names (FOOP-9
 rename is its own commit — a rename touches every `use` site, and bundled with a move it destroys
 the ability to say "this commit moved text and changed nothing."
 
-- [ ] Establish relevant tests for this sub-section: the whole workspace (Phase 0's set). Use
+- [x] Establish relevant tests for this sub-section: the whole workspace (Phase 0's set). Use
       [these instructions](../../README.md#running-specific-tests).
-- [ ] **Rename `search_fir_dispatch` → `search_dispatch`.**
+      (2026-09-27 13:24)
+- [x] **Rename `search_fir_dispatch` → `search_dispatch`.**
       `git mv foolish-ubca2/src/fvm_storage/search_fir_dispatch.rs foolish-ubca2/src/fvm_storage/search_dispatch.rs`
       Update `mod` declaration and every `use` / path reference — **including the bare-path
       import inside `tests.rs`** if it names this module.
-  - [ ] `cargo build -p foolish-ubca2 --all-targets`; `cargo test --workspace` — **467 / 0 / 0.**
-  - [ ] Commit, alone: `Major: Split fvm_storage.rs, Phase: rename search_fir_dispatch to search_dispatch--complete`
-- [ ] **Rename `arena_compiler` → `compiler`.**
+  - [x] `cargo build -p foolish-ubca2 --all-targets`; `cargo test --workspace` — **470 / 0 / 0.**
+        (2026-09-27 13:24)
+  - [x] Commit, alone: `Major: Split fvm_storage.rs, Phase: rename search_fir_dispatch to search_dispatch--complete`
+        (2026-09-27 13:24)
+      (2026-09-27 13:24)
+- [x] **Rename `arena_compiler` → `compiler`.**
       `git mv foolish-ubca2/src/fvm_storage/arena_compiler.rs foolish-ubca2/src/fvm_storage/compiler.rs`
       Update the `mod` declaration, the
       `pub(crate) use arena_compiler::{compose_program_with_system, program_result};` re-export,
       and `tests.rs:use arena_compiler::compile;`.
-  - [ ] `cargo build -p foolish-ubca2 --all-targets`; `cargo test --workspace` — **467 / 0 / 0.**
-  - [ ] Commit, alone: `Major: Split fvm_storage.rs, Phase: rename arena_compiler to compiler--complete`
+  - [x] `cargo build -p foolish-ubca2 --all-targets`; `cargo test --workspace` — **470 / 0 / 0.**
+        (2026-09-27 13:27)
+  - [x] Commit, alone: `Major: Split fvm_storage.rs, Phase: rename arena_compiler to compiler--complete`
+        (2026-09-27 13:27)
+      (2026-09-27 13:27)
 - [-] ~~**Rename `core_fir_conversion` → `core_fir_bridge`**~~ — **SKIP: Phase 5 was struck
-      (2026-09-24), so this file never exists.** The `core_fir_conversion` NAME is retired by
-      Phase 4 instead, which moves the stepping driver to `stepping.rs`.
+      (2026-09-24), so this file never exists.** Phase 4 moved the implementation to
+      `stepping.rs`; the old name remains as a public compatibility path.
       `git mv foolish-ubca2/src/fvm_storage/core_fir_conversion.rs foolish-ubca2/src/fvm_storage/core_fir_bridge.rs`
       Update the `mod` declaration, the `pub(crate) use` re-export, and `tests.rs`'s bare-path
       import of it.
-  - [ ] `cargo build -p foolish-ubca2 --all-targets`; `cargo test --workspace` — **467 / 0 / 0.**
-  - [ ] Commit, alone: `Major: Split fvm_storage.rs, Phase: rename core_fir_conversion to core_fir_bridge--complete`
-- [ ] Update `foolish-ubca2/src/lib.rs`'s crate-level `//!` doc if it names any renamed module
+  - [-] `cargo build -p foolish-ubca2 --all-targets`; `cargo test --workspace` — **470 / 0 / 0.**
+  - [-] Commit, alone: `Major: Split fvm_storage.rs, Phase: rename core_fir_conversion to core_fir_bridge--complete`
+- [x] Update `foolish-ubca2/src/lib.rs`'s crate-level `//!` doc if it names any renamed module
       (`grep -n "core_fir_conversion\|arena_compiler\|search_fir_dispatch" foolish-ubca2/src/lib.rs`).
-- [ ] **Sweep the repository for stale references to the old names** — docs included:
+      No matches; no edit needed.
+      (2026-09-27 13:33)
+- [x] **Sweep the repository for stale references to the old names** — docs included:
       `grep -rn "core_fir_conversion\|arena_compiler\|search_fir_dispatch" --include=*.rs --include=*.md .`
       Update the ones that are now wrong. **Do NOT edit completed FOOP plan files** — they are a
       historical record (`foop.md`). Do NOT edit `docs/foop/FOOP-26.md` or FOOP-86's files;
       they belong to other, concurrent work.
-- [ ] `cargo fmt --all` + `--check`; `cargo clippy -p foolish-ubca2 --all-targets` — clean.
-- [ ] Run all tests — old and new — and make sure they all pass correctly.
+      Updated this FOOP's current specification and `INDEX.md`. Preserved historical FOOP
+      records, test function names, and the public `core_fir_conversion` compatibility path.
+      (2026-09-27 13:33)
+- [x] `cargo fmt --all` + `--check`; `cargo clippy -p foolish-ubca2 --all-targets` — clean.
+      Only the preexisting warnings remain.
+      (2026-09-27 13:33)
+- [x] Run all tests — old and new — and make sure they all pass correctly.
+      470 passed / 0 failed / 0 ignored; signed einmo gates passed.
+      (2026-09-27 13:33)
 
 ---
 
@@ -510,48 +599,72 @@ the ability to say "this commit moved text and changed nothing."
 
 *Judgment phase — larger model. The deliverable is an assertion about the whole diff.*
 
-- [ ] Establish relevant tests for this sub-section: the whole workspace (Phase 0's set). Use
+- [x] Establish relevant tests for this sub-section: the whole workspace (Phase 0's set). Use
       [these instructions](../../README.md#running-specific-tests).
-- [ ] **Read the cumulative diff and assert it is a move.**
+      (2026-09-27 13:37)
+- [x] **Read the cumulative diff and assert it is a move.**
       `git diff jia...foop-96-split-fvm-storage --stat` then `-M --find-copies-harder` to let git
       detect the moves. **State, in the merge commit message, that no line of logic was retyped.**
       *If any hunk shows a logic change → it must be reverted or split into its own FOOP.*
-- [ ] Confirm the final file sizes are roughly as FOOP-96.md §3 predicts; record the actuals in
+      Reviewed each moved body against `jia`: all code is the same after dedenting and the
+      two planned path renames. Rustfmt changed line wraps, a trailing comma, and the braces
+      around one single-expression closure; it did not change the expression evaluated.
+      (2026-09-27 13:37)
+- [x] Confirm the final file sizes are roughly as FOOP-96.md §3 predicts; record the actuals in
       this plan. *A large discrepancy means a block did not move as expected — investigate.*
-- [ ] `wc -l foolish-ubca2/src/fvm_storage.rs foolish-ubca2/src/fvm_storage/*.rs`
-- [ ] Confirm **no `mod.rs` was created** (`rust_instructions.md` §5):
+      Core 2 247; engine 371; dispatcher 851; stepping 88; compiler 749; tests 3 652 lines.
+      (2026-09-27 13:37)
+- [x] `wc -l foolish-ubca2/src/fvm_storage.rs foolish-ubca2/src/fvm_storage/*.rs`
+      7 958 total lines across the six files.
+      (2026-09-27 13:37)
+- [x] Confirm **no `mod.rs` was created** (`rust_instructions.md` §5):
       `find foolish-ubca2/src -name mod.rs` → must be empty.
-- [ ] Confirm **no visibility was widened**: review the diff for any `pub`/`pub(crate)` added to a
+      (2026-09-27 13:37)
+- [x] Confirm **no visibility was widened**: review the diff for any `pub`/`pub(crate)` added to a
       previously-private item. *There should be NONE. Any one of them → report it to the human
       explicitly, even if the tests pass.*
-- [ ] Confirm **no einmo baseline changed**: `git diff jia...foop-96-split-fvm-storage --stat --
+      Existing item visibility is unchanged. The former public debugger module is now
+      `pub mod stepping` with `pub use stepping as core_fir_conversion` preserving its path.
+      (2026-09-27 13:37)
+- [x] Confirm **no einmo baseline changed**: `git diff jia...foop-96-split-fvm-storage --stat --
       foolish-ubca2/einmo_suite*` → **must be empty.** A changed baseline is a regression
       (FOOP-96.md §Test Plan).
-- [ ] Update `FOOP-96.md` frontmatter `status:` as appropriate and refresh its `## Last Updated`
+      Empty diff; neither `checked/` nor `verified/` changed.
+      (2026-09-27 13:37)
+- [x] Update `FOOP-96.md` frontmatter `status:` as appropriate and refresh its `## Last Updated`
       section (REPLACE the entry, do not append — AGENTS.md §Markdown File Update Protocol).
-- [ ] **Accumulate and report ALL doubts in ONE statement** to the human — or record "no doubts"
+      (2026-09-27 13:37)
+- [x] **Accumulate and report ALL doubts in ONE statement** to the human — or record "no doubts"
       (AGENTS.md §"Accumulate doubts; report them once, at the end").
-- [ ] Run all tests — old and new — and make sure they all pass correctly.
+      No unresolved correctness doubts. Rustfmt's single-expression closure simplification
+      was checked against the original and is semantically identical.
+      (2026-09-27 13:37)
+- [x] Run all tests — old and new — and make sure they all pass correctly.
+      470 passed / 0 failed / 0 ignored, including the signed einmo gates.
+      (2026-09-27 13:37)
 
 ---
 
 ## Phase 9 — Merge and cleanup
 
-- [ ] Verify all work is complete in
+- [x] Verify all work is complete in
       `/yolo/foolish/../foolish_worktrees/foop-96-split-fvm-storage` and committed to
       `foop-96-split-fvm-storage`.
+      Worktree branch clean after Phase 8 review commit `3ceba866`.
+      (2026-09-27 13:38)
 - [ ] Merge `foop-96-split-fvm-storage` to `jia`
   - [ ] Run all tests — old and new — and make sure they all pass correctly.
-  - [ ] **No comprehensive snapshot test is required for this FOOP.** It adds no feature, so
+  - [x] **No comprehensive snapshot test is required for this FOOP.** It adds no feature, so
         there is nothing for `input/foop/96/comprehensive.foo` to demonstrate, and adding a new
         baseline would contradict this FOOP's contract that no baseline changes
         (FOOP-96.md §Test Plan). *This deviates from the usual merge checklist deliberately and
         is recorded here so the omission is visible rather than looking like an oversight.*
+        (2026-09-27 13:38)
   - [ ] **Check for merge conflicts against concurrent work.** FOOP-26 and FOOP-46 edit this same
         file. If either landed on `jia` while this FOOP was in flight, the merge will conflict —
         resolve by **re-applying their changes into the new file layout**, never by discarding
         either side. *If the conflict is large, STOP and ask the human.*
-  - [ ] Repair ALL tests in `jia` at `/yolo/foolish` after the merge — **467 / 0 / 0.**
+  - [ ] Repair ALL tests in `jia` at `/yolo/foolish` after the merge — **470 / 0 / 0.**
   - [ ] STOP! STOP!! STOP!!! ASK HUMAN to check this box before continuing. UNDER NO
         CIRCUMSTANCES will Agent continue past this point automatically!!
     - [ ] Present the human with
@@ -570,5 +683,6 @@ the ability to say "this commit moved text and changed nothing."
 
 **Date**: 2026-09-27
 **Updated By**: Codex / GPT-6
-**Changes**: Began execution after reading the specification and plan. The 2026-09-25 decisions
-to keep the debugger in its own file and use the `einmo_gates` name remain in force.
+**Changes**: Completed and committed the pre-merge review; the worktree branch is clean.
+The plan's no-comprehensive-test exception applies because FOOP-96 changes no behavior.
+Merge verification and the required human review checkpoint remain.
