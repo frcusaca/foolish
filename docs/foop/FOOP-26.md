@@ -3,6 +3,8 @@ foop: D62
 title: Carrying FOOP-55's semantics onto foolish-ubca2 — marks, concatenation-as-operator, and the three-beat step
 author: Claude Code / claude-opus-5 (directed by Atlas)
 status: Draft
+type: Standards
+created: 2026-09-01
 phase: phase-4
 supersedes: []
 begun: [ ]
@@ -10,13 +12,20 @@ begun: [ ]
 
 # FOOP-26: Carrying FOOP-55's semantics onto `foolish-ubca2`
 
+> **Current-tree note (2026-10-17).** FOOP-86 retired `foolish-ubca` and its
+> `core_fir_conversion` bridge; FOOP-96 split `fvm_storage.rs`. Older measured comparisons
+> below remain historical evidence. The implementation targets are the current
+> `foolish-parser`, `foolish-core` NYES API, `foolish-ubca2`, and its direct sequencer.
+> [FOOP-26.plan.md](FOOP-26.plan.md) maps the work to those files.
+
 FOOP numbering is little-endian; the full rules live in `foop.md` at the repository root —
 **read it before creating or editing a FOOP.** The `foop:` front-matter field here is the
 big-endian sort key preceded by `D` (`foop: D62`, file `FOOP-26.md`, following FOOP-16's 61).
 
 ## Abstract
 
-`foolish-ubca2` is green today — 134/134, all three einmo gates passing. **This FOOP
+`foolish-ubca2` is green on the 2026-10-17 baseline — 186 library tests and all three
+einmo gates passing (470 workspace tests). **This FOOP
 deliberately changes what programs mean on it**, because three things in the current language
 are wrong in ways that make macros impossible to write. Project Euler 1 is the program that
 exposes them; it fails because a macro like `'cmod` settles **NK at its own definition site**,
@@ -87,12 +96,11 @@ computed in another context, never approximated by a partial answer. → **§5**
 
 ### A second purpose: this FOOP is the arena model's first real test
 
-**After this FOOP the two evaluator crates deliberately disagree.** `foolish-ubca` is frozen
-and does not receive these semantics, so for every behavior changed here it stops being a valid
-cross-check — it remains the oracle only for the pre-FOOP-26 language, and new einmo cases go
-into `foolish-ubca2`'s suite alone (§Test Plan 3).
+FOOP-86 retired the comparison evaluator before this FOOP began. New cases go into
+`foolish-ubca2`'s suite alone (§Test Plan 3); the FOOP-55 branch remains historical evidence,
+not a live cross-check.
 
-That divergence is not merely a cost to absorb. **It is, in part, the point.** FOOP-16 argued
+FOOP-16 argued
 the arena model on construction-boilerplate grounds — 68 `Rc::new_cyclic` sites collapsing to
 one `create_child` call each — but a boilerplate argument is not the real question. The real
 question is whether the arena makes the language **easier to develop, and easier to debug**.
@@ -118,10 +126,9 @@ finding worth having, and it should be recorded plainly rather than explained aw
 
 ### What this FOOP is not
 
-Not a port — nothing from the FOOP-55 branch is merged or cherry-picked, and `foolish-ubca`
-stays frozen and untouched. Not FOOP-55 resumed: **Euler 1 is measured, not gated**
-(§"Items needing a human decision"). Success is that the semantics above are right and the 179-case einmo suite is green
-under them.
+Not a port — nothing from the FOOP-55 branch is merged or cherry-picked. Not FOOP-55 resumed:
+**Euler 1 is measured, not gated** (§"Items needing a human decision"). Success is that the
+semantics above are right and the surviving einmo suite is green under them.
 
 **Dependencies:** FOOP-16 (complete). **Explicit non-dependencies:** FOOP-55's event-based
 child-readiness refactor (§8 — separate document, may not be needed) and UBCb/UBCc/UBCd.
@@ -238,8 +245,9 @@ from the `.md` is strictly cheaper and produces a better result, because it lets
 the branch itself retracted (its D8, its §5.6 handler, its `ExtremumFir`) instead of porting it and
 then deleting it.
 
-**And `foolish-ubca2` on `jia` is green** — 134/134 tests, all three einmo gates passing,
-179 cases in each of `input/`/`output/`/`checked/`/`verified/`. That is a clean base to change
+**At the original 2026-09-01 measurement, `foolish-ubca2` on `jia` was green** — 134/134
+tests, all three einmo gates passing, 179 cases in each suite stage. The 2026-10-17 baseline
+is 186 library tests and 183 cases in each stage. That is a clean base to change
 deliberately, which the FOOP-55 branch has not been for some time.
 
 # Part II — Specification
@@ -445,8 +453,8 @@ intending only to change how it was carried. These four are the specific ways th
    never resets them to `Embryonic` either — the searches never run at all, in any brane. SFF's
    deferral is undone by the reset; keeping the state instead makes it permanent.
 2. **Changing `transform_for_clone`'s `Econstanic → Embryonic` mapping.** That mapping is what
-   ends SFF's detachment. It is also in `foolish-core`, shared with the frozen `foolish-ubca`,
-   so a change there changes both crates.
+   ends SFF's detachment. It is in `foolish-core`, and changing it would alter every caller;
+   this FOOP deliberately leaves it alone.
 3. **Weakening or skipping `check_sff_marked_child`.** It is the only assertion that
    `under_sff` reached every descendant. A search that escapes it is born `Prembrionic`,
    resolves in the defining brane, and on a miss settles NK, which is terminal.
@@ -545,9 +553,8 @@ three:
 4. **Feed `transform_for_clone` from the copy-side flag.** It takes
    `descendent_of_sfm_and_foolishly_ignorant: bool` and preserves NYES when true
    (`foolish-core/src/fir.rs:186`); pass `matches!(flag, CloneMarks::UnderSfm)` at the call site
-   (`:2024`). **Do not change `foolish-core`** — it is shared with the frozen `foolish-ubca`
-   (§2.3 hazard 2), and `CloneMarks` is two-valued precisely so the existing `bool` still
-   suffices.
+   (`:2024`). **Do not change `foolish-core`** — `CloneMarks` is two-valued precisely so the
+   existing `bool` still suffices (§2.3 hazard 2).
 
 The SF/SFF unwrap block (`:1977-1992`) is **unchanged**: it drops markers under every status,
 at every depth. It gains one arm for the UFM kind (§3), so a UFM node met inside a copy is
@@ -562,8 +569,7 @@ an operator like any other rather than a special case in the copy path.
 divergence here is a regression, not a discovery.
 
 **One constraint worth knowing before starting:** `Nyes::transform_for_clone`
-(`foolish-core/src/fir.rs:186`) lives in `foolish-core`, shared with the frozen `foolish-ubca`,
-so changing its behavior changes both crates. §2 does not require changing it — step 4 maps the
+(`foolish-core/src/fir.rs:186`) lives in `foolish-core`. §2 does not require changing it — step 4 maps the
 three-valued status onto its existing `bool` at the call site instead. If an implementation finds
 itself wanting to change that function's behavior, stop and raise it: that is §2.3 hazard 2.
 
@@ -655,7 +661,7 @@ place, and errors if the run is too short.
 UFM does not exist. It is the largest piece of new construction in this FOOP and spans three
 crates:
 
-1. **`foolish-parser` (SHARED with the frozen `foolish-ubca` — read the warning below).**
+1. **`foolish-parser`.**
    - Lexer: `Token::LtLtLt` / `Token::GtGtGt`, both arms ordered **before** their 2-char forms
      (`lexer.rs:424` is where `LtLt` is produced today) so a 3-run is not mis-lexed as 2+1.
      Reject an opener run of 4+. For closers, emit the first `>` of an over-long run as a plain
@@ -664,45 +670,19 @@ crates:
      `want` closers and splitting a longer token in place.
    - AST: a new `Astn::UnstayFoolish { expr }` beside `StayFoolish` (`ast.rs:113`) and
      `StayFullyFoolish` (`:118`).
-2. **`foolish-core`:** a builder for the new kind, beside `StayFoolishFirBuilder` /
-   `StayFullyFoolishFirBuilder`. **Needed** — see the rendering rule below.
-3. **`foolish-ubca2`:** a `FirSpec::UnstayFoolish` variant; a `fir_op_step` arm implementing the
+2. **`foolish-ubca2`:** a `FirSpec::UnstayFoolish` variant; a `fir_op_step` arm implementing the
    three beats (its `ubc_children` step under `under-ufm`); `validate_astn` +
-   `build_fir` arms; a
-   `classify_concat_element` arm (§4.3's Marker row); and a `core_fir_conversion` arm.
+   `build_fir` arms; a `classify_concat_element` arm (§4.3's Marker row); and a direct
+   `sequencer.rs` rendering arm. FOOP-86 removed the conversion adapter.
 
 **Rendering** (human, 2026-09-02). A pre-constanic UFM renders as `<<< … >>>` around its
-content. A constanic UFM does not render: it has been consumed producing its result, so the
-adapter unwraps to that result. This is the rule every operator already follows — `.value()`
-returns the node while pre-constanic and its result once constanic — so no special case is needed
-beyond the arm itself. The `foolish-core` builder is required rather than optional because
-einmo renders mid-evaluation trees, so a pre-constanic UFM reaches the renderer.
+content. A constanic UFM does not render: it has been consumed producing its result, so
+`foolish-ubca2/src/sequencer.rs` unwraps to that result. The rule is unchanged; FOOP-86 moved
+the implementation from a core-FIR adapter/builder to the surviving direct renderer.
 
-**`foolish-ubca` and the shared parser.** `foolish-parser` is a dependency of both evaluator
-crates, so the new token and AST variant reach `foolish-ubca` whether or not it implements
-them. Left alone it still compiles — its `build_fir` ends in
-`_ => unreachable!("validate_astn should have rejected this")` (`compiler.rs:437`) — but a UFM
-program would panic there.
-
-`foolish-ubca` shall compile a UFM node into an NK FIR and discard its children (human,
-2026-09-02). In its `build_fir`, add an `Astn::UnstayFoolish` arm building
-
-```rust
-Rc::new(RefCell::new(NkFir {
-    core: ProtoBrane::new(vec![], child_parent!(), Nyes::Nk),
-    reason: "Syntax Not Implemented".to_string(),
-}))
-```
-
-— the same shape `Astn::UnknownLit` already uses at `compiler.rs:231`, and the same
-empty-`vec![]` children discard `ConcatElemKind::Error` uses at `:113`. This is deliberately
-**not** a compile error: an unanswerable question yields NK, exactly as the rest of Foolish
-does, rather than refusing to run the program. `foolish-ubca` then renders such a program
-honestly — `??? (Syntax Not Implemented)` — instead of panicking or pretending to evaluate it.
-
-This is a change to the frozen crate, and it is authorized in this one narrow form: an arm that
-only ever produces NK, adds no evaluation behavior, and cannot alter any existing baseline (no
-current input contains `<<<`).
+**Retired evaluator note.** The original design authorized one NK-only UFM arm in
+`foolish-ubca` because the parser was shared. FOOP-86 removed that crate. No such arm is
+written now; the surviving `foolish-ubca2` evaluator implements UFM directly.
 
 **Why not `<@ … @>`:** the opener `<@` is free, but the closer `@>` is **not** — `<a@>`
 already parses today as SF-of-`@`-projection and evaluates to `0`. A greedy `@>` closer would
@@ -710,10 +690,10 @@ silently change the meaning of existing programs, and whitespace does not disamb
 spacings already parse). The angle-run spelling also keeps all three marks in one visual family.
 
 **No baseline is disturbed — and this is exactly why the asymmetry exists.** Swept
-2026-09-01: the only program in either corpus with a 4-run is
-`einmo_suite/input/misc/sff_nested.foo` (present in both crates), `{a=1,b=2; c=<<a+<<b>>>>; c;
-c;}`. Its run is on the **closer** side, so greedy splitting parses it unchanged and **no
-respelling is required**. Both crates' `verified/` twins stay valid.
+2026-09-01: the only program in the surviving corpus with a 4-run is
+`einmo_suite/input/misc/sff_nested.foo`, `{a=1,b=2; c=<<a+<<b>>>>; c; c;}`. Its run is on
+the **closer** side, so greedy splitting parses it unchanged and **no respelling is required**.
+Its `verified/` twin stays valid.
 
 This is recorded because an earlier reading of the rule applied the illegal-run restriction to
 both sides, which would have forced an edit to a frozen, verified-twinned baseline. That
@@ -730,8 +710,11 @@ to mark syntax must preserve the asymmetry for the same reason.
 > **FOOP-46**, against a phased search behavior this FOOP does not specify: during Gathering an
 > IB search demanded by a constituent finds nothing in the concatenation and falls through to
 > its parent; once Joined, IB searches resolve normally within `ubc_children`. FOOP-46 also
-> carries the open question of whether `ubc_children` should be a hidden brane. What this FOOP
-> lands is the contract that FOOP-46 then implements underneath.
+> carries the open question of whether `ubc_children` should be a `Brane` or retain the
+> `ConcatHelper` tag. This FOOP owns the contract and compiler ergonomics; FOOP-46 owns the
+> implementation of the two phases. Track 6 currently allows parallel work and records a
+> human leaning toward FOOP-46 before this FOOP, so neither draft assumes a fixed landing
+> order yet. Both follow FOOP-07's Search/Direct Access miss semantics.
 
 #### §4.1 What a concatenation is
 
@@ -746,8 +729,9 @@ Three things are distinct and must not be conflated:
 | a **Search Result Brane** | a name or search form that resolves to a brane |
 | **`BraneConcatOp`** | an operator that produces a brane |
 
-`ConcatProvenance` and `ConcatHelper` keep their names: provenance records how the operator was
-spelled, and `ConcatHelper` is the brane the operator produces.
+`ConcatProvenance` keeps its name and records how the operator was spelled. The existing
+`ConcatHelper` is the produced brane today; FOOP-46 §4 decides whether its tag survives the
+rewrite. The operator's constanic value is a brane either way.
 
 #### §4.2 Parsing
 
@@ -900,8 +884,8 @@ between them:*
 
 #### §4.4 Stepping — `foolish_children`, then `ubc_children`
 
-A concatenation's constituents are its `foolish_children`. The `ConcatHelper` it builds is its
-`ubc_children`. It steps in §1's three beats.
+A concatenation's constituents are its `foolish_children`. The brane it builds is its sole
+`ubc_children` entry, including for an empty result (FOOP-46 §4). It steps in §1's three beats.
 
 **Beat 1 — the constituents.** On `Prembrionic`/`Embryonic`, every constituent is enqueued and
 the node goes `Braning` (`fvm_storage.rs:1004-1015`). Each constituent is stepped to constanic
@@ -913,6 +897,12 @@ operator keeps waiting rather than proceeding past it. Readiness walks the resul
 `Econstanic` hop and "ready" when the chain ends **conclusive** — a hop that reached a value.
 Note this is the conclusive cut, not constantew: an NK hop is constantew but never produced a
 value, and it is caught by the type-error check below rather than by waiting.
+
+Under FOOP-07, an exhausted Search (`?`, `~`, `?=`, `~=`) yields `Econstanic`, including when
+its scan is anchored to a resolved brane. A Direct Access Search (`.`, `#`, `^`, `$`) yields NK
+only after a scan of a resolved brane is exhausted; an unresolved anchor leaves it waiting.
+The readiness and type-error gates above apply to these outcomes, not to the old
+anchored-versus-unanchored distinction.
 
 **Between the beats — the type check.** Once the constituents have drained, each is resolved
 through `.value()` and asked whether it is brane-like:
@@ -926,11 +916,12 @@ through `.value()` and asked whether it is brane-like:
   `Woconstanic` and waits;
 - all constituents brane-like → proceed to beat 2.
 
-**Beat 2 — build the helper.** `populate_concat_helpers` (`:2720`) creates one `ConcatHelper`
+**Beat 2 — build the result brane.** Today's `populate_concat_helpers` creates a `ConcatHelper`
 as an orphan child, constanic-copies every constituent's statements into it in order with
 renumbered line numbers, and pushes it to `ubc_children`. The helper is built first so its
 pointer is the parent of every copied line, which is what lets cross-constituent searches
-resolve. This runs exactly once, gated by `helpers_populated`.
+resolve. This runs exactly once, gated by `helpers_populated`. FOOP-46 may replace the
+`ConcatHelper` tag with `Brane`, but preserves this parent and line-number relationship.
 
 **Beat 3 — step the helper.** The helper is pushed as a task and drained. The concatenation
 then settles from the drained helper, not from the raw constituents.
@@ -939,13 +930,13 @@ then settles from the drained helper, not from the raw constituents.
 
 A concatenation answers no brane-like question about itself. `stmt_count`, `stmt_at` and
 `is_brane_like` are questions for its constanic value; a caller unwraps through `.value()` to the
-`ConcatHelper`, which answers all three.
+result brane, which answers all three.
 
 While its helper is unpopulated, a concatenation's statement count is unknown, not zero. An
 unknown count makes an enclosing search's index lookup answer "not found", which the existing
 IB-then-AB fallback handles. No concatenation-specific search handler exists or is needed.
 
-#### §4.5.1 TODO — rendering requirements from FOOP-36
+#### §4.5.1 Rendering requirements from FOOP-36
 
 FOOP-36 (the Foolish-rendering sequencer, implemented and its baselines promoted) renders a
 concatenation two different ways, and the distinction is information about the program:
@@ -1001,8 +992,8 @@ Note `BareBrane` achieves its detachment by passing `under_sff = true` into `bui
 (`:4213`) rather than by inserting an SFF node, while `SfBrane` inserts one (`:4222`). Both
 produce SFF detachment; only the second leaves a marker node in the tree.
 
-This classifier is a deliberate byte-for-byte duplicate of `foolish-ubca`'s private one. After
-this FOOP the two intentionally differ — do not restore parity as a cleanup.
+This classifier began as a byte-for-byte duplicate of retired `foolish-ubca`'s private one.
+Do not restore that historical parity as a cleanup; implement the current §4.3 table.
 
 **§4.5, the brane-like answers.** `FirCursor::stmt_count` (`:1653`), `stmt_at` (`:1675`) and
 `is_brane_like` (`:1706`, defined as `stmt_count().is_some()`) currently answer for a
@@ -1177,7 +1168,7 @@ Grouped by crate, because this FOOP is not confined to one.
 **`foolish-ubca2`**
 - `FirSpec::Concatenation` → `FirSpec::BraneConcatOp` (§4), losing its brane-like answers.
 - A new `FirSpec::UnstayFoolish` variant (§3), with `fir_op_step`, `validate_astn`, `build_fir`,
-  `classify_concat_element` and `core_fir_conversion` arms.
+  `classify_concat_element` and direct sequencer arms.
 - Two new types, `MarkState` and `CloneMarks`, with the mapping between them — defined in
   Part III. Neither exists today.
 - `ArenaScope::has_ancestral_sfm: bool` becomes `mark_state: MarkState`, and `step_inner`'s
@@ -1186,18 +1177,13 @@ Grouped by crate, because this FOOP is not confined to one.
   unchanged except for one new arm recognizing the UFM kind.
 - **No new NYES state.** §5 is explicit that `is_constanic()` is the only gate needed.
 
-**`foolish-parser` (shared)**
+**`foolish-parser`**
 - `Token::LtLtLt`/`GtGtGt`; strict 4+ opener rejection; greedy closer splitting;
   `expect_closer(want)`; `Astn::UnstayFoolish` (§3).
 
-**`foolish-core` (shared)**
-- A builder for the UFM kind (required — a pre-constanic UFM reaches the renderer, §3).
-  **`Nyes::transform_for_clone` is deliberately NOT changed** (§2).
-
-**`foolish-ubca` (frozen — one authorized exception)**
-- A single `build_fir` arm compiling `Astn::UnstayFoolish` to `NkFir { reason: "Syntax Not
-  Implemented" }` with children discarded (§3). It produces only NK, adds no evaluation
-  behavior, and cannot change any existing baseline — no current input contains `<<<`.
+**`foolish-core`**
+- `Nyes::transform_for_clone` is deliberately NOT changed (§2). No UFM builder is required
+  by the surviving direct sequencer.
 
 ## UBC Step Impact
 
@@ -1225,50 +1211,42 @@ The contents, so the choice can be made on evidence.
 | § | Change | Crates touched | Files | Moves baselines? | Depends on |
 |---|---|---|---|---|---|
 | **§2** | mark status enum | ubca2 only | `fvm_storage.rs` (`ArenaScope`, `step_inner`, `revive_constanic`) | **no** — reproduces today's behavior exactly | — |
-| **§3** | UFM | **parser + core + ubca2 + ubca** | `lexer.rs`, `parser.rs`, `ast.rs`, `fir.rs` builder, `fvm_storage.rs` (5 arms), `compiler.rs` (1 NK arm) | only new cases; nothing existing uses `<<<` | §2 (it sets `under-ufm`) |
+| **§3** | UFM | parser + ubca2 | `lexer.rs`, `parser.rs`, `ast.rs`, `fvm_storage.rs`, `fvm_storage/compiler.rs`, `sequencer.rs` | only new cases; nothing existing uses `<<<` | §2 (it sets `under-ufm`) |
 | **§4** | `BraneConcatOp` + ergonomics | ubca2 only | `fvm_storage.rs` (3 accessors, 9 `unwrap_or(0)` sites, `Braning` arm, `classify_concat_element`, rename) | yes — concatenation cases | §3, for §4.3's Marker row only |
 
 **Observations.** §2 moves no baseline at all, so it can land first with a purely mechanical
-acceptance test. §3 has the widest blast radius (four crates) but the lowest risk to existing
+acceptance test. §3 spans parser and evaluator but has low risk to existing
 behavior, since no current program contains `<<<`; it needs §2's status enum to have a value
 to set. §4 carries the only real baseline risk — it is the one that changes what existing
 concatenation programs evaluate to — and it needs §3 only for §4.3's Marker row.
 
-**Suggested: §2 → §3 → §4**, each landing green before the next. The order is
+**Suggested within this FOOP: §2 → §3 → §4**, each landing green before the next. The order is
 least-risk-first: a change that moves nothing, then a change that only adds, then the one
-change that moves existing baselines.
+change that moves existing baselines. FOOP-46 owns the §4 runtime rewrite; if it lands first,
+this FOOP's §4 pass adds the remaining compiler ergonomics and verifies the shared contract
+against that implementation. If this FOOP lands first, §4 also carries the current runtime
+repairs, then FOOP-46 replaces them. The final cross-FOOP order remains a human decision.
 
-**The separate question is FOOP-36** (the Foolish-rendering sequencer), which argues in its
-own §"Why this should land before FOOP-26" that it should go first. Its case is strong and
-the two do overlap in files (`fvm_storage.rs`'s `core_fir_conversion`, and
-`ubca_snapshot_tester.rs`): it rewrites all 179 ubca2 baselines **once, for rendering only,
-with semantics fixed**, so that FOOP-26's baseline diffs afterwards show *Foolish source
-changing* rather than one `?(pattern=…, ECONSTANIC)` becoming another. Since this FOOP's
-Promotion Review Gate requires justifying every changed OUTPUT line, and §4 moves
-baselines, doing FOOP-36 first makes that review materially cheaper — and it costs FOOP-26
-nothing, because FOOP-36 changes no FIR, no step rule, and no step count. **Recommendation:
-FOOP-36 first, then §2 → §3 → §4.** Human confirms.
+**Already landed prerequisites.** FOOP-36 supplies Foolish rendering, and FOOP-96 split
+`fvm_storage.rs` into modules. FOOP-07 is scheduled next, before both this FOOP and FOOP-46;
+its Search/Direct Access miss rule is the baseline for §4's constituent readiness. The table's
+file locations above describe the pre-split code and must be mapped to the current modules
+before writing the implementation plan.
 
 ## Test Plan
 
-1. **Regression floor first.** `foolish-ubca2` is green today (134/134, three gates). Every
+1. **Regression floor first.** The 2026-10-17 baseline has 186 `foolish-ubca2` library
+   tests and 183 cases in every einmo stage, with all three gates passing. Every
    change is measured against that, one at a time. Any pre-existing baseline that diverges is a
    regression **introduced by this FOOP**, never a stale baseline to promote over.
 2. **§2 moves NO baseline at all.** `Normal`/`UnderSfm` reproduce exactly what `sfm: false`/
-   `sfm: true` do today and `UnderUfm` is unreachable until §3, so the entire 179-case suite
+   `sfm: true` do today and `UnderUfm` is unreachable until §3, so the entire existing suite
    must stay byte-identical, step counts included. This makes §2 the safest possible first
    step — a pure type-and-naming change with a mechanical acceptance test.
-3. **New cases live under `foop/26/` in `foolish-ubca2`'s suite ONLY.** Do **not** add them to
-   `foolish-ubca`'s suite: an input with no matching `checked/` baseline fails that crate's gate
-   as an *extraneous input* (`einmo_suite.rs`'s suite-shape check), and a UFM program evaluates
-   there to `??? (Syntax Not Implemented)` (§3), which is honest but not a useful cross-check.
-   Cross-implementation validation therefore stops being available for anything this FOOP
-   changes — an accepted cost: after this FOOP the two crates deliberately disagree, and
-   `foolish-ubca` is an oracle only for the pre-FOOP-26 language. (`input/` trees currently
-   differ by one case, `foop/16/comprehensive`; after this FOOP they diverge further, by
-   design.)
-   **Read `foolish-ubca2/einmo_suite/einmo.toml` before writing any case** — that suite
-   separates sections on `①` (U+2460) + LF, not `foolish-ubca`'s `!!` + LF, and content
+3. **New cases live under `foop/26/` in `foolish-ubca2`'s sole surviving suite.** FOOP-86
+   retired the comparison evaluator, so review each result against the spec and sibling cases;
+   there is no cross-implementation oracle. **Read `foolish-ubca2/einmo_suite/einmo.toml`
+   before writing any case** — that suite separates sections on `①` (U+2460) + LF; content
    containing the separator is a hard write-time error.
 4. **The three mark statuses (§2) get one unit test each, asserting the copied NYES** — under
    `Normal` a non-constantew node comes back `Embryonic`; under `UnderSfm` it comes back with its
@@ -1285,15 +1263,33 @@ FOOP-36 first, then §2 → §3 → §4.** Human confirms.
    where they get to, in the plan,
    each time the semantics change.
 
+## Plan of Execution for Plan
+
+[FOOP-26.plan.md](FOOP-26.plan.md) is a Draft execution roadmap. Its Phase 0 is a judgment
+gate: confirm FOOP-07's final semantics, settle the FOOP-46 landing order, write expected
+outputs, and resolve the human decisions before code starts. Phase 1 converts the mark status;
+Phase 2 implements UFM; Phase 3 integrates the concatenation contract; Phase 4 is a dedicated
+cross-feature test phase; Phase 5 is per-case snapshot review and promotion; Phase 6 is the
+human-gated merge.
+
+| Work | Agent capability | Fixed result or stop condition |
+|---|---|---|
+| Design, hand-written expectations, every `output` → `checked` review | Larger model, with human decisions where marked | Stop if the spec does not determine an expected result; never infer correctness from evaluator output. |
+| Mark enum, parser, UFM, compiler, sequencer, and test implementation | Smaller coding agent after Phase 0 | Match the recorded expectations; stop on foreign baseline movement, an unplanned NK, or a changed old SF/SFF case. |
+| Merge and `verified/` review | Human checkpoint | No agent signs or edits a Verified artifact or passes the plan's STOP box automatically. |
+
+The plan carries current file locations, named test subsets, and per-case promotion boxes so
+the coding phases have fixed targets. It remains a Draft until the decisions in Phase 0 are
+recorded; `begun` remains unchecked meanwhile.
+
 ## Items needing a human decision (blocking)
 
 1. ~~`misc/sff_nested.foo` must be respelled.~~ **RESOLVED — not a blocker.** §3's angle-run
    rule is asymmetric (strict openers, greedy closers), so `<<a+<<b>>>>` parses unchanged and
    no frozen baseline is touched. Retained as a record of a resolved false alarm.
-2. **`foolish-ubca2`'s `einmo_gate_verified` doc comment is stale** — it says `verified/` "is
-   still empty here", but the directory holds 179 signed files and the test passes. The comment
-   should be corrected; flagging rather than editing, since it documents a human decision
-   (commit `5c65a84c`).
+2. ~~`foolish-ubca2`'s `einmo_gate_verified` doc comment is stale.~~ **RESOLVED by later
+   repository changes:** the current comment describes human-signed `verified/` artifacts,
+   and all 183 stage files are present (checked 2026-10-17).
 3. **Whether Euler 1 is a gate for this FOOP or a measurement.** This FOOP proposes
    **measurement**: land the semantics, keep the suite green, then report where `fibonacci/1`
    and `euler_small` actually get to. Making the exercise a gate is what turned FOOP-55 into a
@@ -1320,11 +1316,11 @@ FOOP-36 first, then §2 → §3 → §4.** Human confirms.
 5. **Is the FOOP-65 Equivalence Law divergence (§4.6) in scope here or its own FOOP?**
 6. ~~What should `foolish-ubca` do with a UFM program?~~ **ANSWERED (human, 2026-09-02):**
    compile it to an `NkFir` with reason `"Syntax Not Implemented"` and discard its children —
-   not a compile error. **§3.**
+   not a compile error. **Historical: FOOP-86 retired that crate; no implementation task remains.**
 7. ~~Does the rendering adapter need a UFM arm?~~ **ANSWERED (human, 2026-09-02):** yes when the
    UFM is not constant, no once it is. A constanic UFM unwraps to its result like any operator; a
-   pre-constanic one renders as `<<< … >>>`. The `foolish-core` builder is therefore required.
-   **§3.**
+   pre-constanic one renders as `<<< … >>>`. **FOOP-86 moved this requirement to
+   `foolish-ubca2/src/sequencer.rs`; no core builder is required. §3.**
 
 ## What is deliberately NOT carried forward
 
@@ -1337,7 +1333,7 @@ Recording these prevents their rediscovery.
 | **§5.6's bespoke concatenation search handler** | **Designed, implemented, proven dead code, removed.** The general IB-then-AB fallback already implements it. |
 | **Pure-Foolish `'or` truth table** | **Implemented and failed** — a value search inside `system.foo` cannot resolve when its operand is ECONSTANIC there. |
 | **Breadth-first stepping inside UBCa** | **Rejected, and renamed UBCc.** FIFO sequential draining is Foolish **semantics**, not strategy: ~185 NYES reads and ~83 value reads rest on the entitlement that predecessors have become constanic, and FOOP-23 *defines* the immediate brane as "lines before the current expression." Breadth-first does not reorder the meaning of "so far" — it dissolves it. Therefore it warrants a **separate implementation with its own baselines**, never a mutation of this one. |
-| **The 113 branch commits** | **Not merged, not cherry-picked.** `foolish-ubca` stays frozen as the oracle. |
+| **The 113 branch commits** | **Not merged, not cherry-picked.** They remain historical evidence, not a live oracle after FOOP-86. |
 
 **The UBC lineage** (authoritative code names — a letter names an *implementation of the
 evaluator*, not a version of the language; any two that disagree about what a program means
@@ -1394,22 +1390,11 @@ Small items found while surveying, not worth their own FOOP:
   spec), but **`FOOP-16.md` and `FOOP-16.plan.md` are deliberately left saying `ArenaFir`** —
   completed FOOPs are a historical record and this project does not rewrite them. A reader of
   those two should map `ArenaFir` → `ProtoBrane`.
-- **Rendering: there is no ubca2 sequencer — the sequencer is shared, reached by an adapter.**
-  `FirSequencer`/`HumanizingFirSequencerRef` live once, in `foolish-core/src/sequencer.rs`, and
-  render `foolish_core::fir::Fir`. Neither evaluator crate has its own. Each instead owns a
-  **conversion adapter** that materializes its private tree into that shared core FIR:
-  `foolish-ubca`'s free functions in `evaluator.rs` (`proto_to_core_fir`, ~line 187) and
-  `foolish-ubca2`'s `mod core_fir_conversion` (`fvm_storage.rs:3251-4055`, `proto_to_core_fir`
-  at `:3368`). This is *why* the two implementations can be compared byte-for-byte at all —
-  they converge on one representation before anything is printed, so an einmo diff is a
-  difference in evaluation, never in rendering. **Consequence for this FOOP, and it is not theoretical:** the
-  adapter is *not* a thin structural copy — its `StayFoolish`/`StayFullyFoolish` arms
-  (`fvm_storage.rs:3840-3950`, plus `proto_to_core_fir_sff_body`/`_sff_operand` at `:3378`/
-  `:3425`) carry ~100 lines of mark-specific logic about what to show under a mark. §2 and §3
-  change which marks survive a copy, so **the adapter is a second place every mark change must
-  land** — a correct evaluation can still render wrong. A UFM kind (§3) also needs an arm here,
-  or it renders as nothing. Conversely a pure *rendering* fix — such as the constanic-wrapper
-  ambiguity below — belongs in `foolish-core`, where it lands for both implementations at once.
+- **Rendering (updated after FOOP-86).** `foolish-ubca2/src/sequencer.rs` renders arena FIR
+  directly. The former `core_fir_conversion` adapter and comparison evaluator are gone.
+  §2 and §3 can change which mark state a rendered node carries, so the direct sequencer is
+  still a separate verification surface: correct evaluation can render incorrectly. UFM
+  needs an arm there for its pre-constanic written form.
 
 - **Sequencer: a constanic wrapper hides the value it holds** (human observation, 2026-08-28,
   reading `misc/sf_of_sff`). Statement #3 renders as
@@ -1423,7 +1408,7 @@ Small items found while surveying, not worth their own FOOP:
 
 - **Documentation.** `foolish-ubca2` has no crate-level architecture document. The FOOP-16
   addendum covers container structure; nothing covers the `fvm_storage.rs` module layout
-  (`arena_compiler`, `core_fir_conversion`, `search_engine`, `search_fir_dispatch`) or the
+  (`compiler`, `search_engine`, `search_dispatch`, `stepping`) or the
   three allocation primitives (`make_my_child` / `make_orphan_child` / `make_root`) whose
   misuse is a real silent bug.
 - **`*_nyes_transitions` coverage is thin** — 6 mentions in ubca2 against 23 in ubca's
@@ -1470,11 +1455,10 @@ unrecoverable.
 - `docs/foop/FOOP-16.md`, `FOOP-16.plan.md`, `FOOP-16.addendum.md` — `foolish-ubca2`.
 - `docs/foop/FOOP-46.md` — the `BraneConcatOp` rewrite. Implements §4's contract against a
   phased search behavior, and carries the unresolved bare-name-constituent question (§4.3's
-  second nested example). Ordered after this FOOP.
-- `docs/foop/FOOP-36.md` — a `foolish-ubca2`-owned Foolish-rendering sequencer. **Not disjoint
-  from this FOOP**: it overlaps in `fvm_storage.rs`'s `core_fir_conversion` and in
-  `ubca_snapshot_tester.rs`, and it rewrites all 179 ubca2 baselines once for rendering
-  reasons. See Open Question 8 for the ordering recommendation.
+  second nested example). Its landing order relative to this FOOP is pending; FOOP-07 precedes
+  both in Track 6.
+- `docs/foop/FOOP-36.md` — the landed Foolish-rendering sequencer. Its direct implementation
+  is now `foolish-ubca2/src/sequencer.rs`; FOOP-86 removed the old conversion adapter.
 - **FOOP-55, on branch `worktree-foop-55-event-handlers`** — `docs/foop/FOOP-55.md` (3222
   lines), `FOOP-55.plan.md`, **`FOOP-55.addendum.step_cc_marker_table.md`** (the 3×3 table
   §2 reduces; human-confirmed, empirically probed — **read before changing mark behavior**),
@@ -1485,54 +1469,11 @@ unrecoverable.
 
 ## Last Updated
 
-**Date**: 2026-09-02
-**Updated By**: Codex / GPT-5.6
-**Changes**: FOOP-56 vocabulary pass: qualified the formerly bare uses of “settled” in the
-concatenation specification, distinguishing constanic readiness/value access, conclusive
-readiness, and the constantew NK type-error gate. Updated live ubca2 accessor references.
-
-Three changes: (1) SF/SFF mark handling becomes an explicit mark status, (2) UFM `<<<…>>>` is a
-new mark and operator, (3) concatenation becomes an operator with compiler-supplied constituent
-ergonomics — held together by the three-beat step (§1) and the context-constancy rule (§5). Each
-construct is specified along one frame: what it is, how it parses, how it compiles into FIR, how
-it steps its `foolish_children` to constanic and then its `ubc_children`, and what a constanic
-copy made under it does. §2.3 names four changes that would break SFF, because the FOOP-55
-branch's SFF work failed by altering SFF's behavior while intending only to change how it was
-carried.
-
-Part III defines `MarkState { Normal, UnderSfm, UnderUfm }` on the stepping scope and
-`CloneMarks { UnderSfm, UnderUfm }` at the copy boundary, with the one mapping between them, a
-table of where each is set/propagated/consumed, and what is deliberately not changed.
-
-**Terminology aligned to `AGENTS.md` §Foolish Terminology** (2026-09-02): §1 carries a note
-defining *constanic*, *constantew* and *conclusive*, and every gate in this FOOP now says which
-cut it means. The two that differ exactly on NK are used deliberately — the flatten-time type
-check gates on **constantew** (an NK constituent is a constantew type error, so there is nothing to
-wait for; a conclusive-only gate would send it to the wait branch and hang), while the
-constituent-readiness chain walk ends on **conclusive** (a hop that reached a value; an NK hop
-never did). `transform_for_clone`'s preserved states are named *constantew* rather than the
-ambiguous "terminal", since constanic states are terminal too but are reset.
-
-Measured 2026-09-02 and recorded: a constanic copy drops SF/SFF markers unconditionally at every
-depth, so marker removal is not what the copy-side flag selects — NYES treatment is. That is why
-the copy-side type is two-valued while the stepping status is three-valued. §4.3 is worked
-through with Foolish examples, each evaluated against `foolish-ubca2`: brane and search
-constituents, cross-constituent search, nested concatenation, an explicit mark left alone, and
-the one that fails — `{a = {x=1;} \`99; a;}` silently yields `a={}` instead of NK naming the
-kind.
-
-Human decisions recorded 2026-09-02: **`BraneConcatOp`'s implementation is split out to
-FOOP-46**, to be rewritten rather than patched, against a phased search behavior (during
-Gathering an IB search demanded by a constituent finds nothing here and falls through to the
-parent; once Joined, IB searches resolve normally within `ubc_children`); §4 keeps the operator's
-contract and ergonomics, and the unresolved bare-name-constituent case in §4.3 is handed to it.
-The strip **budget** is not carried over; the preferred
-replacement (a brane-depth mark remover) is deferred to its own FOOP with the four program shapes
-it must answer recorded in §2. UFM is an operator: it steps its constituent to constanic, copies
-it to `ubc_children` under `under-ufm`, and that copy steps `under-ufm` while its
-`foolish_children` do not. `foolish-ubca` compiles a UFM into
-`NkFir { reason: "Syntax Not Implemented" }` with children discarded. The deliberate divergence
-between the two evaluators is partly the point: this FOOP is the controlled experiment for
-whether the arena model makes the language easier to develop and debug. Records this FOOP's first
-landed changes: `ArenaFir` → `ProtoBrane` and `lib.rs` restated so the two crates read as
-independent implementations.
+**Date**: 2026-10-17
+**Updated By**: Codex / GPT-6
+**Changes**: Added the draft execution plan and its dedicated cross-feature test phase;
+updated implementation targets after FOOP-86 retired `foolish-ubca` and its conversion adapter;
+reconciled FOOP-07 search outcomes and FOOP-46's runtime ownership; refreshed the green
+2026-10-17 test/corpus baseline and resolved a stale verified-gate comment finding.
+Historical measurements remain, while active tasks point to the surviving parser, evaluator,
+and sequencer.
