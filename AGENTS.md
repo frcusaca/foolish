@@ -1,5 +1,9 @@
 # AI Agent Development Guide
 
+> **Environment was re-imaged in 2026-12.** Before continuing any work, read
+> [`2026-12-recovery.md`](2026-12-recovery.md): project state, what was lost, the human's rulings on
+> FOOP-07, and the next steps. Remove this notice once FOOP-07 has merged.
+
 This document provides instructions for AI agents (including Claude Code, GitHub Copilot, Cursor, and other AI coding assistants) working on the Foolish project.
 
 ## Use Common Sense
@@ -1021,24 +1025,12 @@ When proposing updates, explain what has changed and why the documentation needs
 
 ## Last Updated
 
-**Date**: 2026-09-22
-**Updated By**: Claude Code / claude-opus-5
-**Changes**: Added `rustfmt.toml` at the repo root setting `max_width`, `comment_width` and
-`wrap_comments` to 108/true, and amended §"Code Style" to say the 108-character width applies to
-**Rust source including comments**, not only to prose documents. Previously there was NO rustfmt
-configuration at all, so rustfmt ran on defaults (`max_width = 100`, `comment_width = 80`) and the
-project's stated 108 was folk knowledge that nothing enforced. **Important caveat, now recorded in
-both files so it is not rediscovered:** only `max_width` is enforced on a stable toolchain;
-`comment_width` and `wrap_comments` are NIGHTLY-ONLY, and stable rustfmt prints "can't set
-`wrap_comments = true`, unstable features are only available in nightly channel" and then ignores
-them. Verified empirically — a 206-column comment survived `cargo fmt` untouched. The consequence
-is that **comment width is maintained BY HAND**: `cargo fmt` will neither enforce it nor undo it,
-which is also what makes hand-wrapping safe. The options are set regardless so the intent is
-explicit and so they activate automatically on nightly or a future stable that promotes them.
-Applying `max_width = 108` reformatted 25 files (code previously wrapped for 100); workspace tests
-unchanged at 183 passed / 1 failed (`einmo_gate_verified`, awaiting the human's signing key) and
-clippy unchanged at `jia`'s 5 pre-existing `foolish-core` errors. Prior entry added **Unsteppable**
-and **Run-time error** to §Foolish Terminology on merging FOOP-86.
+**Date**: 2026-12-09
+**Updated By**: Claude Code / claude-fable-5-2
+**Changes**: Added a notice at the top pointing to `2026-12-recovery.md`, the transition document written
+before the development environment was re-imaged. No other content changed. Prior entry (2026-09-22,
+claude-opus-5) added `rustfmt.toml` (108 columns; only `max_width` is enforced on stable, so comment width
+is maintained by hand) and amended §"Code Style" accordingly — see `git log AGENTS.md`.
 
 ### MISC
 

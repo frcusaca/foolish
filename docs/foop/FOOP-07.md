@@ -108,7 +108,9 @@ Replaces the `if anchored` rule at every miss site. In order:
 | Anchor state | Scan | Outcome |
 |---|---|---|
 | NK | never ran | **NK**, reason *"due to NK anchor"* |
-| not constanic, or constanic but not a brane | never ran | **WOCONSTANIC** — still waiting |
+| ECONSTANIC or WOCONSTANIC (may yet become a brane) | never ran | **WOCONSTANIC** — still waiting |
+| constantew (CONSTANT/INDEPENDENT) but not a brane, e.g. the `4` in `4.x` | never ran | **NK**, reason `<value> is not a brane` (human, 2026-10-17: *"4.x is NK of course"*; matches FOOP-75 §7) |
+| still pre-constanic | — | no settle yet; keep stepping the anchor |
 | resolved brane, scan exhausted | ran | Direct Access → **NK**; Search → **ECONSTANIC** |
 
 `ScanOutcome::NkStop` (the scan hit an NK candidate) keeps its current NK outcome.
@@ -123,7 +125,7 @@ Three distinct reasons replace today's two generic strings:
 | Situation | Annotation |
 |---|---|
 | anchor is NK | `!! NK: due to NK anchor.` |
-| Direct Access exhausted | `!! NK: <name> is not in <anchor>` (wording TBD in the plan) |
+| Direct Access exhausted | `!! NK: <name> is not in <anchor>` (human, 2026-10-17: wording approved; for `#N`/`^`/`$` it reads `!! NK: no statement at index <N> in <anchor>`) |
 | Search exhausted | ECONSTANIC — rendered per FOOP-36's existing ECONSTANIC treatment |
 
 Today both of the first two print `!! NK: anchored search found no match`, which is **false** for
@@ -188,7 +190,6 @@ updating call sites) go to a smaller one.
 
 ## Open Questions
 
-- Exact wording for the Direct-Access-exhausted annotation (§4.3).
 - Whether `&`-contexted forms inherit their base operator's group in every case. §4.1 assumes
   yes; the plan should verify each against a test.
 - Whether any existing einmo case depends on an anchored name-miss being NK in a way that
@@ -204,9 +205,9 @@ updating call sites) go to a smaller one.
 
 ## Last Updated
 
-**Date**: 2026-09-24
-**Updated By**: Claude Code / claude-opus-5
-**Changes**: Created. Specifies the split between Direct Access Searches (`.`, `#`, `^`, `$` —
+**Date**: 2026-10-17
+**Updated By**: Claude Code / claude-sonnet-5-5
+**Changes**: Human rulings 2026-10-17: a constantew non-brane anchor (`4.x`) settles NK, and WOCONSTANIC is only for ECONSTANIC/WOCONSTANIC anchors (§4.2 table split into rows); annotation wording approved (§4.3). Two Open Questions closed. Original text (2026-09-24, claude-opus-5): Created. Specifies the split between Direct Access Searches (`.`, `#`, `^`, `$` —
 exhausted scan is a provable absence → NK) and Searches (`?`, `~`, `?=`, `~=` — exhausted scan
 proves nothing → ECONSTANIC), replacing the current anchored-vs-unanchored rule. Adds the
 never-ran case: an anchor that is not yet a brane leaves the search WOCONSTANIC rather than
