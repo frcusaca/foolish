@@ -424,7 +424,7 @@ parallel worktrees will merge with friction (see P4). Order and why:
    (Track 3), and it consumes 93's `EconstanicReason::Detached`. Schedule after both tracks'
    cores merge.
 
-### Track 6 — the `foolish-ubca2` chain. 56 → 36 → **86** → **96** → 26 ∥ 46, then 76.
+### Track 6 — the `foolish-ubca2` chain. 56 → 36 → **86** → **96** → **07** → 26/46 (order open) → 27.
 
 **Foundation (already landed):** **FOOP-16** built `foolish-ubca2` — arena-backed FIR storage
 via copy-migration. Status `complete`; the crate is 134/134 with all three einmo gates passing.
@@ -513,20 +513,20 @@ The members, in order:
    rather than real disagreements. **Does NOT make Euler-1 or fibonacci run** (FOOP-96 §Abstract).
    **Outcome (2026-09-27):** FOOP-86 deleted the bridge before this FOOP ran, so there is no
    `core_fir_bridge` file; the actual figures are 7 987 lines and 470 tests (FOOP-96 §1, Test Plan).
-5. **FOOP-26 ∥ FOOP-46** — **executed in parallel** (revised 2026-09-16; previously
-   "26 then 46, strictly sequential").
-   - **FOOP-26** — marks (SF/SFF as a counter), concatenation-as-operator, the three-beat step.
+5. **FOOP-26 and FOOP-46** — order still open (parallel proposed 2026-09-16; human leaning
+   toward 46 then 26 on 2026-10-03; previously "26 then 46, strictly sequential").
+   - **FOOP-26** — three-valued mark status, UFM, the concatenation operator contract and
+     compiler ergonomics, and the three-beat step.
      The one that changes what programs *mean*, so it lands onto a suite that is already
      readable and a vocabulary that is already settled.
    - **FOOP-46** — `BraneConcatOp`, a rewritten concatenation operator with phased search
-     resolution. **Split out of FOOP-26, and implements FOOP-26 §4** — its own spec still states
-     "Dependencies: FOOP-26. Order: after it.", which the parallel execution revises; the
-     dependency on 26's *contract* is unchanged, only the scheduling is. If 26's changes prove
+     resolution. **Split out of FOOP-26, and implements FOOP-26 §4** — the dependency on 26's
+     *contract* remains even if 46 lands first. Both now have Draft execution plans; Phase 0
+     records the final order and the remaining design decisions. If 26's changes prove
      sufficient in practice, 46 may be reduced or dropped.
-   - Together these are what finally make **Project Euler 1 and fibonacci run** — the goal the
-     whole chain serves. Neither is an einmo case in any suite today; the only artifact on `jia`
-     is `future_exercise_inputs/project_euler/1.foo.disabled` plus a Python reference
-     (FOOP-86 §0.5). **Re-enabling it is 26/46's acceptance test**, not FOOP-86's.
+   - Project Euler 1 and fibonacci remain motivating measurements for this chain. FOOP-26
+     proposes measuring them rather than making them a merge gate; its human decision on that
+     point is still open. Neither is an einmo case in the surviving suite today.
 
 **Interaction to watch — now written down in all three FOOPs (2026-09-04).** FOOP-36 §3.2
 specifies how concatenation *renders* (merged → the merged brane; unmerged → the juxtaposition
@@ -536,7 +536,7 @@ that slot is populated, §3.2's rendering follows automatically; if either chang
 **shape**, §3.2 needs revisiting.
 
 Rather than leave that to whoever lands last, the requirement is now stated in each: **FOOP-26
-§4.5.1** and **FOOP-46 §4.2** ("TODO — rendering requirements from FOOP-36"), each pointing back
+§4.5.1** and **FOOP-46 §4.2** (rendering requirements from FOOP-36), each pointing back
 to FOOP-36 §3.2/§3.2.1. Writing them confirmed the designs still agree — §3.2 needs no revision.
 Two concrete obligations came out of it: the merged-or-not question must stay askable once
 concatenation is an operator, and **`rendering_aid: ConcatRenderingAid`** (the sequencing-only
@@ -672,11 +672,9 @@ See [FOOP-1](FOOP-1.md) for the full process specification.
 
 ## Last Updated
 
-**Date**: 2026-10-16
-**Updated By**: Claude Code / claude-opus-5-5
-**Changes**: Added **FOOP-27** (*Equivalences of Foolish*, Draft, phase-4) and **deprecated FOOP-76**,
-which FOOP-27 absorbs as its Part C. Updated the table, the Draft and Deprecated lists, and phase-4.
-In Track 6, FOOP-27 is member 5, immediately after FOOP-26 for its code phase; FOOP-17 is member 6;
-the old FOOP-76 member is struck through and kept as a record. Track 6 member 4 notes the human's
-46 → 26 leaning, pending FOOP-46's H1. FOOP-96 is merged (`dee80c72`), but its entry here still reads
-Implementing until its close-out is done.
+**Date**: 2026-10-17
+**Updated By**: Codex / GPT-6
+**Changes**: Updated Track 6's heading and FOOP-26/46 descriptions to match their Draft plans and current
+specifications: three-valued mark status, UFM, contract versus runtime ownership, and Euler
+as a proposed measurement pending the human decision. Removed stale FOOP-46 dependency and
+rendering-heading quotes. The Track 6 landing order remains open.

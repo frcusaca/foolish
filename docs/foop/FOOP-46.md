@@ -40,7 +40,11 @@ proceeding past it) and its *ergonomics* (the compiler marks each written consti
 syntactic form). **FOOP-26 §4 is the specification this FOOP implements.** Nothing here
 restates it.
 
-**Dependencies:** FOOP-26. **Order:** after it.
+**Scheduling dependency:** FOOP-07 lands first. It changes an exhausted `?` search from the
+old anchoring-based miss rule to `ECONSTANIC`, which changes whether a concatenation operand is
+still waiting. **Design dependency:** FOOP-26 §4 supplies the operator contract and constituent
+ergonomics. `INDEX.md` Track 6 currently permits parallel FOOP-26/FOOP-46 work and records a
+human leaning toward FOOP-46 before FOOP-26; the implementation order is not yet settled.
 
 ## Motivation
 
@@ -61,13 +65,14 @@ behaving inconsistently between phases, and each fix made the next one harder to
 Writing the operator fresh, against a specification that names both phases explicitly, is
 cheaper than reaching the same place by correction.
 
-### What FOOP-26 leaves in place
+### Relationship to FOOP-26
 
-FOOP-26 lands the operator's contract and ergonomics against the *existing* implementation,
-because those changes are worth having on their own and because they are what make the
-specification precise enough to build against. This FOOP then replaces the implementation
-underneath that contract. If FOOP-26's changes prove sufficient in practice and the phased
-search behavior turns out not to be needed, this FOOP can be cancelled without loss.
+FOOP-26 specifies the operator's contract and ergonomics, and this FOOP implements the phased
+runtime structure. If FOOP-26 lands first, it applies its changes to the existing operator and
+this FOOP replaces that implementation. If this FOOP lands first, it uses FOOP-26 §4 as its
+design contract; FOOP-26 then completes the classifier and mark work against the new operator.
+If FOOP-26's changes prove sufficient in practice and phased search behavior turns out not to
+be needed, this FOOP can be cancelled without loss.
 
 ## Specification
 
@@ -167,7 +172,7 @@ agree.
 
 Removing the parent binding leaves the search with nothing to find anywhere.
 
-**The rule.** `huh` settles **ECONSTANIC** — an unanchored miss, which may still gain a value
+**The rule.** `huh` settles **ECONSTANIC** — a Search miss under FOOP-07, which may still gain a value
 by recoordination and is therefore not NK. A constituent that is not constanic is not ready, so
 **the concatenation does not concatenate**: it holds at `Woconstanic` and produces no join. It
 does not flatten past the constituent, and it does not collapse. Nothing is lost, and if the
@@ -224,6 +229,9 @@ exercises §2 rather than bypassing it.
 below the operator — stepping, IB search, `stmt_count`/`stmt_at`, rendering — is performed by
 **`Brane`'s existing code**, unmodified. The operator's job ends at producing that brane. It
 does not imitate a brane, delegate to one method by method, or carry a parallel implementation.
+This includes the zero-statement join: the result is an empty brane, not an absent
+`ubc_children` entry. Today's `populate_concat_helpers` skips the helper when the total line
+count is zero, so the rewrite must change that path deliberately.
 
 `.value()` is the whole interface. Today `FirPointer::settled_constanic_result` (`fvm_storage.rs:639`)
 already returns `ubc_children[0]` once the node is constanic, and `value()` (`:649`) unwraps
@@ -309,7 +317,7 @@ renders its VALUE (the joined brane), so the aid is consulted only on the unmerg
 path. Under this FOOP's phases that is exactly the **Gathering** case; **Joined** renders the
 brane and never reads the aid.
 
-### §4.2 TODO — rendering requirements from FOOP-36
+### §4.2 Rendering requirements from FOOP-36
 
 **Start from the convergence.** FOOP-36 §3.2.1 observes that this FOOP's two phases and §3.2's
 two renderings are the same distinction, reached from opposite directions:
@@ -325,15 +333,11 @@ constanic. Both renderings are implemented and their baselines promoted, so this
 real output rather than speculation.
 
 **The one detail §4's implementation must settle.** §4's option 1 populates `ubc_children` with a
-`FirSpec::Brane` and **deletes `FirSpec::ConcatHelper` entirely**. But §3.2 renders a merged
-concatenation and a plain brane **differently**, and that difference is information about the
-program — a reader of the output should be able to tell that `o` was built by concatenating
-rather than written as a brane literal.
-
-So either the FIR keeps something that says so, or §3.2 is amended to render them alike.
-**Either answer is acceptable; the requirement is that it be DECIDED rather than lapse
-unnoticed** — which is the whole reason this section exists rather than being left to whoever
-lands last.
+`FirSpec::Brane` and **deletes `FirSpec::ConcatHelper` entirely**. FOOP-36 §3.2 distinguishes a
+**merged** concatenation from an **unmerged** one. The current sequencer renders the merged
+result through `render_brane`; the distinction it must preserve in Foolish output is the phase
+boundary, including the source spelling of unmerged constituents. Whether retaining
+`ConcatHelper` is useful for FIR inspection remains the §4 design choice. Decide it explicitly.
 
 Reasoning: `FOOP-36.md` §3.2 and §3.2.1.
 
@@ -377,21 +381,40 @@ Review Gate.
    `aa=f` and `d=f`, so Foolish sequencing renders `aa=3` and `d=3` while the unresolved
    constituents remain written. The sequencer must consume recorded conclusive results; it must
    not re-run searches merely to format them.
+9. **FOOP-07 integration.** An exhausted `?` or `~` constituent remains `ECONSTANIC` and
+   prevents joining; an exhausted direct-access constituent is NK only after its brane scan ran,
+   and follows the type-error path. An unresolved direct-access anchor remains waiting.
+10. **Empty join.** Concatenating empty branes produces one empty brane in `ubc_children`, with
+    no phantom statements and no absent-result special case.
 
 ## Plan of Execution for Plan
 
-To be written when this FOOP moves out of Draft. Judgment phases — resolving §3 and §4, and every
-`output` → `checked` promotion review — go to a larger model; the mechanical rewrite of the
-operator against a constanic specification does not.
+[FOOP-46.plan.md](FOOP-46.plan.md) is a Draft execution roadmap. Phase 0 resolves the
+remaining semantic and helper-shape decisions and confirms FOOP-07 and the cross-FOOP order;
+Phase 1 writes tests before the operator rewrite; Phase 2 integrates phased search and
+rendering; Phase 3 is a dedicated integration test phase; Phase 4 reviews and promotes each
+new snapshot; Phase 5 is the human-gated merge.
+
+| Work | Agent capability | Fixed result or stop condition |
+|---|---|---|
+| Shadowing, contexted-search, helper-shape decisions and expected outputs | Larger model, with human decision where the spec is open | Stop before coding if the expected behavior is unsettled. |
+| Operator, search, and rendering implementation | Smaller coding agent after Phase 0 | Match the plan's named tests and invariants; stop on a dropped operand, wrong parent/index, or foreign baseline movement. |
+| Every `output` → `checked` review | Larger model; never delegated | Justify every statement against the spec before promotion. |
+| Merge and `verified/` review | Human checkpoint | No agent signs or edits a Verified artifact or passes the STOP box automatically. |
+
+The plan carries current file locations, test subsets, and per-case promotion boxes so the
+coding phases have fixed targets. It remains a Draft until Phase 0's decisions are recorded;
+`begun` remains unchecked meanwhile.
 
 ## Rejected Alternatives
 
 **A. Patch the existing implementation.** Rejected — see §Motivation. The phase distinction is
 structural, and the FOOP-55 branch demonstrated what retrofitting it costs.
 
-**B. Fold this into FOOP-26.** Rejected: FOOP-26 is already three changes across four crates,
-and its concatenation work (contract + ergonomics) is separable from and prerequisite to this.
-Keeping them apart lets FOOP-26 land and be measured before a rewrite begins.
+**B. Fold this into FOOP-26.** Rejected: FOOP-26 already spans marks, UFM syntax, and compiler
+ergonomics across the parser and evaluator. Its concatenation contract is separable from this
+runtime rewrite. Keeping
+them apart makes the two responsibilities reviewable even if their branches run in parallel.
 
 ## Open Questions
 
@@ -404,7 +427,8 @@ Keeping them apart lets FOOP-26 land and be measured before a rewrite begins.
    written one favours keeping it. Try deletion first.
 3. **Does a contexted search need the same phase treatment?** A contexted search navigates from
    a carried position rather than doing a fresh IB/AB walk. FOOP-26 §5 flags this as untested;
-   it belongs here.
+   it belongs here. Evaluate it against FOOP-07's Search/Direct Access distinction after that
+   FOOP lands.
 4. ~~What does a search demanded during Gathering see if the concatenation's parent is itself a
    concatenation in its Gathering phase?~~ **ANSWERED by §3**: the fall-through chains, and it is
    the normal case rather than an edge one — a concatenation cannot be Joined while a constituent
@@ -422,46 +446,9 @@ Keeping them apart lets FOOP-26 land and be measured before a rewrite begins.
 
 ## Last Updated
 
-**Date**: 2026-09-04
-**Updated By**: Claude Code / claude-sonnet-5
-**Changes**: Propagated FOOP-36's implemented sequencing-aid decision. New **§4.1**: the rewritten
-operator must carry `rendering_aid: ConcatRenderingAid` — the field FOOP-36 added beside
-`provenance` on `FirSpec::Concatenation`, recording which elements wrote their SF/SFF marker in
-source. It exists because `build_concat_element` SYNTHESIZES a `StayFoolish` around a bare
-element, so the FIR alone cannot tell `f2` from `<f2>` and a renderer must either invent markers
-or drop them. §4.1 names the two failure modes (dropping the field, which fails silently since
-the wrong output still parses and still round-trips; and re-indexing without re-recording, which
-matters because tail concatenation stores its elements reversed) and notes that the aid is read
-only on the unmerged/**Gathering** path — a **Joined** concatenation is conclusive and renders
-its brane value. Added the matching bullet to §"Things to check", a §FIR Impact bullet stating
-both sequencing-only fields carry over, and Test Plan item 7 pinning FOOP-36's
-`foolish_concat_rendering_aid_restores_only_source_written_markers` (renumbering the deferred
-unmerged-rendering case to 8). Prior entry: FOOP-56 vocabulary pass: qualified the concatenation
-phases and value-access prose, and updated the live accessor name to
-`settled_constanic_result`.
-
-§3 traces the fall-through for a bare-name constituent and establishes that **the phases chain,
-and can only chain one way**: a concatenation cannot be Joined while any constituent is
-pre-constanic, so a search travelling outward from a pre-constanic constituent meets Gathering
-concatenations all the way up until it leaves them — never a Joined one.
-
-§3.1 states the rule for a constituent that resolves to nothing: it settles **ECONSTANIC** (an
-unanchored miss, recoverable by recoordination, not NK) and **the concatenation does not
-concatenate** — it holds at `Woconstanic`, keeping every constituent intact. Measured
-2026-09-02: the **flat** case already does this; the **nested** case silently drops the
-unfinished inner concatenation and joins around it. The bug is nesting-specific, and the likely
-cause is FOOP-26 §4.5's unknown-count defect.
-
-§4 states the reuse design (human, 2026-09-02): once Joined, the operator holds a **brane** in
-`ubc_children`, and all stepping, searching and rendering below it is performed by `Brane`'s
-existing code. `.value()` is the whole interface, and it already works — `settled_constanic_result`
-(`fvm_storage.rs:639`) returns `ubc_children[0]` once constanic, so a settled concatenation's
-`.value()` is already the brane. Verified line by line that `ConcatHelper`'s `fir_op_step` arm
-and `Brane`'s have identical bodies, differing only in the pattern matched, so `ConcatHelper`
-is a duplicate of `Brane` rather than a different thing. Whether to delete the tag outright or
-keep it delegating is left open, weighed against FOOP-26 §4.1's insistence that a written brane
-and a produced one not be conflated.
-
-Also measured: the discriminating shadowing case, where a parent binding beats a sibling
-constituent's and the sibling is never consulted as a binding. Behavior and rule agree; the open
-question is whether the rule is wanted.
+**Date**: 2026-10-17
+**Updated By**: Codex / GPT-6
+**Changes**: Added the draft execution plan, including tests before code, a substantial
+integration test phase, per-case promotion review, and explicit design gates. Reconciled
+FOOP-07's Search/Direct Access outcomes, the FOOP-26 ownership boundary, empty-join behavior,
+and FOOP-36's merged versus unmerged rendering requirement.
