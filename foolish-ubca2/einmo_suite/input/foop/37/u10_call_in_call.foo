@@ -1,0 +1,7 @@
+{
+
+	!! U10 -- function calls function; each inner call is marked. Works today.
+	inc = {r = <<p>> + 1};
+	twice = {t = <<({p = q} inc)$>>; u = <<({p = t} inc)$>>};
+	want_5 = ({q = 3} twice)$;
+}

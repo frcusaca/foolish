@@ -1,0 +1,6 @@
+{
+
+	!! U10c -- as U10b with named parameters. Class C: today 8, silently wrong.
+	add = {<<p1>> + <<p2>>};
+	want_10 = ({p1 = 1; p2 = ({p1 = 2; p2 = ({p1 = 3; p2 = 4} add)$} add)$} add)$;
+}

@@ -1,0 +1,6 @@
+{
+
+	!! U4 -- parameters bound to names, then a MARKED use of the names. Works today.
+	add = {a = <<#-2>>; b = <<#-2>>; r = <<a + b>>};
+	want_7 = ({3, 4} add)$;
+}

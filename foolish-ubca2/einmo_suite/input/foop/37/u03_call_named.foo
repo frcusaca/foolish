@@ -1,0 +1,6 @@
+{
+
+	!! U3 -- call, named parameters. Works today.
+	add = {r = <<p>> + <<q>>};
+	want_7 = ({p = 3; q = 4} add)$;
+}

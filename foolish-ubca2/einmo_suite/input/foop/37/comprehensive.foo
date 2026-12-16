@@ -1,0 +1,55 @@
+{
+
+	!!!
+	FOOP-37 comprehensive -- COMBINATIONS of the individual use cases in this directory.
+	Each individual case lives in its own file, uNN_<name>.foo. This file joins them:
+	every brane below uses two or more of those cases together. A statement named
+	`want_<value>` states its expected result in its name.
+	!!!
+
+	!! U7 + U10b -- a function passed along under SF, then called nested in arguments.
+	c01_alias_then_nested_calls = {
+		add = {p1 = <<#-2>>, p2 = <<#-2>>; <<p1 + p2>>};
+		plus = <add>;
+		want_10 = ({1, ({2, ({3, 4} plus)$} plus)$} plus)$;
+	};
+
+	!! U8 + U10 -- a partially applied function called from inside another function.
+	c02_partial_inside_function = {
+		add = {r = <<p>> + <<q>>};
+		inc = {p = 1} add;
+		twice = {t = <<({q = start} inc)$>>; u = <<({q = t} inc)$>>};
+		want_5 = ({start = 3} twice)$;
+	};
+
+	!! U12 + U10b -- a selection inside a function, whose argument is itself a call.
+	c03_select_on_computed_argument = {
+		add = {p1 = <<#-2>>, p2 = <<#-2>>; <<p1 + p2>>};
+		pick = {
+			tbl = {key = 'True; value = 0; key = 'False; value = 7};
+			r = <<tbl~key=({n, 0, 'eq}$)&#1>>
+		};
+		want_0 = ({n = ({-2, 2} add)$} pick)$;
+		want_7 = ({n = ({1, 2} add)$} pick)$;
+	};
+
+	!! U10d + U13 -- a table passed along and then joined: the row is read in the joined brane.
+	c04_table_row_read_in_joined_brane = {
+		boom = 9;
+		tbl = {key = 'True; value = 0; key = 'False; value = <<boom>>};
+		joined = {boom = 1} <tbl>;
+		want_1 = joined.value;
+	};
+
+	!! U14 + U7 -- counting, with the function to call passed in by name.
+	c05_count_down_with_passed_function = {
+		down = {
+			tbl = {
+				key = 'True; value = 0;
+				key = 'False; value = <<({n = n - 1; self = <self>} self)$>>
+			};
+			r = <<tbl~key=({n, 0, 'eq}$)&#1>>
+		};
+		want_0 = ({n = 2; self = <down>} down)$;
+	};
+}

@@ -1,0 +1,8 @@
+{
+
+	!! U9 -- partial application with positional parameters is bad code: one statement is
+	!! prepended where `#-2` needs two, so it is NK (FOOP-37 ruling R1). Use names (U8).
+	add = {r = <<#-2>> + <<#-1>>};
+	inc = {1} add;
+	want_nk = ({5} inc)$;
+}

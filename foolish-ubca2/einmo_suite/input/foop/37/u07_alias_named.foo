@@ -1,0 +1,7 @@
+{
+
+	!! U7 -- a function passed along by name, named parameter. Works today.
+	inc = {r = <<p>> + 1};
+	alias = inc;
+	want_4 = ({p = 3} alias)$;
+}

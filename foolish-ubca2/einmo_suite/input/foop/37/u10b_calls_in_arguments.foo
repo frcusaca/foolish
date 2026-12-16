@@ -1,0 +1,7 @@
+{
+
+	!! U10b -- the same sum with each call written inside the next call's argument, placing
+	!! the constanic brane `add` in three new places. Class C: today NK.
+	add = {p1 = <<#-2>>, p2 = <<#-2>>; <<p1 + p2>>};
+	want_10 = ({1, ({2, ({3, 4} <add>)$} <add>)$} <add>)$;
+}

@@ -1,0 +1,10 @@
+{
+
+	!! U12 -- selection inside a function. Class S: NK after the call.
+	pick = {
+		tbl = {key = 'True; value = 0; key = 'False; value = 7};
+		r = <<tbl~key=({n, 0, 'eq}$)&#1>>
+	};
+	want_0 = ({n = 0} pick)$;
+	want_7 = ({n = 3} pick)$;
+}

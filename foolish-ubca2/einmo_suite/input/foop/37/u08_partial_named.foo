@@ -1,0 +1,7 @@
+{
+
+	!! U8 -- partial application, named parameters. Works today.
+	add = {r = <<p>> + <<q>>};
+	inc = {p = 1} add;
+	want_6 = ({q = 5} inc)$;
+}

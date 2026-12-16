@@ -1,0 +1,12 @@
+{
+
+	!! U15 -- accumulating: sum of 1..n, carried in the selected row. Not runnable today.
+	sum = {
+		tbl = {
+			key = 'True; value = 0;
+			key = 'False; value = <<n + ({n = n - 1} sum)$>>
+		};
+		r = <<tbl~key=({n, 0, 'eq}$)&#1>>
+	};
+	want_10 = ({n = 4} sum)$;
+}

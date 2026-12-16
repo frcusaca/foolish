@@ -1,0 +1,7 @@
+{
+
+	!! Statements resolve inside the joined brane: `c` finds the `a` of the argument, not the
+	!! `a` outside the concatenation. Works today.
+	a = 1;
+	joined = {a = -1} {b = 2, want_minus_1 = a};
+}

@@ -1,0 +1,6 @@
+{
+
+	!! U1 -- call, one positional parameter. Works today.
+	inc = {r = <<#-1>> + 1};
+	want_4 = ({3} inc)$;
+}

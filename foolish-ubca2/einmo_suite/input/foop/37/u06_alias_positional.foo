@@ -1,0 +1,8 @@
+{
+
+	!! U6 -- a function passed along by name, positional parameter. The mark must survive
+	!! `alias = inc` and wait until a parameter is prepended. Class D: today NK at `alias`.
+	inc = {r = <<#-1>> + 1};
+	alias = inc;
+	want_4 = ({3} alias)$;
+}

@@ -1,0 +1,13 @@
+{
+
+	!! U13 -- the row NOT selected stays unevaluated when its table is passed along, so it is
+	!! evaluated where it is finally read and finds the nearer `boom`. Class D: today `t2`'s row
+	!! is already 9, and `t2.value` reads 9 (while the &#1 selection reads 1 -- see FOOP-37 Q11).
+	boom = 9;
+	tbl = {key = 'True; value = 0; key = 'False; value = <<boom>>};
+	t2 = tbl;
+	boom = 1;
+	want_0 = t2~key=('True)&#1;
+	want_1 = t2~key=('False)&#1;
+	want_1_by_name = t2.value;
+}

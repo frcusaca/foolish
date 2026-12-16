@@ -1,0 +1,13 @@
+{
+
+	!! U14 -- counting: call `down` again with n - 1 until n is 0. Classes H, S, D.
+	down = {
+		tbl = {
+			key = 'True; value = 0;
+			key = 'False; value = <<({n = n - 1} down)$>>
+		};
+		r = <<tbl~key=({n, 0, 'eq}$)&#1>>
+	};
+	want_0_from_0 = ({n = 0} down)$;
+	want_0_from_2 = ({n = 2} down)$;
+}
