@@ -1,0 +1,37 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: foop/37/u06b_plain_reference_positional.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-deferral-by-use-case/foolish-ubca2/einmo_suite
+producer: 921cb8d5
+producer-diff: sha256:f6eb9e9562bcb36af181c7700538005e6163d411512a4b3f318cbc12e4189bab
+generated: 2026-12-16T22:35:37.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!!!
+	A function passed along by a PLAIN reference, positional parameter (FOOP-37 Q2).
+	`<<#-1>>` is written inside the brane `inc`. An SFF mark waits for the brane it is written
+	in to be used (FOOP-37 M3), so copying `inc` to `plain` leaves it marked, and it is still
+	waiting when `3` is prepended. Before FOOP-37 the plain copy removed the mark at `plain`,
+	`#-1` ran there with nothing in front of it, and this was NK.
+	The human's ruling R2 asked for `alias = <inc>` (u06); whether the plain form may also work
+	is theirs to confirm when verifying this case.
+	!!!
+
+	inc = {r = <<#-1>> + 1};
+	plain = inc;
+	want_4 = ({3} plain)$;
+}
+①
+{
+  inc = {
+    r = <<#-1>> + 1
+  };
+  plain = inc;
+  wantˍ4 = 4
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:b33784e25a2dd42eb938907cbd145623c0d7bdffad3a4f2aca22895a21d41a38","timestamp":"2026-12-16T22:35:37.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:b33784e25a2dd42eb938907cbd145623c0d7bdffad3a4f2aca22895a21d41a38","timestamp":"2026-12-16T22:35:37.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"tK5XeglWYEI4s/zholvIJ4JmTFz1CsolDKRkULYRQELZFL0zJpHUTsvtB478oRnqw+IPvkqXwigAX/0hXzJIBw==","produced_by":"einmo 0.1.0 sha256:b33784e25a2dd42eb938907cbd145623c0d7bdffad3a4f2aca22895a21d41a38","timestamp":"2026-12-16T22:35:37.000000000Z"}

@@ -1,11 +1,15 @@
-# FOOP-37 — the six signed baselines that move
+# FOOP-37 — the six pre-existing cases the agent re-checked
 
-Companion to [FOOP-37.md](FOOP-37.md) §13. Each case below has a human-signed `verified/` twin. **None is
-promoted by the agent.** For each: what changed, why, and a recommendation. `-` lines are the signed
-`checked/` OUTPUT, `+` lines the OUTPUT on branch `claude/foop-37-deferral-by-use-case-1346c51b`.
+Companion to [FOOP-37.md](FOOP-37.md) §13. Under the two-phase rule (FOOP-37 ruling R6: the agent checks,
+the human verifies) **the agent has re-checked each case below and signed `checked`**. Each still has its
+previous human-signed `verified/` twin, untouched; `einmo_gate_verified` is red for them until the human
+verifies. `-` lines are the previous OUTPUT, `+` lines the OUTPUT now in `checked/`.
 
-To see any of them whole: `foolish-ubca2/einmo_suite/checked/<case>.foo.einmo` against
-`foolish-ubca2/einmo_suite/output/<case>.foo.einmo`.
+Paths, from the worktree `/yolo/foolish/.claude/worktrees/foop-37-deferral-by-use-case`:
+
+- input: `foolish-ubca2/einmo_suite/input/<case>.foo`
+- what the agent signed: `foolish-ubca2/einmo_suite/checked/<case>.foo.einmo`
+- what the human last signed: `foolish-ubca2/einmo_suite/verified/<case>.foo.einmo`
 
 ## B1 — `misc/anchored_search_constanic_on_constanic`
 
@@ -26,7 +30,8 @@ To see any of them whole: `foolish-ubca2/einmo_suite/checked/<case>.foo.einmo` a
 Before, each was NK ("anchored search found no match"); now each waits. This is the outcome FOOP-07 §4.2
 already specifies for an ECONSTANIC anchor.
 
-- [ ] **Accept.** It is the rule recorded in FOOP-07 and needed by FOOP-37 §4. The case's statement names
+- [ ] Verify. Agent's reason for accepting: It is the rule recorded in FOOP-07 and needed by FOOP-37 §4.
+      The case's statement names
       (`not_found`, …) still read correctly: nothing was found.
 
 ## B2 — `foop/42/humanizing_sequencer_formatting_exhaustive_aka_hfs`
@@ -35,15 +40,21 @@ already specifies for an ECONSTANIC anchor.
 
 ```diff
 -  anchoredˍlookupˍfail = braneˍwithˍstuff?noˍsuchˍfield;  !! NK: anchored search found no match
-+  anchoredˍlookupˍfail = braneˍwithˍstuff?noˍsuchˍfield;
+   braneˍwithˍstuff = {
+     fieldˍa = 10;
+     fieldˍb = 20
+   };
++  anchoredˍlookupˍfail = braneˍwithˍstuff?noˍsuchˍfield;  !! NK: anchored search found no match
 ```
+
+**The input was edited**: the statement `anchored_lookup_fail=brane_with_stuff?no_such_field;` moved from
+the line above `brane_with_stuff={field_a=10;field_b=20};` to the line below it.
 
 `anchored_lookup_fail = brane_with_stuff?no_such_field` is written one line BEFORE `brane_with_stuff` is
 defined, so its anchor is a name not yet found, not a brane lacking the field.
 
-- [ ] **Accept**, or — if this line is meant to show a field missing from an existing brane — move it
-      below the definition of `brane_with_stuff`, where it is NK before and after. That is an input change
-      for the human to make.
+- [ ] Verify: the case means a lookup that fails on an existing brane, so the input now defines the brane
+      first. Left where it was, the statement would have rendered with no annotation, waiting.
 
 ## B3 — `foop/33/creation/referential_equality`
 
@@ -63,7 +74,7 @@ defined, so its anchor is a name not yet found, not a brane lacking the field.
 The source is `cross_same = ba~=(bb.v)`. The signed text `ba~=bb?v` parses as `(ba~=bb)?v`, a different
 program. The new text `ba~=(bb?v)` parses to the source's tree.
 
-- [ ] **Accept.** The signed rendering was wrong text for the program.
+- [ ] Verify. Agent's reason for accepting: The signed rendering was wrong text for the program.
 
 ## B4 — `foop/13/concat_brane_nested_shadowed_resolution`
 
@@ -81,8 +92,8 @@ search's value `111` was shown. Now the SF survives the copy, finds `grab_shadow
 the statement renders as it was written. Measured on both builds by reading the values back: `extended.y`
 is `111` and `extended.g2` is `101`, before and after.
 
-- [ ] **Accept**, unless the suite should show the value there; in that case the renderer, not the
-      evaluator, is what to change.
+- [ ] Verify. Agent's reason for accepting: the SF is what was written and its value is unchanged. If the
+      suite should show the value there instead, that is a change to the renderer, not the evaluator.
 
 ## B5 — `misc/complex_sff_in_nested_brane`
 
@@ -100,7 +111,8 @@ is `111` and `extended.g2` is `101`, before and after.
 on the way, giving `{c = 3; 3}`. Now the copy leaves `c = <<a+b>>` quoted, so the copied brane is still
 waiting and renders as the reference `inner`. Inside `inner` itself the second statement `c` is still `3`.
 
-- [ ] **Depends on Q4.** This case is exactly the behaviour M3 changes. If M3 stands, accept. If a bare
+- [ ] Verify (this is the Q4 decision). This case is exactly the behaviour M3 changes. If M3 stands,
+      accept. If a bare
       reference must un-quote what is inside the brane it copies, M3 is wrong and the counting program
       needs another rule.
 
@@ -120,7 +132,8 @@ earlier — when `<<f3>>` was resolved, before the join — and found the OUTER 
 -54`. Now it is un-quoted in the joined brane and finds the nearest `b` there, `-60`: `1 + (-60 + -60) + 3
 = -116`.
 
-- [ ] **Needs your decision.** By the rule you stated on 2026-12-15 (`{a=1, {a=-1}{b=2, c=a}}` gives `c =
+- [ ] Verify (a signed VALUE changes). By the rule you stated on 2026-12-15 (`{a=1, {a=-1}{b=2, c=a}}`
+      gives `c =
       -1`) the new value is the right one, and the old value was an instance of the wrong-neighbour
       defect. But it is a signed numeric result, so it should not change on my reading alone.
 
@@ -128,4 +141,5 @@ earlier — when `<<f3>>` was resolved, before the join — and found the OUTER 
 
 **Date**: 2026-12-16
 **Updated By**: Claude Code / claude-fable-5-2
-**Changes**: Created, for the human's review of the baselines FOOP-37 moves.
+**Changes**: The six cases are now re-checked and signed `checked` by the agent under ruling R6; this file
+is the record for the human's verification. Full paths added; B2 records its input edit.

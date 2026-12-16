@@ -960,14 +960,18 @@ baseline to promote over.
 
 - `output/` — regenerated every run; throwaway. A test that only writes here
   is not "passing."
-- `checked/` — the **frozen expected-output contract**. Promoting
-  `output→checked` is a *correctness claim*, not a "make the test green"
-  button. Only legitimate for **your own FOOP's new tests** (`foop/<your-N>/*`),
-  or for a divergence you have justified in the commit **and** the human has
-  signed off on.
-- `verified/` — human-attested, merge-ready. If a `verified/` twin exists for
-  a test, its `checked/` baseline is **frozen** — do not promote over it
-  without a human reviewer's key (`--interactive`).
+- `checked/` — the **frozen expected-output contract**, and **the agent's
+  tier**: the agent determines to the best of its ability whether a case
+  passes, and signs it by promoting (human, 2026-12-16; AGENTS.md
+  §"Two-phase validation"). Promoting `output→checked` is a *correctness
+  claim*, not a "make the test green" button. Legitimate for **your own
+  FOOP's new tests** (`foop/<your-N>/*`), and for a pre-existing case whose
+  output your FOOP's specification deliberately changes, once you have
+  justified it in writing.
+- `verified/` — human-attested, merge-ready, and **the human's tier**. An
+  agent never writes to it. When an agent re-checks a case that has a
+  `verified/` twin, the twin stops matching and stays that way until the
+  human re-verifies (`--interactive`); that is the second phase waiting.
 
 **A failing einmo test is broken code, not a stale baseline.**
 `cargo test -p foolish-ubca --lib -- einmo_gate_checked` exits non-zero when
@@ -1014,13 +1018,21 @@ lives in `foop.md` §"Sub-Section Test Subsets".
    words. "The evaluator emitted this" is the thing being checked, not a reason
    to freeze it. Work the **Promotion Review Gate** in `foop.md` — one named
    review sub-task per case. If any case fails review, promote none of them.
-1. Only promote baselines under `foop/<your-N>/` (your FOOP's own new tests).
-2. Before promoting, confirm the **entire** suite is otherwise green — no
-   foreign baseline diverges.
-3. If any baseline you are about to promote has a `verified/` twin, **STOP and
-   ask the human**; do not promote without a human reviewer's key.
-4. If a foreign baseline diverged, that is a regression — fix your code. Do
-   **not** promote it. (A mechanical guard in `einmo promote` that refuses to
+1. Promote baselines under `foop/<your-N>/` (your FOOP's own new tests), and a
+   pre-existing baseline only under rule 4.
+2. Before promoting, account for the **entire** suite: every case that
+   diverges is either yours and reviewed, or a pre-existing case handled
+   under rule 4. Nothing diverges unexplained.
+3. Never write, edit or sign anything under `verified/`. If a baseline you
+   re-check has a `verified/` twin, say so in your report: the human
+   re-verifies it.
+4. If a pre-existing baseline diverged, the default is that it is a
+   regression — fix your code. Re-check it instead only when your FOOP's
+   specification deliberately changes that behavior: then either edit the
+   case's input so its point is still made under the new rule, or accept the
+   new output as the corrected interpretation, and write the justification
+   into the plan (AGENTS.md §"Two-phase validation"). Do **not** promote a
+   divergence you cannot explain. (A mechanical guard in `einmo promote` that refuses to
    promote foreign-FOOP or `verified/`-twin divergent baselines is planned;
    until it lands, this rule is procedural and load-bearing — do not rely on
    the tool to enforce it yet.)
@@ -1096,16 +1108,9 @@ AI-generated code is human-verified before submission. *(c23, c24)*
 
 ## Last Updated
 
-**Date**: 2026-08-12
-**Updated By**: Sisyphus / oqwen/qwen/qwen3.8-max
-**Changes**: Added the **within-phase sub-section subset paragraph** to §"Phase-by-phase
-testing discipline": every plan sub-section starts with an "Establish relevant tests"
-checkbox naming its small test subset (old unit tests + einmo cases the work must not break,
-plus new tests as written); the subset runs frequently during development, the full
-`einmo_gate_checked` + `cargo test --workspace` pair runs when the sub-section completes —
-not only at the phase boundary. Command forms for selecting specific unit tests and einmo
-cases are centralized in `README.md` §"Running specific tests"; the discipline is defined in
-`foop.md` §"Sub-Section Test Subsets" (both FOOP skills carry the matching rule/invariant).
-
-This log keeps only the single newest entry — see `git log rust_instructions.md` for full
-history.
+**Date**: 2026-12-16
+**Updated By**: Claude Code / claude-fable-5-2
+**Changes**: §"Phase-by-phase testing discipline": `checked/` is the agent's tier and `verified/` the human's
+(two-phase validation, the human's ruling of 2026-12-16); promote rules 1–4 reworded so that a
+pre-existing baseline a FOOP deliberately changes is re-checked by the agent with a written justification,
+and `verified/` is never written by an agent. Prior entry: 2026-08-12, Sisyphus / oqwen/qwen/qwen3.8-max — see `git log rust_instructions.md`.

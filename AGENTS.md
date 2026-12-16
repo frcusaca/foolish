@@ -567,16 +567,48 @@ einmo promote output to checked foolish-ubca2/einmo_suite # promote all
    Then re-run `cargo test -p foolish-ubca2 --lib -- einmo_gate_checked` — it must exit 0.
 6. For release attestation: `einmo promote checked to verified foolish-ubca2/einmo_suite --interactive`.
 
+#### Two-phase validation: the agent CHECKS, the human VERIFIES
+
+**The `checked` tier belongs to the agent** (human, 2026-12-16: "Promotion to checked is entirely up to
+you … the agent determines to its best ability whether features pass Checked, and agent signs it …
+you check and I verify, two phase validation").
+
+- **Phase 1 — Checked, by the agent.** The agent decides, to the best of its ability, whether each
+  case's output is what the in-force specification requires, and signs it by promoting `output` →
+  `checked`. That decision is the agent's own: it does not wait for the human, and it is not
+  discharged by the human's later review. The Promotion Review Gate below is how the decision is
+  made — statement by statement, justification written down.
+- **Phase 2 — Verified, by the human.** The human reviews what the agent checked and signs `verified/`
+  with their own key. An agent never writes, edits, deletes or signs anything under `verified/`, and
+  never marks a Verified gate `#[ignore]`.
+
+**When a FOOP deliberately changes what an existing case produces**, that case is the agent's to
+re-check, not a reason to stop. The agent establishes why the output moved, and then does one of:
+
+1. **fixes its code**, when the change is an accident of the implementation — a regression;
+2. **edits the case's input**, when the case's point is still valid but must be written differently
+   under the new rule (its syntax, or the order of its statements);
+3. **accepts the new output**, when the specification now requires it — a corrected interpretation.
+
+For 2 and 3 the agent promotes the case to `checked` with a written justification, exactly as for a new
+case. The case's `verified/` twin then no longer matches, so `einmo_gate_verified` is red for it until
+the human re-verifies: that red is the second phase waiting, not a defect, and it is reported as such.
+A divergence the agent cannot explain is never promoted.
+
 #### Non-regression invariant (hard rule)
 
-A FOOP under development **must not change the OUTPUT** of any einmo test
-belonging to a different, already-shipped FOOP. If `einmo_gate_checked` fails
-because a pre-existing `checked/` baseline diverged, that is a **regression you
-introduced** — fix your code so the baseline passes again. **Never** `einmo
-promote` over a divergent pre-existing baseline; `promote` is only for your own
-FOOP's new tests, after the rest of the suite is green. If the divergent
-baseline has a `verified/` twin, it is frozen — do not touch it without a human
-reviewer's key.
+A FOOP under development **must not change the OUTPUT** of an einmo test
+belonging to a different, already-shipped FOOP **by accident**. If
+`einmo_gate_checked` fails because a pre-existing `checked/` baseline diverged,
+the default reading is that it is a **regression you introduced** — fix your
+code so the baseline passes again. **Never** `einmo promote` over a divergent
+pre-existing baseline merely to make the gate pass.
+
+A pre-existing baseline may be re-checked only under the two-phase rule above:
+the FOOP's specification deliberately changes that behavior, the agent can say
+why in its own words, and the justification is written into the plan. Its
+`verified/` twin is the human's: **never touch `verified/`**; it stays as signed
+until the human re-verifies.
 
 The full **phase-by-phase testing discipline** — the three-stage contract
 (`output`/`checked`/`verified`), the "a failing test is broken code, not a
@@ -1060,12 +1092,13 @@ When proposing updates, explain what has changed and why the documentation needs
 
 **Date**: 2026-12-16
 **Updated By**: Claude Code / claude-fable-5-2
-**Changes**: FOOP-37 — added §"Marks: SF `<…>` and SFF `<<…>>`" under the Searches section (the marks
-act on unanchored searches only; SFF intercepts the scan and is a step parameter; SF keeps state in the
-copy; when a mark leaves a copy; statements resolve in the joined brane), added the waiting-anchor
-(WOCONSTANIC) and unanchored-`#-N` (NK) lines to "NK vs ECONSTANIC miss outcomes", and replaced the
-`sift_*` example, whose function FOOP-37 removed. Prior entry (2026-12-09, claude-fable-5-2) added the
-notice at the top pointing to `2026-12-recovery.md`; see `git log AGENTS.md`.
+**Changes**: Added §"Two-phase validation: the agent CHECKS, the human VERIFIES" (the human's ruling of 2026-12-16)
+and reworded the non-regression invariant to match: a pre-existing baseline may be re-checked when the
+FOOP deliberately changes it, with a written justification; `verified/` is never touched by an agent.
+Also from FOOP-37 the same day: §"Marks: SF `<…>` and SFF `<<…>>`", the waiting-anchor and
+unanchored-`#-N` lines under "NK vs ECONSTANIC miss outcomes", and a replaced `sift_*` example. Prior
+entry (2026-12-09, claude-fable-5-2) added the notice pointing to `2026-12-recovery.md`; see
+`git log AGENTS.md`.
 
 ### MISC
 

@@ -11,11 +11,10 @@ a clock as each box was checked; `git log` is the precise record.
 **Method (human, 2026-12-16, FOOP-37 ruling R5).** Establish this FOOP's tests from the use cases, develop
 until they pass, then go back to the other tests that moved. The bar the agent holds is `checked`.
 
-**Accepted exceptions on this branch — named, and nothing else is relaxed.** `einmo_gate_checked` is red
-for (a) the six pre-existing cases of FOOP-37 §13, which move and await the human, and (b)
-`foop/37/open_q2_plain_reference`, deliberately unpromoted because it holds an open question.
-`einmo_gate_verified` is red for those and for the 21 promoted `foop/37/` cases, which await the
-human's signature. Neither gate is
+**The one accepted exception on this branch — named, and nothing else is relaxed.** `einmo_gate_checked`
+passes. `einmo_gate_verified` is red for 28 cases: the 22 new `foop/37/` cases and the six pre-existing
+cases of FOOP-37 §13 that the agent re-checked. They await the human's verification — the second phase
+of the two-phase validation (FOOP-37 ruling R6). Neither gate is
 marked `#[ignore]`. Every other test in the workspace passes and must keep passing.
 
 ## Phase 0 — begin
@@ -166,13 +165,14 @@ marked `#[ignore]`. Every other test in the workspace passes and must keep passi
   - [x] Report ALL accumulated doubts to the human in ONE statement: FOOP-37 Q1, Q2, Q4 and Q8. Q4
         (rule M3 is the agent's proposal, not a ruling) underlies `u13`–`u16` and the comprehensive;
         those were promoted as what the specification-as-written requires, and stand or fall with it.
-        Q2 was NOT promoted: the plain reference was split out of `u06` into the unpromoted
-        `open_q2_plain_reference`, because the human's ruling R2 expected otherwise.
+        Q2: the plain reference was split out of `u06` into its own case, `u06b`, promoted after the
+        human's ruling R6 with its comment naming the question for their verification.
         (2026-12-16 14:15)
   - [x] Run `einmo promote output to checked foolish-ubca2/einmo_suite` for the 21 `foop/37/` files only.
         (2026-12-16 14:18)
   - [x] Re-run `cargo test -p foolish-ubca2 --lib -- einmo_gate_checked`. It still exits non-zero, for
-        the six cases of §13 and the unpromoted `foop/37/open_q2_plain_reference` only.
+        the six cases of §13 and the then-unpromoted plain-reference case only (both since resolved,
+        below).
         (2026-12-16 14:21)
 
   **Justification summary.** In every case a function's definition renders as written, because a brane
@@ -201,8 +201,28 @@ marked `#[ignore]`. Every other test in the workspace passes and must keep passi
     selects `0` and `1+2 = 3` selects `7`; `c04` the row un-quoted at the join finds the joined
     `boom = 1`; `c05` as `u14` with the function passed in as `self`.
 
-- [ ] The six pre-existing cases that move (FOOP-37 §13): present old and new output side by side to
-      the human with the reason for each. They have `verified/` twins; the agent does not promote them.
+- [x] Re-check the six pre-existing cases that move (FOOP-37 §13), under ruling R6 (the agent checks,
+      the human verifies). Each read in full, old against new; reasons in
+      [FOOP-37.moved-baselines.md](FOOP-37.moved-baselines.md). Their `verified/` twins are untouched.
+      (2026-12-16 14:40, approximate)
+  - [x] `misc/anchored_search_constanic_on_constanic` — accepted: `b` is undefined, so each search
+        waits (FOOP-37 §8); the case's own name says constanic, and nothing is found either way.
+  - [x] `foop/42/humanizing_sequencer_formatting_exhaustive_aka_hfs` — **input edited**: the lookup
+        that is meant to fail was written above its brane's definition; moved below it, it is a real
+        miss and keeps its NK annotation. Only the position of that one output line changes.
+  - [x] `foop/33/creation/referential_equality` — accepted: the old text `ba~=bb?v` was a different
+        program from the source `ba~=(bb.v)`; values unchanged.
+  - [x] `foop/13/concat_brane_nested_shadowed_resolution` — accepted: `y` and `g2` render as the SF
+        that was written; their values, read back, are `111` and `101` as before.
+  - [x] `misc/complex_sff_in_nested_brane` — accepted under M3: `inner;` copies the brane and leaves
+        `c = <<a + b>>` marked, so it renders as the reference; inside `inner`, `c` is still `3`.
+  - [x] `misc/concat_sf_f_more` — accepted: `oo = -116`. The marked `b` in `f3` is resolved in the
+        joined brane and finds the `b = -60` joined in front of it; `1 + (-60 + -60) + 3`.
+- [x] Promote `foop/37/u06b_plain_reference_positional` (the former open-question case): its output is
+      what M3 requires; whether M3 should hold is the human's to confirm when verifying (FOOP-37 Q2/Q4).
+      (2026-12-16 14:42, approximate)
+- [x] `cargo test -p foolish-ubca2 --lib -- einmo_gate_checked` exits 0.
+      (2026-12-16 14:45, approximate)
 - [ ] Run all tests — old and new — and make sure they all pass correctly.
 
 ## Phase 6 — merge

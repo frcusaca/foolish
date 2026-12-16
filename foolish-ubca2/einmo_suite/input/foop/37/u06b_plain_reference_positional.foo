@@ -1,0 +1,16 @@
+{
+
+	!!!
+	A function passed along by a PLAIN reference, positional parameter (FOOP-37 Q2).
+	`<<#-1>>` is written inside the brane `inc`. An SFF mark waits for the brane it is written
+	in to be used (FOOP-37 M3), so copying `inc` to `plain` leaves it marked, and it is still
+	waiting when `3` is prepended. Before FOOP-37 the plain copy removed the mark at `plain`,
+	`#-1` ran there with nothing in front of it, and this was NK.
+	The human's ruling R2 asked for `alias = <inc>` (u06); whether the plain form may also work
+	is theirs to confirm when verifying this case.
+	!!!
+
+	inc = {r = <<#-1>> + 1};
+	plain = inc;
+	want_4 = ({3} plain)$;
+}

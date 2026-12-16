@@ -1,9 +1,9 @@
 #einmo 1 encoding=utf-8 separator=①\n
 test: foop/42/humanizing_sequencer_formatting_exhaustive_aka_hfs.foo
-suite: /yolo/foolish_worktrees/foop-36-foolish-rendering-sequencer/foolish-ubca2/einmo_suite2
-producer: 5d5637c3
-producer-diff: sha256:37300d2dc48eea8caf04223d585ca8373be0c4752ee2becfca41bd32e1b24e54
-generated: 2026-09-03T21:54:43.000000000Z
+suite: /yolo/foolish/.claude/worktrees/foop-37-deferral-by-use-case/foolish-ubca2/einmo_suite
+producer: 921cb8d5
+producer-diff: sha256:be9253bfc3fb93736110e40b276b111555f785d2860087ab59c7c52810f5b3a6
+generated: 2026-12-16T22:34:46.000000000Z
 status: normal
 status-detail: 
 sections: INPUT, OUTPUT, COMMENTS, STAMPS①
@@ -64,8 +64,8 @@ shadow_1={val=1};
 shadow_2={val=2};
 root_shadow=shadow_1.val+shadow_2.val;
 empty_brane_shadow={inner={}};
-anchored_lookup_fail=brane_with_stuff?no_such_field;
 brane_with_stuff={field_a=10;field_b=20};
+anchored_lookup_fail=brane_with_stuff?no_such_field;
 anchored_lookup_ok=brane_with_stuff?field_a;
 dot_lookup=brane_with_stuff.field_b;
 chained_dot=brane_with_stuff.field_a+brane_with_stuff.field_b;
@@ -217,11 +217,11 @@ win={w_in={in_in={in_in_in=101010}}};
   emptyˍbraneˍshadow = {
     inner = {}
   };
-  anchoredˍlookupˍfail = braneˍwithˍstuff?noˍsuchˍfield;  !! NK: anchored search found no match
   braneˍwithˍstuff = {
     fieldˍa = 10;
     fieldˍb = 20
   };
+  anchoredˍlookupˍfail = braneˍwithˍstuff?noˍsuchˍfield;  !! NK: anchored search found no match
   anchoredˍlookupˍok = 10;
   dotˍlookup = 20;
   chainedˍdot = 30;
@@ -250,7 +250,7 @@ win={w_in={in_in={in_in_in=101010}}};
   }
 }①
 ①
-{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:874d258b882baddefe62a544d26326b6dbb7dde7e2951de3dbb239b96c472b66","timestamp":"2026-09-03T21:54:43.000000000Z"}
-{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:874d258b882baddefe62a544d26326b6dbb7dde7e2951de3dbb239b96c472b66","timestamp":"2026-09-03T21:54:43.000000000Z"}
-{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"YWRO35oMNkxNihdTeTygKiQvt/MlmaghCSxDaErPchTlZpKtaFa8DsvKCJUjvagmXmaxEVjdV04iRDzzS+t0BA==","produced_by":"einmo 0.1.0 sha256:874d258b882baddefe62a544d26326b6dbb7dde7e2951de3dbb239b96c472b66","timestamp":"2026-09-03T21:54:43.000000000Z"}
-{"key":"stage:checked","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"BqzF215D7jp8sdLBFT8YUsrm6O0t4+ifYKlZCQfAbFkCzMk3Jaz7I2plETQVrG6pqV3IH4TdbsZbfOl0M+lVBg==","produced_by":"einmo 0.1.0 sha256:542caec225f38ba6b8ebdfffe1debdd7ef507aad43e47580df225e28838cf69c","timestamp":"2026-09-22T11:15:00.000000000Z"}
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:b33784e25a2dd42eb938907cbd145623c0d7bdffad3a4f2aca22895a21d41a38","timestamp":"2026-12-16T22:34:46.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:b33784e25a2dd42eb938907cbd145623c0d7bdffad3a4f2aca22895a21d41a38","timestamp":"2026-12-16T22:34:46.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"YHVAlfUXlQov51wasyMmHd4Wst10VmV7OIMoUzcCJJG5E/JDURjNQz58TXu37xkI3Hh7qSE1XWoJI45XF41yBg==","produced_by":"einmo 0.1.0 sha256:b33784e25a2dd42eb938907cbd145623c0d7bdffad3a4f2aca22895a21d41a38","timestamp":"2026-12-16T22:34:46.000000000Z"}
+{"key":"stage:checked","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"LTLMmxs1qU682LIf2Ekdm/jnXOs9wSqL1os29t8RZLvENMoZyLYdlUM6+Ci2lG8YSwThvnQy9s29pp3pv9YtAA==","produced_by":"einmo 0.1.0 sha256:2f6b61984ced1a3b87b3fd87925474c338d4de614946f7f28044a3cac425b961","timestamp":"2026-12-16T22:35:16.000000000Z"}

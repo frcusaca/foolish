@@ -28,8 +28,8 @@ it is not evaluated where it is written, and is evaluated where the brane holdin
 FOOP specifies what the two marks `<…>` (SF) and `<<…>>` (SFF) do, starting from use cases: twenty
 small programs, from "call a function with one argument" to fibonacci, plus five combinations of them.
 
-Before this FOOP, `foolish-ubca2` met 17 of those programs' 30 expectations (measured by running the
-final inputs on `jia`). After it, all 30. Counting down, summing 1..n and fibonacci run and terminate;
+Before this FOOP, `foolish-ubca2` met 17 of those programs' 31 expectations (measured by running the
+final inputs on `jia`). After it, all 31. Counting down, summing 1..n and fibonacci run and terminate;
 a call written inside the argument of another call gives the right value where it gave NK or, with
 named parameters, a silent wrong answer. **Project Euler 1 computes 233168** — with the stepper's two resource guards
 raised; within them it reaches the bound 10 (§11).
@@ -90,9 +90,8 @@ expression is evaluated; the use cases below are the executable statement of tha
 ## §2. The use cases
 
 Each is an einmo case under `foolish-ubca2/einmo_suite/input/foop/37/`. Every expectation is a
-statement named `want_<value>`; there are 30. "Before" was measured by running these inputs on the `jia`
-build (`cc521b37`): 17 of 30 met. One further case, `open_q2_plain_reference`, is an open question
-and is deliberately not promoted (Q2).
+statement named `want_<value>`; there are 31. "Before" was measured by running these inputs on the `jia`
+build (`cc521b37`): 17 of 31 met.
 
 | Case | What it demonstrates | Wanted | Before |
 |---|---|---|---|
@@ -102,6 +101,7 @@ and is deliberately not promoted (Q2).
 | `u04_bound_marked_use` | Positional parameters bound to names; the use of the names is quoted | `7` | `7` |
 | `u05_bound_unmarked_use` | Named parameters bound to names, used without a mark | `7` | `7` |
 | `u06_alias_positional` | A function passed along under an SF: `alias = <inc>` (ruling R2) | `4` | `4` |
+| `u06b_plain_reference_positional` | The same function passed along by a plain reference (M3; Q2) | `4` | NK |
 | `u07_alias_named` | A function with a named parameter, passed along | `4` | `4` |
 | `u08_partial_named` | Partial application with names | `6` | `6` |
 | `u09_partial_positional` | Partial application with positional parameters is NK (ruling R1) | NK | NK |
@@ -269,7 +269,10 @@ UFM `<<<…>>>` (FOOP-26 §3) is not built and is not part of this FOOP.
   code". A parameter is escaped with a quote, which waits until the parameter is prepended.
 - **R2 (2026-12-16).** "To get the desired result, given our current design, `alias = <inc>`." `u06`
   expects exactly that. Under M3 the plain `alias = inc` now gives `4` as well, which this ruling did
-  not anticipate; that is Q2, held in the unpromoted case `open_q2_plain_reference`.
+  not anticipate; that is Q2, and `u06b_plain_reference_positional` is the case that shows it.
+- **R6 (2026-12-16).** Two-phase validation: "Promotion to checked is entirely up to you … you check
+  and I verify." The agent determines and signs `checked`, including for the pre-existing cases this
+  FOOP changes; the human verifies. Written into AGENTS.md, `rust_instructions.md` and `foop.md`.
 - **R3 (2026-12-15).** The marks act on unanchored searches only; anchored searches step normally (§3).
 - **R4 (2026-12-16).** SFF and SF as quoted in §4 and §5; the status as a step parameter.
 - **R5 (2026-12-16).** Method: establish this FOOP's tests from the use cases, develop until they pass,
@@ -330,10 +333,10 @@ No new FIR kind and no new NYES. Changed:
 
 ## Test Plan
 
-- **Einmo:** the 21 cases of §2, promoted to `checked` after a statement-by-statement review, and the
-  unpromoted `open_q2_plain_reference`. On the work branch `einmo_gate_checked` is red for the six
-  cases of §13 and for `open_q2_plain_reference`; `einmo_gate_verified` is red for all of those and
-  for the 21 new cases, which no human has signed. Neither gate is marked ignored.
+- **Einmo:** the 22 cases of §2, each promoted to `checked` after a statement-by-statement review,
+  and the six pre-existing cases of §13, re-checked. **`einmo_gate_checked` passes.**
+  `einmo_gate_verified` is red for those 28 cases, which await the human's verification — the second
+  phase (R6). It is not marked ignored.
 - **Tests removed or rewritten**, each because it pinned the rule this FOOP replaces:
   - removed `check_sff_marked_child_accepts_all_econstanic_descendants` and
     `check_sff_marked_child_rejects_a_non_econstanic_descendant` — the function they tested, and the
@@ -357,8 +360,8 @@ No new FIR kind and no new NYES. Changed:
   `anchored_value_search_reset_by_a_copy_steps_its_anchor_and_pattern`,
   `sf_keeps_state_only_for_what_an_unanchored_search_brings_back`.
 - **Renderer:** round-trip tests in `sequencer.rs` for parenthesized search anchors (§12, defect P).
-- **Pre-existing baselines that move** are listed with their reasons in §13; each has a human-signed
-  `verified/` twin and is not promoted by the agent.
+- **Pre-existing baselines that move** are listed with their reasons in §13. The agent re-checked
+  each (one by editing its input) and signed `checked`; their `verified/` twins are untouched.
 
 ## Plan of Execution for Plan
 
@@ -418,10 +421,9 @@ Withdrawn: the design is to resolve in the joined brane, and M1/M4 make the inne
 - [ ] **Q2 — the plain reference now works too** (the same decision as Q4: one code path gives both). Under M3, `alias = inc` keeps `<<#-1>>` quoted, so
   `{3} alias` gives `4` without the SF. R2 said the SF is required "given our current design". Is the
   new behaviour acceptable, or must a plain reference un-quote?
-- [ ] **Q3 — six signed baselines move (§13).** Each needs your review and signature, or a ruling that
-  the new output is wrong. Side by side, with a recommendation each:
-  [FOOP-37.moved-baselines.md](FOOP-37.moved-baselines.md).
-  One of them changes a signed VALUE (`misc/concat_sf_f_more`, `-54` → `-116`).
+- [ ] **Q3 — verify the six pre-existing cases the agent re-checked (§13).** Old against new, with the
+  agent's reason for each: [FOOP-37.moved-baselines.md](FOOP-37.moved-baselines.md). One changes a
+  VALUE (`misc/concat_sf_f_more`, `-54` → `-116`); one had its input edited (`foop/42/…_hfs`).
 - [ ] **Q4 — M3 is the agent's reading of "brane-depth mark remover", not a ruling.** It was proposed
   on 2026-12-15 and never ruled on. Counting, sum-to-n, fibonacci and Euler 1 all depend on it, and
   `README.md` and `AGENTS.md` now describe it as language behaviour. Confirm or replace.
@@ -481,13 +483,13 @@ at a time (`fvm_storage::stepping`) and dumping NYES at each join showed, on `ji
 The human confirmed (2026-12-15) that 1 is intended and that it causes 2; §4 removes 2 by having
 everything step, and §6 removes 3.
 
-**Pre-existing baselines that move.** Six of the suite's 183 cases render differently. None is
-promoted by the agent; each has a `verified/` twin.
+**Pre-existing baselines that move.** Six of the suite's 183 cases changed. Under R6 the agent
+re-checked each and signed `checked`; each still has its old `verified/` twin, for the human.
 
 | Case | Change | Reason |
 |---|---|---|
 | `misc/anchored_search_constanic_on_constanic` | four `!! NK:` annotations gone | §8: `b?γ` with `b` undefined waits |
-| `foop/42/humanizing_sequencer_formatting_exhaustive_aka_hfs` | one `!! NK:` annotation gone | §8: the anchor is defined on a later line |
+| `foop/42/humanizing_sequencer_formatting_exhaustive_aka_hfs` | **input edited**: `anchored_lookup_fail` moved below `brane_with_stuff`; its output line moves with it, annotation kept | §8: written above the definition it now waits. The case means a real miss, which needs the brane defined first |
 | `misc/complex_sff_in_nested_brane` | `inner;` renders `inner`, was `{c = 3; 3}` | M3: a reference to `inner` leaves `c = <<a+b>>` quoted |
 | `misc/concat_sf_f_more` | `oo = -116`, was `-54` | §7: `<<b + …>>` in `f3` finds the `b` joined in front of it (`-60`), not the outer `b = 2` |
 | `foop/33/creation/referential_equality` | `ba~=(bb?v)`, was `ba~=bb?v` (4 lines) | Defect P: the signed text parses as `(ba~=bb)?v`, a different program from the source `ba~=(bb.v)`. Values unchanged |

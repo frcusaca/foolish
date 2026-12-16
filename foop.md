@@ -371,6 +371,13 @@ that thoroughly exercises the new feature interacting with existing features. Th
 future change is measured against. It is a *correctness claim made by the agent*, never a
 bookkeeping step and never a way to make a red suite green.
 
+**Checked is the agent's tier and Verified is the human's** — two-phase validation (human,
+2026-12-16; AGENTS.md §"Two-phase validation"). The agent determines to the best of its ability
+whether each case passes and signs `checked`; the human then verifies and signs `verified`. This
+covers a pre-existing case whose output a FOOP deliberately changes: the agent re-checks it — by
+editing its input or by accepting the corrected interpretation, with the justification written
+down — and its `verified/` twin waits for the human.
+
 **Checking a promotion checkbox asserts:** *"I read this case's OUTPUT statement by statement,
 and I can say in my own words why each line is what the specification requires."*
 
@@ -386,8 +393,10 @@ case names, one sub-task each**:
 
 ```markdown
 - [ ] Review and promote `output` → `checked` for FOOP-<NUMBER>'s einmo cases
-  - [ ] Confirm the rest of the suite is green — no foreign-FOOP baseline diverges
-  - [ ] Confirm no case below has a `verified/` twin (if one does: STOP, ask the human)
+  - [ ] Account for the rest of the suite — every other diverging case is either a regression to
+        fix or a pre-existing case this FOOP deliberately changes, re-checked below by name
+  - [ ] List the cases below that have a `verified/` twin, for the human to re-verify
+        (the agent never writes `verified/`)
   - [ ] Re-read the in-force specification for each feature under test
   - [ ] Review `foop/<NUMBER>/<case_1>` — every OUTPUT statement justified
   - [ ] Review `foop/<NUMBER>/<case_2>` — every OUTPUT statement justified
@@ -466,13 +475,7 @@ this applies retroactively to any existing such `#[ignore]` an agent already add
 
 ## Last Updated
 
-**Date**: 2026-09-01
-**Updated By**: Claude Code / claude-sonnet-5
-**Changes**: Added **§"Verified-tier tests are never `#[ignore]`d in the code"** under the
-Promotion Review Gate: an agent may quiet a noisy, expected-to-fail `einmo_gate_verified` for
-one `cargo test` invocation via a command-line `--skip` filter, but must never add `#[ignore]`
-to the test's source — that is a standing, silent exemption an agent must not grant itself.
-Mirrors the rule added to AGENTS.md the same day, prompted by finding exactly this on
-`foolish-ubca2`'s `einmo_gate_verified` without a distinct human sign-off (FOOP-16).
-
-This log keeps only the single newest entry — see `git log foop.md` for full history.
+**Date**: 2026-12-16
+**Updated By**: Claude Code / claude-fable-5-2
+**Changes**: §"Promotion Review Gate": stated that Checked is the agent's tier and Verified the human's (two-phase
+validation, the human's ruling of 2026-12-16), and reworded the gate block's first two sub-tasks to match. Prior entry: 2026-09-01, Claude Code / claude-sonnet-5 — see `git log foop.md`.
