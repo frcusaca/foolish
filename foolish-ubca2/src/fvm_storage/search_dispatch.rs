@@ -370,7 +370,7 @@ pub(super) fn populate_concat_helpers(storage: &mut FVMStorage, ptr: FirPointer)
     for &elem in &elements {
         let resolved = elem.value(storage);
         // A quoted constituent (`<<{…}>>`, or a bare brane, which the compiler quotes) ends its deferral
-        // here: its statements leave the quote as written (FOOP-37 §5.2).
+        // here: its statements leave the quote as written (FOOP-37 §7).
         let quoted = matches!(storage.get(elem), FirSpec::StayFullyFoolish);
         let count = FirCursor::new(resolved, storage).stmt_count().unwrap_or(0);
         for i in 0..count {
@@ -579,6 +579,9 @@ pub(crate) fn name_search_step(
         } => (*anchored, *forward, *contexted),
         other => unreachable!("name_search_step called on non-Search spec: {other:?}"),
     };
+    // FOOP-37 §5: only what an UNANCHORED search brings back is carried in suspension. An anchored search
+    // beneath an SF copies normally.
+    let has_ancestral_sfm = has_ancestral_sfm && !anchored;
     match storage.get_nyes(ptr) {
         Nyes::Prembrionic => {
             if anchored {
@@ -597,7 +600,7 @@ pub(crate) fn name_search_step(
             } else if !FirCursor::new(ptr, storage).ubc_children().is_empty() {
                 settle_from_ubc_result(storage, ptr);
             } else if under_sff {
-                // FOOP-37 §5.1a: beneath an SFF an unanchored search does not scan.
+                // FOOP-37 §4: beneath an SFF an unanchored search does not scan.
                 storage.with_mut(ptr, |fir| fir.set_nyes(Nyes::Econstanic));
             } else {
                 match ib_search_with_engine(storage, ptr, current_statement) {
@@ -766,6 +769,9 @@ pub(crate) fn value_search_step(
         } => (*anchored, *forward, *contexted),
         other => unreachable!("value_search_step called on non-Search spec: {other:?}"),
     };
+    // FOOP-37 §5: only what an UNANCHORED search brings back is carried in suspension. An anchored search
+    // beneath an SF copies normally.
+    let has_ancestral_sfm = has_ancestral_sfm && !anchored;
     match storage.get_nyes(ptr) {
         Nyes::Prembrionic => queue_value_search_operands(storage, ptr, anchored),
         Nyes::Embryonic => {
@@ -773,7 +779,7 @@ pub(crate) fn value_search_step(
                 settle_from_ubc_result(storage, ptr);
                 return;
             }
-            // FOOP-37 §3 class S: `Embryonic` is the unanchored search's scanning state, which an
+            // FOOP-37 §12, defect S: `Embryonic` is the unanchored search's scanning state, which an
             // anchored search never occupies on its own — it goes `Prembrionic` → `Braning`. An anchored
             // search found here was RESET by a constanic copy, so its anchor and pattern have not been
             // queued since. It starts over, as `name_search_step`'s `Embryonic` arm does.
@@ -784,7 +790,7 @@ pub(crate) fn value_search_step(
             if !check_value_pattern_ready(storage, ptr) {
                 return;
             }
-            // FOOP-37 §5.1a: beneath an SFF an unanchored search steps its pattern, then does not scan.
+            // FOOP-37 §4: beneath an SFF an unanchored search steps its pattern, then does not scan.
             if under_sff {
                 storage.with_mut(ptr, |fir| fir.set_nyes(Nyes::Econstanic));
                 return;

@@ -817,6 +817,36 @@ a following `&`-search can read.
 - **Unanchored miss → ECONSTANIC.** An unanchored search (`?name`) that finds
   nothing settles ECONSTANIC — it may gain a value via recoordination when the
   brane is used in a new context.
+- **Waiting anchor → WOCONSTANIC** (FOOP-37 §8, landing FOOP-07 §4.2's second row). A search
+  whose anchor is itself still ECONSTANIC or WOCONSTANIC and not yet a brane to scan has not
+  missed — its scan never ran — and settles WOCONSTANIC, not NK. The same holds for a comparison
+  over a waiting operand.
+- **An unanchored `#-N` that runs off the front of its brane → NK** (FOOP-37 ruling R1). That is
+  bad code, not a deferred lookup; a parameter is deferred by quoting it, `<<#-N>>`.
+
+#### Marks: SF `<…>` and SFF `<<…>>` (FOOP-37)
+
+`README.md` §"Calls and Marks" is the user-facing description and `docs/foop/FOOP-37.md` Part II
+the specification. The essentials an agent needs before touching `foolish-ubca2`:
+
+- **Both marks act only on UNANCHORED searches** — `FirSpec::Search`/`FirSpec::Index` with
+  `anchored: false` (a bare name, `?pattern`, `?=value`, `#-N`). Anchored searches step normally.
+- **SFF is a quote.** Everything beneath it steps; an unanchored search is **intercepted at its
+  scan** and settles ECONSTANIC. Nothing is *born* ECONSTANIC any more. The status is the step
+  parameter `ArenaScope::under_sff`, set on descending through a `StayFullyFoolish` — never a flag
+  on a node.
+- **SF is suspension.** Everything beneath it steps and every search scans; the copy an unanchored
+  search takes of what it found keeps every state and carries marks whole.
+- **A mark leaves a constanic copy only when its work is done** (`revive_constanic`, FOOP-37 §6): a
+  quote written directly in the statement being used is removed and its content — copied **as
+  written**, nothing computed carried over — steps in the new place; a quote inside a nested brane,
+  or around a brane that is a concatenation's constituent, is reproduced; an SF is replaced by what
+  it found once it has found something.
+- **Statements resolve inside the joined brane.** `{a=1, {a=-1}{b=2, c=a}}` gives `c = -1`. The
+  compiler quotes a bare brane constituent (a synthesized `StayFullyFoolish`) so that it waits for
+  the join.
+- **No constanic node sits over a written child that has not finished stepping** — pinned by
+  `no_constanic_node_is_left_over_an_unfinished_written_child`.
 
 ### Test Infrastructure
 
@@ -860,9 +890,10 @@ a following `&`-search can read.
   **Naming rule:** name such functions `sift_*`, never `search_*`. "Search" is reserved for
   the Foolish language feature (`?` `~` `.` `#` `^` `$`, value searches, `&`-searches — see
   the Searches section above). Keeping the prefixes distinct stops interpreter plumbing from
-  being read as language behavior. Example:
-  `ProtoBrane::sift_for_first_non_econstanic_descendent_search` walks the foolish store to
-  validate an SFF construction invariant — it is not a Foolish search.
+  being read as language behavior. Example: the test helper `sift_for_contexted_search` in
+  `foolish-ubca2/src/fvm_storage/tests.rs` walks the FIR tree looking for a node kind — it is not
+  a Foolish search. (The former example, `sift_for_first_non_econstanic_descendent_search`, was
+  removed by FOOP-37 together with the SFF construction invariant it checked.)
 - **Unsteppable** (FOOP-86 §6) - a statement that cannot be stepped, because stepping it would
   give a null-characterized name a second, conflicting meaning in its context. Four routes reach
   it (§6.2): written directly in the brane, brought in by a concatenation merge, brought in by
@@ -1025,12 +1056,14 @@ When proposing updates, explain what has changed and why the documentation needs
 
 ## Last Updated
 
-**Date**: 2026-12-09
+**Date**: 2026-12-16
 **Updated By**: Claude Code / claude-fable-5-2
-**Changes**: Added a notice at the top pointing to `2026-12-recovery.md`, the transition document written
-before the development environment was re-imaged. No other content changed. Prior entry (2026-09-22,
-claude-opus-5) added `rustfmt.toml` (108 columns; only `max_width` is enforced on stable, so comment width
-is maintained by hand) and amended §"Code Style" accordingly — see `git log AGENTS.md`.
+**Changes**: FOOP-37 — added §"Marks: SF `<…>` and SFF `<<…>>`" under the Searches section (the marks
+act on unanchored searches only; SFF intercepts the scan and is a step parameter; SF keeps state in the
+copy; when a mark leaves a copy; statements resolve in the joined brane), added the waiting-anchor
+(WOCONSTANIC) and unanchored-`#-N` (NK) lines to "NK vs ECONSTANIC miss outcomes", and replaced the
+`sift_*` example, whose function FOOP-37 removed. Prior entry (2026-12-09, claude-fable-5-2) added the
+notice at the top pointing to `2026-12-recovery.md`; see `git log AGENTS.md`.
 
 ### MISC
 

@@ -83,10 +83,10 @@ impl ComparisonOp {
 /// immediately preceding the operator, both SFF-marked.
 ///
 /// Written as source and run through the ordinary compiler (rather than
-/// assembled by hand) so `build_fir`'s `under_sff` rule — the rule that builds
-/// descendant searches ECONSTANIC so they never run where they have no valid
-/// neighbors — applies exactly as it does to any other Foolish. Hand-built
-/// operands would have to re-implement that rule and could drift from it.
+/// assembled by hand) so each operand is a real `<<…>>` quote, deferred exactly
+/// as any other Foolish quote is: stepping beneath it intercepts the `#-N` at
+/// its scan, so it never runs where it has no valid neighbors (FOOP-37 §4).
+/// Hand-built operands would have to re-implement that and could drift from it.
 /// The brane-and-statement wrapper is only there because an SFF marker is not
 /// valid at top level; `compiler::compile_stmt_body_under` discards it
 /// and keeps the `<<…>>` body. `pub(crate)`: read directly by

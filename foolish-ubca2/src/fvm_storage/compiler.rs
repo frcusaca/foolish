@@ -155,7 +155,7 @@ fn build_concat_element(storage: &mut FVMStorage, ast: Astn, parent: FirPointer)
         ConcatElemKind::BareBrane => {
             // A bare brane constituent is carried as if written `<<{…}>>`: its unanchored searches wait
             // for the join. The wrapper is synthesized, not written, so `written` above is `None` and the
-            // renderer does not print it (FOOP-37 §5.1a).
+            // renderer does not print it (FOOP-37 §4).
             let sff = parent.create_child(storage, FirSpec::StayFullyFoolish);
             build_fir(storage, ast, Some(sff));
         }
@@ -408,7 +408,7 @@ fn build_fir(storage: &mut FVMStorage, ast: Astn, parent: Option<FirPointer>) ->
         Astn::StayFullyFoolish { expr } => {
             let node = child_parent!().create_child(storage, FirSpec::StayFullyFoolish);
             // An SFF is a real node in the tree: stepping beneath it carries `under_sff` on the scope,
-            // and an unanchored search reads that at the moment it would scan (FOOP-37 §5.1a). Nothing
+            // and an unanchored search reads that at the moment it would scan (FOOP-37 §4). Nothing
             // beneath it is built in any special state.
             build_fir(storage, *expr, Some(node));
             node
@@ -625,9 +625,9 @@ pub(crate) fn compile_root_with_body_override(
 
 /// Builds a `FirSpec::Comparison` node with its two SFF-marked operand lookups, compiled from
 /// `system_foo::OPERAND_SRC`'s fixed Foolish source via `compile_stmt_body_under`. The operands are
-/// compiled from source, not hand-built, specifically so `build_fir`'s `under_sff` rule applies to them
-/// exactly like any other SFF-marked expression — no separate panic-guard is needed beyond the ordinary
-/// `under_sff` propagation through `build_fir`/`build_expr_with_operator`.
+/// compiled from source, not hand-built, so each is a real `StayFullyFoolish` over its `#-N` and is
+/// deferred exactly like any other quoted expression: stepping beneath the SFF intercepts the index at
+/// its scan (FOOP-37 §4).
 pub(crate) fn build_comparison(
     storage: &mut FVMStorage,
     op: crate::system_foo::ComparisonOp,

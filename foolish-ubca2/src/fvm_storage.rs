@@ -673,7 +673,7 @@ impl FirPointer {
     /// `Econstanic` or `Woconstanic` and what it resolves to is not yet a brane to scan.
     ///
     /// A search over such an anchor has not missed — its scan never ran — so it waits too (`Woconstanic`)
-    /// rather than settling NK (FOOP-07 §4.2, required by FOOP-37 §5: beneath an SFF an anchored search
+    /// rather than settling NK (FOOP-07 §4.2, required by FOOP-37 §8: beneath an SFF an anchored search
     /// steps while the name it is anchored on is still unresolved). A concatenation that has not joined
     /// reports itself brane-like with no lines, so it is named explicitly.
     pub(crate) fn is_waiting_anchor(self, storage: &FVMStorage) -> bool {
@@ -833,7 +833,7 @@ const MAX_DEPTH: usize = 100;
 /// `has_ancestral_sfm` (threaded through to `clone_stmt_result`/`revive_constanic` by `IndexFir`'s
 /// contexted/anchored dispatch) and `under_sff`.
 ///
-/// The two mark fields are step PARAMETERS, not flags on a node (FOOP-37 §5.1a): a node copied out from
+/// The two mark fields are step PARAMETERS, not flags on a node (FOOP-37 §4): a node copied out from
 /// beneath a mark is simply no longer beneath it, so a constanic copy has nothing to maintain.
 ///
 /// - `has_ancestral_sfm` — set on descending through a `StayFoolish`. Everything beneath still steps and
@@ -1209,7 +1209,7 @@ fn fir_op_step(ptr: FirPointer, storage: &mut FVMStorage, scope: ArenaScope) {
                 }
 
                 // An operand that resolved to something still WAITING is not a non-integer: the comparison
-                // waits with it (FOOP-37 §5 — beneath an SFF this runs while its operands are unresolved).
+                // waits with it (FOOP-37 §8 — beneath an SFF this runs while its operands are unresolved).
                 let any_waiting = operands.iter().any(|&o| {
                     matches!(
                         storage.get_nyes(o.value(storage)),
@@ -1294,6 +1294,8 @@ fn fir_op_step(ptr: FirPointer, storage: &mut FVMStorage, scope: ArenaScope) {
             anchored,
             contexted,
         } => {
+            // FOOP-37 §5: only what an UNANCHORED search brings back is carried in suspension.
+            let keep_state = scope.has_ancestral_sfm && !anchored;
             match storage.get_nyes(ptr) {
                 Nyes::Prembrionic | Nyes::Embryonic => {
                     if anchored {
@@ -1308,7 +1310,7 @@ fn fir_op_step(ptr: FirPointer, storage: &mut FVMStorage, scope: ArenaScope) {
                         // settles from the one it has, as a reset name search does.
                         storage.with_mut(ptr, |fir| fir.set_nyes(Nyes::Braning));
                     } else if scope.under_sff {
-                        // FOOP-37 §5.1a: beneath an SFF an unanchored index does not scan.
+                        // FOOP-37 §4: beneath an SFF an unanchored index does not scan.
                         storage.with_mut(ptr, |fir| fir.set_nyes(Nyes::Econstanic));
                     } else {
                         // An unanchored non-negative offset is a construction-time invariant violation the
@@ -1341,10 +1343,7 @@ fn fir_op_step(ptr: FirPointer, storage: &mut FVMStorage, scope: ArenaScope) {
                                                     match body {
                                                         Some(_) => {
                                                             let clone = search_dispatch::clone_stmt_result(
-                                                                storage,
-                                                                stmt,
-                                                                ptr,
-                                                                scope.has_ancestral_sfm,
+                                                                storage, stmt, ptr, keep_state,
                                                             );
                                                             let mut cursor =
                                                                 FirCursorMut::new(ptr, storage);
@@ -1392,12 +1391,8 @@ fn fir_op_step(ptr: FirPointer, storage: &mut FVMStorage, scope: ArenaScope) {
                         });
                         match contexted_result {
                             Some(stmt) => {
-                                let clone = search_dispatch::clone_stmt_result(
-                                    storage,
-                                    stmt,
-                                    ptr,
-                                    scope.has_ancestral_sfm,
-                                );
+                                let clone =
+                                    search_dispatch::clone_stmt_result(storage, stmt, ptr, keep_state);
                                 let mut cursor = FirCursorMut::new(ptr, storage);
                                 cursor.push_search_result_pair(clone, stmt);
                             }
@@ -1459,10 +1454,7 @@ fn fir_op_step(ptr: FirPointer, storage: &mut FVMStorage, scope: ArenaScope) {
                                 match body {
                                     Some(_) => {
                                         let clone = search_dispatch::clone_stmt_result(
-                                            storage,
-                                            stmt,
-                                            ptr,
-                                            scope.has_ancestral_sfm,
+                                            storage, stmt, ptr, keep_state,
                                         );
                                         let mut cursor = FirCursorMut::new(ptr, storage);
                                         cursor.push_search_result_pair(clone, stmt);
@@ -2083,7 +2075,7 @@ impl FVMStorage {
     ///    state — this is what keeps the `FoolRefFir` two-child invariant's
     ///    original-statement reference genuinely shared, and a named
     ///    creation's identity intact.
-    /// 2. **Marks** (FOOP-37 §5.2) — checked FIRST, before the share-not-clone check. A mark is
+    /// 2. **Marks** (FOOP-37 §6) — checked FIRST, before the share-not-clone check. A mark is
     ///    removed by the copy only once it has done its work; see [`MarkPlace`] and
     ///    [`Self::revive_as_written`]. In short: an `StayFoolish` that FOUND something is replaced by
     ///    what it found; an `StayFullyFoolish` written directly in the statement being used is replaced
@@ -2272,7 +2264,7 @@ impl FVMStorage {
 
     /// Copies `root` **as written**: the written (`foolish_children`) structure only, every rebuilt node
     /// in the state it is born in, and nothing computed carried over. This is how the content of a mark
-    /// travels (FOOP-37 §5.2) — an SFF is a literal quote, so what it holds is the text, not a partly
+    /// travels (FOOP-37 §6) — an SFF is a literal quote, so what it holds is the text, not a partly
     /// evaluated tree; an SF that has found nothing has, likewise, only what was written.
     ///
     /// `unquote` says whether an SFF met on the way is being removed. An SFF is removed only when the
@@ -2343,7 +2335,7 @@ impl FVMStorage {
 }
 
 /// Where a node sits, within one constanic copy, relative to the two things that decide whether a mark
-/// met there is removed (FOOP-37 §5.2).
+/// met there is removed (FOOP-37 §6).
 #[derive(Debug, Clone, Copy, Default)]
 struct MarkPlace {
     /// The node is a constituent of a concatenation. An SF there is reproduced as written, and so is an

@@ -729,7 +729,7 @@ fn revive_constanic_unwraps_stay_foolish_to_its_settled_constanic_result() {
     storage.with_mut(inner, |fir| fir.set_nyes(Nyes::Constant));
     // Simulate SF's own settle: push inner as its ubc_children[0] and adopt its NYES, as the
     // `StayFoolish` step arm does. The adopted NYES matters: an SF is replaced by its result only once it
-    // holds something it found or concluded (FOOP-37 §5.2); one still holding only what was written is
+    // holds something it found or concluded (FOOP-37 §6); one still holding only what was written is
     // copied as an SF.
     {
         let mut cursor = FirCursorMut::new(sf, &mut storage);
@@ -1926,7 +1926,7 @@ fn compiler_dot_search_is_anchored_with_an_anchor_child() {
 }
 
 /// `<<x>>` builds a real `StayFullyFoolish` node over an ordinary search: nothing beneath an SFF is built
-/// in a special state (FOOP-37 §5.1a). The deferral happens while stepping — see
+/// in a special state (FOOP-37 §4). The deferral happens while stepping — see
 /// `sff_intercepts_an_unanchored_search_at_its_scan`.
 #[test]
 fn compiler_builds_nothing_beneath_an_sff_in_a_special_state() {
@@ -1950,7 +1950,7 @@ fn compiler_builds_nothing_beneath_an_sff_in_a_special_state() {
 
 /// A BARE brane written as a concatenation's constituent is wrapped in a synthesized `StayFullyFoolish`,
 /// so its unanchored searches wait for the join; a brane the Foolisher marked is built as written, with
-/// no wrapper added (FOOP-37 §5.1a).
+/// no wrapper added (FOOP-37 §4).
 #[test]
 fn compiler_wraps_a_bare_brane_constituent_and_leaves_a_marked_one_as_written() {
     let mut storage = FVMStorage::new();
@@ -3282,8 +3282,8 @@ fn evaluate_refuses_and_renders_conflicting_true_redefinition() {
 /// preserve the source NYES verbatim (foolishly ignorant)" — with the
 /// bug, a search found from inside an SF (`<...>`) wrapper always
 /// cloned as though NOT SFM-descendant, so its own ECONSTANIC
-/// descendant searches (built ECONSTANIC by the `under_sff` rule when
-/// the ORIGINAL declaration was inside an SFF marker) transitioned to
+/// descendant searches (settled ECONSTANIC because the ORIGINAL
+/// declaration was inside an SFF marker, FOOP-37 §4) transitioned to
 /// EMBRYONIC on clone and genuinely re-searched and resolved in the new
 /// context — instead of staying inertly ECONSTANIC, verbatim.
 ///
@@ -3317,7 +3317,7 @@ fn search_found_inside_sf_threads_ancestral_sfm_to_its_clone() {
         .expect("sf's search must have gone constanic with a result");
 
     // Beneath an SF the copy is verbatim, so what `sf` holds is the QUOTE itself, wrapper and state
-    // (FOOP-37 §5.2) — and the `a + b` inside it is exactly as it settled beneath `sff`.
+    // (FOOP-37 §6) — and the `a + b` inside it is exactly as it settled beneath `sff`.
     assert!(
         matches!(storage.get(clone), FirSpec::StayFullyFoolish),
         "sf's verbatim copy of `sff` carries the SFF whole"
@@ -3654,7 +3654,7 @@ fn stmt_int_and_nyes(storage: &FVMStorage, program: FirPointer, index: usize) ->
     (FirCursor::new(resolved, storage).as_i64(), nyes)
 }
 
-/// FOOP-37 §3 class S — an ANCHORED value search that a constanic copy has reset must step its anchor
+/// FOOP-37 §12, defect S — an ANCHORED value search that a constanic copy has reset must step its anchor
 /// and its pattern again before it scans.
 ///
 /// A value search beneath `<<…>>` is carried unevaluated and is reset to `Embryonic` when the statement
@@ -3690,7 +3690,7 @@ fn anchored_value_search_reset_by_a_copy_steps_its_anchor_and_pattern() {
     );
 }
 
-/// FOOP-37 §5.1a — beneath an SFF everything steps; the one thing withheld is the SCAN of an unanchored
+/// FOOP-37 §4 — beneath an SFF everything steps; the one thing withheld is the SCAN of an unanchored
 /// search, which settles `Econstanic` instead. An anchored search steps its anchor and resolves normally.
 #[test]
 fn sff_intercepts_an_unanchored_search_at_its_scan() {
@@ -3736,7 +3736,7 @@ fn is_waiting(nyes: Nyes) -> bool {
     matches!(nyes, Nyes::Econstanic | Nyes::Woconstanic)
 }
 
-/// FOOP-07 §4.2, required by FOOP-37 §5 — a search whose anchor is still waiting has not missed. It
+/// FOOP-07 §4.2, required by FOOP-37 §8 — a search whose anchor is still waiting has not missed. It
 /// settles `Woconstanic`, in every search form, and a comparison over a waiting operand waits likewise.
 #[test]
 fn a_search_over_a_waiting_anchor_waits() {
@@ -3756,7 +3756,7 @@ fn a_search_over_a_waiting_anchor_waits() {
     );
 }
 
-/// FOOP-37 §5.2 — a quote written inside a NESTED brane waits for that brane to be used. Passing the
+/// FOOP-37 §6 — a quote written inside a NESTED brane waits for that brane to be used. Passing the
 /// table along leaves the row quoted; reading the row un-quotes it where it is read.
 #[test]
 fn a_quote_inside_a_nested_brane_survives_a_copy_of_the_brane() {
@@ -3786,7 +3786,7 @@ fn a_quote_inside_a_nested_brane_survives_a_copy_of_the_brane() {
     );
 }
 
-/// FOOP-37 §5.2 — a quote written directly in the statement being used is removed by the copy, at any
+/// FOOP-37 §6 — a quote written directly in the statement being used is removed by the copy, at any
 /// depth of the expression, exactly as before.
 #[test]
 fn a_quote_written_directly_in_a_used_statement_is_removed() {
@@ -3804,7 +3804,7 @@ fn a_quote_written_directly_in_a_used_statement_is_removed() {
     );
 }
 
-/// FOOP-37 §3 class C — a call written inside the argument of another call. The argument brane waits for
+/// FOOP-37 §13 — a call written inside the argument of another call. The argument brane waits for
 /// the outer join; the inner call must arrive in the joined brane as written (its SF and its quoted
 /// argument intact) and run there. Positional parameters gave NK and named ones a silent `8`.
 #[test]
@@ -3836,7 +3836,7 @@ fn a_call_inside_the_argument_of_another_call_runs_in_the_joined_brane() {
     );
 }
 
-/// FOOP-37 §2 U14–U16 — recursion that terminates: the recursive call sits quoted in the row that is not
+/// FOOP-37 §2, u14–u16 — recursion that terminates: the recursive call sits quoted in the row that is not
 /// selected at the base case, and is un-quoted only when a selection reads that row.
 #[test]
 fn recursion_in_an_unselected_row_does_not_fire() {
@@ -3864,7 +3864,7 @@ fn recursion_in_an_unselected_row_does_not_fire() {
     );
 }
 
-/// FOOP-37 §3 (the inconsistency found by tracing) — no node may report constanic while something it
+/// FOOP-37 §13 (the inconsistency found by tracing) — no node may report constanic while something it
 /// was written with has never finished stepping. Before FOOP-37 a search born `Econstanic` beneath an
 /// SFF was finished at birth and left its own operands unstepped.
 #[test]
@@ -3899,4 +3899,31 @@ fn no_constanic_node_is_left_over_an_unfinished_written_child() {
             );
         }
     }
+}
+
+/// FOOP-37 §5 — beneath an SF only what an UNANCHORED search brings back is carried in suspension. An
+/// anchored search beneath an SF copies normally, so the waiting part of what it found runs where the
+/// copy sits.
+#[test]
+fn sf_keeps_state_only_for_what_an_unanchored_search_brings_back() {
+    // `r` cannot find `zz` where `f` is written; `zz` is defined before the two copies are taken.
+    let (storage, program) =
+        eval_program("{f = {r = zz + 1}; box = {g = f}; zz = 5; kept = <f>; reset = <box.g>;}");
+    let r_of = |i: usize| {
+        let (sf, _) = stmt_body_and_nyes(&storage, program, i);
+        assert!(matches!(storage.get(sf), FirSpec::StayFoolish));
+        let brane = sf.value(&storage);
+        let r = FirCursor::new(brane, &storage)
+            .stmt_at(0)
+            .expect("the statement r");
+        let body = storage.foolish_children(r)[0];
+        (
+            FirCursor::new(body.value(&storage), &storage).as_i64(),
+            storage.get_nyes(r),
+        )
+    };
+    // Brought back by the unanchored `f`: verbatim, so `r` is still waiting, as it was built.
+    assert_eq!(r_of(3), (None, Nyes::Woconstanic));
+    // Brought back by the anchored `box.g`: an ordinary copy, so `r` runs here and finds `zz`.
+    assert_eq!(r_of(4), (Some(6), Nyes::Constant));
 }
