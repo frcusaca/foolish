@@ -1,0 +1,39 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: foop/37/u12_select_in_function.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-deferral-by-use-case/foolish-ubca2/einmo_suite
+producer: 7cbf7b71
+producer-diff: sha256:6c30fd7352bdc615558f066937068c2942a64100cc2e7baf5cf869ede2b78708
+generated: 2026-12-16T21:55:41.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Selection inside a function: the conditional. The selection is quoted, so it is made in
+	!! the joined brane, where `n` is in reach.
+	pick = {
+		tbl = {key = 'True; value = 0; key = 'False; value = 7};
+		r = <<tbl~key=({n, 0, 'eq}$)&#1>>
+	};
+	want_0 = ({n = 0} pick)$;
+	want_7 = ({n = 3} pick)$;
+}
+①
+{
+  pick = {
+    tbl = {
+      key = 'True;
+      value = 0;
+      key = 'False;
+      value = 7
+    };
+    r = <<tbl~key=({n; 0; 'eq}$)&#1>>
+  };
+  wantˍ0 = 0;
+  wantˍ7 = 7
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:831c3e135978ea2831b93a2cc6289ca8a2c680a8bdc89bd95ca6a95d26c884d1","timestamp":"2026-12-16T21:55:41.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:831c3e135978ea2831b93a2cc6289ca8a2c680a8bdc89bd95ca6a95d26c884d1","timestamp":"2026-12-16T21:55:41.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"3XsgoVNVRt1cEsq33AZsavhqbsNW/s+T9E6mCBqR1siOXRtxMJqPNDFyyofcSUgjIYq2c8LgqvZWb5bgPd+pAw==","produced_by":"einmo 0.1.0 sha256:831c3e135978ea2831b93a2cc6289ca8a2c680a8bdc89bd95ca6a95d26c884d1","timestamp":"2026-12-16T21:55:41.000000000Z"}
+{"key":"stage:checked","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"nQirn15U23D9aJ2dRLGWkZN6bwNb1KqzzCrKkaDITUkVe6tdGcKaBR5ErusqgxrQy47Hpc4GgZBTeYAbRvwrDw==","produced_by":"einmo 0.1.0 sha256:2f6b61984ced1a3b87b3fd87925474c338d4de614946f7f28044a3cac425b961","timestamp":"2026-12-16T22:04:37.000000000Z"}

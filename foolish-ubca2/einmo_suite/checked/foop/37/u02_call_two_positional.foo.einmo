@@ -1,0 +1,27 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: foop/37/u02_call_two_positional.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-deferral-by-use-case/foolish-ubca2/einmo_suite
+producer: 3cc9958b
+producer-diff: sha256:e62df83b6dece8582d79f7e726db63793b550e0fa834fea782cb12c7796bc512
+generated: 2026-12-16T21:48:50.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Two positional parameters, each counted from the statement it is written in.
+	add = {r = <<#-2>> + <<#-1>>};
+	want_7 = ({3, 4} add)$;
+}
+①
+{
+  add = {
+    r = <<#-2>> + <<#-1>>
+  };
+  wantˍ7 = 7
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:e8b2baa42c56dce7a020dc98fdcbbc47cd6a371bd93e86764416baaba9eb6e08","timestamp":"2026-12-16T21:48:50.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:e8b2baa42c56dce7a020dc98fdcbbc47cd6a371bd93e86764416baaba9eb6e08","timestamp":"2026-12-16T21:48:50.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"C//5Zo/P9AB/5mvMvlR+22DXjZWzfVDa+k8VrmNLSo9MeC77X2lc6y8RjzsdoDBKrEvjDtrEI200U4v2bZuxDA==","produced_by":"einmo 0.1.0 sha256:e8b2baa42c56dce7a020dc98fdcbbc47cd6a371bd93e86764416baaba9eb6e08","timestamp":"2026-12-16T21:48:50.000000000Z"}
+{"key":"stage:checked","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"3j/inVr8h8CGPFiwzGHEZ3/o3E15LLdxM1Q7xAkaLqa2D2cm0mGBKfwGAcyIZ4bkDxI5iUwLu6MaN7qCscyvBQ==","produced_by":"einmo 0.1.0 sha256:2f6b61984ced1a3b87b3fd87925474c338d4de614946f7f28044a3cac425b961","timestamp":"2026-12-16T22:04:37.000000000Z"}

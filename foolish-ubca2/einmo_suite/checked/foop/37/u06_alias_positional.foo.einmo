@@ -1,0 +1,37 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: foop/37/u06_alias_positional.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-deferral-by-use-case/foolish-ubca2/einmo_suite
+producer: 3cc9958b
+producer-diff: sha256:32df25c871856cfb4ae164956892e0e6ad5ba6487c004ef54cb1b5215b3bc8ee
+generated: 2026-12-16T21:48:52.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! A function passed along by name. Under `<inc>` the copy keeps every state, so the
+	!! parameter is carried in suspension until `3` is prepended.
+	inc = {r = <<#-1>> + 1};
+	alias = <inc>;
+	want_4 = ({3} alias)$;
+
+	!! A plain reference copies the brane `inc` too. The quote `<<#-1>>` is written INSIDE that
+	!! brane, so it waits for the brane to be used and is still intact when `3` is prepended.
+	plain = inc;
+	want_4_plain = ({3} plain)$;
+}
+①
+{
+  inc = {
+    r = <<#-1>> + 1
+  };
+  alias = <inc>;
+  wantˍ4 = 4;
+  plain = inc;
+  wantˍ4ˍplain = 4
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:e8b2baa42c56dce7a020dc98fdcbbc47cd6a371bd93e86764416baaba9eb6e08","timestamp":"2026-12-16T21:48:52.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:e8b2baa42c56dce7a020dc98fdcbbc47cd6a371bd93e86764416baaba9eb6e08","timestamp":"2026-12-16T21:48:52.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"XeptPoM1PUCWh9gBEyuaRWNMQTesgowNGWPslZXHV+UJe2Sb8XlH2MoPlKinkwxsvMnzN8Kku+KHpcC0EynDDg==","produced_by":"einmo 0.1.0 sha256:e8b2baa42c56dce7a020dc98fdcbbc47cd6a371bd93e86764416baaba9eb6e08","timestamp":"2026-12-16T21:48:52.000000000Z"}
+{"key":"stage:checked","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"HFLLKgGGlbh5nZ4KZygvwHJIBnHsy5oLshitc+D4K54sfHEkCNWA7vgJXOALWJa1cH8mnWvOlT2yHqUZh4mDDQ==","produced_by":"einmo 0.1.0 sha256:2f6b61984ced1a3b87b3fd87925474c338d4de614946f7f28044a3cac425b961","timestamp":"2026-12-16T22:04:37.000000000Z"}

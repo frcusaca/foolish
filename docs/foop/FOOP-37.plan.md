@@ -10,7 +10,7 @@ until they pass, then go back to the other tests that moved. The bar the agent h
 
 **Accepted exceptions on this branch — named, and nothing else is relaxed.** `einmo_gate_checked` and
 `einmo_gate_verified` are red because (a) the 21 `foop/37/` cases have no baselines until promoted and
-signed, and (b) the five pre-existing cases of FOOP-37 §13 move and await the human. Neither gate is
+signed, and (b) the six pre-existing cases of FOOP-37 §13 move and await the human. Neither gate is
 marked `#[ignore]`. Every other test in the workspace passes and must keep passing.
 
 ## Phase 0 — begin
@@ -86,8 +86,10 @@ marked `#[ignore]`. Every other test in the workspace passes and must keep passi
       a correction: `foop/33/creation/referential_equality` holds `ba~=bb?v` for the source
       `ba~=(bb.v)`, which parses as `(ba~=bb)?v`. Added to FOOP-37 §13 for the human.
       (2026-12-16 14:00)
-- [ ] Keep operator grouping: `zz * (yy + 1)` renders `zz * yy + 1` on `jia`. In progress on the
-      renderer branch.
+- [x] Keep operator grouping: `zz * (yy + 1)` rendered `zz * yy + 1` on `jia`. Merged (`53da3fbf`); no
+      signed case newly diverges. Measured: 188 of 204 inputs now render to their source's tree; the
+      other 16 are listed in FOOP-37 §12 for FOOP-27.
+      (2026-12-16 14:10)
 - [ ] Decide, with the human, the name-search-anchoring-a-further-suffix case (FOOP-37 Q5). Signed
       baselines carry the unparenthesized spelling, so repairing it moves them.
 
@@ -102,36 +104,96 @@ marked `#[ignore]`. Every other test in the workspace passes and must keep passi
 
 ## Phase 5 — promotion and the baselines that moved
 
-- [ ] Review and promote `output` → `checked` for FOOP-37's einmo cases
-  - [ ] Confirm no baseline outside `foop/37/` diverges other than the five of FOOP-37 §13
-  - [ ] Confirm no case below has a `verified/` twin
-  - [ ] Re-read FOOP-37.md Part II, plus README.md §"The Unknown" for every NK result
-  - [ ] Review `foop/37/u01_call_positional` — every OUTPUT statement justified
-  - [ ] Review `foop/37/u02_call_two_positional` — every OUTPUT statement justified
-  - [ ] Review `foop/37/u03_call_named` — every OUTPUT statement justified
-  - [ ] Review `foop/37/u04_bound_marked_use` — every OUTPUT statement justified
-  - [ ] Review `foop/37/u05_bound_unmarked_use` — every OUTPUT statement justified
-  - [ ] Review `foop/37/u06_alias_positional` — every OUTPUT statement justified
-  - [ ] Review `foop/37/u07_alias_named` — every OUTPUT statement justified
-  - [ ] Review `foop/37/u08_partial_named` — every OUTPUT statement justified
-  - [ ] Review `foop/37/u09_partial_positional` — every OUTPUT statement justified
-  - [ ] Review `foop/37/u10_call_in_call` — every OUTPUT statement justified
-  - [ ] Review `foop/37/u10a_calls_per_statement` — every OUTPUT statement justified
-  - [ ] Review `foop/37/u10b_calls_in_arguments` — every OUTPUT statement justified
-  - [ ] Review `foop/37/u10c_calls_in_arguments_named` — every OUTPUT statement justified
-  - [ ] Review `foop/37/u10d_resolves_in_joined_brane` — every OUTPUT statement justified
-  - [ ] Review `foop/37/u11_select_top_level` — every OUTPUT statement justified
-  - [ ] Review `foop/37/u12_select_in_function` — every OUTPUT statement justified
-  - [ ] Review `foop/37/u13_unselected_row_stays` — every OUTPUT statement justified
-  - [ ] Review `foop/37/u14_count_down` — every OUTPUT statement justified
-  - [ ] Review `foop/37/u15_sum_to_n` — every OUTPUT statement justified
-  - [ ] Review `foop/37/u16_fibonacci` — every OUTPUT statement justified
-  - [ ] Review `foop/37/comprehensive` — every OUTPUT statement justified
-  - [ ] Write the justification summary into this plan
-  - [ ] Report ALL accumulated doubts to the human in ONE statement — or record "no doubts"
-  - [ ] Run `einmo promote output to checked foolish-ubca2/einmo_suite` for the `foop/37/` files only
-  - [ ] Re-run `cargo test -p foolish-ubca2 --lib -- einmo_gate_checked`
-- [ ] The five pre-existing cases that move (FOOP-37 §13): present old and new output side by side to
+- [x] Review and promote `output` → `checked` for FOOP-37's einmo cases
+      (2026-12-16 14:18)
+  - [x] Confirm no baseline outside `foop/37/` diverges other than the six of FOOP-37 §13. This is the
+        named exception of ruling R5, not "the rest of the suite is green": those six are deliberate
+        consequences awaiting the human, and nothing else diverges.
+        (2026-12-16 14:15)
+  - [x] Confirm no case below has a `verified/` twin (`verified/foop/37/` does not exist).
+        (2026-12-16 14:15)
+  - [x] Re-read FOOP-37.md Part II, plus README.md §"The Unknown" for every NK result.
+        (2026-12-16 14:15)
+  - [x] Review `foop/37/u01_call_positional` — every OUTPUT statement justified
+        (2026-12-16 14:15)
+  - [x] Review `foop/37/u02_call_two_positional` — every OUTPUT statement justified
+        (2026-12-16 14:15)
+  - [x] Review `foop/37/u03_call_named` — every OUTPUT statement justified
+        (2026-12-16 14:15)
+  - [x] Review `foop/37/u04_bound_marked_use` — every OUTPUT statement justified
+        (2026-12-16 14:15)
+  - [x] Review `foop/37/u05_bound_unmarked_use` — every OUTPUT statement justified
+        (2026-12-16 14:15)
+  - [x] Review `foop/37/u06_alias_positional` — every OUTPUT statement justified
+        (2026-12-16 14:15)
+  - [x] Review `foop/37/u07_alias_named` — every OUTPUT statement justified
+        (2026-12-16 14:15)
+  - [x] Review `foop/37/u08_partial_named` — every OUTPUT statement justified
+        (2026-12-16 14:15)
+  - [x] Review `foop/37/u09_partial_positional` — every OUTPUT statement justified
+        (2026-12-16 14:15)
+  - [x] Review `foop/37/u10_call_in_call` — every OUTPUT statement justified
+        (2026-12-16 14:15)
+  - [x] Review `foop/37/u10a_calls_per_statement` — every OUTPUT statement justified
+        (2026-12-16 14:15)
+  - [x] Review `foop/37/u10b_calls_in_arguments` — every OUTPUT statement justified
+        (2026-12-16 14:15)
+  - [x] Review `foop/37/u10c_calls_in_arguments_named` — every OUTPUT statement justified
+        (2026-12-16 14:15)
+  - [x] Review `foop/37/u10d_resolves_in_joined_brane` — every OUTPUT statement justified
+        (2026-12-16 14:15)
+  - [x] Review `foop/37/u11_select_top_level` — every OUTPUT statement justified
+        (2026-12-16 14:15)
+  - [x] Review `foop/37/u12_select_in_function` — every OUTPUT statement justified
+        (2026-12-16 14:15)
+  - [x] Review `foop/37/u13_unselected_row_stays` — every OUTPUT statement justified
+        (2026-12-16 14:15)
+  - [x] Review `foop/37/u14_count_down` — every OUTPUT statement justified
+        (2026-12-16 14:15)
+  - [x] Review `foop/37/u15_sum_to_n` — every OUTPUT statement justified
+        (2026-12-16 14:15)
+  - [x] Review `foop/37/u16_fibonacci` — every OUTPUT statement justified
+        (2026-12-16 14:15)
+  - [x] Review `foop/37/comprehensive` — every OUTPUT statement justified
+        (2026-12-16 14:15)
+  - [x] Write the justification summary into this plan (below).
+        (2026-12-16 14:15)
+  - [x] Report ALL accumulated doubts to the human in ONE statement. None blocks; they are FOOP-37
+        Q1, Q2 and Q4, reported with the work.
+        (2026-12-16 14:15)
+  - [x] Run `einmo promote output to checked foolish-ubca2/einmo_suite` for the 21 `foop/37/` files only.
+        (2026-12-16 14:18)
+  - [x] Re-run `cargo test -p foolish-ubca2 --lib -- einmo_gate_checked`. It still exits non-zero, for
+        the six cases of §13 only; no `foop/37/` case is reported by the checked gate any more.
+        (2026-12-16 14:21)
+
+  **Justification summary.** In every case a function's definition renders as written, because a brane
+  holding a waiting quote is not conclusive and the renderer shows the written form.
+  - `u01`–`u04`: the joined brane puts the arguments in front; `#-1`/`#-2`/`p`/`q` are un-quoted at the
+    join (M2) and find them: `3+1`, `3+4`, `3+4`, `3+4`.
+  - `u05`: at the definition `r = a + b` reads `a` and `b`, un-quotes `p` and `q` there, finds neither
+    and waits; the call supplies both: `7`.
+  - `u06`: `<inc>` carries the brane in suspension (§5) and the plain `inc` leaves the quote inside the
+    brane alone (M3); both give `4`. The second is FOOP-37 Q2.
+  - `u07`, `u08`: a named parameter that is not found waits; `inc = {p = 1; r = 1 + q}` shows `p`
+    found and `q` still waiting, and `{q = 5} inc` gives `6`.
+  - `u09`: `{1} add` un-quotes `#-2` with one statement in front; it runs off the front and is NK by
+    ruling R1 — the legitimate NK case — and stays NK when `5` is prepended, since NK does not revive.
+  - `u10`: `t` is `3+1`, `u` is `4+1`; `$` takes `u`: `5`.
+  - `u10a`–`u10c`: `3+4 = 7`, `2+7 = 9`, `1+9 = 10`, whether one call per statement or each inside the
+    next call's argument (§7), positional or named.
+  - `u10d`: `want_minus_1 = a` is joined behind `a = -1` and finds it (§7).
+  - `u11`, `u12`: `{n, 0, 'eq}$` is `'True` for `n = 0`, selecting `value = 0`, and `'False` for `n = 3`,
+    selecting `7`; inside the function the selection is un-quoted at the join, where `n` is in reach.
+  - `u13`: `t2 = tbl` renders as written because the copied table still holds the quoted row (M3); each
+    read of that row un-quotes `boom` where it is read, after `boom = 1`.
+  - `u14`: `n = 0` selects `0`; `n = 2` selects the quoted call twice and then `0`.
+  - `u15`: `4 + 3 + 2 + 1 + 0 = 10`. `u16`: `fib(1) = 1`, `fib(0) = 0`, so `fib(5) = 5`.
+  - `comprehensive`: `c01` as `u10b` through `<add>`; `c02` `1+3 = 4`, `1+4 = 5`; `c03` `-2+2 = 0`
+    selects `0` and `1+2 = 3` selects `7`; `c04` the row un-quoted at the join finds the joined
+    `boom = 1`; `c05` as `u14` with the function passed in as `self`.
+
+- [ ] The six pre-existing cases that move (FOOP-37 §13): present old and new output side by side to
       the human with the reason for each. They have `verified/` twins; the agent does not promote them.
 - [ ] Run all tests — old and new — and make sure they all pass correctly.
 
@@ -154,5 +216,5 @@ marked `#[ignore]`. Every other test in the workspace passes and must keep passi
 
 **Date**: 2026-12-16
 **Updated By**: Claude Code / claude-fable-5-2
-**Changes**: Created. Phases 0–2 and most of 3–4 recorded as done with the time each was committed;
-Phases 5 and 6 open.
+**Changes**: Phases 0–4 done; Phase 5's promotion of the 21 `foop/37/` cases done with its
+justification summary; the six moved baselines and Phase 6 (merge) await the human.

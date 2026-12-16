@@ -31,7 +31,8 @@ small programs, from "call a function with one argument" to fibonacci, plus five
 Before this FOOP, `foolish-ubca2` gave the wanted result for 15 of those programs' 31 expectations.
 After it, all 31. Counting down, summing 1..n and fibonacci run and terminate; a call written inside
 the argument of another call gives the right value where it gave NK or, with named parameters, a
-silent wrong answer.
+silent wrong answer. **Project Euler 1 computes 233168** — with the stepper's two resource guards
+raised; within them it reaches the bound 10 (§11).
 
 The specification is short:
 
@@ -279,7 +280,26 @@ UFM `<<<…>>>` (FOOP-26 §3) is not built and is not part of this FOOP.
   `n` itself, and so on. The same holds for `add = {a = <<#-2>>; b = <<#-2>>; r = a + b}`. Write the
   read quoted (`r = <<a + b>>`, `u04`) or use named parameters (`u05`). Foolish does not detect cycles.
   See Q1.
-- **Deep recursion is untested.** The step limit is 10 000; Euler 1 (bound 1000) was not attempted.
+- **Project Euler 1 is right, and is stopped by two guards, not by the marks.** The program is
+  `future_exercise_inputs/project_euler/1.foop37.foo`. Measured 2026-12-16:
+
+  | Bound | Result | Conditions |
+  |---|---|---|
+  | below 10 | `23` ✓ | default limits |
+  | below 16 | `60` ✓ | `MAX_DEPTH` raised |
+  | below 100 | `2318` ✓ | `MAX_DEPTH` raised; 2.5 s |
+  | below 301 | `21150` ✓ | both limits raised; 22 s, 55 MB |
+  | **below 1000** | **`233168`** ✓ | both limits raised, unlimited stack; **286 s, 172 MB**, release build |
+
+  With the default limits every bound above 10 reports the iteration alarm. The cause is
+  `step_inner`'s `MAX_DEPTH = 100`: a recursion nests each call inside the last, the stepper declines
+  to descend past 100 levels, makes no progress, and runs out the 10 000-step budget. Raising the
+  guards is not a fix — the stepper recurses on the native stack, and the cost grows roughly with the
+  square of the depth. A stepper that reaches a deep node without recursing, and cheaper re-entry, are
+  work for a follow-on FOOP. The limits on the branch are unchanged.
+- **There is no modulo operator.** `%` is not an operator in the surface language (`n % 3` is two
+  statements); the program above uses `n - n / 3 * 3`. `'mod` and `'or` existed only on the FOOP-55
+  branch.
 
 ## FIR Impact
 
@@ -400,8 +420,19 @@ Withdrawn: the design is to resolve in the joined brane, and M1/M4 make the inne
 - **P — the renderer dropped parentheses that change the program.** `({3,4} a)$` rendered `{3; 4} a$`,
   which parses as `{3; 4} (a$)`; `({n = n - 1} fib)$ + …` rendered text that does not parse. Found by
   `u16_fibonacci` through `einmo_corpus_wide_foolish_rendering_parses`. Repaired for a concatenation or
-  operator anchoring a search. Still open: a value search's pattern (being repaired) and a name search
-  anchoring a further suffix (Q5).
+  operator anchoring a search, for a value search's pattern, and for operator grouping
+  (`zz * (yy + 1)` rendered `zz * yy + 1`). Each repair is tested by AST equality with the source.
+  Measured after the repairs: of the suite's 204 inputs, rendered unevaluated, 188 parse back to the
+  source's tree (185 before). The 16 that do not are **not repaired here**:
+  - 5 — a name search anchoring a further suffix (`recipe.steps~step_1`); signed baselines carry the
+    spelling (Q5).
+  - 3 — a name search as an operator's left operand (`joined.sum + joined.x`).
+  - 4 — a statement-level contexted tail loses its `&` (`before = b~setting=10&#-1` renders
+    `before =$ b~setting=10`).
+  - 3 — a quoted unanchored search (`?tag'x` renders `tag'x`); possibly the same program.
+  - 1 — `foop/65/comprehensive`: a mark lands on the wrong element of a backtick concatenation.
+
+  These belong to FOOP-27 (E1, the text round trip); the count gives it a starting measurement.
 
 ## §13. The trace, and the baselines that move
 

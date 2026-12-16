@@ -1,0 +1,26 @@
+{
+
+	!!!
+	Project Euler 1 -- the sum of the natural numbers below a bound that are multiples of 3 or 5.
+	Written with the marks as FOOP-37 specifies them. Measured 2026-12-16 on the FOOP-37 branch:
+	  below 10   -> 23      within the default limits
+	  below 16   -> 60      needs the stepper's nesting guard (MAX_DEPTH = 100) raised
+	  below 100  -> 2318    likewise
+	  below 1000 -> 233168  MAX_DEPTH and MAX_STEPS raised, release build, 286 s, 172 MB
+	Not an einmo case: beyond the bound 10 it does not finish within the limits (FOOP-37 section 11).
+	!!!
+
+	!! `n - n / 3 * 3` is the remainder of n by 3; there is no modulo operator yet.
+	!! `term` is n when 3 or 5 divides it, else 0: the 'False row of `t3` goes on to ask `t5`.
+	sum35 = {
+		t5 = {key = 'True; value = n; key = 'False; value = 0};
+		t3 = {key = 'True; value = n; key = 'False; value = <<t5~key=({n - n / 5 * 5, 0, 'eq}$)&#1>>};
+		term = t3~key=({n - n / 3 * 3, 0, 'eq}$)&#1;
+		tbl = {
+			key = 'True; value = 0;
+			key = 'False; value = <<term + ({n = n - 1} sum35)$>>
+		};
+		r = <<tbl~key=({n, 0, 'eq}$)&#1>>
+	};
+	below_10 = ({n = 9} sum35)$;
+}

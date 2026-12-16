@@ -1,0 +1,30 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: foop/37/u04_bound_marked_use.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-deferral-by-use-case/foolish-ubca2/einmo_suite
+producer: 3cc9958b
+producer-diff: sha256:834cdc7f3b5f509e1ac7c86c62f25fa02d141aed102b618b8a91f8cf111d74a0
+generated: 2026-12-16T21:48:52.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Positional parameters bound to names. The use of the names is marked too, so the sum is
+	!! not attempted until the call has supplied `a` and `b`.
+	add = {a = <<#-2>>; b = <<#-2>>; r = <<a + b>>};
+	want_7 = ({3, 4} add)$;
+}
+①
+{
+  add = {
+    a = <<#-2>>;
+    b = <<#-2>>;
+    r = <<a + b>>
+  };
+  wantˍ7 = 7
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:e8b2baa42c56dce7a020dc98fdcbbc47cd6a371bd93e86764416baaba9eb6e08","timestamp":"2026-12-16T21:48:52.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:e8b2baa42c56dce7a020dc98fdcbbc47cd6a371bd93e86764416baaba9eb6e08","timestamp":"2026-12-16T21:48:52.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"ECiTmbnct6V29PidOM9OQGtNi9bE52gNbKYj5itlHMDu+LGuFE01/tR8bw/IGOUIGT9+nv2jKyTj9qNm/h47Bg==","produced_by":"einmo 0.1.0 sha256:e8b2baa42c56dce7a020dc98fdcbbc47cd6a371bd93e86764416baaba9eb6e08","timestamp":"2026-12-16T21:48:52.000000000Z"}
+{"key":"stage:checked","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"++2j8DtThZcYjNNhR3NzpaOx+1SpepXefDUzsf2knAnYWNdbdkml5sWlF1QnHM/cpAg4+pjyha77fmijf09UDQ==","produced_by":"einmo 0.1.0 sha256:2f6b61984ced1a3b87b3fd87925474c338d4de614946f7f28044a3cac425b961","timestamp":"2026-12-16T22:04:37.000000000Z"}

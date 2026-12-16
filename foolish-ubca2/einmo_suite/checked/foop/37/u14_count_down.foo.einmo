@@ -1,0 +1,43 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: foop/37/u14_count_down.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-deferral-by-use-case/foolish-ubca2/einmo_suite
+producer: 7cbf7b71
+producer-diff: sha256:2eacefce4fd726765e77bba95f14adefc1003e53a1ccd2d7da8992265c0c3fbc
+generated: 2026-12-16T21:55:38.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Counting. `down` selects a row by whether `n` is 0. The 'False row calls `down` again with
+	!! n - 1, and is quoted inside the table, so it is evaluated only when it is the row selected.
+	!! At n = 0 the 'True row is selected and the recursion stops.
+	down = {
+		tbl = {
+			key = 'True; value = 0;
+			key = 'False; value = <<({n = n - 1} down)$>>
+		};
+		r = <<tbl~key=({n, 0, 'eq}$)&#1>>
+	};
+	want_0_from_0 = ({n = 0} down)$;
+	want_0_from_2 = ({n = 2} down)$;
+}
+①
+{
+  down = {
+    tbl = {
+      key = 'True;
+      value = 0;
+      key = 'False;
+      value = <<({n = n - 1} down)$>>
+    };
+    r = <<tbl~key=({n; 0; 'eq}$)&#1>>
+  };
+  wantˍ0ˍfromˍ0 = 0;
+  wantˍ0ˍfromˍ2 = 0
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:831c3e135978ea2831b93a2cc6289ca8a2c680a8bdc89bd95ca6a95d26c884d1","timestamp":"2026-12-16T21:55:38.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:831c3e135978ea2831b93a2cc6289ca8a2c680a8bdc89bd95ca6a95d26c884d1","timestamp":"2026-12-16T21:55:38.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"kXHZXWEcFhomaS+05bBZChEqHxW5bGIU5KB/idB2yvMvptrzwQkr8ceR4QFGLi+R//UgtfDe5kWyxpkTa8BuAQ==","produced_by":"einmo 0.1.0 sha256:831c3e135978ea2831b93a2cc6289ca8a2c680a8bdc89bd95ca6a95d26c884d1","timestamp":"2026-12-16T21:55:38.000000000Z"}
+{"key":"stage:checked","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"N4n37tXW2xBodAhK3JZMi0OkpefUEkuh9EXbwKyVj5VuuW+vx0FF2O/CCnMZoJryajDe060bctLrd3qU+/WYAg==","produced_by":"einmo 0.1.0 sha256:2f6b61984ced1a3b87b3fd87925474c338d4de614946f7f28044a3cac425b961","timestamp":"2026-12-16T22:04:37.000000000Z"}
