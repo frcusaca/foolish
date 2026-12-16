@@ -1,16 +1,17 @@
 #einmo 1 encoding=utf-8 separator=①\n
 test: foop/37/u09_partial_positional.foo
 suite: /yolo/foolish/.claude/worktrees/foop-37-deferral-by-use-case/foolish-ubca2/einmo_suite
-producer: cc521b37
-producer-diff: sha256:0af08ffef5f94f63f92e6172321509d5584e357be33dbf9262229cb8d215e438
-generated: 2026-12-16T20:26:53.000000000Z
+producer: 3cc9958b
+producer-diff: sha256:ae02c6f8d2abca68bf3d6f8a0d307b082c61dbcb405780a9f796551be21d8119
+generated: 2026-12-16T21:48:51.000000000Z
 status: normal
 status-detail: 
 sections: INPUT, OUTPUT, COMMENTS, STAMPS①
 {
 
-	!! U9 -- partial application with positional parameters is bad code: one statement is
-	!! prepended where `#-2` needs two, so it is NK (FOOP-37 ruling R1). Use names (U8).
+	!! Partial application does NOT work with positional parameters: the first call prepends one
+	!! statement where `#-2` needs two, so `#-2` runs off the front of the joined brane. That is
+	!! NK, and NK does not revive (FOOP-37 ruling R1). Write it with names, as in u08.
 	add = {r = <<#-2>> + <<#-1>>};
 	inc = {1} add;
 	want_nk = ({5} inc)$;
@@ -27,6 +28,6 @@ sections: INPUT, OUTPUT, COMMENTS, STAMPS①
   wantˍnk =$ {5; 1; r = #-2 + 1}  !! NK: operator nk
 }①
 ①
-{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:0dcd658761666b931a475e0d5b911e54f9541787a44887b137a08e1bddd0e9f5","timestamp":"2026-12-16T20:26:53.000000000Z"}
-{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:0dcd658761666b931a475e0d5b911e54f9541787a44887b137a08e1bddd0e9f5","timestamp":"2026-12-16T20:26:53.000000000Z"}
-{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"m00ALt4Kv1P9prv46aEbd5uA9CvC1aoRVfj04/TQN/ZuT6om15eo2Tf9B4V734Im/nboeLRudLijdvqYS0h/DQ==","produced_by":"einmo 0.1.0 sha256:0dcd658761666b931a475e0d5b911e54f9541787a44887b137a08e1bddd0e9f5","timestamp":"2026-12-16T20:26:53.000000000Z"}
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:e8b2baa42c56dce7a020dc98fdcbbc47cd6a371bd93e86764416baaba9eb6e08","timestamp":"2026-12-16T21:48:51.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:e8b2baa42c56dce7a020dc98fdcbbc47cd6a371bd93e86764416baaba9eb6e08","timestamp":"2026-12-16T21:48:51.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"JHBPyekf8pXJeIOiy3GwqEhQ9YhmFzdzj113SfzDVtLHw+xq3PAn+mdf1hPIh1+liDnxzHWdgMWZCcQVBHCHBA==","produced_by":"einmo 0.1.0 sha256:e8b2baa42c56dce7a020dc98fdcbbc47cd6a371bd93e86764416baaba9eb6e08","timestamp":"2026-12-16T21:48:51.000000000Z"}

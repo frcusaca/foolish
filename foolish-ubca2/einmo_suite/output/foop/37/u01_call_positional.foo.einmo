@@ -1,15 +1,16 @@
 #einmo 1 encoding=utf-8 separator=①\n
 test: foop/37/u01_call_positional.foo
 suite: /yolo/foolish/.claude/worktrees/foop-37-deferral-by-use-case/foolish-ubca2/einmo_suite
-producer: cc521b37
-producer-diff: sha256:d00845d5620f15cf2a5062b158d0e3e1b4bbe1f457f23a15cf391b6ae01c3cad
-generated: 2026-12-16T20:26:51.000000000Z
+producer: 3cc9958b
+producer-diff: sha256:7dda6d3da83d4b68c218b474182fe7f559eea4680f1cd2de4c1c28def446fc1d
+generated: 2026-12-16T21:48:50.000000000Z
 status: normal
 status-detail: 
 sections: INPUT, OUTPUT, COMMENTS, STAMPS①
 {
 
-	!! U1 -- call, one positional parameter. Works today.
+	!! A call is a concatenation: the argument brane in front of the function brane. `<<#-1>>`
+	!! is a positional parameter -- the statement one before it, read in the joined brane.
 	inc = {r = <<#-1>> + 1};
 	want_4 = ({3} inc)$;
 }
@@ -21,6 +22,6 @@ sections: INPUT, OUTPUT, COMMENTS, STAMPS①
   wantˍ4 = 4
 }①
 ①
-{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:0dcd658761666b931a475e0d5b911e54f9541787a44887b137a08e1bddd0e9f5","timestamp":"2026-12-16T20:26:51.000000000Z"}
-{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:0dcd658761666b931a475e0d5b911e54f9541787a44887b137a08e1bddd0e9f5","timestamp":"2026-12-16T20:26:51.000000000Z"}
-{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"WNajcKhXNByQk28CXXyLapOfN5e7n8UBMlX4B85Zc1wg+N+AsJiSpJTmcSo6Z7Wv+MAw42xuF2elIbwlL8KRCg==","produced_by":"einmo 0.1.0 sha256:0dcd658761666b931a475e0d5b911e54f9541787a44887b137a08e1bddd0e9f5","timestamp":"2026-12-16T20:26:51.000000000Z"}
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:e8b2baa42c56dce7a020dc98fdcbbc47cd6a371bd93e86764416baaba9eb6e08","timestamp":"2026-12-16T21:48:51.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:e8b2baa42c56dce7a020dc98fdcbbc47cd6a371bd93e86764416baaba9eb6e08","timestamp":"2026-12-16T21:48:51.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"R3oMEqsXevwVQDpXqsSM4Acgd+1WHs2N5HPvLv3/QF6jOwU1Ecpe8ChzuOx0LkuVKxFclNM9+FrKPixANADWDw==","produced_by":"einmo 0.1.0 sha256:e8b2baa42c56dce7a020dc98fdcbbc47cd6a371bd93e86764416baaba9eb6e08","timestamp":"2026-12-16T21:48:51.000000000Z"}

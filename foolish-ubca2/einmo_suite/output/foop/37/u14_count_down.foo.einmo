@@ -1,15 +1,17 @@
 #einmo 1 encoding=utf-8 separator=①\n
 test: foop/37/u14_count_down.foo
 suite: /yolo/foolish/.claude/worktrees/foop-37-deferral-by-use-case/foolish-ubca2/einmo_suite
-producer: 68208030
-producer-diff: sha256:88161c8210c97f16cbcc006f8d850b8e2361e696dab44ad6d72838151d290dfd
-generated: 2026-12-16T21:37:47.000000000Z
+producer: 3cc9958b
+producer-diff: sha256:a3a9fd295164319cd56b745e02d54419f7e61510331e5fa6a935c4c04232dbd7
+generated: 2026-12-16T21:49:02.000000000Z
 status: normal
 status-detail: 
 sections: INPUT, OUTPUT, COMMENTS, STAMPS①
 {
 
-	!! U14 -- counting: call `down` again with n - 1 until n is 0. Classes H, S, D.
+	!! Counting. `down` selects a row by whether `n` is 0. The 'False row calls `down` again with
+	!! n - 1, and is quoted inside the table, so it is evaluated only when it is the row selected.
+	!! At n = 0 the 'True row is selected and the recursion stops.
 	down = {
 		tbl = {
 			key = 'True; value = 0;
@@ -27,7 +29,7 @@ sections: INPUT, OUTPUT, COMMENTS, STAMPS①
       key = 'True;
       value = 0;
       key = 'False;
-      value = <<{n = n - 1} down$>>
+      value = <<({n = n - 1} down)$>>
     };
     r = <<tbl~key={n; 0; 'eq}$&#1>>
   };
@@ -35,6 +37,6 @@ sections: INPUT, OUTPUT, COMMENTS, STAMPS①
   wantˍ0ˍfromˍ2 = 0
 }①
 ①
-{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:963ce29d821ba9a518663d7dc55b9a44e210f241dca7e1ee7aaae44737b1f3aa","timestamp":"2026-12-16T21:37:48.000000000Z"}
-{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:963ce29d821ba9a518663d7dc55b9a44e210f241dca7e1ee7aaae44737b1f3aa","timestamp":"2026-12-16T21:37:48.000000000Z"}
-{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"T5iSpE/XmvcuiR/5SjkiC65MKr9AXKpThqXo21TeiWupprJ1G4lXMS4wqXEonsgtnoCTTOxfyKgQWnmwH7pTCA==","produced_by":"einmo 0.1.0 sha256:963ce29d821ba9a518663d7dc55b9a44e210f241dca7e1ee7aaae44737b1f3aa","timestamp":"2026-12-16T21:37:48.000000000Z"}
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:e8b2baa42c56dce7a020dc98fdcbbc47cd6a371bd93e86764416baaba9eb6e08","timestamp":"2026-12-16T21:49:02.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:e8b2baa42c56dce7a020dc98fdcbbc47cd6a371bd93e86764416baaba9eb6e08","timestamp":"2026-12-16T21:49:02.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"a2LHV/jQfEauZYS4WB4Ag2zbbmJ0zMuj8Ud642fJD5yktoBBICjxLAfel6dT+mRf2YJDQnaFdIslVSVMKLKyDw==","produced_by":"einmo 0.1.0 sha256:e8b2baa42c56dce7a020dc98fdcbbc47cd6a371bd93e86764416baaba9eb6e08","timestamp":"2026-12-16T21:49:02.000000000Z"}

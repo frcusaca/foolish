@@ -1,15 +1,16 @@
 #einmo 1 encoding=utf-8 separator=①\n
 test: foop/37/u15_sum_to_n.foo
 suite: /yolo/foolish/.claude/worktrees/foop-37-deferral-by-use-case/foolish-ubca2/einmo_suite
-producer: 68208030
-producer-diff: sha256:9b325b56e4f0ad767169f88cd324fbd31d28e8ca5342c897e18384999797709a
-generated: 2026-12-16T21:37:44.000000000Z
+producer: 3cc9958b
+producer-diff: sha256:78b6388f5256d6ed1d7f130cab5eb37586a7783e218596db23778eb61066df1d
+generated: 2026-12-16T21:49:06.000000000Z
 status: normal
 status-detail: 
 sections: INPUT, OUTPUT, COMMENTS, STAMPS①
 {
 
-	!! U15 -- accumulating: sum of 1..n, carried in the selected row. Not runnable today.
+	!! Accumulating: the sum of 1..n. The selected row carries the running value, `n` plus the
+	!! sum to n - 1.
 	sum = {
 		tbl = {
 			key = 'True; value = 0;
@@ -26,13 +27,13 @@ sections: INPUT, OUTPUT, COMMENTS, STAMPS①
       key = 'True;
       value = 0;
       key = 'False;
-      value = <<n + {n = n - 1} sum$>>
+      value = <<n + ({n = n - 1} sum)$>>
     };
     r = <<tbl~key={n; 0; 'eq}$&#1>>
   };
   wantˍ10 = 10
 }①
 ①
-{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:963ce29d821ba9a518663d7dc55b9a44e210f241dca7e1ee7aaae44737b1f3aa","timestamp":"2026-12-16T21:37:44.000000000Z"}
-{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:963ce29d821ba9a518663d7dc55b9a44e210f241dca7e1ee7aaae44737b1f3aa","timestamp":"2026-12-16T21:37:44.000000000Z"}
-{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"9y1xeX48n5pB4gh8P/tQdz/eSTsWkEGdKPCPbDJmTQsXBxUkyl2m03KP5IxjkHx++xFPvzv58NP24AfsjWVaCg==","produced_by":"einmo 0.1.0 sha256:963ce29d821ba9a518663d7dc55b9a44e210f241dca7e1ee7aaae44737b1f3aa","timestamp":"2026-12-16T21:37:44.000000000Z"}
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:e8b2baa42c56dce7a020dc98fdcbbc47cd6a371bd93e86764416baaba9eb6e08","timestamp":"2026-12-16T21:49:07.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:e8b2baa42c56dce7a020dc98fdcbbc47cd6a371bd93e86764416baaba9eb6e08","timestamp":"2026-12-16T21:49:07.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"UB+W7VMKh8srhjZbnzPgyLHTOU4MA+G27D3tohUHMUz0ULXDxsxZhuI7MZnf+Z1Qn6Cp7vkRrQA7UP/pDWnACg==","produced_by":"einmo 0.1.0 sha256:e8b2baa42c56dce7a020dc98fdcbbc47cd6a371bd93e86764416baaba9eb6e08","timestamp":"2026-12-16T21:49:07.000000000Z"}

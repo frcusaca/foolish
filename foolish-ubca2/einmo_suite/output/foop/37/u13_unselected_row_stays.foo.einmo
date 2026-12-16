@@ -1,17 +1,17 @@
 #einmo 1 encoding=utf-8 separator=①\n
 test: foop/37/u13_unselected_row_stays.foo
 suite: /yolo/foolish/.claude/worktrees/foop-37-deferral-by-use-case/foolish-ubca2/einmo_suite
-producer: 68208030
-producer-diff: sha256:323fb53ffd2778decaf0d5df6e559f64e191e79003bbf665185f54e6ab46a3d9
-generated: 2026-12-16T21:37:39.000000000Z
+producer: 3cc9958b
+producer-diff: sha256:ae5b385445b142f6f4fa32fb5d04cae9e5e8b8e5201abe799f4f9bc3147e42d9
+generated: 2026-12-16T21:49:01.000000000Z
 status: normal
 status-detail: 
 sections: INPUT, OUTPUT, COMMENTS, STAMPS①
 {
 
-	!! U13 -- the row NOT selected stays unevaluated when its table is passed along, so it is
-	!! evaluated where it is finally read and finds the nearer `boom`. Class D: today `t2`'s row
-	!! is already 9, and `t2.value` reads 9 (while the &#1 selection reads 1 -- see FOOP-37 Q11).
+	!! A quoted row stays quoted when its table is passed along: the quote is written inside the
+	!! brane `tbl`, so copying `tbl` does not remove it. The row is evaluated where it is finally
+	!! read, and there the nearer `boom` is the one in reach.
 	boom = 9;
 	tbl = {key = 'True; value = 0; key = 'False; value = <<boom>>};
 	t2 = tbl;
@@ -36,6 +36,6 @@ sections: INPUT, OUTPUT, COMMENTS, STAMPS①
   wantˍ1ˍbyˍname = 1
 }①
 ①
-{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:963ce29d821ba9a518663d7dc55b9a44e210f241dca7e1ee7aaae44737b1f3aa","timestamp":"2026-12-16T21:37:40.000000000Z"}
-{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:963ce29d821ba9a518663d7dc55b9a44e210f241dca7e1ee7aaae44737b1f3aa","timestamp":"2026-12-16T21:37:40.000000000Z"}
-{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"VxbN9efyRw+omsHzgdeqY/GrdaEd6QTCHfgRRcsQcgcJXhmE9EmJ40ozT6FFFfU1t95ovK0L8MmB2UjPsKbaAw==","produced_by":"einmo 0.1.0 sha256:963ce29d821ba9a518663d7dc55b9a44e210f241dca7e1ee7aaae44737b1f3aa","timestamp":"2026-12-16T21:37:40.000000000Z"}
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:e8b2baa42c56dce7a020dc98fdcbbc47cd6a371bd93e86764416baaba9eb6e08","timestamp":"2026-12-16T21:49:02.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:e8b2baa42c56dce7a020dc98fdcbbc47cd6a371bd93e86764416baaba9eb6e08","timestamp":"2026-12-16T21:49:02.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"j2sTh+n1RGmyVyOTVPjtPf0JK2zPZ2Xom1W32ajk8jPzca7+7i3ixFHqaqtN1T8JdL3rrCOqFo/79jtWTGL9CA==","produced_by":"einmo 0.1.0 sha256:e8b2baa42c56dce7a020dc98fdcbbc47cd6a371bd93e86764416baaba9eb6e08","timestamp":"2026-12-16T21:49:02.000000000Z"}

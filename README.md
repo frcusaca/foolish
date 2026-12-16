@@ -301,6 +301,12 @@ have come to know. Foolish aims to be built for good, not evil.
 - [Names and Scope](#names-and-scope)
 - [The Unknown](#the-unknown)
 - [Renaming](#renaming)
+- [Calls and Marks](#calls-and-marks)
+  - [A call is a concatenation](#a-call-is-a-concatenation)
+  - [The two marks](#the-two-marks)
+  - [When a mark comes off](#when-a-mark-comes-off)
+  - [Choosing: a table and a selection](#choosing-a-table-and-a-selection)
+  - [Recursion](#recursion)
 - [Names, Searches, and Bounds](docs/vintage_legacy/NAMES_SEARCHES_N_BOUNDS.md) - Comprehensive guide to naming, search system, and detachment
   - [Names and Ordinates](docs/vintage_legacy/NAMES_SEARCHES_N_BOUNDS.md#names-and-ordinates)
   - [Scope and Name Resolution](docs/vintage_legacy/NAMES_SEARCHES_N_BOUNDS.md#scope-and-name-resolution)
@@ -507,6 +513,8 @@ A **search** settling NK is the narrow, exceptional outcome — not the default.
 search means "provably not there," and is reserved for specific cases:
 
 - an **anchored** contextless search (`a?name`) that finds nothing settles **NK**
+- an anchored search whose **anchor is itself still waiting** (`a` is not yet found, or not yet a
+  brane) has not missed — its scan never ran — and settles **WOCONSTANIC**, not NK
 - an **unanchored** search (`?name`) that finds nothing settles **ECONSTANIC** instead — it
   may still gain a value later via recoordination
 - a value search (`=`) whose pattern is itself `???`/NK, or whose anchor is NK, settles NK
@@ -551,6 +559,115 @@ because a creation's identity — and its original name — survives being passe
 reached only through a plain name, or one that is merely an operand of a larger expression, has no
 original name and may be given a null-characterized name for the first time freely.
 
+
+## Calls and Marks
+
+Foolish has no function definitions and no `if`. It has branes, concatenation, searches, and two
+**marks** that say *not here*. Together those give functions, conditionals and recursion.
+[FOOP-37](docs/foop/FOOP-37.md) is the specification; every program below is a signed test case
+in `foolish-ubca2/einmo_suite/input/foop/37/`.
+
+### A call is a concatenation
+
+Writing two branes side by side joins them into one. A *function* is a brane that expects
+something in front of it, and a *call* puts the argument there:
+
+```foolish
+{
+	inc = {r = <<#-1>> + 1};
+	four = ({3} inc)$;
+}
+```
+
+`<<#-1>>` is a **positional parameter**: "the statement one before me". `{3} inc` is the brane
+`{3; r = 3 + 1}`, and `$` takes its last statement. A parameter can also be **named** — `<<p>>` —
+and then the argument supplies the name: `({p = 3} inc)$`.
+
+Statements resolve **inside the joined brane**. In `{a = 1, {a = -1} {b = 2, c = a}}`, `c` is `-1`:
+it finds the `a` it was joined behind, not the one outside.
+
+### The two marks
+
+- **`<<…>>` is a quote.** Like `'stuff'` in a shell, what is inside is carried as written. The
+  content still steps, with one exception: an **unanchored** search beneath it — a bare name, or
+  `#-N` — does not look anything up, and waits. `<<p>>` in the function above does not go looking
+  for a `p` where the function is defined.
+- **`<…>` is shipping in suspension.** The content runs where it is written and every search
+  looks things up; but what a search *brings back* arrives exactly as it was built, with nothing in
+  it restarted. Think of one part made on a mountain top and another on the sea floor, both shipped
+  to the moon: each arrives as constructed, and nothing happens until they are assembled there.
+  `alias = <inc>` hands the function on intact.
+
+Only unanchored searches are held back by a quote. An anchored search (`tbl.x`, `tbl$`,
+`tbl~key=(c)`) steps normally, and if its anchor is a quoted name it simply waits for it.
+
+### When a mark comes off
+
+A quote is removed when the statement it is written in is **used** — joined by a call, or read by
+a search — and is then evaluated *there*:
+
+```foolish
+{
+	a = 1; b = 2;
+	c = <<a + b>>;      !! not evaluated here
+	a = 10;
+	r = c;              !! evaluated here: 12
+}
+```
+
+A quote written **inside a nested brane** waits for *that* brane to be used. Passing the outer
+brane along does not disturb it:
+
+```foolish
+{
+	boom = 9;
+	tbl = {key = 'True; value = 0; key = 'False; value = <<boom>>};
+	t2 = tbl;           !! the last row of t2 is still <<boom>>
+	boom = 1;
+	v = t2.value;       !! the row is read here: 1
+}
+```
+
+A positional parameter that runs off the front of its brane is **NK**, and NK does not revive.
+`{1} add`, with `add = {r = <<#-2>> + <<#-1>>}`, prepends one statement where `#-2` needs two, so
+partial application is written with names: `inc = {p = 1} add`.
+
+### Choosing: a table and a selection
+
+A conditional is a table of rows and a search that selects one. `tbl~key=(c)` finds the statement
+`key = c`; `&#1` steps to the statement after it:
+
+```foolish
+{
+	pick = {
+		tbl = {key = 'True; value = 0; key = 'False; value = 7};
+		r = <<tbl~key=({n, 0, 'eq}$)&#1>>
+	};
+	zero = ({n = 0} pick)$;     !! 0
+	seven = ({n = 3} pick)$;    !! 7
+}
+```
+
+### Recursion
+
+Put the recursive call in a row, and quote it. A quoted row is evaluated only when it is the row
+selected, so at the base case the recursion is never started:
+
+```foolish
+{
+	fib = {
+		tbl = {
+			key = 'True; value = <<n>>;
+			key = 'False; value = <<({n = n - 1} fib)$ + ({n = n - 2} fib)$>>
+		};
+		r = <<tbl~key=({n, 2, 'lt}$)&#1>>
+	};
+	five = ({n = 5} fib)$;      !! 5
+}
+```
+
+Foolish does not detect cycles: a recursion with no row that stops it runs until the step limit.
+
 ---
 
 ## Documentation
@@ -585,26 +702,11 @@ The following documents in `docs/vintage_legacy/` document the original ubc0 imp
 
 ## Last Updated
 
-**Date**: 2026-09-18
-**Updated By**: Claude Code / claude-sonnet-5
-**Changes**: FOOP-86 (retiring `foolish-ubca`) repointed every `-p foolish-ubca` and
-`foolish-ubca/einmo_suite` reference in this file to `-p foolish-ubca2` and
-`foolish-ubca2/einmo_suite` — the crate is gone; `foolish-ubca2` is now the sole
-implementation. Every command in §"Running specific tests" was re-run against the surviving
-suite to confirm it still works, not just search-and-replaced: the unit-test filter examples
-named tests specific to the OLD crate's module layout (`evaluator::step_until_tests::...`,
-`creation_display`) that don't exist in `foolish-ubca2`, so those were replaced with real,
-verified equivalents (`fvm_storage::tests::step_until_line_number_finds_line`,
-`creation_viewed_from` in place of the zero-hit `creation_display`). The einmo `evaluate`/
-`compare`/`list` examples were re-run against `foolish-ubca2/einmo_suite` and confirmed
-correct as documented. One separate, pre-existing, environment-specific issue was found and
-left unfixed (out of scope for this repoint): the evaluator command's `./target/debug/
-foolish-cli` relative path silently fails when `$CARGO_TARGET_DIR` is set to something other
-than the default `./target` (as it is in at least one working environment) — `sh -c` reports
-`not found` and the pipeline still "succeeds" with empty output, which `einmo evaluate`
-accepts as a normal (if vacuous) result. Not a FOOP-86 regression — the command was written
-this way before this FOOP and works correctly wherever `CARGO_TARGET_DIR` is unset — but worth
-a human's attention as a possible follow-on hardening (e.g. `cargo run -p foolish-cli --` in
-place of the literal binary path).
-
-This log keeps only the single newest entry — see `git log README.md` for full history.
+**Date**: 2026-12-16
+**Updated By**: Claude Code / claude-fable-5-2
+**Changes**: FOOP-37 added §"Calls and Marks" — a call as a concatenation, the two marks `<<…>>`
+(a quote: unanchored searches beneath it wait) and `<…>` (what a search brings back arrives as
+built), when a mark comes off, selection from a table, and recursion — and one line to §"NK from a
+search": a search over an anchor that is itself still waiting settles WOCONSTANIC. The prior entry
+(2026-09-18, claude-sonnet-5) repointed every `foolish-ubca` reference to `foolish-ubca2` for
+FOOP-86 and re-verified §"Running specific tests"; see `git log README.md`.

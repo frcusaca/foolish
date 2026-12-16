@@ -1,15 +1,16 @@
 #einmo 1 encoding=utf-8 separator=①\n
 test: foop/37/u12_select_in_function.foo
 suite: /yolo/foolish/.claude/worktrees/foop-37-deferral-by-use-case/foolish-ubca2/einmo_suite
-producer: 72adaf5a
-producer-diff: sha256:69a3391145a42c69ee5856cb4bbaa7e0abab62642b8b4a4f7e52deafe90ceb75
-generated: 2026-12-16T21:22:45.000000000Z
+producer: 3cc9958b
+producer-diff: sha256:aba19d788b4bc162ec5059acf40e23b391ec355c8413524497259a37c3dbf652
+generated: 2026-12-16T21:49:07.000000000Z
 status: normal
 status-detail: 
 sections: INPUT, OUTPUT, COMMENTS, STAMPS①
 {
 
-	!! U12 -- selection inside a function. Class S: NK after the call.
+	!! Selection inside a function: the conditional. The selection is quoted, so it is made in
+	!! the joined brane, where `n` is in reach.
 	pick = {
 		tbl = {key = 'True; value = 0; key = 'False; value = 7};
 		r = <<tbl~key=({n, 0, 'eq}$)&#1>>
@@ -32,6 +33,6 @@ sections: INPUT, OUTPUT, COMMENTS, STAMPS①
   wantˍ7 = 7
 }①
 ①
-{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:2459c01ac9db61aa3a7f0fa3aef8e1fb891d8124a274e7e899daa31d86d27f92","timestamp":"2026-12-16T21:22:45.000000000Z"}
-{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:2459c01ac9db61aa3a7f0fa3aef8e1fb891d8124a274e7e899daa31d86d27f92","timestamp":"2026-12-16T21:22:45.000000000Z"}
-{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"JmAcuby25NLFY3V1n/we1TkzUPqYzSquHg09y+P7aJhIMBPcth/qMVLdYyJVaNgVKEoAEwu7UzX8gmip6FfsAA==","produced_by":"einmo 0.1.0 sha256:2459c01ac9db61aa3a7f0fa3aef8e1fb891d8124a274e7e899daa31d86d27f92","timestamp":"2026-12-16T21:22:45.000000000Z"}
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:e8b2baa42c56dce7a020dc98fdcbbc47cd6a371bd93e86764416baaba9eb6e08","timestamp":"2026-12-16T21:49:07.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:e8b2baa42c56dce7a020dc98fdcbbc47cd6a371bd93e86764416baaba9eb6e08","timestamp":"2026-12-16T21:49:07.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"6bX+KvymdI8/ErB8LqmMMOEQVzE73mJzTloMcTungvV1/AaroKkiAyNKmlfyn71O9W+5bNzVV13RbyPLeLtWDQ==","produced_by":"einmo 0.1.0 sha256:e8b2baa42c56dce7a020dc98fdcbbc47cd6a371bd93e86764416baaba9eb6e08","timestamp":"2026-12-16T21:49:07.000000000Z"}
