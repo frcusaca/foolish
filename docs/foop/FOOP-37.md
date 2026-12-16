@@ -376,7 +376,7 @@ Withdrawn: the design is to resolve in the joined brane, and M1/M4 make the inne
 - [ ] **Q2 — the plain reference now works too.** Under M3, `alias = inc` keeps `<<#-1>>` quoted, so
   `{3} alias` gives `4` without the SF. R2 said the SF is required "given our current design". Is the
   new behaviour acceptable, or must a plain reference un-quote?
-- [ ] **Q3 — five signed baselines move (§13).** Each needs your review and signature, or a ruling that
+- [ ] **Q3 — six signed baselines move (§13).** Each needs your review and signature, or a ruling that
   the new output is wrong.
 - [ ] **Q4 — M3 is the agent's reading of "brane-depth mark remover".** It was proposed on 2026-12-15
   and not ruled on; the counting program cannot run without it or an equivalent. Confirm or replace.
@@ -420,7 +420,7 @@ at a time (`fvm_storage::stepping`) and dumping NYES at each join showed, on `ji
 The human confirmed (2026-12-15) that 1 is intended and that it causes 2; §4 removes 2 by having
 everything step, and §6 removes 3.
 
-**Pre-existing baselines that move.** Five of the suite's 183 cases render differently. None is
+**Pre-existing baselines that move.** Six of the suite's 183 cases render differently. None is
 promoted by the agent; each has a `verified/` twin.
 
 | Case | Change | Reason |
@@ -429,6 +429,7 @@ promoted by the agent; each has a `verified/` twin.
 | `foop/42/humanizing_sequencer_formatting_exhaustive_aka_hfs` | one `!! NK:` annotation gone | §8: the anchor is defined on a later line |
 | `misc/complex_sff_in_nested_brane` | `inner;` renders `inner`, was `{c = 3; 3}` | M3: a reference to `inner` leaves `c = <<a+b>>` quoted |
 | `misc/concat_sf_f_more` | `oo = -116`, was `-54` | §7: `<<b + …>>` in `f3` finds the `b` joined in front of it (`-60`), not the outer `b = 2` |
+| `foop/33/creation/referential_equality` | `ba~=(bb?v)`, was `ba~=bb?v` (4 lines) | Defect P: the signed text parses as `(ba~=bb)?v`, a different program from the source `ba~=(bb.v)`. Values unchanged |
 | `foop/13/concat_brane_nested_shadowed_resolution` | `y = <grab_shadow>`, was `111`; `g2` likewise | M5: the SF arrives in the joined brane as written and is rendered as written; its value is unchanged |
 
 ## §14. Proposals that were replaced

@@ -81,9 +81,13 @@ marked `#[ignore]`. Every other test in the workspace passes and must keep passi
 - [x] Parenthesize a concatenation or operator anchoring a search; round-trip tests first. Merged from
       `claude/foop-37-renderer-1346c51b` (`3684aa1f`). No rendering outside `foop/37/` changed.
       (2026-12-16 13:48)
-- [ ] Parenthesize a value search's pattern where the AST requires it (`tbl~key=({n, 0, 'eq}$)&#1`
-      renders `tbl~key={n; 0; 'eq}$&#1`). Must land before the `foop/37/` cases that render it are
-      promoted: u12, u14, u15, u16, comprehensive.
+- [x] Parenthesize a value search's pattern where the AST requires it; tests assert the rendering parses
+      to the SOURCE's tree. Merged (`0048e9b9`). One signed case outside `foop/37/` now diverges and is
+      a correction: `foop/33/creation/referential_equality` holds `ba~=bb?v` for the source
+      `ba~=(bb.v)`, which parses as `(ba~=bb)?v`. Added to FOOP-37 §13 for the human.
+      (2026-12-16 14:00)
+- [ ] Keep operator grouping: `zz * (yy + 1)` renders `zz * yy + 1` on `jia`. In progress on the
+      renderer branch.
 - [ ] Decide, with the human, the name-search-anchoring-a-further-suffix case (FOOP-37 Q5). Signed
       baselines carry the unparenthesized spelling, so repairing it moves them.
 
@@ -92,8 +96,9 @@ marked `#[ignore]`. Every other test in the workspace passes and must keep passi
 - [x] FOOP-37.md rewritten into its in-force form; README §"Calls and Marks" (every example run);
       AGENTS.md §"Marks" and the miss-outcome lines; stale code comments about the old compile rule.
       (2026-12-16 13:58)
-- [ ] INDEX.md row and Track 6 placement; a current-tree note on FOOP-26 §2 and on
-      `2026-12-recovery.md`.
+- [x] INDEX.md row and Track 6 placement; a superseded-in-part notice on FOOP-26 and a status notice
+      on `2026-12-recovery.md`.
+      (2026-12-16 14:05)
 
 ## Phase 5 — promotion and the baselines that moved
 

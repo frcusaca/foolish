@@ -1,5 +1,12 @@
 # 2026-12 Recovery — transition document
 
+> **Status as of 2026-12-16 — parts of this document are out of date.** Work resumed on 2026-12-15 and
+> took a different route from §E/§G: **FOOP-37** (`docs/foop/FOOP-37.md`, branch
+> `claude/foop-37-deferral-by-use-case-1346c51b`) was written and implemented ahead of FOOP-07. It
+> makes the recursion programs run. §C is also wrong on one point: FOOP-26 and FOOP-46 **do** have plan
+> files on `jia` (commit `03e0bea0`). Read FOOP-37 and `docs/foop/INDEX.md` §"Track 6" before acting on
+> anything below.
+
 Written 2026-12-09 because the development environment is being re-imaged: every Claude Code session,
 its conversation history, its private memory directory, the scratchpad and any un-pushed git state will
 be gone. This file, on `jia`, is what a fresh agent (or human) needs to continue to completion.
@@ -517,6 +524,8 @@ landing matter most) · **M** preserved memory.
 
 ## Last Updated
 
-**Date**: 2026-12-09
+**Date**: 2026-12-16
 **Updated By**: Claude Code / claude-fable-5-2
-**Changes**: Created, ahead of the environment re-image.
+**Changes**: Added the status notice at the top: work resumed with FOOP-37 ahead of FOOP-07, and §C's
+statement that FOOP-26/46 have no plan files is wrong. Nothing else changed. Created 2026-12-09, ahead of
+the environment re-image.

@@ -64,6 +64,7 @@ ls | rev | sort -V | rev
 | [FOOP-07](FOOP-07.md) | Direct Access Search vs Search — miss outcomes stop keying on anchoring | Draft | phase-2 | 2026-09-24 | Claude Code / claude-opus-5 |
 | [FOOP-17](FOOP-17.md) | FOOP attachments — structured side documents with frontmatter | Draft | meta | 2026-09-24 | Claude Code / claude-opus-5 |
 | [FOOP-27](FOOP-27.md) | Equivalences of Foolish — round trips, FIR equivalence, and a new EQUIVALENCE.md | Draft | phase-4 | 2026-10-16 | Claude Code / claude-opus-5-5 |
+| [FOOP-37](FOOP-37.md) | Deferral by use case — what the marks do for calls, conditionals, counting and recursion | Implementing | phase-4 | 2026-12-15 | Claude Code / claude-fable-5-2 |
 | [FOOP-05](FOOP-05.md) | fir module decomposition — fir_base, fir_search_base, one file per FIR kind | Draft | phase-2 | 2026-07-14 | Atlas |
 | [FOOP-15](FOOP-15.md) | Secured interactive einmo review — attested inspection of einmos and their perspectives | Draft | meta | 2026-07-14 | Atlas |
 | [FOOP-25](FOOP-25.md) | EinmoReview — a thread-safe review-session object; thin bash, server, and dhtml frontends | Superseded (by einmo repo EIMP-1) | meta | 2026-07-19 | Atlas |
@@ -152,6 +153,18 @@ ls | rev | sort -V | rev
   identity and the absence of a normal form may put Foolish's problem outside what Jay's equality
   addresses — counts as a first-class result. **Independent of every track**; best read before
   FOOP-76 (see below) is executed — FOOP-76 §Open Questions Q2 records that as the human's call
+- [FOOP-37](FOOP-37.md) — **Deferral by use case** (2026-12-15; implementing on branch
+  `claude/foop-37-deferral-by-use-case-1346c51b`). Specifies the marks from twenty use cases plus five
+  combinations (31 expectations; 15 met on `jia` before, 31 after): **SFF is a quote** — everything
+  beneath it steps and only the *scan* of an **unanchored** search is intercepted (a step parameter,
+  `ArenaScope::under_sff`; nothing is born ECONSTANIC); **SF is suspension** — the copy an unanchored
+  search brings back keeps state; **a mark leaves a constanic copy only when its work is done** (a
+  quote inside a nested brane waits for that brane — the "brane-depth mark remover" FOOP-26 §2 left
+  open). Counting, sum-to-n and fibonacci run; a call inside another call's argument gives the right
+  value (was NK, or a silent `8` for `10`). Lands FOOP-07 §4.2's waiting-anchor row. **Supersedes
+  FOOP-26 §2's mark handling.** Repairs three defects found on `jia` (a reset value search, a reset
+  index that panicked, renderer parentheses). Six signed baselines move and await the human;
+  five open questions (Q1–Q5)
 - [FOOP-27](FOOP-27.md) — **Equivalences of Foolish** (absorbed FOOP-76, 2026-10-16). **Design
   first.** It catalogues every equivalence worth documenting, E0–E14: E0 is the existing Foolish-accessible
   `default_equal` (FOOP-33), and E3 is **Peerage equality** (same names and hierarchy). The first two are the two
@@ -424,7 +437,7 @@ parallel worktrees will merge with friction (see P4). Order and why:
    (Track 3), and it consumes 93's `EconstanicReason::Detached`. Schedule after both tracks'
    cores merge.
 
-### Track 6 — the `foolish-ubca2` chain. 56 → 36 → **86** → **96** → **07** → 26/46 (order open) → 27.
+### Track 6 — the `foolish-ubca2` chain. 56 → 36 → **86** → **96** → **37** (2026-12, in progress) → **07** → 26/46 (order open) → 27.
 
 **Foundation (already landed):** **FOOP-16** built `foolish-ubca2` — arena-backed FIR storage
 via copy-migration. Status `complete`; the crate is 134/134 with all three einmo gates passing.
@@ -451,6 +464,13 @@ members generally cannot run in parallel worktrees. The order is dependency-driv
 >    2026-09-24, the human's call**). Independent of the evaluator work, so it blocks nothing;
 >    placed after 26 so the migration happens once the FOOPs most likely to GENERATE attachments
 >    have finished doing so.
+>
+> **FOOP-37 inserted ahead of FOOP-07 (2026-12-16, the human's call to proceed).**
+> [FOOP-37](FOOP-37.md) specifies and implements the marks from use cases, and is what makes the
+> recursion programs run. It lands one row of FOOP-07 §4.2 (a search over a waiting anchor settles
+> WOCONSTANIC) because its own rule needs it; the rest of FOOP-07 is untouched. It changes the join
+> and the constanic copy that FOOP-46 and FOOP-26 were written against, so **both must be re-read
+> against FOOP-37 before they are planned or executed** — FOOP-26 §2 in particular is superseded.
 >
 > **Why FOOP-07 sits between 96 and 46.** *After* the refactor because it edits the search
 > engine's settle sites across `fvm_storage.rs`, which FOOP-96 is about to move wholesale —
@@ -672,9 +692,9 @@ See [FOOP-1](FOOP-1.md) for the full process specification.
 
 ## Last Updated
 
-**Date**: 2026-10-17
-**Updated By**: Codex / GPT-6
-**Changes**: Updated Track 6's heading and FOOP-26/46 descriptions to match their Draft plans and current
-specifications: three-valued mark status, UFM, contract versus runtime ownership, and Euler
-as a proposed measurement pending the human decision. Removed stale FOOP-46 dependency and
-rendering-heading quotes. The Track 6 landing order remains open.
+**Date**: 2026-12-16
+**Updated By**: Claude Code / claude-fable-5-2
+**Changes**: Added FOOP-37 (Deferral by use case): its table row, its entry, and its place in Track 6
+ahead of FOOP-07, with the note that FOOP-26 and FOOP-46 must be re-read against it. Prior entry
+(2026-10-17, Codex / GPT-6) updated Track 6's heading and the FOOP-26/46 descriptions to match their
+Draft plans; see `git log docs/foop/INDEX.md`.
