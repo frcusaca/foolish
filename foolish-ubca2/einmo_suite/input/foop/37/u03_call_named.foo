@@ -1,6 +1,7 @@
 {
 
-	!! U3 -- call, named parameters. Works today.
+	!! Named parameters: `<<p>>` and `<<q>>` do not look their names up where they are written;
+	!! they find them in the argument once it is joined in front.
 	add = {r = <<p>> + <<q>>};
 	want_7 = ({p = 3; q = 4} add)$;
 }

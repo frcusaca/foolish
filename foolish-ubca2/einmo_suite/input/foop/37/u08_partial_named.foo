@@ -1,6 +1,7 @@
 {
 
-	!! U8 -- partial application, named parameters. Works today.
+	!! Partial application: `inc` is `add` with `p` already supplied. `q` is still quoted in
+	!! `inc`, and the second call supplies it.
 	add = {r = <<p>> + <<q>>};
 	inc = {p = 1} add;
 	want_6 = ({q = 5} inc)$;

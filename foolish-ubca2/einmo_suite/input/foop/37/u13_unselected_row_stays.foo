@@ -1,8 +1,8 @@
 {
 
-	!! U13 -- the row NOT selected stays unevaluated when its table is passed along, so it is
-	!! evaluated where it is finally read and finds the nearer `boom`. Class D: today `t2`'s row
-	!! is already 9, and `t2.value` reads 9 (while the &#1 selection reads 1 -- see FOOP-37 Q11).
+	!! A quoted row stays quoted when its table is passed along: the quote is written inside the
+	!! brane `tbl`, so copying `tbl` does not remove it. The row is evaluated where it is finally
+	!! read, and there the nearer `boom` is the one in reach.
 	boom = 9;
 	tbl = {key = 'True; value = 0; key = 'False; value = <<boom>>};
 	t2 = tbl;

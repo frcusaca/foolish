@@ -1,6 +1,8 @@
 {
 
-	!! U14 -- counting: call `down` again with n - 1 until n is 0. Classes H, S, D.
+	!! Counting. `down` selects a row by whether `n` is 0. The 'False row calls `down` again with
+	!! n - 1, and is quoted inside the table, so it is evaluated only when it is the row selected.
+	!! At n = 0 the 'True row is selected and the recursion stops.
 	down = {
 		tbl = {
 			key = 'True; value = 0;

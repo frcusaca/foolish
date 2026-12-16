@@ -1,7 +1,7 @@
 {
 
-	!! U5 -- parameters bound to names, then an UNMARKED use. Class H: never settles today,
-	!! and stalls every statement after it, so it is placed last.
-	add = {a = <<#-2>>; b = <<#-2>>; r = a + b};
-	want_7 = ({3, 4} add)$;
+	!! Named parameters bound to names, then used WITHOUT a mark. At the definition `r` reads
+	!! `a` and `b`, finds them still waiting, and waits with them; the call settles all three.
+	add = {a = <<p>>; b = <<q>>; r = a + b};
+	want_7 = ({p = 3; q = 4} add)$;
 }

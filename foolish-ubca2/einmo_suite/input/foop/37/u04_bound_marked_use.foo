@@ -1,6 +1,7 @@
 {
 
-	!! U4 -- parameters bound to names, then a MARKED use of the names. Works today.
+	!! Positional parameters bound to names. The use of the names is marked too, so the sum is
+	!! not attempted until the call has supplied `a` and `b`.
 	add = {a = <<#-2>>; b = <<#-2>>; r = <<a + b>>};
 	want_7 = ({3, 4} add)$;
 }

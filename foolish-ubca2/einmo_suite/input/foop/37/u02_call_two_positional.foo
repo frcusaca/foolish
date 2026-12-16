@@ -1,6 +1,6 @@
 {
 
-	!! U2 -- call, two positional parameters. Works today.
+	!! Two positional parameters, each counted from the statement it is written in.
 	add = {r = <<#-2>> + <<#-1>>};
 	want_7 = ({3, 4} add)$;
 }

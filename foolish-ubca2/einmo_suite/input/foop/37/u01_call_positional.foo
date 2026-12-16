@@ -1,6 +1,7 @@
 {
 
-	!! U1 -- call, one positional parameter. Works today.
+	!! A call is a concatenation: the argument brane in front of the function brane. `<<#-1>>`
+	!! is a positional parameter -- the statement one before it, read in the joined brane.
 	inc = {r = <<#-1>> + 1};
 	want_4 = ({3} inc)$;
 }

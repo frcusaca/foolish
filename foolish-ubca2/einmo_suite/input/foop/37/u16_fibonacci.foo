@@ -1,6 +1,6 @@
 {
 
-	!! U16 -- recursion twice in the selected row: fibonacci. Not runnable today.
+	!! Fibonacci: two recursive calls in the selected row. Below 2 the 'True row gives `n` itself.
 	fib = {
 		tbl = {
 			key = 'True; value = <<n>>;

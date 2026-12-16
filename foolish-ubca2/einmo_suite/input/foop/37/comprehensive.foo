@@ -2,9 +2,9 @@
 
 	!!!
 	FOOP-37 comprehensive -- COMBINATIONS of the individual use cases in this directory.
-	Each individual case lives in its own file, uNN_<name>.foo. This file joins them:
-	every brane below uses two or more of those cases together. A statement named
-	`want_<value>` states its expected result in its name.
+	Each individual case lives in its own file, uNN_<name>.foo. This file joins them: every
+	brane below uses two or more of those cases together. A statement named `want_<value>`
+	states its expected result in its name.
 	!!!
 
 	!! U7 + U10b -- a function passed along under SF, then called nested in arguments.

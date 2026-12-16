@@ -1,6 +1,7 @@
 {
 
-	!! U10 -- function calls function; each inner call is marked. Works today.
+	!! A function that calls another function. Each inner call is quoted, so it is made when
+	!! `twice` is called, with `q` and then `t` in reach.
 	inc = {r = <<p>> + 1};
 	twice = {t = <<({p = q} inc)$>>; u = <<({p = t} inc)$>>};
 	want_5 = ({q = 3} twice)$;

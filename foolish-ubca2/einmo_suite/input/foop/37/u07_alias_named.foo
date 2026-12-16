@@ -1,6 +1,6 @@
 {
 
-	!! U7 -- a function passed along by name, named parameter. Works today.
+	!! A function with a named parameter, passed along by a plain reference.
 	inc = {r = <<p>> + 1};
 	alias = inc;
 	want_4 = ({p = 3} alias)$;

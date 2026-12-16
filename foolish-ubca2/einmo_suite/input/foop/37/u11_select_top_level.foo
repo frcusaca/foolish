@@ -1,6 +1,7 @@
 {
 
-	!! U11 -- selection by value, outside any function. Works today.
+	!! Selection: find the statement `key = <pattern>` in the table, then take the statement
+	!! after it (`&#1`). The pattern is computed.
 	n = 0;
 	tbl = {key = 'True; value = 0; key = 'False; value = 7};
 	want_0 = tbl~key=({n, 0, 'eq}$)&#1;

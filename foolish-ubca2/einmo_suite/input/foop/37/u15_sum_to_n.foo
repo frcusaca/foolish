@@ -1,6 +1,7 @@
 {
 
-	!! U15 -- accumulating: sum of 1..n, carried in the selected row. Not runnable today.
+	!! Accumulating: the sum of 1..n. The selected row carries the running value, `n` plus the
+	!! sum to n - 1.
 	sum = {
 		tbl = {
 			key = 'True; value = 0;

@@ -1,6 +1,6 @@
 {
 
-	!! U10a -- add 1,2,3,4 with one call per statement. Works today.
+	!! Add 1, 2, 3 and 4 with one call per statement.
 	add = {p1 = <<#-2>>, p2 = <<#-2>>; <<p1 + p2>>};
 	i = ({3, 4} add)$;
 	j = ({2, i} add)$;

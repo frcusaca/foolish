@@ -1,6 +1,7 @@
 {
 
-	!! U12 -- selection inside a function. Class S: NK after the call.
+	!! Selection inside a function: the conditional. The selection is quoted, so it is made in
+	!! the joined brane, where `n` is in reach.
 	pick = {
 		tbl = {key = 'True; value = 0; key = 'False; value = 7};
 		r = <<tbl~key=({n, 0, 'eq}$)&#1>>

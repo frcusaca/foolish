@@ -1,6 +1,7 @@
 {
 
-	!! U10c -- as U10b with named parameters. Class C: today 8, silently wrong.
+	!! As u10b with named parameters. Each `p1` and `p2` must find the argument it was joined
+	!! with, not one belonging to an enclosing call.
 	add = {<<p1>> + <<p2>>};
 	want_10 = ({p1 = 1; p2 = ({p1 = 2; p2 = ({p1 = 3; p2 = 4} add)$} add)$} add)$;
 }
