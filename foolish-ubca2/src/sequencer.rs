@@ -283,6 +283,24 @@ enum ProcessForm {
     WrittenOutOfContext,
 }
 
+/// The parser level at which an expression is WRITTEN, loosest first — the ladder of `foolish-parser`'s
+/// `parse_concat_level` → `parse_add_expr` → `parse_mul_expr` → `parse_unary_expr` →
+/// `parse_postfix_expr`. An expression standing where the parser expects a tighter level than its own must
+/// be parenthesized.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+enum WrittenLevel {
+    /// Juxtaposition and the backtick chain.
+    Concatenation,
+    /// Binary `+` and `-`, left-associative.
+    Additive,
+    /// Binary `*` and `/`, left-associative.
+    Multiplicative,
+    /// A prefix operator applied to one postfix expression. A negative integer is written this way.
+    Prefix,
+    /// A primary with any run of search suffixes.
+    Postfix,
+}
+
 struct Renderer<'a> {
     storage: &'a FVMStorage,
     options: &'a SequenceOptions,
@@ -571,15 +589,37 @@ impl<'a> Renderer<'a> {
         current_stmt: Option<FirPointer>,
     ) -> Vec<String> {
         let cursor = FirCursor::new(fir, self.storage);
-        let operands: Vec<String> = cursor
-            .foolish_children()
-            .iter()
-            .map(|&child| self.render_inline(child, width, current_stmt))
-            .collect();
-        let text = match operands.as_slice() {
-            [only] => format!("{op}{only}"),
-            [left, right] => format!("{left} {op} {right}"),
-            _ => operands.join(&format!(" {op} ")),
+        let own = self.written_operator_level(fir);
+        // `loosest_bare` is the loosest level this operand may be written at with no parentheses.
+        let operand = |child: FirPointer, loosest_bare: WrittenLevel| {
+            let written = self.render_inline(child, width, current_stmt);
+            if self.operand_level(child, current_stmt) < loosest_bare {
+                format!("({written})")
+            } else {
+                written
+            }
+        };
+        let text = match (cursor.foolish_children(), own) {
+            (&[only], _) => format!("{op}{}", operand(only, WrittenLevel::Postfix)),
+            // Left-associative: an operand of the operator's own level is read back on the LEFT without
+            // help (`a - b - c` is `(a - b) - c`), but on the right it needs its parentheses.
+            (&[left, right], WrittenLevel::Additive) => format!(
+                "{} {op} {}",
+                operand(left, WrittenLevel::Additive),
+                operand(right, WrittenLevel::Multiplicative)
+            ),
+            (&[left, right], WrittenLevel::Multiplicative) => format!(
+                "{} {op} {}",
+                operand(left, WrittenLevel::Multiplicative),
+                operand(right, WrittenLevel::Prefix)
+            ),
+            // A comparison is not an operator of the grammar: it is built only inside the system brane and
+            // is written as the juxtaposition it stands for there, with nothing to group.
+            (operands, _) => operands
+                .iter()
+                .map(|&child| self.render_inline(child, width, current_stmt))
+                .collect::<Vec<_>>()
+                .join(&format!(" {op} ")),
         };
         vec![text]
     }
@@ -732,29 +772,43 @@ impl<'a> Renderer<'a> {
         fir: FirPointer,
         current_stmt: Option<FirPointer>,
     ) -> bool {
+        self.written_level(fir, current_stmt) < WrittenLevel::Postfix
+    }
+
+    /// The parser level at which `fir` will be WRITTEN.
+    ///
+    /// About the text, not the FIR kind: a merged concatenation is written as a brane and a conclusive
+    /// operator as its value, and each is placed by what it became.
+    fn written_level(&self, fir: FirPointer, current_stmt: Option<FirPointer>) -> WrittenLevel {
         match FirCursor::new(fir, self.storage).node() {
-            FirSpec::Concatenation { .. } => !self.concatenation_is_written_as_brane(fir),
+            FirSpec::Concatenation { .. } => {
+                if self.concatenation_is_written_as_brane(fir) {
+                    WrittenLevel::Postfix
+                } else {
+                    WrittenLevel::Concatenation
+                }
+            }
             FirSpec::Operator { .. } | FirSpec::Comparison { .. } => {
                 match self.process_form(fir, current_stmt) {
-                    ProcessForm::Value(value) => {
-                        self.is_written_below_suffix_precedence(value, current_stmt)
+                    ProcessForm::Value(value) => self.written_level(value, current_stmt),
+                    ProcessForm::Written | ProcessForm::WrittenOutOfContext => {
+                        self.written_operator_level(fir)
                     }
-                    ProcessForm::Written | ProcessForm::WrittenOutOfContext => true,
                 }
             }
             // There is no negative literal: `-3` lexes as a unary minus applied to `3`.
-            FirSpec::IndepInt { value } => *value < 0,
-            FirSpec::FoolRef { referent } => {
-                self.is_written_below_suffix_precedence(*referent, current_stmt)
-            }
-            // A search or index anchor is written out, never collapsed (`render_written_operand`), as a
-            // suffix run or a primary, and the rest are primaries, so none of these is a PRECEDENCE
-            // problem. That is not the same as safe: a name search anchoring a further suffix (`(a?x)#7`,
-            // written `a?x#7`) is still misread, because the parser's `parse_regexp_pattern` reads the
-            // suffix into the pattern text. That is FOOP-75 §6's pattern limitation, a different fault
-            // from the one answered here, and it is left alone: signed baselines already carry that
-            // spelling.
-            FirSpec::Search { .. }
+            FirSpec::IndepInt { value } if *value < 0 => WrittenLevel::Prefix,
+            FirSpec::FoolRef { referent } => self.written_level(*referent, current_stmt),
+            // A search or index is placed here as its WRITTEN form, a suffix run or a primary, which is
+            // how an anchor renders it (`render_written_operand`); [`Self::operand_level`] answers for
+            // the places that let it collapse. The rest are primaries. None of these is a PRECEDENCE
+            // problem, which is not the same as safe: a name search followed by a further suffix
+            // (`(a?x)#7`, written `a?x#7`) or by an operator is still misread, because the parser's
+            // `parse_regexp_pattern` reads on into the pattern text. That is FOOP-75 §6's pattern
+            // limitation, a different fault from the one answered here, and it is left alone: signed
+            // baselines already carry that spelling.
+            FirSpec::IndepInt { .. }
+            | FirSpec::Search { .. }
             | FirSpec::Index { .. }
             | FirSpec::Nk { .. }
             | FirSpec::Creation
@@ -762,7 +816,34 @@ impl<'a> Renderer<'a> {
             | FirSpec::Brane { .. }
             | FirSpec::ConcatHelper
             | FirSpec::StayFoolish
-            | FirSpec::StayFullyFoolish => false,
+            | FirSpec::StayFullyFoolish => WrittenLevel::Postfix,
+        }
+    }
+
+    /// [`Self::written_level`] for an operand rendered through [`Self::render_inline`], where a search or
+    /// index that reached a value is written as that value rather than as itself.
+    fn operand_level(&self, fir: FirPointer, current_stmt: Option<FirPointer>) -> WrittenLevel {
+        match FirCursor::new(fir, self.storage).node() {
+            FirSpec::Search { .. } | FirSpec::Index { .. } => match self.process_form(fir, current_stmt) {
+                ProcessForm::Value(value) => self.written_level(value, current_stmt),
+                ProcessForm::Written | ProcessForm::WrittenOutOfContext => WrittenLevel::Postfix,
+            },
+            _ => self.written_level(fir, current_stmt),
+        }
+    }
+
+    /// The level of an operator or comparison in its written form (`render_operator`).
+    fn written_operator_level(&self, fir: FirPointer) -> WrittenLevel {
+        let cursor = FirCursor::new(fir, self.storage);
+        match (cursor.node(), cursor.foolish_children().len()) {
+            (FirSpec::Operator { .. }, 1) => WrittenLevel::Prefix,
+            (FirSpec::Operator { op }, 2) if matches!(op.as_str(), "*" | "/") => {
+                WrittenLevel::Multiplicative
+            }
+            (FirSpec::Operator { op }, 2) if matches!(op.as_str(), "+" | "-") => WrittenLevel::Additive,
+            // A comparison is written as a juxtaposition (`a 'lt b`); anything unrecognized is placed
+            // loosest too, so that it is grouped rather than trusted.
+            _ => WrittenLevel::Concatenation,
         }
     }
 
@@ -2117,6 +2198,83 @@ mod tests {
             ("r = t~=<x>&#1", "r = t~=<x>&#1"),
             ("r = t~=(#-2)&#1", "r = t~=#-2&#1"),
             ("r = t~=(?k=3)&#1", "r = t~=?k=3&#1"),
+        ] {
+            assert_unevaluated_statement_renders_as(statement, expected);
+        }
+    }
+
+    /// An operator's operand keeps its parentheses exactly when the text without them parses to another
+    /// tree. `+ -` bind looser than `* /`, both associate to the left, and a prefix operator takes one
+    /// postfix expression — so `zz * yy + 1` is `(zz * yy) + 1`, `zz - yy - 1` is `(zz - yy) - 1`, and
+    /// `--5` is not an expression at all (`misc/chained_unary_operators`). Concatenation binds looser than
+    /// every operator. Each expected text is checked against the source's tree.
+    #[test]
+    fn foolish_operator_operand_keeps_the_parentheses_it_needs() {
+        for (statement, expected) in [
+            ("r = zz * (yy + 1)", "r = zz * (yy + 1)"),
+            ("r = (zz + 1) * yy", "r = (zz + 1) * yy"),
+            ("r = (zz - 1) / yy", "r = (zz - 1) / yy"),
+            ("r = zz - (yy - 1)", "r = zz - (yy - 1)"),
+            ("r = zz - (yy + 1)", "r = zz - (yy + 1)"),
+            ("r = zz + (yy + 1)", "r = zz + (yy + 1)"),
+            ("r = zz / (yy / 2)", "r = zz / (yy / 2)"),
+            ("r = zz / (yy * 2)", "r = zz / (yy * 2)"),
+            ("r = zz * (yy * 2)", "r = zz * (yy * 2)"),
+            ("r = ((2 + 3) * (4 - 1)) / 5", "r = (2 + 3) * (4 - 1) / 5"),
+            ("r = -(-5)", "r = -(-5)"),
+            ("r = -(-(-3))", "r = -(-(-3))"),
+            ("r = -(zz + 1)", "r = -(zz + 1)"),
+            ("r = -(zz * 2)", "r = -(zz * 2)"),
+            ("r = zz - (-(yy + 1))", "r = zz - -(yy + 1)"),
+            ("r = (a b) + 1", "r = (a b) + 1"),
+            ("r = 1 + (a b)", "r = 1 + (a b)"),
+            ("r = (a`b) * 2", "r = (a`b) * 2"),
+            ("r = -(a b)", "r = -(a b)"),
+            ("r = t~=(p * (q + 1))", "r = t~=p * (q + 1)"),
+            ("r = t~=((p + q) * 2)&#1", "r = t~=(p + q) * 2&#1"),
+        ] {
+            assert_unevaluated_statement_renders_as(statement, expected);
+        }
+
+        // Evaluated: what collapses is judged as the value it became, and what stays written keeps its
+        // grouping and settles to itself.
+        let rendered = render_and_require_stable(
+            "{held = <<zz * (yy + 1)>>; missing = zz * (yy + 1); folded = zz * (2 + 1); \
+              negative = zz - (1 - 4); done = 2 * (3 + 4);}",
+        );
+        for expected in [
+            "held = <<zz * (yy + 1)>>;",
+            "missing = zz * (yy + 1);",
+            "folded = zz * 3;",
+            "negative = zz - -3;",
+            "done = 14",
+        ] {
+            assert!(
+                rendered.contains(expected),
+                "expected `{expected}` in:\n{rendered}"
+            );
+        }
+    }
+
+    /// The other direction: where the parser's own precedence and left-associativity already give the
+    /// source's tree, no parentheses are written, whether or not the source wrote them.
+    #[test]
+    fn foolish_operator_operand_gains_no_parentheses_it_does_not_need() {
+        for (statement, expected) in [
+            ("r = a + b + c", "r = a + b + c"),
+            ("r = (a + b) + c", "r = a + b + c"),
+            ("r = (a - b) - c", "r = a - b - c"),
+            ("r = (a + b) - c", "r = a + b - c"),
+            ("r = (a * b) + c", "r = a * b + c"),
+            ("r = a + (b * c)", "r = a + b * c"),
+            ("r = a - (b / c)", "r = a - b / c"),
+            ("r = (a / b) * c", "r = a / b * c"),
+            ("r = (a * b) / c", "r = a * b / c"),
+            ("r = (-a) * b", "r = -a * b"),
+            ("r = a * (-b)", "r = a * -b"),
+            ("r = (-a) + b", "r = -a + b"),
+            ("r = a - (-b)", "r = a - -b"),
+            ("r = a#2 + {1; 2}#3 * <x>", "r = a#2 + {1; 2}#3 * <x>"),
         ] {
             assert_unevaluated_statement_renders_as(statement, expected);
         }
