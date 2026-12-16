@@ -610,7 +610,7 @@ impl<'a> Renderer<'a> {
             let value_index = usize::from(*anchored);
             let value = children
                 .get(value_index)
-                .map(|&child| self.render_inline(child, width, current_stmt))
+                .map(|&child| self.render_value_pattern(child, width, current_stmt))
                 .unwrap_or_else(|| "???".to_string());
             // A combined name-and-value search (`a~tmp_.*=10`) is an ATOMIC CONJUNCTIVE operator —
             // AGENTS.md §Searches: the name gate and value gate are tested TOGETHER on each candidate — so
@@ -763,6 +763,84 @@ impl<'a> Renderer<'a> {
             | FirSpec::ConcatHelper
             | FirSpec::StayFoolish
             | FirSpec::StayFullyFoolish => false,
+        }
+    }
+
+    /// Renders the value pattern of a value search, parenthesized unless the parser reads it whole.
+    fn render_value_pattern(
+        &self,
+        pattern: FirPointer,
+        width: usize,
+        current_stmt: Option<FirPointer>,
+    ) -> String {
+        let written = self.render_inline(pattern, width, current_stmt);
+        if self.is_written_as_bare_value_pattern(pattern, current_stmt) {
+            written
+        } else {
+            format!("({written})")
+        }
+    }
+
+    /// Whether `fir` is WRITTEN as something the parser reads, whole and unparenthesized, as the value
+    /// pattern of a value search.
+    ///
+    /// A value pattern is arithmetic (`+ - * /`, unary `+ -`) over PRIMARIES (`foolish-parser`'s
+    /// `parse_arith_expr`): no search suffix is read inside it, so one written after it belongs to the
+    /// whole value search — `t~key={n; 2; 'lt}$&#1` is `((t~key={…})$)&#1` — and juxtaposition after
+    /// it concatenates onto the search. Which written forms survive was settled by comparing the tree of
+    /// each spelling with its parenthesized twin, not by reading the grammar alone; the forms that do
+    /// are pinned by `foolish_value_search_pattern_gains_no_parentheses_it_does_not_need`.
+    ///
+    /// Like [`Self::is_written_below_suffix_precedence`], this is about the text that will be written:
+    /// a pattern that collapsed to its value is judged as that value.
+    fn is_written_as_bare_value_pattern(&self, fir: FirPointer, current_stmt: Option<FirPointer>) -> bool {
+        let cursor = FirCursor::new(fir, self.storage);
+        let collapsed = match cursor.node() {
+            FirSpec::Operator { .. }
+            | FirSpec::Comparison { .. }
+            | FirSpec::Search { .. }
+            | FirSpec::Index { .. } => match self.process_form(fir, current_stmt) {
+                ProcessForm::Value(value) => Some(value),
+                ProcessForm::Written | ProcessForm::WrittenOutOfContext => None,
+            },
+            _ => None,
+        };
+        if let Some(value) = collapsed {
+            return self.is_written_as_bare_value_pattern(value, current_stmt);
+        }
+        match cursor.node() {
+            FirSpec::IndepInt { .. }
+            | FirSpec::Nk { .. }
+            | FirSpec::Creation
+            | FirSpec::Statement { .. }
+            | FirSpec::Brane { .. }
+            | FirSpec::ConcatHelper
+            | FirSpec::StayFoolish
+            | FirSpec::StayFullyFoolish => true,
+            FirSpec::FoolRef { referent } => self.is_written_as_bare_value_pattern(*referent, current_stmt),
+            FirSpec::Concatenation { .. } => self.concatenation_is_written_as_brane(fir),
+            // The unary `*` is an operator of ordinary expressions only; a value pattern has no such form.
+            FirSpec::Operator { op } => {
+                let operands = cursor.foolish_children();
+                let arithmetic = match operands.len() {
+                    1 => matches!(op.as_str(), "+" | "-"),
+                    _ => matches!(op.as_str(), "+" | "-" | "*" | "/"),
+                };
+                arithmetic
+                    && operands
+                        .iter()
+                        .all(|&operand| self.is_written_as_bare_value_pattern(operand, current_stmt))
+            }
+            FirSpec::Comparison { .. } => false,
+            // An anchored search ends in a suffix. Of the unanchored ones, a bare name and a value search
+            // are primaries; a regexp pattern (`?(…)`) reads on into whatever follows it.
+            FirSpec::Search {
+                pattern,
+                anchored,
+                is_value_search,
+                ..
+            } => !anchored && (*is_value_search || canonical_name_pattern(pattern).is_some()),
+            FirSpec::Index { anchored, .. } => !anchored,
         }
     }
 
@@ -1965,6 +2043,110 @@ mod tests {
             rendered.contains("A =$ b"),
             "a plain identifier anchor must keep the attached spelling: {rendered}"
         );
+    }
+
+    /// Renders the UNEVALUATED program `{ statement }` and requires the rendering to be exactly `expected`
+    /// and to parse to the tree the source parsed to (FOOP-36 §2 Property 3, at the one point where it is
+    /// a plain tree comparison: nothing has collapsed to a value yet). `Astn` carries no source locations,
+    /// so equality is equality of the program.
+    fn assert_unevaluated_statement_renders_as(statement: &str, expected: &str) {
+        let source = format!("{{\n  {statement}\n}}");
+        let mut storage = FVMStorage::new();
+        let roots = compose_program_with_system(&mut storage, &source).expect("source compiles");
+        // The composed root also holds the system brane's statements; the program's one statement is the
+        // line that carries its name.
+        let all = Ubca2Sequencer::format(&storage, roots[0], SequenceMode::Foolish);
+        let written = all
+            .lines()
+            .map(|line| line.split("  !!").next().unwrap_or(line).trim())
+            .find(|line| line.starts_with("r ="))
+            .expect("the statement is rendered");
+        assert_eq!(written, expected, "rendering of `{statement}`");
+        assert_eq!(
+            foolish_parser::parse(&format!("{{\n  {written}\n}}")).expect("rendering parses"),
+            foolish_parser::parse(&source).expect("source parses"),
+            "`{statement}` rendered as `{expected}`, which is a different program"
+        );
+    }
+
+    /// Corpus bug (`foop/37/u16_fibonacci.foo`, `r = <<tbl~key=({n, 2, 'lt}$)&#1>>`): the value pattern of
+    /// a value search is parsed as arithmetic over PRIMARIES (`parse_arith_expr`), so a search suffix
+    /// written after it belongs to the whole value search. `t~key={n; 2; 'lt}$&#1` is therefore
+    /// `((t~key={…})$)&#1`, not the source's search for the tail of `{…}`. A pattern that is not such
+    /// arithmetic keeps its parentheses; each expected text is checked against the source's tree.
+    #[test]
+    fn foolish_value_search_pattern_keeps_the_parentheses_it_needs() {
+        for (statement, expected) in [
+            ("r = t~key=({n; 2; 'lt}$)&#1", "r = t~key=({n; 2; 'lt}$)&#1"),
+            // Arithmetic after a pattern is PART of the pattern, so the whole of it is grouped.
+            ("r = t~key=({n; 2; 'lt}$) + 1", "r = t~key=({n; 2; 'lt}$ + 1)"),
+            ("r = t~=(a b)&#1", "r = t~=(a b)&#1"),
+            ("r = t~=(a`b)&#1", "r = t~=(a`b)&#1"),
+            ("r = t~=(a?x)&#1", "r = t~=(a?x)&#1"),
+            ("r = t?=(a#2)", "r = t?=(a#2)"),
+            ("r = t~=(a$ + 1)&#1", "r = t~=(a$ + 1)&#1"),
+            ("r = ?=({1}$)", "r = ?=({1}$)"),
+            ("r = ?k=(a b)", "r = ?k=(a b)"),
+            // The attached spelling replays its suffix against the whole right-hand side, but the
+            // pattern inside that right-hand side still needs its own grouping.
+            ("r = t~=(a$)$", "r =$ t~=(a$)"),
+            ("r = t~=({1; 2} a)$", "r =$ t~=({1; 2} a)"),
+        ] {
+            assert_unevaluated_statement_renders_as(statement, expected);
+        }
+
+        // The corpus shape itself, evaluated: `<<…>>` keeps it written, and it must settle to itself.
+        let rendered = render_and_require_stable("{t = {key = 1}; r = <<t~key=({n, 2, 'lt}$)&#1>>;}");
+        assert!(rendered.contains("r = <<t~key=({n; 2; 'lt}$)&#1>>"), "{rendered}");
+    }
+
+    /// The other direction: a pattern the parser already reads whole — a literal, a name, a brane, a stay
+    /// wrapper, an unanchored seek or value search, or arithmetic over those — gains no parentheses, even
+    /// where the source wrote some. Signed baselines carry these spellings (`tbl~key='False&#1`).
+    #[test]
+    fn foolish_value_search_pattern_gains_no_parentheses_it_does_not_need() {
+        for (statement, expected) in [
+            ("r = t~key='False&#1", "r = t~key='False&#1"),
+            ("r = t~key=x&#1", "r = t~key=x&#1"),
+            ("r = t~=3&#1", "r = t~=3&#1"),
+            ("r = t~=-3", "r = t~=-3"),
+            ("r = t~=(-p)&#1", "r = t~=-p&#1"),
+            ("r = t~=(p + q)&#1", "r = t~=p + q&#1"),
+            ("r = t~=(p + q) + 1", "r = t~=p + q + 1"),
+            ("r = t~={1; 2}&#1", "r = t~={1; 2}&#1"),
+            ("r = t~=<x>&#1", "r = t~=<x>&#1"),
+            ("r = t~=(#-2)&#1", "r = t~=#-2&#1"),
+            ("r = t~=(?k=3)&#1", "r = t~=?k=3&#1"),
+        ] {
+            assert_unevaluated_statement_renders_as(statement, expected);
+        }
+    }
+
+    /// The anchors parenthesized for `foop/37/u16_fibonacci` (see
+    /// `foolish_concatenation_anchoring_a_search_keeps_its_parentheses`), held to the stronger standard:
+    /// the rendering is not merely stable, it parses to the source's own tree.
+    #[test]
+    fn foolish_parenthesized_search_anchor_parses_to_the_source_tree() {
+        for (statement, expected) in [
+            ("r = ({3; 4} a)#2 + 1", "r = ({3; 4} a)#2 + 1"),
+            (
+                "r = ({n = n - 1} fib)$ + ({n = n - 2} fib)$",
+                "r = ({n = n - 1} fib)$ + ({n = n - 2} fib)$",
+            ),
+            ("r = ((a b)#2 c)#3", "r = ((a b)#2 c)#3"),
+            ("r = (f`g`a)^ + 1", "r = (f`g`a)^ + 1"),
+            ("r = (a b)~x", "r = (a b)~x"),
+            ("r = (a b)?x", "r = (a b)?x"),
+            ("r = (a b)~x=1", "r = (a b)~x=1"),
+            ("r = (a b)$&#1", "r = (a b)$&#1"),
+            ("r = (p + q)#2 + 1", "r = (p + q)#2 + 1"),
+            ("r = (-p)#2", "r = (-p)#2"),
+            ("r = (a b)$", "r =$ a b"),
+            ("r = (p + q)$", "r =$ p + q"),
+            ("r = {1; 2}#2 + a#3", "r = {1; 2}#2 + a#3"),
+        ] {
+            assert_unevaluated_statement_renders_as(statement, expected);
+        }
     }
 
     /// Renders `source`, then requires the rendering to settle to the very same text when evaluated again
