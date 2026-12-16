@@ -12,6 +12,12 @@ begun: [ ]
 
 # FOOP-07: Direct Access Search vs Search — miss outcomes stop keying on anchoring
 
+> **Partly landed, and its plan is stale (2026-12-16) — read [FOOP-37](FOOP-37.md) §8 first.** FOOP-37
+> landed the second row of §4.2 below (a search over an ECONSTANIC or WOCONSTANIC anchor settles
+> WOCONSTANIC), because its own rule needs it, and rewrote the constanic copy. Everything else here is
+> still to do. `FOOP-07.plan.md`'s table of settle sites and its line numbers were read at `e9ba3ee5`
+> and no longer match the tree on FOOP-37's branch. Nothing below has been edited.
+
 ## Abstract
 
 A search that produces no result today settles **NK if it was anchored** and **ECONSTANIC if it
@@ -205,13 +211,8 @@ updating call sites) go to a smaller one.
 
 ## Last Updated
 
-**Date**: 2026-10-17
-**Updated By**: Claude Code / claude-sonnet-5-5
-**Changes**: Human rulings 2026-10-17: a constantew non-brane anchor (`4.x`) settles NK, and WOCONSTANIC is only for ECONSTANIC/WOCONSTANIC anchors (§4.2 table split into rows); annotation wording approved (§4.3). Two Open Questions closed. Original text (2026-09-24, claude-opus-5): Created. Specifies the split between Direct Access Searches (`.`, `#`, `^`, `$` —
-exhausted scan is a provable absence → NK) and Searches (`?`, `~`, `?=`, `~=` — exhausted scan
-proves nothing → ECONSTANIC), replacing the current anchored-vs-unanchored rule. Adds the
-never-ran case: an anchor that is not yet a brane leaves the search WOCONSTANIC rather than
-frozen NK, fixing a measured bug where `{hit = later.x; later = {x=42};}` forecloses a value
-that recoordination would supply. Records that `.` and `?` are presently the SAME FIR node, so
-this is the change that makes them genuinely distinct operators, and that rendering must
-therefore preserve `.`. All rulings in this draft are the human's, 2026-09-23/24.
+**Date**: 2026-12-16
+**Updated By**: Claude Code / claude-fable-5-2
+**Changes**: Added the notice at the top: FOOP-37 landed §4.2's waiting-anchor row and the plan's facts
+are stale. No other content changed. Prior entry: 2026-10-17, Claude Code / claude-sonnet-5-5 — see
+`git log docs/foop/FOOP-07.md`.

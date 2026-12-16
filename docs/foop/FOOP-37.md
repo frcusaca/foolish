@@ -28,8 +28,8 @@ it is not evaluated where it is written, and is evaluated where the brane holdin
 FOOP specifies what the two marks `<…>` (SF) and `<<…>>` (SFF) do, starting from use cases: twenty
 small programs, from "call a function with one argument" to fibonacci, plus five combinations of them.
 
-Before this FOOP, `foolish-ubca2` met 17 of those programs' 31 expectations (measured by running the
-final inputs on `jia`). After it, all 31. Counting down, summing 1..n and fibonacci run and terminate;
+Before this FOOP, `foolish-ubca2` met 17 of those programs' 30 expectations (measured by running the
+final inputs on `jia`). After it, all 30. Counting down, summing 1..n and fibonacci run and terminate;
 a call written inside the argument of another call gives the right value where it gave NK or, with
 named parameters, a silent wrong answer. **Project Euler 1 computes 233168** — with the stepper's two resource guards
 raised; within them it reaches the bound 10 (§11).
@@ -90,8 +90,8 @@ expression is evaluated; the use cases below are the executable statement of tha
 ## §2. The use cases
 
 Each is an einmo case under `foolish-ubca2/einmo_suite/input/foop/37/`. Every expectation is a
-statement named `want_<value>`; there are 31. "Before" was measured by running these inputs on the `jia`
-build (`cc521b37`): 17 of 31 met. One further case, `open_q2_plain_reference`, is an open question
+statement named `want_<value>`; there are 30. "Before" was measured by running these inputs on the `jia`
+build (`cc521b37`): 17 of 30 met. One further case, `open_q2_plain_reference`, is an open question
 and is deliberately not promoted (Q2).
 
 | Case | What it demonstrates | Wanted | Before |
@@ -302,6 +302,8 @@ UFM `<<<…>>>` (FOOP-26 §3) is not built and is not part of this FOOP.
   guards is not a fix — the stepper recurses on the native stack, and the cost grows roughly with the
   square of the depth. A stepper that reaches a deep node without recursing, and cheaper re-entry, are
   work for a follow-on FOOP. The limits on the branch are unchanged.
+- **Fibonacci within the default limits reaches `fib(6) = 8`.** `fib(7)` reports the iteration alarm,
+  for the same two guards.
 - **There is no modulo operator.** `%` is not an operator in the surface language (`n % 3` is two
   statements); the program above uses `n - n / 3 * 3`. `'mod` and `'or` existed only on the FOOP-55
   branch.
@@ -328,8 +330,10 @@ No new FIR kind and no new NYES. Changed:
 
 ## Test Plan
 
-- **Einmo:** the 21 cases of §2. On the work branch `einmo_gate_checked` and `einmo_gate_verified`
-  are red until the cases are promoted and the human signs; neither is marked ignored.
+- **Einmo:** the 21 cases of §2, promoted to `checked` after a statement-by-statement review, and the
+  unpromoted `open_q2_plain_reference`. On the work branch `einmo_gate_checked` is red for the six
+  cases of §13 and for `open_q2_plain_reference`; `einmo_gate_verified` is red for all of those and
+  for the 21 new cases, which no human has signed. Neither gate is marked ignored.
 - **Tests removed or rewritten**, each because it pinned the rule this FOOP replaces:
   - removed `check_sff_marked_child_accepts_all_econstanic_descendants` and
     `check_sff_marked_child_rejects_a_non_econstanic_descendant` — the function they tested, and the
@@ -368,7 +372,9 @@ failing test as its fixed target and a named stop condition (any rendering chang
   compile-time `under_sff` rule) is superseded by §4 and §6 here. Its `MarkState` reshapes the same
   scope value that gains `under_sff`; FOOP-26 must be re-read against this FOOP before it is planned.
 - **FOOP-07** — §8 lands the second row of its §4.2 settle table. The rest of FOOP-07 (the `.`/`?`
-  distinction, a `?` miss settling ECONSTANIC, the NK annotations) is untouched and still to do.
+  distinction, a `?` miss settling ECONSTANIC, the NK annotations) is untouched and still to do. Its
+  plan's table of settle sites and its line numbers were read at `e9ba3ee5` and are stale on this
+  branch; they must be re-read before FOOP-07 is executed.
 - **FOOP-46** — `BraneConcatOp` rewrites the join that §7 changes. Its phased search resolution
   addresses the same "resolve in the joined brane" requirement; re-read it against §7.
 - **FOOP-34** (Recursion Upgrades) — its premise that recursion needs new primitives is answered for
@@ -409,7 +415,7 @@ Withdrawn: the design is to resolve in the joined brane, and M1/M4 make the inne
   a mark, over positional parameters, and that form does not terminate. Is that accepted as bad code
   (write `<<p1+p2>>`), or should reading a quoted statement by name leave a relative `#-N` counted from
   the statement it was written in?
-- [ ] **Q2 — the plain reference now works too.** Under M3, `alias = inc` keeps `<<#-1>>` quoted, so
+- [ ] **Q2 — the plain reference now works too** (the same decision as Q4: one code path gives both). Under M3, `alias = inc` keeps `<<#-1>>` quoted, so
   `{3} alias` gives `4` without the SF. R2 said the SF is required "given our current design". Is the
   new behaviour acceptable, or must a plain reference un-quote?
 - [ ] **Q3 — six signed baselines move (§13).** Each needs your review and signature, or a ruling that

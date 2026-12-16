@@ -842,6 +842,8 @@ the specification. The essentials an agent needs before touching `foolish-ubca2`
   written**, nothing computed carried over — steps in the new place; a quote inside a nested brane,
   or around a brane that is a concatenation's constituent, is reproduced; an SF is replaced by what
   it found once it has found something.
+  **The nested-brane part of this rule (FOOP-37 M3) is implemented and tested but is the agent's
+  proposal, awaiting the human's confirmation (FOOP-37 Q4)** — do not cite it as settled.
 - **Statements resolve inside the joined brane.** `{a=1, {a=-1}{b=2, c=a}}` gives `c = -1`. The
   compiler quotes a bare brane constituent (a synthesized `StayFullyFoolish`) so that it waits for
   the join.

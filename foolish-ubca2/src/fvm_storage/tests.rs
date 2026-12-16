@@ -3665,7 +3665,8 @@ fn stmt_int_and_nyes(storage: &FVMStorage, program: FirPointer, index: usize) ->
 fn anchored_value_search_reset_by_a_copy_steps_its_anchor_and_pattern() {
     // Referenced by name after the table is defined: `picked = r` copies `r` and resets it.
     let (storage, program) = eval_program(
-        "{r = <<tbl~key=('False)&#1>>; tbl = {key = 'True; value = 0; key = 'False; value = 7}; picked = r;}",
+        "{r = <<tbl~key=('False)&#1>>; \
+         tbl = {key = 'True; value = 0; key = 'False; value = 7}; picked = r;}",
     );
     assert_eq!(
         stmt_int_and_nyes(&storage, program, 2),
@@ -3885,7 +3886,8 @@ fn no_constanic_node_is_left_over_an_unfinished_written_child() {
     for src in [
         "{pick = {hit = <<?=(want + 1)>>}; y = ({want = 2; a = 3; b = 4} pick)$;}",
         "{a = {p1 = <<#-2>>, p2 = <<#-2>>; <<p1 + p2>>}; u = ({2, ({3, 4} a)$} a)$;}",
-        "{inc = {r = <<p>> + 1}; twice = {t = <<({p = q} inc)$>>; u = <<({p = t} inc)$>>}; x = ({q = 3} twice)$;}",
+        "{inc = {r = <<p>> + 1}; twice = {t = <<({p = q} inc)$>>; u = <<({p = t} inc)$>>}; \
+         x = ({q = 3} twice)$;}",
         "{f = {tbl = {k = 1; v = <<({n = n - 1} f)$>>}; r = <<tbl~k=(n)&#1>>}; }",
     ] {
         let (storage, program) = eval_program(src);

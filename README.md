@@ -564,8 +564,9 @@ original name and may be given a null-characterized name for the first time free
 
 Foolish has no function definitions and no `if`. It has branes, concatenation, searches, and two
 **marks** that say *not here*. Together those give functions, conditionals and recursion.
-[FOOP-37](docs/foop/FOOP-37.md) is the specification; every program below is a signed test case
-in `foolish-ubca2/einmo_suite/input/foop/37/`.
+[FOOP-37](docs/foop/FOOP-37.md) is the specification, and its test cases are in
+`foolish-ubca2/einmo_suite/input/foop/37/`. Every program below was run and gives the result its
+comments state.
 
 ### A call is a concatenation
 

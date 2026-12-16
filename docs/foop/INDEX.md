@@ -155,7 +155,7 @@ ls | rev | sort -V | rev
   FOOP-76 (see below) is executed — FOOP-76 §Open Questions Q2 records that as the human's call
 - [FOOP-37](FOOP-37.md) — **Deferral by use case** (2026-12-15; implementing on branch
   `claude/foop-37-deferral-by-use-case-1346c51b`). Specifies the marks from twenty use cases plus five
-  combinations (31 expectations; 15 met on `jia` before, 31 after): **SFF is a quote** — everything
+  combinations (30 expectations; 17 met on `jia` before, 30 after): **SFF is a quote** — everything
   beneath it steps and only the *scan* of an **unanchored** search is intercepted (a step parameter,
   `ArenaScope::under_sff`; nothing is born ECONSTANIC); **SF is suspension** — the copy an unanchored
   search brings back keeps state; **a mark leaves a constanic copy only when its work is done** (a
@@ -163,8 +163,9 @@ ls | rev | sort -V | rev
   open). Counting, sum-to-n and fibonacci run; a call inside another call's argument gives the right
   value (was NK, or a silent `8` for `10`). Lands FOOP-07 §4.2's waiting-anchor row. **Supersedes
   FOOP-26 §2's mark handling.** Repairs three defects found on `jia` (a reset value search, a reset
-  index that panicked, renderer parentheses). Six signed baselines move and await the human;
-  five open questions (Q1–Q5)
+  index that panicked, renderer parentheses). Six signed baselines move and await the human, as do
+  the open questions Q1–Q5, Q8 and Q9; rule M3 (a quote waits for its brane) is the agent's proposal,
+  not yet ruled on
 - [FOOP-27](FOOP-27.md) — **Equivalences of Foolish** (absorbed FOOP-76, 2026-10-16). **Design
   first.** It catalogues every equivalence worth documenting, E0–E14: E0 is the existing Foolish-accessible
   `default_equal` (FOOP-33), and E3 is **Peerage equality** (same names and hierarchy). The first two are the two

@@ -5,12 +5,17 @@ Read [FOOP-37.md](FOOP-37.md) first; this plan assumes it. Work happens only in 
 `claude/foop-37-deferral-by-use-case-1346c51b` (the `claude/…-<session>` form is what `.claude/CLAUDE.md`
 requires for a pushable branch). Experiments live on `claude/foop-37-spike-1346c51b` and are never merged.
 
+**Checkbox times are approximate**: they were written from the commit log after the fact, not read from
+a clock as each box was checked; `git log` is the precise record.
+
 **Method (human, 2026-12-16, FOOP-37 ruling R5).** Establish this FOOP's tests from the use cases, develop
 until they pass, then go back to the other tests that moved. The bar the agent holds is `checked`.
 
-**Accepted exceptions on this branch — named, and nothing else is relaxed.** `einmo_gate_checked` and
-`einmo_gate_verified` are red because (a) the 21 `foop/37/` cases have no baselines until promoted and
-signed, and (b) the six pre-existing cases of FOOP-37 §13 move and await the human. Neither gate is
+**Accepted exceptions on this branch — named, and nothing else is relaxed.** `einmo_gate_checked` is red
+for (a) the six pre-existing cases of FOOP-37 §13, which move and await the human, and (b)
+`foop/37/open_q2_plain_reference`, deliberately unpromoted because it holds an open question.
+`einmo_gate_verified` is red for those and for the 21 promoted `foop/37/` cases, which await the
+human's signature. Neither gate is
 marked `#[ignore]`. Every other test in the workspace passes and must keep passing.
 
 ## Phase 0 — begin
@@ -67,8 +72,8 @@ marked `#[ignore]`. Every other test in the workspace passes and must keep passi
       each with its reason in the test's own comment.
       (2026-12-16 13:55)
 - [x] Run all tests — old and new — and make sure they all pass correctly.
-      `cargo test --workspace --no-fail-fast`: only the named exceptions fail. 31 of 31 `want_`
-      expectations met.
+      `cargo test --workspace --no-fail-fast`: only the named exceptions fail. Every `want_`
+      expectation met (30 after the `u06` split).
       (2026-12-16 13:50)
 
 ## Phase 3 — the renderer (FOOP-37 §12, defect P) — delegated, own branch
@@ -167,7 +172,7 @@ marked `#[ignore]`. Every other test in the workspace passes and must keep passi
   - [x] Run `einmo promote output to checked foolish-ubca2/einmo_suite` for the 21 `foop/37/` files only.
         (2026-12-16 14:18)
   - [x] Re-run `cargo test -p foolish-ubca2 --lib -- einmo_gate_checked`. It still exits non-zero, for
-        the six cases of §13 only; no `foop/37/` case is reported by the checked gate any more.
+        the six cases of §13 and the unpromoted `foop/37/open_q2_plain_reference` only.
         (2026-12-16 14:21)
 
   **Justification summary.** In every case a function's definition renders as written, because a brane
