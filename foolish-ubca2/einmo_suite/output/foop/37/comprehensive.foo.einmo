@@ -1,9 +1,9 @@
 #einmo 1 encoding=utf-8 separator=①\n
 test: foop/37/comprehensive.foo
 suite: /yolo/foolish/.claude/worktrees/foop-37-deferral-by-use-case/foolish-ubca2/einmo_suite
-producer: cc521b37
-producer-diff: sha256:6d4aed67c2488ee0d80e7a08bd57020b0b02fdc43a17b5a874596d78b20ad03c
-generated: 2026-12-16T20:26:59.000000000Z
+producer: 68208030
+producer-diff: sha256:ad1c6ac25d1d291c5e26432241c775d94fb66e7e92a5912181611cfcef0483f0
+generated: 2026-12-16T21:37:37.000000000Z
 status: normal
 status-detail: 
 sections: INPUT, OUTPUT, COMMENTS, STAMPS①
@@ -71,7 +71,7 @@ sections: INPUT, OUTPUT, COMMENTS, STAMPS①
       <<p1 + p2>>
     };
     plus = <add>;
-    wantˍ10 =$ {1; {2; {3; 4; p1 = #-2; p2 = #-2; p1 + p2}$; p1 = #-2; p2 = #-2; p1 + p2}$; p1 = 1; p2 = #-2; 1 + p2}  !! NK: operator nk
+    wantˍ10 = 10
   };
   c02ˍpartialˍinsideˍfunction = {
     add = {
@@ -102,8 +102,8 @@ sections: INPUT, OUTPUT, COMMENTS, STAMPS①
       };
       r = <<tbl~key={n; 0; 'eq}$&#1>>
     };
-    wantˍ0 =$ {n =$ {-2; 2; p1 = #-2; p2 = #-2; p1 + p2}; tbl = {key = 'True; value = 0; key = 'False; value = 7}; r = tbl~key={n; 0; 'eq}$&#1};  !! NK: anchored index found no match
-    wantˍ7 =$ {n =$ {1; 2; p1 = #-2; p2 = #-2; p1 + p2}; tbl = {key = 'True; value = 0; key = 'False; value = 7}; r = tbl~key={n; 0; 'eq}$&#1}  !! NK: anchored index found no match
+    wantˍ0 = 0;
+    wantˍ7 = 7
   };
   c04ˍtableˍrowˍreadˍinˍjoinedˍbrane = {
     boom = 9;
@@ -132,10 +132,10 @@ sections: INPUT, OUTPUT, COMMENTS, STAMPS①
       };
       r = <<tbl~key={n; 0; 'eq}$&#1>>
     };
-    wantˍ0 =$ {n = 2; self = {tbl = {key = 'True; value = 0; key = 'False; value =$ {n = 1; self = self} self}; r = tbl~key='False&#1}; tbl = {key = 'True; value = 0; key = 'False; value =$ {n = 1; self = {tbl = {key = 'True; value = 0; key = 'False; value =$ {n = 1; self = self} self}; r = tbl~key='False&#1}; tbl = {key = 'True; value = 0; key = 'False; value =$ {n = 1; self = self} self}; r = tbl~key='False&#1}}; r = tbl~key='False&#1}  !! NK: anchored index found no match
+    wantˍ0 = 0
   }
 }①
 ①
-{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:0dcd658761666b931a475e0d5b911e54f9541787a44887b137a08e1bddd0e9f5","timestamp":"2026-12-16T20:26:59.000000000Z"}
-{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:0dcd658761666b931a475e0d5b911e54f9541787a44887b137a08e1bddd0e9f5","timestamp":"2026-12-16T20:26:59.000000000Z"}
-{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"qSmbmt8ERbS/KtEXu6hpE8Dy4S0qDf9bfhyuvH8ygFRmBfO+fQF8i5sA9S58lLWGubTWHqew0zpMHrb8oZ9RCg==","produced_by":"einmo 0.1.0 sha256:0dcd658761666b931a475e0d5b911e54f9541787a44887b137a08e1bddd0e9f5","timestamp":"2026-12-16T20:26:59.000000000Z"}
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:963ce29d821ba9a518663d7dc55b9a44e210f241dca7e1ee7aaae44737b1f3aa","timestamp":"2026-12-16T21:37:38.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:963ce29d821ba9a518663d7dc55b9a44e210f241dca7e1ee7aaae44737b1f3aa","timestamp":"2026-12-16T21:37:38.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"QJDElSxsHZ5ZtY4FlrGBbsJWJ6Kl/TmsszAK91IN9tvv/0dwQpULSo8QRZ5NM1hYRTTsImDal4k0BXGTWww0Aw==","produced_by":"einmo 0.1.0 sha256:963ce29d821ba9a518663d7dc55b9a44e210f241dca7e1ee7aaae44737b1f3aa","timestamp":"2026-12-16T21:37:38.000000000Z"}

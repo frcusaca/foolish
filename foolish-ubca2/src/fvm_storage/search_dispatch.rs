@@ -369,13 +369,20 @@ pub(super) fn populate_concat_helpers(storage: &mut FVMStorage, ptr: FirPointer)
     let mut cloned_stmts: Vec<FirPointer> = Vec::with_capacity(total_lines);
     for &elem in &elements {
         let resolved = elem.value(storage);
+        // A quoted constituent (`<<{…}>>`, or a bare brane, which the compiler quotes) ends its deferral
+        // here: its statements leave the quote as written (FOOP-37 §5.2).
+        let quoted = matches!(storage.get(elem), FirSpec::StayFullyFoolish);
         let count = FirCursor::new(resolved, storage).stmt_count().unwrap_or(0);
         for i in 0..count {
             let Some(stmt) = FirCursor::new(resolved, storage).stmt_at(i) else {
                 continue;
             };
             let global_idx = cloned_stmts.len();
-            let clone = storage.revive_constanic(stmt, helper, global_idx, false, false);
+            let clone = if quoted {
+                storage.revive_unquoted(stmt, helper, global_idx)
+            } else {
+                storage.revive_constanic(stmt, helper, global_idx, false, false)
+            };
             apply_null_const_rule_to_merged_stmt(storage, clone, &cloned_stmts, helper);
             cloned_stmts.push(clone);
         }
@@ -561,6 +568,7 @@ pub(crate) fn name_search_step(
     current_statement: Option<FirPointer>,
     current_brane: Option<FirPointer>,
     has_ancestral_sfm: bool,
+    under_sff: bool,
 ) {
     let (anchored, forward, contexted) = match storage.get(ptr) {
         FirSpec::Search {
@@ -588,6 +596,9 @@ pub(crate) fn name_search_step(
                 storage.with_mut(ptr, |fir| fir.set_nyes(Nyes::Braning));
             } else if !FirCursor::new(ptr, storage).ubc_children().is_empty() {
                 settle_from_ubc_result(storage, ptr);
+            } else if under_sff {
+                // FOOP-37 §5.1a: beneath an SFF an unanchored search does not scan.
+                storage.with_mut(ptr, |fir| fir.set_nyes(Nyes::Econstanic));
             } else {
                 match ib_search_with_engine(storage, ptr, current_statement) {
                     Some((stmt, _nyes)) => {
@@ -612,13 +623,23 @@ pub(crate) fn name_search_step(
                 match contexted_search_from_anchor(storage, ptr, forward) {
                     Some((stmt, _nyes)) => handle_found(storage, ptr, stmt, has_ancestral_sfm),
                     // `anchored` is always true in this branch, so a miss settles Nk (an unanchored
-                    // miss would settle Econstanic instead).
-                    None => storage.with_mut(ptr, |fir| fir.set_nyes(Nyes::Nk)),
+                    // miss would settle Econstanic instead) — unless the anchor is still waiting.
+                    None => {
+                        let anchor = storage.foolish_children(ptr)[0];
+                        let settled = if anchor.is_waiting_anchor(storage) {
+                            Nyes::Woconstanic
+                        } else {
+                            Nyes::Nk
+                        };
+                        storage.with_mut(ptr, |fir| fir.set_nyes(settled));
+                    }
                 }
             } else if anchored {
                 let anchor = storage.foolish_children(ptr)[0];
                 let resolved = anchor.value(storage);
-                if storage.get_nyes(resolved) == Nyes::Nk
+                if anchor.is_waiting_anchor(storage) {
+                    storage.with_mut(ptr, |fir| fir.set_nyes(Nyes::Woconstanic));
+                } else if storage.get_nyes(resolved) == Nyes::Nk
                     || storage.unsteppable_cause(resolved).is_some()
                     || !FirCursor::new(resolved, storage).is_brane_like()
                 {
@@ -730,7 +751,12 @@ fn queue_value_search_operands(storage: &mut FVMStorage, ptr: FirPointer, anchor
     storage.with_mut(ptr, |fir| fir.set_nyes(waiting));
 }
 
-pub(crate) fn value_search_step(storage: &mut FVMStorage, ptr: FirPointer, has_ancestral_sfm: bool) {
+pub(crate) fn value_search_step(
+    storage: &mut FVMStorage,
+    ptr: FirPointer,
+    has_ancestral_sfm: bool,
+    under_sff: bool,
+) {
     let (anchored, forward, contexted) = match storage.get(ptr) {
         FirSpec::Search {
             anchored,
@@ -756,6 +782,11 @@ pub(crate) fn value_search_step(storage: &mut FVMStorage, ptr: FirPointer, has_a
                 return;
             }
             if !check_value_pattern_ready(storage, ptr) {
+                return;
+            }
+            // FOOP-37 §5.1a: beneath an SFF an unanchored search steps its pattern, then does not scan.
+            if under_sff {
+                storage.with_mut(ptr, |fir| fir.set_nyes(Nyes::Econstanic));
                 return;
             }
             let predicate = build_value_predicate(storage, ptr).expect("checked ready");
@@ -808,6 +839,10 @@ pub(crate) fn value_search_step(storage: &mut FVMStorage, ptr: FirPointer, has_a
                         if !anchor_constanic {
                             return;
                         }
+                        if anchor.is_waiting_anchor(storage) {
+                            storage.with_mut(ptr, |fir| fir.set_nyes(Nyes::Woconstanic));
+                            return;
+                        }
                         ScanOutcome::Miss
                     }
                 }
@@ -816,6 +851,10 @@ pub(crate) fn value_search_step(storage: &mut FVMStorage, ptr: FirPointer, has_a
                 let resolved = anchor.value(storage);
                 if storage.get_nyes(resolved) == Nyes::Nk || storage.unsteppable_cause(resolved).is_some() {
                     storage.with_mut(ptr, |fir| fir.set_nyes(Nyes::Nk));
+                    return;
+                }
+                if anchor.is_waiting_anchor(storage) {
+                    storage.with_mut(ptr, |fir| fir.set_nyes(Nyes::Woconstanic));
                     return;
                 }
                 if !FirCursor::new(resolved, storage).is_brane_like() {

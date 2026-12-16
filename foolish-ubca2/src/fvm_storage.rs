@@ -669,6 +669,21 @@ impl FirPointer {
         }
     }
 
+    /// Whether `self`, read as the ANCHOR of a search, is still waiting to become a brane: it settled
+    /// `Econstanic` or `Woconstanic` and what it resolves to is not yet a brane to scan.
+    ///
+    /// A search over such an anchor has not missed — its scan never ran — so it waits too (`Woconstanic`)
+    /// rather than settling NK (FOOP-07 §4.2, required by FOOP-37 §5: beneath an SFF an anchored search
+    /// steps while the name it is anchored on is still unresolved). A concatenation that has not joined
+    /// reports itself brane-like with no lines, so it is named explicitly.
+    pub(crate) fn is_waiting_anchor(self, storage: &FVMStorage) -> bool {
+        let resolved = self.value(storage);
+        let is_waiting = |nyes: Nyes| matches!(nyes, Nyes::Econstanic | Nyes::Woconstanic);
+        (is_waiting(storage.get_nyes(self)) || is_waiting(storage.get_nyes(resolved)))
+            && (matches!(storage.get(resolved), FirSpec::Concatenation { .. })
+                || !FirCursor::new(resolved, storage).is_brane_like())
+    }
+
     /// Performs ONE stepping action: if the front task is already constanic, pop it; otherwise recurse into
     /// it. Once there is no front task left, calls this node's own `fir_op_step`.
     pub fn step(self, storage: &mut FVMStorage) -> FirPointer {
@@ -814,14 +829,24 @@ pub(crate) fn search_name_finds_this_creation(
 /// Guard against runaway recursion on pathologically deep trees.
 const MAX_DEPTH: usize = 100;
 
-/// Carries `step`'s scope down the tree: `current_statement`/`current_brane` (the IB/AB search anchors) and
+/// Carries `step`'s scope down the tree: `current_statement`/`current_brane` (the IB/AB search anchors),
 /// `has_ancestral_sfm` (threaded through to `clone_stmt_result`/`revive_constanic` by `IndexFir`'s
-/// contexted/anchored dispatch).
+/// contexted/anchored dispatch) and `under_sff`.
+///
+/// The two mark fields are step PARAMETERS, not flags on a node (FOOP-37 §5.1a): a node copied out from
+/// beneath a mark is simply no longer beneath it, so a constanic copy has nothing to maintain.
+///
+/// - `has_ancestral_sfm` — set on descending through a `StayFoolish`. Everything beneath still steps and
+///   every search still scans; the copy a search takes of what it found keeps state.
+/// - `under_sff` — set on descending through a `StayFullyFoolish`. Everything beneath still steps; an
+///   UNANCHORED search (`Search`/`Index` with `anchored: false`) is intercepted at the moment it would
+///   scan and settles `Econstanic` instead.
 #[derive(Debug, Clone, Copy, Default)]
 struct ArenaScope {
     current_statement: Option<FirPointer>,
     current_brane: Option<FirPointer>,
     has_ancestral_sfm: bool,
+    under_sff: bool,
 }
 
 /// Recursion companion for [`FirPointer::step`], carrying the depth counter.
@@ -849,6 +874,9 @@ fn step_inner(ptr: FirPointer, storage: &mut FVMStorage, scope: ArenaScope, dept
                 let mut child_scope = scope;
                 if matches!(storage.get(ptr), FirSpec::StayFoolish) {
                     child_scope.has_ancestral_sfm = true;
+                }
+                if matches!(storage.get(ptr), FirSpec::StayFullyFoolish) {
+                    child_scope.under_sff = true;
                 }
                 if matches!(storage.get(ptr), FirSpec::Statement { .. }) {
                     child_scope.current_statement = Some(ptr);
@@ -1180,6 +1208,19 @@ fn fir_op_step(ptr: FirPointer, storage: &mut FVMStorage, scope: ArenaScope) {
                     return;
                 }
 
+                // An operand that resolved to something still WAITING is not a non-integer: the comparison
+                // waits with it (FOOP-37 §5 — beneath an SFF this runs while its operands are unresolved).
+                let any_waiting = operands.iter().any(|&o| {
+                    matches!(
+                        storage.get_nyes(o.value(storage)),
+                        Nyes::Econstanic | Nyes::Woconstanic
+                    )
+                });
+                if any_waiting {
+                    storage.with_mut(ptr, |fir| fir.set_nyes(Nyes::Woconstanic));
+                    return;
+                }
+
                 // Read each operand THROUGH its SFF wrapper: `.value()` follows the constanic chain to
                 // whatever the recoordinated index landed on.
                 let values: Vec<Option<i64>> = operands
@@ -1236,7 +1277,7 @@ fn fir_op_step(ptr: FirPointer, storage: &mut FVMStorage, scope: ArenaScope) {
         },
         FirSpec::Search { is_value_search, .. } => {
             if is_value_search {
-                search_dispatch::value_search_step(storage, ptr, scope.has_ancestral_sfm);
+                search_dispatch::value_search_step(storage, ptr, scope.has_ancestral_sfm, scope.under_sff);
             } else {
                 search_dispatch::name_search_step(
                     storage,
@@ -1244,6 +1285,7 @@ fn fir_op_step(ptr: FirPointer, storage: &mut FVMStorage, scope: ArenaScope) {
                     scope.current_statement,
                     scope.current_brane,
                     scope.has_ancestral_sfm,
+                    scope.under_sff,
                 );
             }
         }
@@ -1260,6 +1302,14 @@ fn fir_op_step(ptr: FirPointer, storage: &mut FVMStorage, scope: ArenaScope) {
                             fir.push_task(anchor);
                             fir.set_nyes(Nyes::Braning);
                         });
+                    } else if !FirCursor::new(ptr, storage).ubc_children().is_empty() {
+                        // An index that a constanic copy reset arrives here already holding what it found.
+                        // Scanning again would push a second result — searches hold exactly one — so it
+                        // settles from the one it has, as a reset name search does.
+                        storage.with_mut(ptr, |fir| fir.set_nyes(Nyes::Braning));
+                    } else if scope.under_sff {
+                        // FOOP-37 §5.1a: beneath an SFF an unanchored index does not scan.
+                        storage.with_mut(ptr, |fir| fir.set_nyes(Nyes::Econstanic));
                     } else {
                         // An unanchored non-negative offset is a construction-time invariant violation the
                         // compiler itself should never produce — only
@@ -1354,6 +1404,8 @@ fn fir_op_step(ptr: FirPointer, storage: &mut FVMStorage, scope: ArenaScope) {
                             None => {
                                 if !storage.get_nyes(anchor).is_constanic() {
                                     // Anchor still stepping — no progress this call; leave NYES as-is.
+                                } else if anchor.is_waiting_anchor(storage) {
+                                    storage.with_mut(ptr, |fir| fir.set_nyes(Nyes::Woconstanic));
                                 } else {
                                     storage.with_mut(ptr, |fir| fir.set_nyes(Nyes::Nk));
                                 }
@@ -1367,6 +1419,10 @@ fn fir_op_step(ptr: FirPointer, storage: &mut FVMStorage, scope: ArenaScope) {
                         // Checked before `is_brane_like`, which a halted brane still satisfies.
                         if storage.unsteppable_cause(resolved).is_some() {
                             storage.with_mut(ptr, |fir| fir.set_nyes(Nyes::Nk));
+                            return;
+                        }
+                        if anchor.is_waiting_anchor(storage) {
+                            storage.with_mut(ptr, |fir| fir.set_nyes(Nyes::Woconstanic));
                             return;
                         }
                         if !FirCursor::new(resolved, storage).is_brane_like() {
@@ -1939,27 +1995,6 @@ impl<'s> FirCursorMut<'s> {
         self.ptr.create_child(self.storage, spec)
     }
 
-    /// Pushes a parse-time child under an SF/SFF marker, panicking (unconditionally, not a `debug_assert!`)
-    /// if any search-kind descendant of `child` is not exactly `ECONSTANIC` — an SFF body must be built
-    /// entirely from unevaluated material, so a descendant search that already ran is an
-    /// internal-consistency violation, not a recoverable condition. `child` must already be a child of
-    /// `self.ptr`.
-    pub fn check_sff_marked_child(&self, child: FirPointer) {
-        if let Some(offender) = sift_for_first_non_econstanic_descendent_search(self.storage, child) {
-            let spec = self.storage.get(offender);
-            let nyes = self.storage.get_nyes(offender);
-            panic!(
-                "ubca INTERNAL CONSISTENCY error: SFF-marked child has a \
-                 descendant {spec:?} search at {nyes:?}, expected ECONSTANIC. \
-                 The `under_sff` construction rule (compiler::build_fir) did \
-                 not reach it. An SFF body must be constanic-unevaluated — \
-                 every descendant search kind must be built ECONSTANIC so it \
-                 never runs. Refusing to continue: stepping this body would \
-                 evaluate a search that must not run."
-            );
-        }
-    }
-
     pub fn push_ubc_child(&mut self, child: FirPointer) {
         let child_nyes = self.storage.get_nyes(child);
         self.storage.get_mut(self.ptr).push_ubc_child(child, child_nyes);
@@ -1996,28 +2031,6 @@ impl<'s> FirCursorMut<'s> {
     pub fn push_task(&mut self, t: FirPointer) {
         self.storage.get_mut(self.ptr).push_task(t);
     }
-}
-
-/// The first descendant search kind that is NOT exactly `Nyes::Econstanic`,
-/// or `None` if every one of them is. The check is `== Econstanic`
-/// specifically, not `is_constanic()`: an SFF-marked search sitting at
-/// `Constant` or `Nk` means it DID run, which is exactly what this guard
-/// exists to catch.
-///
-/// Naming: `sift_*`, not `search_*` — an ordinary Rust-side tree walk with no
-/// Foolish search semantics.
-fn sift_for_first_non_econstanic_descendent_search(
-    storage: &FVMStorage,
-    node: FirPointer,
-) -> Option<FirPointer> {
-    let is_search_kind = matches!(storage.get(node), FirSpec::Search { .. } | FirSpec::Index { .. });
-    if is_search_kind && storage.get_nyes(node) != Nyes::Econstanic {
-        return Some(node);
-    }
-    storage
-        .foolish_children(node)
-        .iter()
-        .find_map(|&child| sift_for_first_non_econstanic_descendent_search(storage, child))
 }
 
 /// Ends `$handle`'s borrow, evaluates `$reacquire` (which may itself need
@@ -2070,11 +2083,12 @@ impl FVMStorage {
     ///    state — this is what keeps the `FoolRefFir` two-child invariant's
     ///    original-statement reference genuinely shared, and a named
     ///    creation's identity intact.
-    /// 2. **`StayFoolish`/`StayFullyFoolish` unwrapping** — checked FIRST,
-    ///    before the share-not-clone check. `StayFoolish` tries its constanic
-    ///    `ubc_children[0]` first; either kind falls through to its first
-    ///    `foolish_children` entry; if both are empty, an `eprintln!` ALARM
-    ///    fires and the wrapper clones as-is.
+    /// 2. **Marks** (FOOP-37 §5.2) — checked FIRST, before the share-not-clone check. A mark is
+    ///    removed by the copy only once it has done its work; see [`MarkPlace`] and
+    ///    [`Self::revive_as_written`]. In short: an `StayFoolish` that FOUND something is replaced by
+    ///    what it found; an `StayFullyFoolish` written directly in the statement being used is replaced
+    ///    by its content, copied as written. A mark that is a concatenation's constituent, an SFF
+    ///    inside a nested brane, and an SF that has found nothing are all reproduced as written.
     /// 3. **Recursive per-node rebuild** for every other kind (this is where
     ///    the `Nyes`-regressing revival above actually happens, via
     ///    `Nyes::transform_for_clone`): children come from cloning each
@@ -2095,25 +2109,54 @@ impl FVMStorage {
         sfm: bool,
         skip_foolish_children: bool,
     ) -> FirPointer {
-        // StayFoolish/StayFullyFoolish unwrapping — checked FIRST, before the share-not-clone check below.
-        // Only `StayFoolish` (not `StayFullyFoolish`) tries its constanic `ubc_children[0]` first; either
-        // kind falls through to its first `foolish_children` entry; if BOTH are empty, this logs an ALARM
-        // and falls through to clone the wrapper as-is via the normal share/rebuild logic below.
+        self.revive_at(
+            root,
+            new_parent,
+            index,
+            sfm,
+            skip_foolish_children,
+            MarkPlace::default(),
+        )
+    }
+
+    /// [`Self::revive_constanic`]'s recursion, carrying where `root` sits relative to the marks around
+    /// it.
+    fn revive_at(
+        &mut self,
+        root: FirPointer,
+        new_parent: FirPointer,
+        index: usize,
+        sfm: bool,
+        skip_foolish_children: bool,
+        place: MarkPlace,
+    ) -> FirPointer {
         let spec = self.get(root).clone();
-        if matches!(spec, FirSpec::StayFoolish | FirSpec::StayFullyFoolish) {
-            if matches!(spec, FirSpec::StayFoolish)
-                && let Some(result) = FirCursor::new(root, self).ubc_children().first().copied()
-            {
-                return self.revive_constanic(result, new_parent, index, sfm, skip_foolish_children);
+        match spec {
+            FirSpec::StayFoolish => {
+                let found = self.sf_found(root);
+                return match found {
+                    Some(result) if !place.concat_constituent => {
+                        self.revive_at(result, new_parent, index, sfm, skip_foolish_children, place)
+                    }
+                    // Beneath an SF the copy is verbatim — "shipped in suspension" — so a mark met there
+                    // travels whole. Otherwise this SF has only what was written, and a state-resetting
+                    // copy un-quotes what it carries on the way.
+                    _ if sfm => self.revive_mark_verbatim(root, new_parent, place),
+                    _ => self.revive_as_written(root, new_parent, index, true, place),
+                };
             }
-            if let Some(inner) = self.foolish_children(root).first().copied() {
-                return self.revive_constanic(inner, new_parent, index, sfm, skip_foolish_children);
+            // Only a state-resetting copy can end an SFF's deferral.
+            FirSpec::StayFullyFoolish => {
+                return if sfm {
+                    self.revive_mark_verbatim(root, new_parent, place)
+                } else {
+                    self.revive_as_written(root, new_parent, index, true, place)
+                };
             }
-            eprintln!("ALARM: SF/SFF node has no children — cloning wrapper as-is");
+            _ => {}
         }
 
         let nyes = self.get_nyes(root);
-        let spec = self.get(root).clone();
 
         // Share-not-clone: Constant/Independent non-Brane always shares; FoolRef/Creation always share
         // regardless of NYES. The shared pointer is NOT reparented (its own `.parent` stays exactly as it
@@ -2121,15 +2164,14 @@ impl FVMStorage {
         // without this append, a caller like `populate_concat_helpers` that walks `new_parent`'s
         // `foolish_children` afterward would silently see the shared child missing, even though
         // `revive_constanic` reported success.
-        let is_share_kind = matches!(spec, FirSpec::FoolRef { .. } | FirSpec::Creation);
-        let is_conclusive_non_brane = nyes.is_conclusive() && !matches!(spec, FirSpec::Brane { .. });
-        if is_share_kind || is_conclusive_non_brane {
+        if self.is_shared_by_a_copy(root) {
             self.attach_shared_foolish_child(new_parent, root);
             return root;
         }
 
         // Recursive per-node rebuild. The new node's own spec is the source's spec, with a Statement's
         // line_number renumbered to `index`.
+        let child_place = place.beneath(&spec);
         let new_spec = match spec {
             FirSpec::Statement { identifier, .. } => FirSpec::Statement {
                 identifier,
@@ -2152,7 +2194,7 @@ impl FVMStorage {
         if !skip_foolish_children {
             let children: Vec<FirPointer> = self.foolish_children(root).to_vec();
             for (i, child) in children.into_iter().enumerate() {
-                self.revive_constanic(child, new_ptr, i, sfm, false);
+                self.revive_at(child, new_ptr, i, sfm, false, child_place);
             }
         }
         let ubc_children: Vec<FirPointer> = {
@@ -2164,7 +2206,7 @@ impl FVMStorage {
             // `foolish_children` — correct for rebuilding parse-time topology, but a UBC-CHILD clone
             // belongs ONLY in `ubc_children`, never `foolish_children`. Pop the wrongly-appended entry back
             // off before recording it correctly below.
-            let cloned = self.revive_constanic(ubc, new_ptr, 0, sfm, false);
+            let cloned = self.revive_at(ubc, new_ptr, 0, sfm, false, child_place.as_result());
             let index_in_slots = self.validate(new_ptr);
             let fc = &mut self.slots[index_in_slots].foolish_children;
             if fc.last() == Some(&cloned) {
@@ -2173,7 +2215,162 @@ impl FVMStorage {
             let cloned_nyes = self.get_nyes(cloned);
             self.with_mut(new_ptr, |fir| fir.push_ubc_child(cloned, cloned_nyes));
         }
+
         new_ptr
+    }
+
+    /// Copies the mark `mark` (a `StayFoolish` or `StayFullyFoolish`) whole, for a verbatim copy: the
+    /// wrapper in the state it has, its content with state kept, and its result pointing at the SAME
+    /// place in the copy that it pointed at in the original. A mark's result is not a separate tree — it
+    /// is the mark's own content, or what that content resolved to — and a later copy tells "has found
+    /// something" from "holds only what was written" by exactly that identity ([`Self::sf_found`]).
+    fn revive_mark_verbatim(
+        &mut self,
+        mark: FirPointer,
+        new_parent: FirPointer,
+        place: MarkPlace,
+    ) -> FirPointer {
+        let spec = self.get(mark).clone();
+        let nyes = self.get_nyes(mark);
+        let child_place = place.beneath(&spec);
+        let new_mark = new_parent.create_child(self, spec);
+        self.with_mut(new_mark, |fir| fir.set_nyes(nyes));
+        let Some(content) = self.foolish_children(mark).first().copied() else {
+            return new_mark;
+        };
+        let new_content = self.revive_at(content, new_mark, 0, true, false, child_place);
+        let Some(result) = FirCursor::new(mark, self).ubc_children().first().copied() else {
+            return new_mark;
+        };
+        let new_result = if result == content {
+            Some(new_content)
+        } else if FirCursor::new(content, self).ubc_children().first() == Some(&result) {
+            FirCursor::new(new_content, self).ubc_children().first().copied()
+        } else {
+            None
+        };
+        if let Some(new_result) = new_result {
+            let result_nyes = self.get_nyes(new_result);
+            self.with_mut(new_mark, |fir| fir.push_ubc_child(new_result, result_nyes));
+        }
+        new_mark
+    }
+
+    /// Copies a statement out from beneath the quote around a concatenation's constituent, at the join:
+    /// as written, with quotes written directly in it removed. The join is where that constituent's
+    /// deferral ends, and what was computed beneath the quote meanwhile — an unanchored search
+    /// intercepted, an operator left waiting on it — belongs to the place it was written, not to the
+    /// joined brane.
+    pub(crate) fn revive_unquoted(
+        &mut self,
+        root: FirPointer,
+        new_parent: FirPointer,
+        index: usize,
+    ) -> FirPointer {
+        self.revive_as_written(root, new_parent, index, true, MarkPlace::default())
+    }
+
+    /// Copies `root` **as written**: the written (`foolish_children`) structure only, every rebuilt node
+    /// in the state it is born in, and nothing computed carried over. This is how the content of a mark
+    /// travels (FOOP-37 §5.2) — an SFF is a literal quote, so what it holds is the text, not a partly
+    /// evaluated tree; an SF that has found nothing has, likewise, only what was written.
+    ///
+    /// `unquote` says whether an SFF met on the way is being removed. An SFF is removed only when the
+    /// copy is un-quoting AND the SFF is written directly in the statement being used: not around a
+    /// brane that is a concatenation's constituent (the join is where that quote does its work) and not
+    /// inside a nested brane (it waits for THAT brane to be used — the row of a table nobody has
+    /// selected stays quoted). An SF is always reproduced; it has not stepped.
+    fn revive_as_written(
+        &mut self,
+        root: FirPointer,
+        new_parent: FirPointer,
+        index: usize,
+        unquote: bool,
+        place: MarkPlace,
+    ) -> FirPointer {
+        let spec = self.get(root).clone();
+        let content = self.foolish_children(root).first().copied();
+        // A BRANE standing as a concatenation's constituent always waits for the join, so the quote
+        // around it is part of how the concatenation is written. A quoted SEARCH there (`<<f3>>`) is an
+        // ordinary quote and is removed like any other.
+        let brane_constituent = place.concat_constituent
+            && content.is_some_and(|c| matches!(self.get(c), FirSpec::Brane { .. }));
+        let removed = matches!(spec, FirSpec::StayFullyFoolish)
+            && unquote
+            && !brane_constituent
+            && !place.in_nested_brane;
+        if removed && let Some(content) = content {
+            return self.revive_as_written(content, new_parent, index, true, place);
+        }
+        if self.is_shared_by_a_copy(root) {
+            self.attach_shared_foolish_child(new_parent, root);
+            return root;
+        }
+        // A mark that stays keeps everything beneath it quoted as well.
+        let unquote_beneath = unquote && !matches!(spec, FirSpec::StayFullyFoolish);
+        let child_place = place.beneath(&spec);
+        let new_spec = match spec {
+            FirSpec::Statement { identifier, .. } => FirSpec::Statement {
+                identifier,
+                line_number: index,
+            },
+            other => other,
+        };
+        let new_ptr = new_parent.create_child(self, new_spec);
+        let children: Vec<FirPointer> = self.foolish_children(root).to_vec();
+        for (i, child) in children.into_iter().enumerate() {
+            self.revive_as_written(child, new_ptr, i, unquote_beneath, child_place);
+        }
+        new_ptr
+    }
+
+    /// What `sf` (a `StayFoolish`) FOUND, if it has found anything: the result it adopted, when that is
+    /// something other than its own written content. An SF whose search was never run, missed, or is
+    /// still waiting on its anchor holds only what was written and has found nothing.
+    fn sf_found(&self, sf: FirPointer) -> Option<FirPointer> {
+        let result = FirCursor::new(sf, self).ubc_children().first().copied()?;
+        let written = self.foolish_children(sf).first().copied();
+        (written != Some(result) || self.get_nyes(sf).is_conclusive()).then_some(result)
+    }
+
+    /// Whether a copy hands back `node` itself rather than rebuilding it: `FoolRef` and `Creation`
+    /// always, and any conclusive node that is not a brane.
+    fn is_shared_by_a_copy(&self, node: FirPointer) -> bool {
+        let spec = self.get(node);
+        matches!(spec, FirSpec::FoolRef { .. } | FirSpec::Creation)
+            || (self.get_nyes(node).is_conclusive() && !matches!(spec, FirSpec::Brane { .. }))
+    }
+}
+
+/// Where a node sits, within one constanic copy, relative to the two things that decide whether a mark
+/// met there is removed (FOOP-37 §5.2).
+#[derive(Debug, Clone, Copy, Default)]
+struct MarkPlace {
+    /// The node is a constituent of a concatenation. An SF there is reproduced as written, and so is an
+    /// SFF around a brane: both do their work at the join.
+    concat_constituent: bool,
+    /// The node lies inside a brane nested in what is being copied. An SFF written there waits for that
+    /// brane to be used, so this copy reproduces it.
+    in_nested_brane: bool,
+}
+
+impl MarkPlace {
+    /// The place of a WRITTEN child of a node of kind `parent`.
+    fn beneath(self, parent: &FirSpec) -> Self {
+        Self {
+            concat_constituent: matches!(parent, FirSpec::Concatenation { .. }),
+            in_nested_brane: self.in_nested_brane
+                || matches!(parent, FirSpec::Brane { .. } | FirSpec::ConcatHelper),
+        }
+    }
+
+    /// The place of a computed result (`ubc_children`) rather than a written child: never a
+    /// concatenation's constituent.
+    fn as_result(self) -> Self {
+        Self {
+            concat_constituent: false,
+            ..self
+        }
     }
 }
 

@@ -1,9 +1,9 @@
 #einmo 1 encoding=utf-8 separator=①\n
 test: foop/37/u06_alias_positional.foo
 suite: /yolo/foolish/.claude/worktrees/foop-37-deferral-by-use-case/foolish-ubca2/einmo_suite
-producer: 72adaf5a
-producer-diff: sha256:45be957012264796aa20bf4c7d96b5be75a54e079232c360d97202a235cc9b77
-generated: 2026-12-16T21:25:08.000000000Z
+producer: 68208030
+producer-diff: sha256:167b9a8d1081b328a333a902c2f09cc72269599779ddf4c12e3b7279b8256c5f
+generated: 2026-12-16T21:37:30.000000000Z
 status: normal
 status-detail: 
 sections: INPUT, OUTPUT, COMMENTS, STAMPS①
@@ -27,12 +27,10 @@ sections: INPUT, OUTPUT, COMMENTS, STAMPS①
   };
   alias = <inc>;
   wantˍ4 = 4;
-  plain = {
-    r = #-1 + 1  !! NK: operator nk
-  };
-  wantˍnk =$ {3; r = #-1 + 1}  !! NK: operator nk
+  plain = inc;
+  wantˍnk = 4
 }①
 ①
-{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:2459c01ac9db61aa3a7f0fa3aef8e1fb891d8124a274e7e899daa31d86d27f92","timestamp":"2026-12-16T21:25:08.000000000Z"}
-{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:2459c01ac9db61aa3a7f0fa3aef8e1fb891d8124a274e7e899daa31d86d27f92","timestamp":"2026-12-16T21:25:08.000000000Z"}
-{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"iyOmmghjyy7PiK56HU1efJK9nAde4OnMmnUYVUInkGRE5W7QWG2B22EahWasnruDXWWeF9/R4tP6mHh//3m7Bg==","produced_by":"einmo 0.1.0 sha256:2459c01ac9db61aa3a7f0fa3aef8e1fb891d8124a274e7e899daa31d86d27f92","timestamp":"2026-12-16T21:25:08.000000000Z"}
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:963ce29d821ba9a518663d7dc55b9a44e210f241dca7e1ee7aaae44737b1f3aa","timestamp":"2026-12-16T21:37:30.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:963ce29d821ba9a518663d7dc55b9a44e210f241dca7e1ee7aaae44737b1f3aa","timestamp":"2026-12-16T21:37:30.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"1nhnANGFhUIoKnWkRO4rMYYZXNa2ZLGp3kvxevaFGmSmFKoY+GTy69DQ3l6kxAgoR9laKxRVpsj6lbrqsobDDQ==","produced_by":"einmo 0.1.0 sha256:963ce29d821ba9a518663d7dc55b9a44e210f241dca7e1ee7aaae44737b1f3aa","timestamp":"2026-12-16T21:37:30.000000000Z"}

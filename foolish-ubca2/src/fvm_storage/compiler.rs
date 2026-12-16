@@ -2,11 +2,10 @@
 //! `compose_program_with_system`/`program_result`, re-exported at this file's top level).
 
 use super::{
-    ANON_STMT_NAME, ConcatProvenance, ConcatRenderingAid, FVMStorage, FirCursor, FirCursorMut, FirPointer,
-    FirSpec, StayMarker,
+    ANON_STMT_NAME, ConcatProvenance, ConcatRenderingAid, FVMStorage, FirCursor, FirPointer, FirSpec,
+    StayMarker,
 };
 
-use foolish_core::fir::Nyes;
 use foolish_parser::{AssignmentOperator, Astn, SearchOperator};
 
 use crate::identifier::{Characterizations, Identifier};
@@ -146,12 +145,7 @@ fn classify_concat_element(ast: &Astn) -> ConcatElemKind {
 /// wrapper here is one `create_child` call. Returns the marker this element WROTE in source, if any —
 /// `None` when the wrapper was synthesized here rather than written. Recorded into the concatenation's
 /// [`ConcatRenderingAid`] so the renderer can put back exactly the markers the Foolisher typed.
-fn build_concat_element(
-    storage: &mut FVMStorage,
-    ast: Astn,
-    parent: FirPointer,
-    under_sff: bool,
-) -> Option<StayMarker> {
+fn build_concat_element(storage: &mut FVMStorage, ast: Astn, parent: FirPointer) -> Option<StayMarker> {
     let written = match &ast {
         Astn::StayFoolish { .. } => Some(StayMarker::Sf),
         Astn::StayFullyFoolish { .. } => Some(StayMarker::Sff),
@@ -159,21 +153,27 @@ fn build_concat_element(
     };
     match classify_concat_element(&ast) {
         ConcatElemKind::BareBrane => {
-            build_fir(storage, ast, Some(parent), true);
+            // A bare brane constituent is carried as if written `<<{…}>>`: its unanchored searches wait
+            // for the join. The wrapper is synthesized, not written, so `written` above is `None` and the
+            // renderer does not print it (FOOP-37 §5.1a).
+            let sff = parent.create_child(storage, FirSpec::StayFullyFoolish);
+            build_fir(storage, ast, Some(sff));
         }
         ConcatElemKind::BareConcat => {
-            build_fir(storage, ast, Some(parent), under_sff);
+            build_fir(storage, ast, Some(parent));
         }
         ConcatElemKind::BareSearch => {
             let sf = parent.create_child(storage, FirSpec::StayFoolish);
-            build_fir(storage, ast, Some(sf), under_sff);
+            build_fir(storage, ast, Some(sf));
         }
         ConcatElemKind::SfSearch => {
-            build_fir(storage, ast, Some(parent), under_sff);
+            build_fir(storage, ast, Some(parent));
         }
         ConcatElemKind::SfBrane => {
-            let sff = parent.create_child(storage, FirSpec::StayFullyFoolish);
-            build_fir(storage, ast, Some(sff), false);
+            // A marked brane constituent is built exactly as written: `<{…}>` is prepared where it
+            // stands, `<<{…}>>` waits for the join. No wrapper is added — beneath a synthesized SFF the
+            // `<{…}>` form's searches would be intercepted and it would no longer be prepared in place.
+            build_fir(storage, ast, Some(parent));
         }
         ConcatElemKind::Error => {
             parent.create_child(
@@ -201,17 +201,7 @@ fn set_concat_rendering_aid(storage: &mut FVMStorage, node: FirPointer, aid: Con
 /// final field values (tree structure is handled generically by the arena itself) — so the order is:
 /// construct this node, getting its `FirPointer` immediately, THEN build children as its
 /// `create_child`s.
-fn build_fir(
-    storage: &mut FVMStorage,
-    ast: Astn,
-    parent: Option<FirPointer>,
-    under_sff: bool,
-) -> FirPointer {
-    let search_nyes = if under_sff {
-        Nyes::Econstanic
-    } else {
-        Nyes::Prembrionic
-    };
+fn build_fir(storage: &mut FVMStorage, ast: Astn, parent: Option<FirPointer>) -> FirPointer {
     macro_rules! child_parent {
         () => {
             parent.expect("non-Brane FIR must have a parent — only a Brane can be root")
@@ -247,7 +237,6 @@ fn build_fir(
                     contexted: false,
                 },
             );
-            storage.with_mut(node, |fir| fir.set_nyes(search_nyes));
             node
         }
         Astn::Brane {
@@ -265,18 +254,18 @@ fn build_fir(
                     characterizations: Characterizations::from_brane_parts(characterizations),
                 }),
             };
-            build_stmts(storage, statements, brane, under_sff);
+            build_stmts(storage, statements, brane);
             brane
         }
         Astn::BinaryOp { op, left, right } => {
             let node = child_parent!().create_child(storage, FirSpec::Operator { op });
-            build_fir(storage, *left, Some(node), under_sff);
-            build_fir(storage, *right, Some(node), under_sff);
+            build_fir(storage, *left, Some(node));
+            build_fir(storage, *right, Some(node));
             node
         }
         Astn::UnaryOp { op, expr } => {
             let node = child_parent!().create_child(storage, FirSpec::Operator { op });
-            build_fir(storage, *expr, Some(node), under_sff);
+            build_fir(storage, *expr, Some(node));
             node
         }
         Astn::DotSearch { anchor, coordinate } => {
@@ -290,8 +279,7 @@ fn build_fir(
                     contexted: false,
                 },
             );
-            storage.with_mut(node, |fir| fir.set_nyes(search_nyes));
-            build_fir(storage, *anchor, Some(node), under_sff);
+            build_fir(storage, *anchor, Some(node));
             node
         }
         Astn::RegexpSearch {
@@ -311,9 +299,8 @@ fn build_fir(
                     contexted: false,
                 },
             );
-            storage.with_mut(node, |fir| fir.set_nyes(search_nyes));
             if let Some(a) = anchor {
-                build_fir(storage, *a, Some(node), under_sff);
+                build_fir(storage, *a, Some(node));
             }
             node
         }
@@ -335,11 +322,10 @@ fn build_fir(
                     contexted: false,
                 },
             );
-            storage.with_mut(node, |fir| fir.set_nyes(search_nyes));
             if let Some(a) = anchor {
-                build_fir(storage, *a, Some(node), under_sff);
+                build_fir(storage, *a, Some(node));
             }
-            build_fir(storage, *value_pattern, Some(node), under_sff);
+            build_fir(storage, *value_pattern, Some(node));
             node
         }
         Astn::Seek { anchor, offset } => {
@@ -351,8 +337,7 @@ fn build_fir(
                     contexted: false,
                 },
             );
-            storage.with_mut(node, |fir| fir.set_nyes(search_nyes));
-            build_fir(storage, *anchor, Some(node), under_sff);
+            build_fir(storage, *anchor, Some(node));
             node
         }
         Astn::HeadTail { is_head, anchor } => {
@@ -365,8 +350,7 @@ fn build_fir(
                     contexted: false,
                 },
             );
-            storage.with_mut(node, |fir| fir.set_nyes(search_nyes));
-            build_fir(storage, *anchor, Some(node), under_sff);
+            build_fir(storage, *anchor, Some(node));
             node
         }
         Astn::UnanchoredSeek { offset } => {
@@ -378,7 +362,6 @@ fn build_fir(
                     contexted: false,
                 },
             );
-            storage.with_mut(node, |fir| fir.set_nyes(search_nyes));
             node
         }
         Astn::Concatenation { elements } => {
@@ -391,7 +374,7 @@ fn build_fir(
             );
             let mut aid = ConcatRenderingAid::default();
             for (i, e) in elements.into_iter().enumerate() {
-                if let Some(marker) = build_concat_element(storage, e, node, under_sff) {
+                if let Some(marker) = build_concat_element(storage, e, node) {
                     aid.record(i, marker);
                 }
             }
@@ -410,7 +393,7 @@ fn build_fir(
             // index, matching what the renderer walks.
             let mut aid = ConcatRenderingAid::default();
             for (i, e) in elements.into_iter().rev().enumerate() {
-                if let Some(marker) = build_concat_element(storage, e, node, under_sff) {
+                if let Some(marker) = build_concat_element(storage, e, node) {
                     aid.record(i, marker);
                 }
             }
@@ -419,23 +402,19 @@ fn build_fir(
         }
         Astn::StayFoolish { expr } => {
             let node = child_parent!().create_child(storage, FirSpec::StayFoolish);
-            build_fir(storage, *expr, Some(node), under_sff);
+            build_fir(storage, *expr, Some(node));
             node
         }
         Astn::StayFullyFoolish { expr } => {
             let node = child_parent!().create_child(storage, FirSpec::StayFullyFoolish);
-            // SFF marker: from here down, searches are built ECONSTANIC.
-            let e = build_fir(storage, *expr, Some(node), true);
-            // Sanity-check that `under_sff` actually reached every descendant search — mirrors the real
-            // `push_foolish_child_sff_marked` call exactly (the arena's `create_child` above already
-            // did the "push" half; this is purely the invariant CHECK, run after the fact since the
-            // arena wires parent/child atomically at construction).
-            let cursor = FirCursorMut::new(node, storage);
-            cursor.check_sff_marked_child(e);
+            // An SFF is a real node in the tree: stepping beneath it carries `under_sff` on the scope,
+            // and an unanchored search reads that at the moment it would scan (FOOP-37 §5.1a). Nothing
+            // beneath it is built in any special state.
+            build_fir(storage, *expr, Some(node));
             node
         }
         Astn::ContextedSearch { inner } => {
-            let node = build_fir(storage, *inner, parent, under_sff);
+            let node = build_fir(storage, *inner, parent);
             storage.with_mut(node, |fir| fir.set_contexted(true));
             node
         }
@@ -447,9 +426,9 @@ fn build_fir(
 }
 
 /// Direct translation of `compiler.rs`'s real `build_stmts`.
-fn build_stmts(storage: &mut FVMStorage, asts: Vec<Astn>, parent: FirPointer, under_sff: bool) {
+fn build_stmts(storage: &mut FVMStorage, asts: Vec<Astn>, parent: FirPointer) {
     for (i, ast) in asts.into_iter().enumerate() {
-        build_as_statement(storage, ast, parent, i, under_sff);
+        build_as_statement(storage, ast, parent, i);
     }
 }
 
@@ -458,13 +437,7 @@ fn build_stmts(storage: &mut FVMStorage, asts: Vec<Astn>, parent: FirPointer, un
 /// `system_foo.rs`'s comparison-operator injection — is NOT translated here, since `system_foo.rs`'s
 /// own arena migration is out of this task's scope; only the ordinary, unoverridden path is
 /// implemented).
-fn build_as_statement(
-    storage: &mut FVMStorage,
-    ast: Astn,
-    parent: FirPointer,
-    line: usize,
-    under_sff: bool,
-) -> FirPointer {
+fn build_as_statement(storage: &mut FVMStorage, ast: Astn, parent: FirPointer, line: usize) -> FirPointer {
     let (characterizations, name, expr, operator) = match ast {
         Astn::Assignment {
             characterizations,
@@ -487,7 +460,7 @@ fn build_as_statement(
             line_number: line,
         },
     );
-    build_expr_with_operator(storage, expr, operator, stmt, under_sff);
+    build_expr_with_operator(storage, expr, operator, stmt);
     stmt
 }
 
@@ -497,19 +470,17 @@ fn build_expr_with_operator(
     ast: Astn,
     operator: AssignmentOperator,
     parent: FirPointer,
-    under_sff: bool,
 ) -> FirPointer {
-    let body_under_sff = under_sff || operator == AssignmentOperator::SFF;
     match operator {
-        AssignmentOperator::Assign => build_fir(storage, ast, Some(parent), body_under_sff),
+        AssignmentOperator::Assign => build_fir(storage, ast, Some(parent)),
         AssignmentOperator::SF => {
             let sf = parent.create_child(storage, FirSpec::StayFoolish);
-            build_fir(storage, ast, Some(sf), body_under_sff);
+            build_fir(storage, ast, Some(sf));
             sf
         }
         AssignmentOperator::SFF => {
             let sff = parent.create_child(storage, FirSpec::StayFullyFoolish);
-            build_fir(storage, ast, Some(sff), body_under_sff);
+            build_fir(storage, ast, Some(sff));
             sff
         }
     }
@@ -535,7 +506,7 @@ pub(crate) fn compile_standalone(storage: &mut FVMStorage, ast: Astn) -> anyhow:
     if !matches!(ast, Astn::Brane { .. }) {
         anyhow::bail!("only a Brane can be a top-level (root) node");
     }
-    Ok(build_fir(storage, ast, None, false))
+    Ok(build_fir(storage, ast, None))
 }
 
 /// No production caller — see `compile_standalone`'s doc comment.
@@ -570,7 +541,7 @@ pub(crate) fn compile_stmt_body_under(
     let Astn::Assignment { expr, operator, .. } = statements.remove(0) else {
         anyhow::bail!("expected an assignment");
     };
-    Ok(build_expr_with_operator(storage, *expr, operator, parent, false))
+    Ok(build_expr_with_operator(storage, *expr, operator, parent))
 }
 
 /// A body-override hook: takes `&mut FVMStorage` (needed to construct a replacement body) and the
@@ -621,7 +592,7 @@ fn build_as_statement_overridden(
             // `parent` parameter). Nothing more to do here.
         }
         None => {
-            build_expr_with_operator(storage, expr, operator, stmt, false);
+            build_expr_with_operator(storage, expr, operator, stmt);
         }
     }
     stmt

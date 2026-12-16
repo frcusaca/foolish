@@ -157,47 +157,6 @@ fn push_search_result_rejects_a_second_result() {
     cursor.push_search_result(b); // must panic: already has a result
 }
 
-/// `check_sff_marked_child` accepts a child whose descendant searches are all `ECONSTANIC` and panics
-/// on one that is not — mirrors `proto_brane.rs`'s `push_foolish_child_sff_marked_*` test trio.
-#[test]
-fn check_sff_marked_child_accepts_all_econstanic_descendants() {
-    let (mut storage, root) = FVMStorage::test_root_brane(&[]);
-    let search = root.create_child(
-        &mut storage,
-        FirSpec::Search {
-            pattern: "x".to_string(),
-            anchored: true,
-            forward: false,
-            is_value_search: false,
-            contexted: false,
-        },
-    );
-    storage.with_mut(search, |fir| fir.set_nyes(Nyes::Econstanic));
-
-    let cursor = FirCursorMut::new(root, &mut storage);
-    cursor.check_sff_marked_child(search); // must not panic
-}
-
-#[test]
-#[should_panic(expected = "INTERNAL CONSISTENCY error")]
-fn check_sff_marked_child_rejects_a_non_econstanic_descendant() {
-    let (mut storage, root) = FVMStorage::test_root_brane(&[]);
-    let search = root.create_child(
-        &mut storage,
-        FirSpec::Search {
-            pattern: "x".to_string(),
-            anchored: true,
-            forward: false,
-            is_value_search: false,
-            contexted: false,
-        },
-    );
-    // Left at Prembrionic (the default) — NOT Econstanic — exactly the
-    // mis-constructed shape the guard exists to catch.
-    let cursor = FirCursorMut::new(root, &mut storage);
-    cursor.check_sff_marked_child(search);
-}
-
 /// `revive_constanic`'s share-not-clone behavior: a `Creation` always shares the SAME `FirPointer`,
 /// regardless of NYES — the FoolRef/Creation unconditional-share rule from `constanic_clone_at`.
 #[test]
@@ -768,10 +727,14 @@ fn revive_constanic_unwraps_stay_foolish_to_its_settled_constanic_result() {
     let sf = root.create_child(&mut storage, FirSpec::StayFoolish);
     let inner = sf.create_child(&mut storage, FirSpec::IndepInt { value: 7 });
     storage.with_mut(inner, |fir| fir.set_nyes(Nyes::Constant));
-    // Simulate SF's own settle: push inner as its ubc_children[0].
+    // Simulate SF's own settle: push inner as its ubc_children[0] and adopt its NYES, as the
+    // `StayFoolish` step arm does. The adopted NYES matters: an SF is replaced by its result only once it
+    // holds something it found or concluded (FOOP-37 §5.2); one still holding only what was written is
+    // copied as an SF.
     {
         let mut cursor = FirCursorMut::new(sf, &mut storage);
         cursor.push_ubc_child(inner);
+        cursor.set_nyes(Nyes::Constant);
     }
     let other_root = storage.make_root(FirSpec::IndepInt { value: 0 });
 
@@ -1962,11 +1925,11 @@ fn compiler_dot_search_is_anchored_with_an_anchor_child() {
     );
 }
 
-/// `<<x>>` (StayFullyFoolish) builds its descendant search ECONSTANIC — exercises `build_fir`'s
-/// `StayFullyFoolish` arm and the `under_sff` rule together, proving this crate's own compiler produces
-/// bodies satisfying the SFF invariant.
+/// `<<x>>` builds a real `StayFullyFoolish` node over an ordinary search: nothing beneath an SFF is built
+/// in a special state (FOOP-37 §5.1a). The deferral happens while stepping — see
+/// `sff_intercepts_an_unanchored_search_at_its_scan`.
 #[test]
-fn compiler_sff_marks_descendant_searches_econstanic() {
+fn compiler_builds_nothing_beneath_an_sff_in_a_special_state() {
     let mut storage = FVMStorage::new();
     let roots = compile(&mut storage, "{a = <<x>>;}").unwrap();
     let root = roots[0];
@@ -1974,11 +1937,37 @@ fn compiler_sff_marks_descendant_searches_econstanic() {
     let sff = storage.foolish_children(stmt)[0];
     assert!(matches!(storage.get(sff), FirSpec::StayFullyFoolish));
     let search = storage.foolish_children(sff)[0];
-    assert!(matches!(storage.get(search), FirSpec::Search { .. }));
+    assert!(matches!(
+        storage.get(search),
+        FirSpec::Search { anchored: false, .. }
+    ));
     assert_eq!(
         storage.get_nyes(search),
-        Nyes::Econstanic,
-        "a search built under an SFF marker must start ECONSTANIC, never Prembrionic"
+        Nyes::Prembrionic,
+        "a search beneath an SFF is born like any other; it is intercepted when it would scan"
+    );
+}
+
+/// A BARE brane written as a concatenation's constituent is wrapped in a synthesized `StayFullyFoolish`,
+/// so its unanchored searches wait for the join; a brane the Foolisher marked is built as written, with
+/// no wrapper added (FOOP-37 §5.1a).
+#[test]
+fn compiler_wraps_a_bare_brane_constituent_and_leaves_a_marked_one_as_written() {
+    let mut storage = FVMStorage::new();
+    let roots = compile(&mut storage, "{c = {x = 1} <{y = 2}>;}").unwrap();
+    let stmt = storage.foolish_children(roots[0])[0];
+    let concat = storage.foolish_children(stmt)[0];
+    let constituents = storage.foolish_children(concat).to_vec();
+
+    assert!(matches!(storage.get(constituents[0]), FirSpec::StayFullyFoolish));
+    let bare = storage.foolish_children(constituents[0])[0];
+    assert!(matches!(storage.get(bare), FirSpec::Brane { .. }));
+
+    assert!(matches!(storage.get(constituents[1]), FirSpec::StayFoolish));
+    let marked = storage.foolish_children(constituents[1])[0];
+    assert!(
+        matches!(storage.get(marked), FirSpec::Brane { .. }),
+        "`<{{…}}>` is an SF directly over its brane — prepared where it stands"
     );
 }
 
@@ -3327,6 +3316,13 @@ fn search_found_inside_sf_threads_ancestral_sfm_to_its_clone() {
         .copied()
         .expect("sf's search must have gone constanic with a result");
 
+    // Beneath an SF the copy is verbatim, so what `sf` holds is the QUOTE itself, wrapper and state
+    // (FOOP-37 §5.2) — and the `a + b` inside it is exactly as it settled beneath `sff`.
+    assert!(
+        matches!(storage.get(clone), FirSpec::StayFullyFoolish),
+        "sf's verbatim copy of `sff` carries the SFF whole"
+    );
+    let clone = storage.foolish_children(clone)[0];
     assert_eq!(
         storage.get_nyes(clone),
         Nyes::Woconstanic,
@@ -3692,4 +3688,215 @@ fn anchored_value_search_reset_by_a_copy_steps_its_anchor_and_pattern() {
         (Some(7), Nyes::Constant),
         "n = 3 selects the 'False row"
     );
+}
+
+/// FOOP-37 §5.1a — beneath an SFF everything steps; the one thing withheld is the SCAN of an unanchored
+/// search, which settles `Econstanic` instead. An anchored search steps its anchor and resolves normally.
+#[test]
+fn sff_intercepts_an_unanchored_search_at_its_scan() {
+    let (storage, program) = eval_program(
+        "{x = 1; name = <<x>>; index = <<#-2>>; anchored = <<{p = 5}.p>>; waiting = <<zz.p>>;}",
+    );
+    let quoted = |i: usize| {
+        let (sff, _) = stmt_body_and_nyes(&storage, program, i);
+        assert!(matches!(storage.get(sff), FirSpec::StayFullyFoolish));
+        storage.foolish_children(sff)[0]
+    };
+
+    // `x` is in reach and `#-2` is in range, yet neither scans.
+    assert_eq!(
+        storage.get_nyes(quoted(1)),
+        Nyes::Econstanic,
+        "an unanchored name does not scan"
+    );
+    assert_eq!(
+        storage.get_nyes(quoted(2)),
+        Nyes::Econstanic,
+        "an unanchored index does not scan"
+    );
+
+    // An anchored search is fair game: its anchor is a literal brane, so it resolves here.
+    let anchored = quoted(3);
+    assert_eq!(storage.get_nyes(anchored), Nyes::Constant);
+    assert_eq!(
+        FirCursor::new(anchored.value(&storage), &storage).as_i64(),
+        Some(5)
+    );
+
+    // Anchored on a name that was intercepted: the scan never ran, so it waits rather than missing.
+    assert_eq!(
+        storage.get_nyes(quoted(4)),
+        Nyes::Woconstanic,
+        "a search over a waiting anchor waits; NK would kill the definition for good"
+    );
+}
+
+/// The states that mean "still waiting": a node in one of them may yet gain a value in a new context.
+fn is_waiting(nyes: Nyes) -> bool {
+    matches!(nyes, Nyes::Econstanic | Nyes::Woconstanic)
+}
+
+/// FOOP-07 §4.2, required by FOOP-37 §5 — a search whose anchor is still waiting has not missed. It
+/// settles `Woconstanic`, in every search form, and a comparison over a waiting operand waits likewise.
+#[test]
+fn a_search_over_a_waiting_anchor_waits() {
+    let (storage, program) =
+        eval_program("{dot = zz.b; tail = zz$; index = zz#0; value = zz~k=(1); cmp = {zz, 0, 'eq}$;}");
+    for (i, form) in ["zz.b", "zz$", "zz#0", "zz~k=(1)"].into_iter().enumerate() {
+        assert_eq!(
+            stmt_body_and_nyes(&storage, program, i).1,
+            Nyes::Woconstanic,
+            "`{form}` — `zz` is not defined, so the scan never ran"
+        );
+    }
+    let (_, cmp) = stmt_body_and_nyes(&storage, program, 4);
+    assert!(
+        is_waiting(cmp),
+        "a comparison over a waiting operand waits, got {cmp:?}"
+    );
+}
+
+/// FOOP-37 §5.2 — a quote written inside a NESTED brane waits for that brane to be used. Passing the
+/// table along leaves the row quoted; reading the row un-quotes it where it is read.
+#[test]
+fn a_quote_inside_a_nested_brane_survives_a_copy_of_the_brane() {
+    let (storage, program) = eval_program(
+        "{boom = 9; tbl = {key = 'True; value = 0; key = 'False; value = <<boom>>}; t2 = tbl; boom = 1; \
+         by_name = t2.value; by_row = t2~key=('False)&#1;}",
+    );
+    // `t2`'s last row is still the quote.
+    let (t2_search, _) = stmt_body_and_nyes(&storage, program, 2);
+    let t2 = t2_search.value(&storage);
+    let row = FirCursor::new(t2, &storage).stmt_at(3).expect("fourth row");
+    let row_body = storage.foolish_children(row)[0];
+    assert!(
+        matches!(storage.get(row_body), FirSpec::StayFullyFoolish),
+        "copying the table must not evaluate a row nobody selected"
+    );
+    // Both ways of reading the row evaluate it where it is read, after `boom = 1`.
+    assert_eq!(
+        stmt_int_and_nyes(&storage, program, 4),
+        (Some(1), Nyes::Constant),
+        "t2.value"
+    );
+    assert_eq!(
+        stmt_int_and_nyes(&storage, program, 5),
+        (Some(1), Nyes::Constant),
+        "t2~key=…&#1"
+    );
+}
+
+/// FOOP-37 §5.2 — a quote written directly in the statement being used is removed by the copy, at any
+/// depth of the expression, exactly as before.
+#[test]
+fn a_quote_written_directly_in_a_used_statement_is_removed() {
+    let (storage, program) =
+        eval_program("{a = 1; b = 2; c = <<a + <<b>>>>; r = c; m = {v = 1 + <<q>>}; s = ({q = 4} m)$;}");
+    assert_eq!(
+        stmt_int_and_nyes(&storage, program, 3),
+        (Some(3), Nyes::Constant),
+        "r = c"
+    );
+    assert_eq!(
+        stmt_int_and_nyes(&storage, program, 5),
+        (Some(5), Nyes::Constant),
+        "the call of m"
+    );
+}
+
+/// FOOP-37 §3 class C — a call written inside the argument of another call. The argument brane waits for
+/// the outer join; the inner call must arrive in the joined brane as written (its SF and its quoted
+/// argument intact) and run there. Positional parameters gave NK and named ones a silent `8`.
+#[test]
+fn a_call_inside_the_argument_of_another_call_runs_in_the_joined_brane() {
+    let (storage, program) = eval_program(
+        "{add = {p1 = <<#-2>>, p2 = <<#-2>>; <<p1 + p2>>}; sum = ({1, ({2, ({3, 4} add)$} add)$} add)$;}",
+    );
+    assert_eq!(
+        stmt_int_and_nyes(&storage, program, 1),
+        (Some(10), Nyes::Constant)
+    );
+
+    let (storage, program) = eval_program(
+        "{add = {<<p1>> + <<p2>>}; \
+         sum = ({p1 = 1; p2 = ({p1 = 2; p2 = ({p1 = 3; p2 = 4} add)$} add)$} add)$;}",
+    );
+    assert_eq!(
+        stmt_int_and_nyes(&storage, program, 1),
+        (Some(10), Nyes::Constant)
+    );
+
+    // Statements resolve inside the joined brane: `c` finds the argument's `a`, not the outer one —
+    // also when the whole concatenation is itself carried inside another call's argument.
+    let (storage, program) =
+        eval_program("{a = 1; last = {r = <<#-1>>}; inner = ({0, ({a = -1} {b = 2, c = a})$} last)$;}");
+    assert_eq!(
+        stmt_int_and_nyes(&storage, program, 2),
+        (Some(-1), Nyes::Constant)
+    );
+}
+
+/// FOOP-37 §2 U14–U16 — recursion that terminates: the recursive call sits quoted in the row that is not
+/// selected at the base case, and is un-quoted only when a selection reads that row.
+#[test]
+fn recursion_in_an_unselected_row_does_not_fire() {
+    let (storage, program) = eval_program(
+        "{down = {tbl = {key = 'True; value = 0; key = 'False; value = <<({n = n - 1} down)$>>}; \
+         r = <<tbl~key=({n, 0, 'eq}$)&#1>>}; zero = ({n = 0} down)$; two = ({n = 2} down)$; \
+         fib = {tbl = {key = 'True; value = <<n>>; \
+         key = 'False; value = <<({n = n - 1} fib)$ + ({n = n - 2} fib)$>>}; \
+         r = <<tbl~key=({n, 2, 'lt}$)&#1>>}; five = ({n = 5} fib)$;}",
+    );
+    assert_eq!(
+        stmt_int_and_nyes(&storage, program, 1),
+        (Some(0), Nyes::Constant),
+        "down from 0"
+    );
+    assert_eq!(
+        stmt_int_and_nyes(&storage, program, 2),
+        (Some(0), Nyes::Constant),
+        "down from 2"
+    );
+    assert_eq!(
+        stmt_int_and_nyes(&storage, program, 4),
+        (Some(5), Nyes::Constant),
+        "fib(5)"
+    );
+}
+
+/// FOOP-37 §3 (the inconsistency found by tracing) — no node may report constanic while something it
+/// was written with has never finished stepping. Before FOOP-37 a search born `Econstanic` beneath an
+/// SFF was finished at birth and left its own operands unstepped.
+#[test]
+fn no_constanic_node_is_left_over_an_unfinished_written_child() {
+    fn first_violation(storage: &FVMStorage, node: FirPointer) -> Option<(FirPointer, FirPointer)> {
+        // A halted brane's later statements are deliberately never stepped (FOOP-86 §6.3).
+        if storage.unsteppable_cause(node).is_some() {
+            return None;
+        }
+        let children = storage.foolish_children(node).to_vec();
+        if storage.get_nyes(node).is_constanic()
+            && let Some(&child) = children.iter().find(|&&c| !storage.get_nyes(c).is_constanic())
+        {
+            return Some((node, child));
+        }
+        children.into_iter().find_map(|c| first_violation(storage, c))
+    }
+    for src in [
+        "{pick = {hit = <<?=(want + 1)>>}; y = ({want = 2; a = 3; b = 4} pick)$;}",
+        "{a = {p1 = <<#-2>>, p2 = <<#-2>>; <<p1 + p2>>}; u = ({2, ({3, 4} a)$} a)$;}",
+        "{inc = {r = <<p>> + 1}; twice = {t = <<({p = q} inc)$>>; u = <<({p = t} inc)$>>}; x = ({q = 3} twice)$;}",
+        "{f = {tbl = {k = 1; v = <<({n = n - 1} f)$>>}; r = <<tbl~k=(n)&#1>>}; }",
+    ] {
+        let (storage, program) = eval_program(src);
+        if let Some((parent, child)) = first_violation(&storage, program) {
+            panic!(
+                "{src}\n  {:?} is {:?} over {:?}, which is still {:?}",
+                storage.get(parent),
+                storage.get_nyes(parent),
+                storage.get(child),
+                storage.get_nyes(child)
+            );
+        }
+    }
 }
