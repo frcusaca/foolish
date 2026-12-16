@@ -717,6 +717,19 @@ fn check_value_pattern_ready(storage: &mut FVMStorage, ptr: FirPointer) -> bool 
 /// scan bounded to the enclosing statement's own position; `Braning` does the
 /// contexted/anchored/unanchored (AB-style) dispatch, mirroring `name_search_step`'s `Braning` arm
 /// shape closely but scanning with the value predicate instead of a name predicate.
+/// Queues a value search's operands — its anchor when it has one, then its value pattern — and moves
+/// it to the state in which it waits for them: `Braning` when anchored, `Embryonic` when not.
+fn queue_value_search_operands(storage: &mut FVMStorage, ptr: FirPointer, anchored: bool) {
+    if anchored {
+        let anchor = storage.foolish_children(ptr)[0];
+        storage.with_mut(ptr, |fir| fir.push_task(anchor));
+    }
+    let value_fir = value_child(storage, ptr);
+    storage.with_mut(ptr, |fir| fir.push_task(value_fir));
+    let waiting = if anchored { Nyes::Braning } else { Nyes::Embryonic };
+    storage.with_mut(ptr, |fir| fir.set_nyes(waiting));
+}
+
 pub(crate) fn value_search_step(storage: &mut FVMStorage, ptr: FirPointer, has_ancestral_sfm: bool) {
     let (anchored, forward, contexted) = match storage.get(ptr) {
         FirSpec::Search {
@@ -728,22 +741,18 @@ pub(crate) fn value_search_step(storage: &mut FVMStorage, ptr: FirPointer, has_a
         other => unreachable!("value_search_step called on non-Search spec: {other:?}"),
     };
     match storage.get_nyes(ptr) {
-        Nyes::Prembrionic => {
-            if anchored {
-                let anchor = storage.foolish_children(ptr)[0];
-                storage.with_mut(ptr, |fir| fir.push_task(anchor));
-            }
-            let value_fir = value_child(storage, ptr);
-            storage.with_mut(ptr, |fir| fir.push_task(value_fir));
-            if anchored {
-                storage.with_mut(ptr, |fir| fir.set_nyes(Nyes::Braning));
-            } else {
-                storage.with_mut(ptr, |fir| fir.set_nyes(Nyes::Embryonic));
-            }
-        }
+        Nyes::Prembrionic => queue_value_search_operands(storage, ptr, anchored),
         Nyes::Embryonic => {
             if !FirCursor::new(ptr, storage).ubc_children().is_empty() {
                 settle_from_ubc_result(storage, ptr);
+                return;
+            }
+            // FOOP-37 §3 class S: `Embryonic` is the unanchored search's scanning state, which an
+            // anchored search never occupies on its own — it goes `Prembrionic` → `Braning`. An anchored
+            // search found here was RESET by a constanic copy, so its anchor and pattern have not been
+            // queued since. It starts over, as `name_search_step`'s `Embryonic` arm does.
+            if anchored {
+                queue_value_search_operands(storage, ptr, anchored);
                 return;
             }
             if !check_value_pattern_ready(storage, ptr) {

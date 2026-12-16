@@ -94,7 +94,7 @@ Every program below was run on `jia` @ `cc521b37` with `foolish-cli run`. **Expe
 | U3 | Call, named parameters | `{ m = {r = <<p>> + <<q>>}; x = {p=3; q=4} m; y = x$; }` | `y = 7` | ✅ `7` |
 | U4 | Parameters bound to names, marked use | `{ m = {a=<<#-2>>; b=<<#-2>>; r = <<a + b>>}; x = {3, 4} m; y = x$; }` | `y = 7` | ✅ `7` |
 | U5 | Parameters bound to names, unmarked use | `{ m = {a=<<#-2>>; b=<<#-2>>; r = a + b}; x = {3, 4} m; y = x$; }` | `y = 7` | ❌ **H** — `r` never settles |
-| U6 | A function passed along by name, positional | `{ m = {r = <<#-1>> + 1}; alias = m; x = {3} alias; y = x$; }` | `y = 4` | ❌ **D** — mark removed at `alias`, then NK |
+| U6 | A function passed along by name, positional | `{ inc = {r = <<#-1>> + 1}; alias = <inc>; x = {3} alias; y = x$; }` | `y = 4`; the plain `alias = inc` is NK by design (ruling R2) | ✅ `4`; plain form NK |
 | U7 | A function passed along by name, named | `{ m = {r = <<p>> + 1}; alias = m; x = {p=3} alias; y = x$; }` | `y = 4` | ✅ `4` |
 | U8 | Partial application, named | `{ add = {r = <<p>> + <<q>>}; inc = {p=1} add; y = ({q=5} inc)$; }` | `y = 6` | ✅ `6` |
 | U9 | Partial application, positional | `{ add = {r = <<#-2>> + <<#-1>>}; inc = {1} add; y = ({5} inc)$; }` | **NK** — bad code (ruling R1); partial application is written with names (U8) | NK, as ruled |
@@ -151,6 +151,11 @@ parameter is escaped with a mark, and `<<#-N>>` is meant to stay ECONSTANIC unti
 prepended. So U9 (one argument prepended where two are needed) is NK by design, and the failures first
 filed here as a separate class — U6, positional U10, the FOOP-26 §2 example — are class **D**: the mark
 was removed by a use that prepended nothing, and only then did `#-N` run and miss.
+
+**Passing a function along takes an SF (ruling R2, human, 2026-12-16: "to get the desired result, given
+our current design, `alias = <inc>`").** A plain `alias = inc` copies `inc` with its state reset, so a
+positional parameter runs at `alias` and is NK, correctly. `alias = <inc>` copies it without resetting
+state and `{3} alias` gives `4`. U6 is therefore not a failure; its case states both forms.
 
 **S — a marked forward value search fails after a call (U12).** Narrowed by measurement: inside a called
 brane, `<<tbl$>>` and `<<tbl.b>>` give the right value, while `<<tbl~key=('False)>>` settles
@@ -500,8 +505,6 @@ and they would all change.
   *brane-depth mark remover*? If the human had a different mechanism in mind, it replaces §4.2.
 - **Q3.** Are the Expected columns of U5, U6, U12 and U13 right? Each is a claim about the
   language.
-- **Q4 (SF).** Is U6 simply bad code, to be written `alias = <inc>` (which works today)? If so, U6's
-  expectation becomes NK and the passing-along case needs no new rule.
 - **Q4b.** *Withdrawn.* The proposal to stop compiling the leading argument brane as if under `<<…>>`
   is not needed: the design is to resolve in the joined brane, and the spike fixes C3 without it.
 - **Q4c.** §5: is the capture rule adopted? If so, FOOP-07 moves ahead of it, and every operator kind

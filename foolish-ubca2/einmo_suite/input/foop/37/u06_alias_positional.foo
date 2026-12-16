@@ -1,8 +1,13 @@
 {
 
-	!! U6 -- a function passed along by name, positional parameter. The mark must survive
-	!! `alias = inc` and wait until a parameter is prepended. Class D: today NK at `alias`.
+	!! U6 -- a function passed along by name, positional parameter. Passing along takes an SF:
+	!! the copy under `<inc>` does not reset state, so `<<#-1>>` waits until `3` is prepended.
 	inc = {r = <<#-1>> + 1};
-	alias = inc;
+	alias = <inc>;
 	want_4 = ({3} alias)$;
+
+	!! The plain copy resets state, so `#-1` runs at `plain` with nothing in front of it and is
+	!! NK there, for good (FOOP-37 rulings R1 and R2).
+	plain = inc;
+	want_nk = ({3} plain)$;
 }

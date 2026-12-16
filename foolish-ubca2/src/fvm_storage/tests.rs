@@ -3650,3 +3650,46 @@ fn only_a_null_characterized_creation_has_a_display_name() {
         );
     }
 }
+
+/// The settled integer value of statement `index` in `program`, with the statement's Nyes.
+fn stmt_int_and_nyes(storage: &FVMStorage, program: FirPointer, index: usize) -> (Option<i64>, Nyes) {
+    let (body, nyes) = stmt_body_and_nyes(storage, program, index);
+    let resolved = body.value(storage);
+    (FirCursor::new(resolved, storage).as_i64(), nyes)
+}
+
+/// FOOP-37 §3 class S — an ANCHORED value search that a constanic copy has reset must step its anchor
+/// and its pattern again before it scans.
+///
+/// A value search beneath `<<…>>` is carried unevaluated and is reset to `Embryonic` when the statement
+/// holding it is used elsewhere. `value_search_step`'s `Prembrionic` arm is what queues the anchor and
+/// the pattern; a search that ENTERS at `Embryonic` skipped it, read an anchor that had never been
+/// stepped, and settled NK ("anchored search found no match") although the table and the row exist.
+#[test]
+fn anchored_value_search_reset_by_a_copy_steps_its_anchor_and_pattern() {
+    // Referenced by name after the table is defined: `picked = r` copies `r` and resets it.
+    let (storage, program) = eval_program(
+        "{r = <<tbl~key=('False)&#1>>; tbl = {key = 'True; value = 0; key = 'False; value = 7}; picked = r;}",
+    );
+    assert_eq!(
+        stmt_int_and_nyes(&storage, program, 2),
+        (Some(7), Nyes::Constant),
+        "`picked = r` must select the row after `key = 'False` once `tbl` is in reach"
+    );
+
+    // Inside a function, with a COMPUTED pattern: the call copies `r` into the joined brane.
+    let (storage, program) = eval_program(
+        "{pick = {tbl = {key = 'True; value = 0; key = 'False; value = 7}; \
+         r = <<tbl~key=({n, 0, 'eq}$)&#1>>}; zero = ({n = 0} pick)$; other = ({n = 3} pick)$;}",
+    );
+    assert_eq!(
+        stmt_int_and_nyes(&storage, program, 1),
+        (Some(0), Nyes::Constant),
+        "n = 0 selects the 'True row"
+    );
+    assert_eq!(
+        stmt_int_and_nyes(&storage, program, 2),
+        (Some(7), Nyes::Constant),
+        "n = 3 selects the 'False row"
+    );
+}
