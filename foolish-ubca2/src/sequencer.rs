@@ -271,6 +271,18 @@ impl<'a> DetailedRenderer<'a> {
     }
 }
 
+/// How a process — a FIR that computes a value — is written by [`Renderer`]: see
+/// [`Renderer::process_form`].
+enum ProcessForm {
+    /// Collapsed to the value it reached.
+    Value(FirPointer),
+    /// Kept as its written expression.
+    Written,
+    /// Kept as its written expression because the creation it reached has a name that means a different
+    /// creation at this site (FOOP-36 §N4.b); the line is annotated to say so.
+    WrittenOutOfContext,
+}
+
 struct Renderer<'a> {
     storage: &'a FVMStorage,
     options: &'a SequenceOptions,
@@ -398,6 +410,34 @@ impl<'a> Renderer<'a> {
     where
         F: FnOnce(&Self) -> Vec<String>,
     {
+        match self.process_form(fir, current_stmt) {
+            ProcessForm::Value(value) => self.render_expr(value, width, current_stmt, false),
+            ProcessForm::Written => written(self),
+            ProcessForm::WrittenOutOfContext => {
+                // A reverted line is owed the REASON it kept its written form while its neighbours
+                // collapsed to values; without it the reversion reads as the sequencer simply failing to
+                // resolve the expression. Only the out-of-context case gets the comment — an unnamed
+                // creation has no name to be out of context, and every one would otherwise be annotated.
+                let mut lines = written(self);
+                if !self.options.suppress_sequencing_comments
+                    && let Some(first) = lines.first_mut()
+                {
+                    first.push_str(
+                        "  !! This is Foolish because of out-of-context \
+                         Creation Postulation application",
+                    );
+                }
+                lines
+            }
+        }
+    }
+
+    /// Decides whether a process (an operator, comparison, search or index) is written as the value it
+    /// reached or as its own expression.
+    ///
+    /// Kept apart from the rendering so that [`Self::is_written_below_suffix_precedence`] asks the SAME
+    /// question the renderer answers, rather than keeping a second copy of the rule that could drift.
+    fn process_form(&self, fir: FirPointer, current_stmt: Option<FirPointer>) -> ProcessForm {
         let cursor = FirCursor::new(fir, self.storage);
         // A node that ITSELF settled NK while its RESULT stayed CONCLUSIVE
         // reverts to its written form. This is the FOOP-86 §6.2 route-3 shape:
@@ -422,7 +462,7 @@ impl<'a> Renderer<'a> {
                 .first()
                 .is_some_and(|&r| self.storage.get_nyes(r).is_conclusive())
         {
-            return written(self);
+            return ProcessForm::Written;
         }
         if let Some(&result) = cursor.ubc_children().first() {
             let result_nyes = self.storage.get_nyes(result);
@@ -514,26 +554,13 @@ impl<'a> Renderer<'a> {
             if unusable_creation_name.is_none()
                 && (result_nyes.is_conclusive() || (result_nyes == Nyes::Nk && renders_as_brane))
             {
-                return self.render_expr(result.value(self.storage), width, current_stmt, false);
+                return ProcessForm::Value(result.value(self.storage));
             }
-            // A reverted line is owed the REASON it kept its written form while its neighbours
-            // collapsed to values; without it the reversion reads as the sequencer simply failing to
-            // resolve the expression. Only the out-of-context case gets the comment — an unnamed
-            // creation has no name to be out of context, and every one would otherwise be annotated.
             if unusable_creation_name == Some(true) {
-                let mut lines = written(self);
-                if !self.options.suppress_sequencing_comments {
-                    if let Some(first) = lines.first_mut() {
-                        first.push_str(
-                            "  !! This is Foolish because of out-of-context \
-                             Creation Postulation application",
-                        );
-                    }
-                }
-                return lines;
+                return ProcessForm::WrittenOutOfContext;
             }
         }
-        written(self)
+        ProcessForm::Written
     }
 
     fn render_operator(
@@ -575,7 +602,7 @@ impl<'a> Renderer<'a> {
             unreachable!()
         };
         let children = cursor.foolish_children();
-        let anchor = anchored.then(|| self.render_written_operand_inline(children[0], width, current_stmt));
+        let anchor = anchored.then(|| self.render_search_anchor(children[0], width, current_stmt));
         let marker = if *forward { "~" } else { "?" };
         let context = if *contexted { "&" } else { "" };
 
@@ -660,12 +687,91 @@ impl<'a> Renderer<'a> {
             let anchor = cursor
                 .foolish_children()
                 .first()
-                .map(|&child| self.render_written_operand_inline(child, width, current_stmt))
+                .map(|&child| self.render_search_anchor(child, width, current_stmt))
                 .unwrap_or_else(|| "???".to_string());
             vec![format!("{anchor}{context}{marker}")]
         } else {
             vec![format!("{context}{marker}")]
         }
+    }
+
+    /// Renders the anchor of an anchored search or index, parenthesized when the suffix would otherwise
+    /// attach to only its last operand.
+    ///
+    /// The attached spelling (`name =$ anchor`) deliberately does not come through here: the parser replays
+    /// that suffix against the WHOLE right-hand side (FOOP-75 §2), so its anchor needs no grouping.
+    fn render_search_anchor(
+        &self,
+        anchor: FirPointer,
+        width: usize,
+        current_stmt: Option<FirPointer>,
+    ) -> String {
+        let written = self.render_written_operand_inline(anchor, width, current_stmt);
+        if self.is_written_below_suffix_precedence(anchor, current_stmt) {
+            format!("({written})")
+        } else {
+            written
+        }
+    }
+
+    /// Whether `fir` is WRITTEN as an expression that binds looser than a search suffix, so that it means
+    /// something else unless parenthesized when it anchors one.
+    ///
+    /// The parser applies a suffix run (`.x` `?x` `~x` `#N` `^` `$`, their value-search and `&` forms) to
+    /// one PRIMARY (`foolish-parser`'s `parse_postfix_expr`), and every other level sits above that:
+    /// juxtaposition, the backtick chain, and the binary and unary operators. So `{3; 4} a$` is
+    /// `{3; 4} (a$)`, `p + q$` is `p + (q$)` and `-p$` is `-(p$)` — and `{…} a$ + 1` does not parse at
+    /// all (`foop/37/u16_fibonacci`). Everything else the renderer writes is a primary or already a suffix
+    /// run.
+    ///
+    /// The question is about the text that will be written, not the FIR kind: a merged concatenation is
+    /// written as a brane and a conclusive operator as its value, and parenthesizing those would change
+    /// renderings that are already right.
+    fn is_written_below_suffix_precedence(
+        &self,
+        fir: FirPointer,
+        current_stmt: Option<FirPointer>,
+    ) -> bool {
+        match FirCursor::new(fir, self.storage).node() {
+            FirSpec::Concatenation { .. } => !self.concatenation_is_written_as_brane(fir),
+            FirSpec::Operator { .. } | FirSpec::Comparison { .. } => {
+                match self.process_form(fir, current_stmt) {
+                    ProcessForm::Value(value) => {
+                        self.is_written_below_suffix_precedence(value, current_stmt)
+                    }
+                    ProcessForm::Written | ProcessForm::WrittenOutOfContext => true,
+                }
+            }
+            // There is no negative literal: `-3` lexes as a unary minus applied to `3`.
+            FirSpec::IndepInt { value } => *value < 0,
+            FirSpec::FoolRef { referent } => {
+                self.is_written_below_suffix_precedence(*referent, current_stmt)
+            }
+            // A search or index anchor is written out, never collapsed (`render_written_operand`), as a
+            // suffix run or a primary, and the rest are primaries, so none of these is a PRECEDENCE
+            // problem. That is not the same as safe: a name search anchoring a further suffix (`(a?x)#7`,
+            // written `a?x#7`) is still misread, because the parser's `parse_regexp_pattern` reads the
+            // suffix into the pattern text. That is FOOP-75 §6's pattern limitation, a different fault
+            // from the one answered here, and it is left alone: signed baselines already carry that
+            // spelling.
+            FirSpec::Search { .. }
+            | FirSpec::Index { .. }
+            | FirSpec::Nk { .. }
+            | FirSpec::Creation
+            | FirSpec::Statement { .. }
+            | FirSpec::Brane { .. }
+            | FirSpec::ConcatHelper
+            | FirSpec::StayFoolish
+            | FirSpec::StayFullyFoolish => false,
+        }
+    }
+
+    /// Whether a concatenation has merged far enough to be written as the brane it became, rather than as
+    /// the juxtaposition (or backtick chain) of its elements.
+    fn concatenation_is_written_as_brane(&self, fir: FirPointer) -> bool {
+        let nyes = self.storage.get_nyes(fir);
+        nyes.is_constanic()
+            && (!FirCursor::new(fir, self.storage).ubc_children().is_empty() || nyes.is_conclusive())
     }
 
     fn render_stay(
@@ -723,9 +829,7 @@ impl<'a> Renderer<'a> {
         rendering_aid: &ConcatRenderingAid,
     ) -> Vec<String> {
         let cursor = FirCursor::new(fir, self.storage);
-        if self.storage.get_nyes(fir).is_constanic()
-            && (!cursor.ubc_children().is_empty() || self.storage.get_nyes(fir).is_conclusive())
-        {
+        if self.concatenation_is_written_as_brane(fir) {
             return self.render_brane(fir, width, current_stmt);
         }
 
@@ -1861,6 +1965,111 @@ mod tests {
             rendered.contains("A =$ b"),
             "a plain identifier anchor must keep the attached spelling: {rendered}"
         );
+    }
+
+    /// Renders `source`, then requires the rendering to settle to the very same text when evaluated again
+    /// (FOOP-36 §2 Properties 1 and 2). Returns the first rendering for the caller's own assertions.
+    fn render_and_require_stable(source: &str) -> String {
+        let first = evaluate_and_render_program(source);
+        let second = evaluate_and_render_program(&first);
+        assert_eq!(second, first, "rendering drifted for {source}");
+        first
+    }
+
+    /// Corpus bug (`foop/37/u16_fibonacci.foo`): a search suffix binds tighter than concatenation, so
+    /// `{3; 4} a$` is `{3; 4} (a$)` — the tail of `a`, concatenated — and not the source's
+    /// `({3, 4} a)$`, the tail of the concatenation. A concatenation still written as a concatenation must
+    /// keep its parentheses when it anchors a search. Stability alone cannot see this (the wrong text
+    /// re-renders to itself), so the source is written in the renderer's own layout and the rendering
+    /// must reproduce it exactly.
+    #[test]
+    fn foolish_concatenation_anchoring_a_search_keeps_its_parentheses() {
+        // Under `<<…>>` nothing is stepped, so every anchor is still written; the second statement is the
+        // corpus shape, two such searches as the operands of one operator.
+        let source = "{\n  a = {\n    x = 1\n  };\n  \
+                      r = <<({3; 4} a)$ + 1>>;\n  \
+                      fib = <<({n = n - 1} fib)$ + ({n = n - 2} fib)$>>;\n  \
+                      nested = <<(({1} a)$ b)$>>;\n  \
+                      tailward = <<(f`g`a)^>>;\n  \
+                      seek = <<({3; 4} a)#1>>;\n  \
+                      chained = <<({3; 4} a)$&#1>>\n}";
+        let rendered = render_and_require_stable(source);
+        assert_eq!(rendered, source);
+    }
+
+    /// The same rule for the suffixes whose pattern text cannot sit under `<<…>>` (a regexp pattern reads
+    /// on through `>>`): name searches both ways, the dot form, and a name-and-value search. Missing names
+    /// keep each concatenation unmerged, so it is still written as a concatenation when it is rendered.
+    #[test]
+    fn foolish_unmerged_concatenation_anchor_is_parenthesized_for_every_search_suffix() {
+        let rendered = render_and_require_stable(
+            "{forward = (m1 m2)~x; backward = (m1 m2)?x; dot = (m1 m2).x; valued = (m1 m2)~x=1; \
+              seek = (m1 m2)#1; contexted = (m1 m2)$&?x; operands = (m1`m2)^ + (m1 m2)$;}",
+        );
+        for expected in [
+            "forward = (m1 m2)~x;",
+            "backward = (m1 m2)?x;",
+            "dot = (m1 m2)?x;",
+            "valued = (m1 m2)~x=1;",
+            "seek = (m1 m2)#1;",
+            "contexted = (m1 m2)$&?x;",
+            "operands = (m1`m2)^ + (m1 m2)$",
+        ] {
+            assert!(
+                rendered.contains(expected),
+                "expected `{expected}` in:\n{rendered}"
+            );
+        }
+    }
+
+    /// An operator binds looser than a search suffix as well: `p + q$` is `p + (q$)` and `-p$` is
+    /// `-(p$)`. A negative VALUE is the same case — the lexer has no negative literal, so `-3` is a unary
+    /// operator applied to `3`.
+    #[test]
+    fn foolish_operator_anchoring_a_search_keeps_its_parentheses() {
+        let rendered = render_and_require_stable(
+            "{binary = <<(p + q)$>>; unary = <<(-p)$>>; unsettled = (p + q)$ + 1; \
+              negative = (1 - 4)$ + 1;}",
+        );
+        for expected in [
+            "binary = <<(p + q)$>>;",
+            "unary = <<(-p)$>>;",
+            "unsettled = (p + q)$ + 1;",
+            "negative = (-3)$ + 1",
+        ] {
+            assert!(
+                rendered.contains(expected),
+                "expected `{expected}` in:\n{rendered}"
+            );
+        }
+    }
+
+    /// The other direction: parentheses appear ONLY where the anchor is written as a concatenation or an
+    /// operator. A merged concatenation is written as the brane it became, a conclusive operator as its
+    /// value, and the attached spelling (`name =$ anchor`, FOOP-75) replays its suffix against the whole
+    /// right-hand side — none of those needs, or may gain, parentheses.
+    #[test]
+    fn foolish_search_anchor_gains_no_parentheses_it_does_not_need() {
+        let rendered = render_and_require_stable(
+            "{a = {x = 1}; merged = ({3, 4} a)#7 + 1; value = (3 + 4)$ + 1; \
+              concat = (m1 m2)$; operator = (p + q)$; brane = {1, 2}#7 + 1; \
+              name = a#7 + 1; chain = a^#7 + 1; stay = << <a>$>>;}",
+        );
+        for expected in [
+            "merged = {3; 4; x = 1}#7 + 1;",
+            "value = 7$ + 1;",
+            "concat =$ m1 m2;",
+            "operator =$ p + q;",
+            "brane = {1; 2}#7 + 1;",
+            "name = a#7 + 1;",
+            "chain = a^#7 + 1;",
+            "stay = << <a>$>>",
+        ] {
+            assert!(
+                rendered.contains(expected),
+                "expected `{expected}` in:\n{rendered}"
+            );
+        }
     }
 
     /// Corpus bug (`misc/concat_sf_f_more.foo`): an SF (`<...>`) whose interior itself starts or ends with
