@@ -1,0 +1,35 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: foop/37/open_q2_plain_reference.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-deferral-by-use-case/foolish-ubca2/einmo_suite
+producer: 1abdfaec
+producer-diff: sha256:2a35d633b315b869d361d886c4e747acf11cc7406a6a1c6bcf022bbbce00d361
+generated: 2026-12-16T22:12:13.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!!!
+	OPEN QUESTION, not an expectation (FOOP-37 Q2). This case is deliberately NOT promoted.
+	The human ruled that passing a function along takes an SF: `alias = <inc>` (u06). Here the
+	reference is plain. Because a quote waits for the brane it is written in (FOOP-37 M3),
+	`<<#-1>>` is still quoted after `plain = inc`, and the call gives 4 without the SF.
+	Before FOOP-37 the plain copy un-quoted it at `plain` and this was NK.
+	!!!
+
+	inc = {r = <<#-1>> + 1};
+	plain = inc;
+	result = ({3} plain)$;
+}
+①
+{
+  inc = {
+    r = <<#-1>> + 1
+  };
+  plain = inc;
+  result = 4
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:6009bf68a569ccd7e5066632ed095fa6ff1d65830d062181779e9186fe501b6a","timestamp":"2026-12-16T22:12:13.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:6009bf68a569ccd7e5066632ed095fa6ff1d65830d062181779e9186fe501b6a","timestamp":"2026-12-16T22:12:13.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"G0bzazdE+534v/DVfgl5gKrc9bHfot6xtXyyET03TXoBv9lhIHrnCFPO3C/iK0qQdLXlPhgZtYBZMEQUF9q3DA==","produced_by":"einmo 0.1.0 sha256:6009bf68a569ccd7e5066632ed095fa6ff1d65830d062181779e9186fe501b6a","timestamp":"2026-12-16T22:12:13.000000000Z"}

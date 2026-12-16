@@ -616,7 +616,8 @@ a search — and is then evaluated *there*:
 ```
 
 A quote written **inside a nested brane** waits for *that* brane to be used. Passing the outer
-brane along does not disturb it:
+brane along does not disturb it. (This rule is implemented and tested but still awaits the
+human's confirmation — FOOP-37 Q4.)
 
 ```foolish
 {

@@ -28,10 +28,10 @@ it is not evaluated where it is written, and is evaluated where the brane holdin
 FOOP specifies what the two marks `<…>` (SF) and `<<…>>` (SFF) do, starting from use cases: twenty
 small programs, from "call a function with one argument" to fibonacci, plus five combinations of them.
 
-Before this FOOP, `foolish-ubca2` gave the wanted result for 15 of those programs' 31 expectations.
-After it, all 31. Counting down, summing 1..n and fibonacci run and terminate; a call written inside
-the argument of another call gives the right value where it gave NK or, with named parameters, a
-silent wrong answer. **Project Euler 1 computes 233168** — with the stepper's two resource guards
+Before this FOOP, `foolish-ubca2` met 17 of those programs' 31 expectations (measured by running the
+final inputs on `jia`). After it, all 31. Counting down, summing 1..n and fibonacci run and terminate;
+a call written inside the argument of another call gives the right value where it gave NK or, with
+named parameters, a silent wrong answer. **Project Euler 1 computes 233168** — with the stepper's two resource guards
 raised; within them it reaches the bound 10 (§11).
 
 The specification is short:
@@ -90,7 +90,9 @@ expression is evaluated; the use cases below are the executable statement of tha
 ## §2. The use cases
 
 Each is an einmo case under `foolish-ubca2/einmo_suite/input/foop/37/`. Every expectation is a
-statement named `want_<value>`; there are 31. "Before" was measured on `jia` @ `cc521b37`.
+statement named `want_<value>`; there are 31. "Before" was measured by running these inputs on the `jia`
+build (`cc521b37`): 17 of 31 met. One further case, `open_q2_plain_reference`, is an open question
+and is deliberately not promoted (Q2).
 
 | Case | What it demonstrates | Wanted | Before |
 |---|---|---|---|
@@ -99,7 +101,7 @@ statement named `want_<value>`; there are 31. "Before" was measured on `jia` @ `
 | `u03_call_named` | Named parameters | `7` | `7` |
 | `u04_bound_marked_use` | Positional parameters bound to names; the use of the names is quoted | `7` | `7` |
 | `u05_bound_unmarked_use` | Named parameters bound to names, used without a mark | `7` | `7` |
-| `u06_alias_positional` | A function passed along: `alias = <inc>`, and the plain `plain = inc` | `4`, `4` | `4`, NK |
+| `u06_alias_positional` | A function passed along under an SF: `alias = <inc>` (ruling R2) | `4` | `4` |
 | `u07_alias_named` | A function with a named parameter, passed along | `4` | `4` |
 | `u08_partial_named` | Partial application with names | `6` | `6` |
 | `u09_partial_positional` | Partial application with positional parameters is NK (ruling R1) | NK | NK |
@@ -114,7 +116,7 @@ statement named `want_<value>`; there are 31. "Before" was measured on `jia` @ `
 | `u14_count_down` | Counting down to zero by recursion | `0`, `0` | **no result** |
 | `u15_sum_to_n` | The sum of 1..4 | `10` | **no result** |
 | `u16_fibonacci` | `fib(5)`, two recursive calls in the selected row | `5` | **no result** |
-| `comprehensive` | Five combinations of the above (`c01`–`c05`) | `10`, `5`, `0`, `7`, `1`, `0` | 3 of 6 |
+| `comprehensive` | Five combinations of the above (`c01`–`c05`) | `10`, `5`, `0`, `7`, `1`, `0` | 2 of 6 |
 
 "No result" means the program ran to the 9999-step limit.
 
@@ -265,8 +267,9 @@ UFM `<<<…>>>` (FOOP-26 §3) is not built and is not part of this FOOP.
 
 - **R1 (2026-12-15).** An unanchored `#-N` that runs off the front of its brane is NK; "that's just bad
   code". A parameter is escaped with a quote, which waits until the parameter is prepended.
-- **R2 (2026-12-16).** "To get the desired result, given our current design, `alias = <inc>`." See Q2:
-  under M3 the plain `alias = inc` now keeps the parameter intact as well.
+- **R2 (2026-12-16).** "To get the desired result, given our current design, `alias = <inc>`." `u06`
+  expects exactly that. Under M3 the plain `alias = inc` now gives `4` as well, which this ruling did
+  not anticipate; that is Q2, held in the unpromoted case `open_q2_plain_reference`.
 - **R3 (2026-12-15).** The marks act on unanchored searches only; anchored searches step normally (§3).
 - **R4 (2026-12-16).** SFF and SF as quoted in §4 and §5; the status as a step parameter.
 - **R5 (2026-12-16).** Method: establish this FOOP's tests from the use cases, develop until they pass,
@@ -277,7 +280,9 @@ UFM `<<<…>>>` (FOOP-26 §3) is not built and is not part of this FOOP.
 - **Partial application needs names.** `{1} add` with positional parameters is NK (R1; `u09`).
 - **An unmarked read of a quoted positional parameter does not terminate.** In
   `{100, n = <<#-1>>; r = n + 1}`, `r` reads `n`, which un-quotes `#-1` at `r`; counted from `r` that is
-  `n` itself, and so on. The same holds for `add = {a = <<#-2>>; b = <<#-2>>; r = a + b}`. Write the
+  `n` itself, and so on. (Traced 2026-12-16: after 200 steps the search for `n` holds a chain of 190
+  `#-1` indexes, each the result of the one above; it stops growing only at the stepper's depth
+  guard.) The same holds for `add = {a = <<#-2>>; b = <<#-2>>; r = a + b}`. Write the
   read quoted (`r = <<a + b>>`, `u04`) or use named parameters (`u05`). Foolish does not detect cycles.
   See Q1.
 - **Project Euler 1 is right, and is stopped by two guards, not by the marks.** The program is
@@ -325,6 +330,16 @@ No new FIR kind and no new NYES. Changed:
 
 - **Einmo:** the 21 cases of §2. On the work branch `einmo_gate_checked` and `einmo_gate_verified`
   are red until the cases are promoted and the human signs; neither is marked ignored.
+- **Tests removed or rewritten**, each because it pinned the rule this FOOP replaces:
+  - removed `check_sff_marked_child_accepts_all_econstanic_descendants` and
+    `check_sff_marked_child_rejects_a_non_econstanic_descendant` — the function they tested, and the
+    invariant "every search beneath an SFF is born ECONSTANIC", no longer exist (§4);
+  - `compiler_sff_marks_descendant_searches_econstanic` → replaced by
+    `compiler_builds_nothing_beneath_an_sff_in_a_special_state`, which asserts the opposite birth state;
+  - `revive_constanic_unwraps_stay_foolish_to_its_settled_constanic_result` — its hand-built SF now also
+    adopts its result's NYES, as a real settle does; the assertion is unchanged;
+  - `search_found_inside_sf_threads_ancestral_sfm_to_its_clone` — the copy `sf` holds is now the quote
+    itself, so the test looks one level in; what it asserts about the `a + b` inside is unchanged.
 - **Unit tests** in `foolish-ubca2/src/fvm_storage/tests.rs`, one per rule:
   `sff_intercepts_an_unanchored_search_at_its_scan`,
   `compiler_builds_nothing_beneath_an_sff_in_a_special_state`,
@@ -335,7 +350,8 @@ No new FIR kind and no new NYES. Changed:
   `a_call_inside_the_argument_of_another_call_runs_in_the_joined_brane`,
   `recursion_in_an_unselected_row_does_not_fire`,
   `no_constanic_node_is_left_over_an_unfinished_written_child`,
-  `anchored_value_search_reset_by_a_copy_steps_its_anchor_and_pattern`.
+  `anchored_value_search_reset_by_a_copy_steps_its_anchor_and_pattern`,
+  `sf_keeps_state_only_for_what_an_unanchored_search_brings_back`.
 - **Renderer:** round-trip tests in `sequencer.rs` for parenthesized search anchors (§12, defect P).
 - **Pre-existing baselines that move** are listed with their reasons in §13; each has a human-signed
   `verified/` twin and is not promoted by the agent.
@@ -397,9 +413,17 @@ Withdrawn: the design is to resolve in the joined brane, and M1/M4 make the inne
   `{3} alias` gives `4` without the SF. R2 said the SF is required "given our current design". Is the
   new behaviour acceptable, or must a plain reference un-quote?
 - [ ] **Q3 — six signed baselines move (§13).** Each needs your review and signature, or a ruling that
-  the new output is wrong.
-- [ ] **Q4 — M3 is the agent's reading of "brane-depth mark remover".** It was proposed on 2026-12-15
-  and not ruled on; the counting program cannot run without it or an equivalent. Confirm or replace.
+  the new output is wrong. Side by side, with a recommendation each:
+  [FOOP-37.moved-baselines.md](FOOP-37.moved-baselines.md).
+  One of them changes a signed VALUE (`misc/concat_sf_f_more`, `-54` → `-116`).
+- [ ] **Q4 — M3 is the agent's reading of "brane-depth mark remover", not a ruling.** It was proposed
+  on 2026-12-15 and never ruled on. Counting, sum-to-n, fibonacci and Euler 1 all depend on it, and
+  `README.md` and `AGENTS.md` now describe it as language behaviour. Confirm or replace.
+- [ ] **Q8 — positional partial application is NK (`u09`).** The agent inferred this from R1 and asked;
+  it was not answered. `u09` is promoted with `want_nk`.
+- [ ] **Q9 — three process calls the agent made**, each the human's to confirm: this FOOP's `status:
+  Implementing` and `begun: [x]`; the notice on FOOP-26 that its §2 is superseded; and FOOP-37's place
+  ahead of FOOP-07 in INDEX Track 6.
 - [ ] **Q5 — renderer: a name search anchoring a further suffix** renders without parentheses in signed
   baselines (§12, defect P). Fixing it changes those baselines' text.
 - **Q6.** A doubled quote is redundant under §6. Parse error, warning, or silently accepted?
@@ -461,7 +485,7 @@ promoted by the agent; each has a `verified/` twin.
 | `misc/complex_sff_in_nested_brane` | `inner;` renders `inner`, was `{c = 3; 3}` | M3: a reference to `inner` leaves `c = <<a+b>>` quoted |
 | `misc/concat_sf_f_more` | `oo = -116`, was `-54` | §7: `<<b + …>>` in `f3` finds the `b` joined in front of it (`-60`), not the outer `b = 2` |
 | `foop/33/creation/referential_equality` | `ba~=(bb?v)`, was `ba~=bb?v` (4 lines) | Defect P: the signed text parses as `(ba~=bb)?v`, a different program from the source `ba~=(bb.v)`. Values unchanged |
-| `foop/13/concat_brane_nested_shadowed_resolution` | `y = <grab_shadow>`, was `111`; `g2` likewise | M5: the SF arrives in the joined brane as written and is rendered as written; its value is unchanged |
+| `foop/13/concat_brane_nested_shadowed_resolution` | `y = <grab_shadow>`, was `111`; `g2` likewise | M5: the SF arrives in the joined brane as written and is rendered as written. Values unchanged, measured: `extended.y` is `111`, `extended.g2` is `101` on both builds |
 
 ## §14. Proposals that were replaced
 
@@ -470,7 +494,7 @@ promoted by the agent; each has a `verified/` twin.
 - *"An SF that has never been stepped survives a copy"* — the first spike. It was a special case: such
   an SF existed only beneath a search born ECONSTANIC, which §4 abolishes. M5 is the general form.
 - *Class H* ("an operator over a waiting operand never settles") was a misdiagnosis. The operator
-  waits correctly; the non-termination is the self-landing read of §11.
+  waits correctly; the non-termination is the self-landing read of §11, confirmed by trace.
 - The spike branch `claude/foop-37-spike-1346c51b` holds the throwaway experiments.
 
 ## References

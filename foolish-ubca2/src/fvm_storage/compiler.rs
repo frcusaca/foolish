@@ -227,7 +227,7 @@ fn build_fir(storage: &mut FVMStorage, ast: Astn, parent: Option<FirPointer>) ->
                 let char_str: String = characterizations.iter().map(|c| format!("{c}'")).collect();
                 format!("{char_str}{id}")
             };
-            let node = child_parent!().create_child(
+            child_parent!().create_child(
                 storage,
                 FirSpec::Search {
                     pattern: format!("^{full_pattern}$"),
@@ -236,8 +236,7 @@ fn build_fir(storage: &mut FVMStorage, ast: Astn, parent: Option<FirPointer>) ->
                     is_value_search: false,
                     contexted: false,
                 },
-            );
-            node
+            )
         }
         Astn::Brane {
             characterizations,
@@ -353,17 +352,14 @@ fn build_fir(storage: &mut FVMStorage, ast: Astn, parent: Option<FirPointer>) ->
             build_fir(storage, *anchor, Some(node));
             node
         }
-        Astn::UnanchoredSeek { offset } => {
-            let node = child_parent!().create_child(
-                storage,
-                FirSpec::Index {
-                    offset,
-                    anchored: false,
-                    contexted: false,
-                },
-            );
-            node
-        }
+        Astn::UnanchoredSeek { offset } => child_parent!().create_child(
+            storage,
+            FirSpec::Index {
+                offset,
+                anchored: false,
+                contexted: false,
+            },
+        ),
         Astn::Concatenation { elements } => {
             let node = child_parent!().create_child(
                 storage,

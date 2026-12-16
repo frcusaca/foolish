@@ -1,0 +1,14 @@
+{
+
+	!!!
+	OPEN QUESTION, not an expectation (FOOP-37 Q2). This case is deliberately NOT promoted.
+	The human ruled that passing a function along takes an SF: `alias = <inc>` (u06). Here the
+	reference is plain. Because a quote waits for the brane it is written in (FOOP-37 M3),
+	`<<#-1>>` is still quoted after `plain = inc`, and the call gives 4 without the SF.
+	Before FOOP-37 the plain copy un-quoted it at `plain` and this was NK.
+	!!!
+
+	inc = {r = <<#-1>> + 1};
+	plain = inc;
+	result = ({3} plain)$;
+}

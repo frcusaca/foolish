@@ -5,9 +5,4 @@
 	inc = {r = <<#-1>> + 1};
 	alias = <inc>;
 	want_4 = ({3} alias)$;
-
-	!! A plain reference copies the brane `inc` too. The quote `<<#-1>>` is written INSIDE that
-	!! brane, so it waits for the brane to be used and is still intact when `3` is prepended.
-	plain = inc;
-	want_4_plain = ({3} plain)$;
 }

@@ -158,8 +158,11 @@ marked `#[ignore]`. Every other test in the workspace passes and must keep passi
         (2026-12-16 14:15)
   - [x] Write the justification summary into this plan (below).
         (2026-12-16 14:15)
-  - [x] Report ALL accumulated doubts to the human in ONE statement. None blocks; they are FOOP-37
-        Q1, Q2 and Q4, reported with the work.
+  - [x] Report ALL accumulated doubts to the human in ONE statement: FOOP-37 Q1, Q2, Q4 and Q8. Q4
+        (rule M3 is the agent's proposal, not a ruling) underlies `u13`–`u16` and the comprehensive;
+        those were promoted as what the specification-as-written requires, and stand or fall with it.
+        Q2 was NOT promoted: the plain reference was split out of `u06` into the unpromoted
+        `open_q2_plain_reference`, because the human's ruling R2 expected otherwise.
         (2026-12-16 14:15)
   - [x] Run `einmo promote output to checked foolish-ubca2/einmo_suite` for the 21 `foop/37/` files only.
         (2026-12-16 14:18)
@@ -173,8 +176,8 @@ marked `#[ignore]`. Every other test in the workspace passes and must keep passi
     join (M2) and find them: `3+1`, `3+4`, `3+4`, `3+4`.
   - `u05`: at the definition `r = a + b` reads `a` and `b`, un-quotes `p` and `q` there, finds neither
     and waits; the call supplies both: `7`.
-  - `u06`: `<inc>` carries the brane in suspension (§5) and the plain `inc` leaves the quote inside the
-    brane alone (M3); both give `4`. The second is FOOP-37 Q2.
+  - `u06`: `<inc>` carries the brane in suspension (§5), so `3` is prepended to an intact parameter:
+    `4`. (Re-reviewed and re-promoted after the plain reference was split out as an open question.)
   - `u07`, `u08`: a named parameter that is not found waits; `inc = {p = 1; r = 1 + q}` shows `p`
     found and `q` still waiting, and `{q = 5} inc` gives `6`.
   - `u09`: `{1} add` un-quotes `#-2` with one statement in front; it runs off the front and is NK by
