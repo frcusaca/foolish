@@ -505,6 +505,144 @@ re-checked each and signed `checked`; each still has its old `verified/` twin, f
   waits correctly; the non-termination is the self-landing read of §11, confirmed by trace.
 - The spike branch `claude/foop-37-spike-1346c51b` holds the throwaway experiments.
 
+# Part IV — Proposed: search to reference (`@`)
+
+> **Status: proposed, not implemented, not in force.** Opened by the human on 2026-12-16 and shaped over
+> 2026-12-16/17. Nothing in Parts I–III depends on it. A throwaway spike is on branch
+> `claude/foop-37-str-spike-1346c51b`; its measurements belong in §21 and are not there yet. Every
+> "solves" below is by reasoning until that table is filled.
+
+## §15. The problem, in the human's words
+
+"The econstanic/woconstanic were originally designed to relocate code and scan in a new context. But we
+didn't anticipate brane concatenation at that time. Without a brane concatenation, an e-/wo-constanic
+element can never find anything, but with concatenation, they could find something. … The searches we
+have so far all are called search to value; in particular, it shrinks WoConstanic chains to the final
+EConstanic element, and performs the Econstanic search in the newly coordinated position. This search
+to value behavior is causing our problem." (2026-12-16)
+
+Two programs show it, with the same result on `jia` and on this branch:
+
+```foolish
+f = {p = <<q>>; q = 99; r = p};
+y = ({q = 1} f)$;                               !! y = 99. After the call p is 1, yet r is not p.
+
+add = {p1 = <<#-2>>, p2 = <<#-2>>; <p1> + <p2>};
+z = ({3, 4} add)$;                              !! z = 6, not 7: both indexes ran from the sum's line.
+```
+
+Neither raises an alarm. The second is the positional form of the first, and §11's non-terminating
+read is the same thing once more: there the relocated `#-N` lands on the statement being read.
+
+## §16. Terms
+
+- **STV — search to value.** Every search before this Part. On finding a statement the search takes a
+  constanic copy of its body; whatever in that copy is still waiting runs again *where the reader is*.
+  "An STV search", "read by STV".
+- **STR — search to reference.** On finding a statement the search takes **no copy**. It holds the
+  found statement and its value is that statement's value. Nothing runs again at the reader.
+
+A constanic statement is never stepped again in place, so in place an STR and an STV read of a
+*conclusive* statement give the same value. They differ in two places only: reading an *inconclusive*
+statement (STV runs it again at the reader, STR waits on it), and being copied (§19).
+
+## §17. Syntax
+
+- `@` is a **suffix operator of the lowest precedence**: `p1 + p2 @` is `(p1 + p2) @`. Parentheses
+  narrow it: `(p1)@ + p2`.
+- `A @= D` is sugar for `A = D @` (human, 2026-12-17: "`A C= D` translates to `A = DC`"). The parser's
+  existing sugar is spelled the other way round, `a =$ b` and `a =^ b` (FOOP-75 calls FOOP-23's
+  `a$=b` a transposition). See Q11.
+- `@` becomes a token. Today the lexer swallows it: `b = a @ 3` evaluates as `b = a; 3`. That leniency
+  is closed.
+
+## §18. What is STR
+
+"All children of (`@`) are STR and the `@` FIR takes on the value of its only child." (human,
+2026-12-17)
+
+1. **STR is a flag on the search** (human, 2026-12-17). The compiler sets it on every member of §3's
+   class — unanchored name search, unanchored value search, unanchored `#-N` — written beneath an `@`,
+   at any depth. The flag is fixed by the source, so a copy carries it without maintaining anything.
+   (Rejected Alternative D refused a flag for SFF because that one changes as content leaves the mark;
+   this one never changes.)
+2. The `@` node adopts its only child's value and NYES. It exists so that the program renders as
+   written.
+3. Anchored searches beneath an `@` are STV, as they are beneath the marks (R3). See Q13.
+
+**The life of an STR search:**
+
+| Stage | What happens |
+|---|---|
+| Scan | As STV: the same navigator, the same match. A miss settles ECONSTANIC. Beneath an SFF it is intercepted (§4) |
+| Found | No copy. `ubc_children[0]` is the found statement's own body, shared; `[1]` is the usual `FoolRef`. The two-child shape holds; `[0]` is no longer a clone |
+| NYES | The target's, if the target is conclusive or NK. Otherwise WOCONSTANIC |
+| Copy | §19 |
+
+## §19. The copy of an STR search
+
+Classified when the copy is made, against the root of what is being copied:
+
+| The search's target | The copy |
+|---|---|
+| Never found | Reset; searches in the new place (ordinary ECONSTANIC) |
+| Inside what is being copied | Reset; finds the copied target in the new place. This is the join: parameter and reader arrive together |
+| Outside, and CONSTANT, INDEPENDENT, NK or WOCONSTANIC | Becomes what an STV search would hold: a copy of the value (human, 2026-12-17: no seal "when it is woconstanic") |
+| Outside, and ECONSTANIC | Cannot arise for a copy rooted at a brane: that brane is moot (§20). For a copy rooted at a statement body — an STV reader of `p @= …` — see Q12 |
+
+## §20. Moot branes
+
+A brane is **moot** when it settles constanic and an STR search beneath it found a target that is
+outside the brane and ECONSTANIC. Such a reference can neither be carried (there is no value) nor found
+again elsewhere (it was bound, not missed).
+
+- Any search that lands on a moot brane or passes through it settles NK: an anchored chain
+  (`prog.b`, `prog.b.b2`), an unanchored name that finds it, a concatenation that takes it as a
+  constituent.
+- The cause is recorded on the brane, as `unsteppable_cause` is (FOOP-86 §6). See Q10 on whether this is
+  a class of NK.
+- A brane that only *contains* a moot brane is not moot: for `prog = {a = nf; b = {b2 @= a}}`, `a` is
+  inside `prog`, and `prog` can be copied and joined.
+
+**This is deliberately coarse** (human, 2026-12-17). `prog.b.b2` is a perfectly good value in place and
+is refused, as is a sibling's `c = b.b2`; an anchored chain passes through a copy of `b`, so sparing it
+means telling a stepping-stone copy from a delivered one. Refinements are for later.
+
+## §21. Problems this is meant to solve
+
+| # | Problem | With STR | Measured |
+|---|---|---|---|
+| 1 | A read of a parameter runs the parameter's search again at the reader (§15, `y = 99`) | `r @= p` reads `p` itself | — |
+| 2 | Two positional parameters read in one expression collapse to one (§15, `z = 6`) | `p1 + p2 @`, or `p1 @= <<#-2>>` | — |
+| 3 | An unmarked read of a quoted positional parameter does not terminate (§11, Q1) | An STR search that finds takes no copy, so no chain grows | — |
+| 4 | The read must itself be quoted (`<<p1+p2>>`, `u04`) for positional parameters | No quote on the read | — |
+| 5 | Passing a function along needs `<inc>` (R2, Q2) | `alias @= inc` holds `inc` itself | — |
+| 6 | A table copied by a call runs its unselected rows (Q4, M3) | Only if the table is reached without a copy: `tbl @`, table outside the function | — |
+
+**Not addressed by STR:**
+
+- Stopping a name from binding where a function is *defined*. That is SFF, unchanged.
+- Carrying a thing out of the scope it was defined in. That is SF: it carries a copy, where STR must
+  find its target again.
+- An out-of-bounds `#-N` (R1). A bare `p1 @= #-2` is NK at the definition exactly as `p1 = #-2` is,
+  and NK is not run again by a copy; the parameter is still written `<<#-2>>`.
+- The stepper's depth and step limits (§11).
+
+## §22. Open questions of this Part
+
+- [ ] **Q10 — is "moot" a class of NK?** The human proposed "a new class of NK"; FOOP-86 §6.4c rules
+  that there are no classes of NK, only a cause recorded on the brane. Proposed: ordinary NK, cause
+  recorded.
+- [ ] **Q11 — `@=` or `=@`?** (§17)
+- [ ] **Q12 — an STV reader of an STR statement whose target is still ECONSTANIC.** In
+  `{x, 4} add` with `x` not yet supplied and `p1 @= <<#-2>>`, the sum's plain `p1` copies `p1`'s body.
+  The target is outside that copy and has no value. Resetting sends `#-2` off from the sum's line —
+  the original defect. Proposed: a copy rooted at a statement body **keeps the pointer**.
+- [ ] **Q13 — anchored searches beneath `@`** stay STV (proposed, by R3). Is that intended?
+- [ ] **Q14 — `@` over an SF.** SF says "copy verbatim", STR says "take no copy". Proposed: STR wins.
+- [ ] **Q15 — which marks remain.** Whether M3 can be withdrawn (Q4) and whether R2's `<inc>` is still
+  the recommended form depend on rows 5 and 6 of §21.
+
 ## References
 
 - Prior FOOPs: FOOP-07 (§4.2), FOOP-23, FOOP-26 (§2, §3), FOOP-34, FOOP-36, FOOP-46, FOOP-55 (on branch
@@ -516,10 +654,10 @@ re-checked each and signed `checked`; each still has its old `verified/` twin, f
 
 ## Last Updated
 
-**Date**: 2026-12-16
+**Date**: 2026-12-17
 **Updated By**: Claude Code / claude-fable-5-2
-**Changes**: Rewritten from the working draft into its in-force form after implementation: Part II is
-the specification (the class of unanchored searches, SFF as interception at the scan, SF as a verbatim
-copy, the five mark rules of the copy, the join, waiting), Part I the use cases with before/after, and
-Part III the defects found, the trace and the five pre-existing baselines that move. Status set to
-`Implementing` and `begun` checked at the human's direction to proceed (2026-12-16).
+**Changes**: Added Part IV, a PROPOSED and unimplemented design for search to reference (`@`): the
+human's diagnosis of search-to-value relocation, the terms STV and STR, suffix `@` and `@=`, STR as a
+compile-time flag on unanchored searches, the copy rules, moot branes, the problems it is meant to
+solve (unmeasured) and open questions Q10–Q15. Parts I–III are unchanged and remain the in-force
+specification (rewritten 2026-12-16 after implementation; status `Implementing`).
