@@ -556,9 +556,13 @@ statement (STV runs it again at the reader, STR waits on it), and being copied (
   definition time '@'"). `p = @q` makes the search for `q` STR. It says nothing about how `p` is read:
   a later plain `p` is an STV read of `p`.
 - **`a =@ b` makes the whole right-hand side the child of `@`** (human, 2026-12-17: "just make b the
-  child of @"), by the parser's existing `=$` / `=^` dispatch on the token after the statement's `=`.
-  `sum =@ p1 + p2` is `sum = @(p1 + p2)`. To mark one operand at the head of a statement, write
-  `sum = (@p1) + p2`.
+  child of @"). Like the existing `=$` and `=^`, it requires **no space between `=` and `@`** (human,
+  2026-12-17). `sum =@ p1 + p2` is `sum = @(p1 + p2)`; `sum = @p1 + p2`, with the space, marks `p1`
+  only. Measured on this branch for the existing sugar: `u =$ t` parses; `u = $ t`, `u = $t` and
+  `u =$t` are parse errors.
+- **Known wart, left as it is:** `sum =@p1+p2` reads like a prefix on `p1` and is the sugar. This is an
+  existing property of Foolish's assignment sugar, not introduced here (human, 2026-12-17: "note it and
+  leave it there").
 - `@` becomes a token. Today the lexer swallows it: `b = a @ 3` evaluates as `b = a; 3`. That leniency
   is closed.
 
@@ -654,6 +658,12 @@ means telling a stepping-stone copy from a delivered one. Refinements are for la
   again from the new place, silently. Proposed: keep the pointer.
 - [ ] **Q17 — a search whose target encloses it** (§19). Decides whether recursion can be written
   with `@` at all.
+- [ ] **Q18 — a definition-time form, `@special = blah`** (floated by the human, 2026-12-17, as
+  "closest to classical programming"): the statement `special` is never constanically cloned once
+  constanic, so every read of it is a reference whatever the reader wrote. This is not `special =@ blah`,
+  which makes the searches *in* `blah` STR. Not part of this Part unless ruled in; it would restore the
+  protection search-time `@` lacks (one forgotten `@` on a read brings the relocation back) and it
+  raises Q12 and Q16 for every reader.
 - [ ] **Q15 — which marks remain.** Whether M3 can be withdrawn (Q4) and whether R2's `<inc>` is still
   the recommended form depend on rows 5 and 6 of §21.
 
