@@ -231,29 +231,79 @@ Spiked on `claude/foop-37-str-spike-1346c51b` (throwaway; port by reading, never
 approved the implementation outline on 2026-12-17; the approval did not answer Q14, Q15, Q22–Q24, M3
 (Q4) or out-of-bounds `#-N`, and nothing below assumes an answer to them.
 
-- [ ] Establish relevant tests: `cargo test -p foolish-parser`; `cargo test -p foolish-ubca2 --lib --
+- [x] Establish relevant tests: `cargo test -p foolish-parser`; `cargo test -p foolish-ubca2 --lib --
       str_ by_reference einmo_gate_checked einmo_corpus_wide`; the new einmo cases
       `foop/37/r*` (see `README.md` §"Running specific tests").
-- [ ] einmo inputs first, only for results no open question touches: `@p1 + @p2` (7),
+      (2026-12-17 10:36)
+- [x] einmo inputs first, only for results no open question touches: `@p1 + @p2` (7),
       `@p1 = <<#-2>>` parameters (7, and the nested sum 10), `r = @p` (1), `@p = <<q>>` (1), the plain
       copy, the joins and the nested relocation of §19a's "works" table.
-- [ ] Parser: `Token::At`; prefix `@` on a primary; `=@` with no space, beside `=$`/`=^`; `@name = e`.
+      Ten inputs, `foolish-ubca2/einmo_suite/input/foop/37/r01`–`r10`; 12 `want_` statements.
+      (2026-12-17 10:36)
+- [x] Parser: `Token::At`; prefix `@` on a primary; `=@` with no space, beside `=$`/`=^`; `@name = e`.
       Unit tests, including `sum =@p1+p2` (recorded wart) and `b = a @ 3` (parses as the concatenation
       `a (@3)` — a wart to raise with the human, not an error).
-- [ ] Compiler: the by-reference flag on unanchored `Search`/`Index` beneath `@` (not on a value
+      `sum =@p1+p2` takes the whole right-hand side; `b = a @ 3` is the concatenation `a (@3)`.
+      `a@`, `b @= a` and `{@}` are parse errors. 7 new parser tests.
+      (2026-12-17 10:36)
+- [x] Compiler: the by-reference flag on unanchored `Search`/`Index` beneath `@` (not on a value
       search's pattern); the flag on the statement for `@name =`.
-- [ ] Search: share the found body when either flag is set — `handle_found`, the unanchored index arm,
+      No FIR node is built for `@`: the flag on each search is all there is (`flag_by_reference`).
+      (2026-12-17 10:36)
+- [x] Search: share the found body when either flag is set — `handle_found`, the unanchored index arm,
       and the anchored index arms (`a#N`, `a$`, `a^`) for a flagged statement.
-- [ ] Copy: the simple rule of §19 (conclusive carried; otherwise reset). No sealing.
-- [ ] Renderer: print `@`; round-trip tests by AST equality.
-- [ ] Unit tests for each rule; NYES progression of a by-reference search.
+      One function, `search_dispatch::found_by_reference`, called from `handle_found` and the three
+      `Index` sites. A halted brane and a statement enclosing the search are left to the copying path.
+      (2026-12-17 10:36)
+- [x] Copy: the simple rule of §19 (conclusive carried; otherwise reset). No sealing.
+      `FVMStorage::held_by_reference` recognises the search by what it holds; `revive_at` resets it
+      unless the target is CONSTANT, INDEPENDENT or NK. Same under a verbatim copy.
+      (2026-12-17 10:36)
+- [x] Renderer: print `@`; round-trip tests by AST equality.
+      `@` written on a search parses back to the source's tree. Around a group it renders distributed
+      (`@(p1 + p2)` → `@p1 + @p2`): same program, different tree, a fixed point of rendering — the
+      price of building no `@` node.
+      (2026-12-17 10:36)
+- [x] Unit tests for each rule; NYES progression of a by-reference search.
+      Eleven tests in `fvm_storage/tests.rs`, three in `sequencer.rs`.
+      (2026-12-17 10:36)
 - [ ] HOLD for the human: withdraw M3 (Q4/Q15); out-of-bounds `#-N`; `X_RESCAN` (Q23); `X_SF_KEEP`
       (Q24, Q14); `m2 = 100` (Q22). No existing `foop/37` or older case is rewritten or re-promoted
       before these are ruled.
-- [ ] Found on the spike, to trace here: §19a item 6 (`t = big.s` in a relocated `outer` waits; cause
-      not identified) and item 5 (an unquoted call inside a function does not terminate; older than
-      `@`). Each needs a pinning test before it is deferred or fixed.
-- [ ] Promotion Review Gate for the new cases, one sub-task per case.
+- [x] Traced §19a item 6 (`t = big.s` in a relocated `outer` waits). It is item 1 one level down, and
+      not a spike defect: a copy of `t` settles from the body it carries and does not scan `big` again;
+      that body reaches `a` by reference, and from `t` the label `a` is not visible. Shown by the unit
+      test `an_extracted_value_carries_a_label_that_is_not_visible_from_where_it_lands`, which records
+      the cause and rules on nothing (Q23).
+      (2026-12-17 10:36)
+- [ ] §19a item 5 (an unquoted call inside a function does not terminate; older than `@`): still needs
+      a pinning test before it is deferred or fixed. Not done in this pass.
+- [x] Promotion Review Gate for the new cases, one sub-task per case. Each OUTPUT was read statement by
+      statement against Part IV §17–§19a; every definition renders as written (it waits), every `want_`
+      holds its value. Promoted by file name; no existing case was promoted, and none moved.
+      (2026-12-17 10:36)
+  - [x] `foop/37/r01_read_by_reference` — `want_7 = 7`. `@p1`/`@p2` hold the parameter statements, so
+        each `#-2` runs once, from its own line (§18). `add` renders as written: its parameters wait.
+  - [x] `foop/37/r02_parameter_by_reference` — `want_7 = 7`, `want_10 = 10`. `@p1 = …` makes the plain
+        readers references (§17); 1 + (2 + (3 + 4)) through three placements of one function.
+  - [x] `foop/37/r03_named_parameter_by_reference` — `want_1 = 1` twice. `r = @p` reads `p`, which the
+        call resolved to the argument's `q`; the definition-time form gives the same (§15's first
+        program, repaired).
+  - [x] `foop/37/r04_copy_keeps_references` — `want_23 = 23`. `big` waits where written (`fancy` is
+        later); in the copy `a = 10`, `r1 = 11`, `r2 = 12`, `s = 23`: each `@a` found the copy's own
+        `a` (§19).
+  - [x] `foop/37/r05_join_supplies_a_name` — `want_23 = 23`. The argument's `fancy` is in front of
+        `big`'s statements in the joined brane (§7).
+  - [x] `foop/37/r06_join_in_front` — `want_24 = 24`. `t = s + 1` reads the joined `s = 23`.
+  - [x] `foop/37/r07_join_supplies_the_label` — `want_11 = 11`. `@a` misses at the definition
+        (ECONSTANIC, rendered as written) and finds the argument's `a` after the join.
+  - [x] `foop/37/r08_extract_after_relocation` — `x = {r1 = 11; r2 = 12}`, `want_11 = 11`. The anchor
+        `big` is copied where `fancy` is known, the references conclude there, and a concluded
+        reference is carried by value (§19).
+  - [x] `foop/37/r09_nested_two_deep` — `want_11 = 11`. Label and reference two branes down; the copy
+        of `outer` resolves `a = 10`, `r1 = 11`.
+  - [x] `foop/37/r10_positional_parameter_nested_reader` — `want_11 = 11`. `@p = <<#-1>>` takes the
+        argument `10`; `@p` inside `prog` holds that statement.
 - [ ] Docs: Part IV becomes in-force; README §"Calls and Marks"; AGENTS.md terms (STV, STR).
 - [ ] Run all tests — old and new — and make sure they all pass correctly.
 
@@ -276,6 +326,7 @@ approved the implementation outline on 2026-12-17; the approval did not answer Q
 
 **Date**: 2026-12-17
 **Updated By**: Claude Code / claude-fable-5-2
-**Changes**: Added Phase 5b (search to reference, FOOP-37 Part IV) with its test subset, the parts
-already ruled, and an explicit HOLD on the parts awaiting the human. Phases 0–5 as before; Phase 6
-(merge) awaits the human.
+**Changes**: Phase 5b: parser, compiler flags, by-reference find, the simple copy rule, renderer and
+unit tests done; ten new cases `foop/37/r01`–`r10` reviewed and promoted to `checked`; §19a item 6
+traced. Still open in 5b: the HOLD items awaiting the human, item 5's pinning test, the documentation
+box, and the full-suite box. Phases 0–5 as before; Phase 6 (merge) awaits the human.

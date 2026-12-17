@@ -1,0 +1,43 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: foop/37/r09_nested_two_deep.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-deferral-by-use-case/foolish-ubca2/einmo_suite
+producer: 3b9d4b52
+producer-diff: sha256:ecb5bec88bd30e1568f35c112c583365b94f676567a95897cb45405cbf766bf1
+generated: 2026-12-17T18:27:55.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! The reference and its label sit two branes down; the whole of `outer` is copied.
+	outer = {mid = {a = fancy; big = {r1 = @a + 1}}};
+	fancy = 10;
+	again = outer;
+	want_11 = again.mid.big.r1;
+}
+①
+{
+  outer = {
+    mid = {
+      a = fancy;
+      big = {
+        r1 = @a + 1
+      }
+    }
+  };
+  fancy = 10;
+  again = {
+    mid = {
+      a = 10;
+      big = {
+        r1 = 11
+      }
+    }
+  };
+  wantˍ11 = 11
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:0262d3acab9d5dd618feb2b6d3e9761cfcd4b43c1c09c89620ddf9d116b3322b","timestamp":"2026-12-17T18:27:56.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:0262d3acab9d5dd618feb2b6d3e9761cfcd4b43c1c09c89620ddf9d116b3322b","timestamp":"2026-12-17T18:27:56.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"wd49TxRVW6aVTaesQYuz1+hYmymlPHn8aUSAw+GtKDqXPBler3/7Lz1qvTnKzoWBm1Sl3F/o6bOE4/tXyfXlBQ==","produced_by":"einmo 0.1.0 sha256:0262d3acab9d5dd618feb2b6d3e9761cfcd4b43c1c09c89620ddf9d116b3322b","timestamp":"2026-12-17T18:27:56.000000000Z"}
+{"key":"stage:checked","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"LZ9gU6BctkPQ7sFrR7X4U+KpePI+KghMvc0wK6g1fuSsAyOQUHaZGtAHGQ1NLlGPfbnujjCG+TrBJT477bndCA==","produced_by":"einmo 0.1.0 sha256:8fd59b2ce514bb8df0b1124867c4d94a4aee9151712b605b9e70fbcbf1cea845","timestamp":"2026-12-17T18:31:53.000000000Z"}

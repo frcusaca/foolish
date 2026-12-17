@@ -507,10 +507,11 @@ re-checked each and signed `checked`; each still has its old `verified/` twin, f
 
 # Part IV — Proposed: search to reference (`@`)
 
-> **Status: proposed, not implemented, not in force.** Opened by the human on 2026-12-16 and shaped over
+> **Status: proposed; §17–§19 implemented on the work branch 2026-12-17 (plan Phase 5b), the open
+> questions of §22 not. Not yet in force.** Opened by the human on 2026-12-16 and shaped over
 > 2026-12-16/17. Nothing in Parts I–III depends on it. A throwaway spike is on branch
-> `claude/foop-37-str-spike-1346c51b`; its measurements belong in §21 and are not there yet. Every
-> "solves" below is by reasoning until that table is filled.
+> `claude/foop-37-str-spike-1346c51b`; its measurements are in §19a and §21. The cases
+> `foop/37/r01`–`r10` hold the results no open question touches.
 
 ## §15. The problem, in the human's words
 
@@ -579,8 +580,11 @@ statement (STV runs it again at the reader, STR waits on it), and being copied (
    at any depth. The flag is fixed by the source, so a copy carries it without maintaining anything.
    (Rejected Alternative D refused a flag for SFF because that one changes as content leaves the mark;
    this one never changes.)
-2. The `@` node adopts its only child's value and NYES. It exists so that the program renders as
-   written.
+2. **No FIR node is built for `@`** (implementation, 2026-12-17). The human's sentence — "the `@` FIR
+   takes on the value of its only child" — is met by building the child alone: the flags are all there
+   is. The cost is in rendering: `@` written on a search renders where it was written, but `@` around
+   a group renders distributed onto its searches (`@(p1 + p2)` → `@p1 + @p2`, `@<<q>>` → `<<@q>>`) —
+   the same program, a different tree. A node would have to be transparent to every reader of a value.
 3. Anchored searches beneath an `@` are STV, as they are beneath the marks (R3). See Q13.
 
 4. **Definition-time STR is a flag on the statement**, set by the compiler for `@name = …`. A search
@@ -699,7 +703,12 @@ A name bound before a join stays bound (`a = 1; f = {c = @a}; ({a = -1} f)$` giv
 5. **A call written unquoted inside a function** (`r = ({({q} inc)$} inc)$`) does not terminate at its
    definition. Older than `@`.
 6. `outer = {BIG; t = big.s}; fancy = 10; o2 = outer; w = o2.t` waits, although the same program with
-   plain `a` gives `23`. **Cause not identified**; neither experiment below repairs it.
+   plain `a` gives `23`. **Traced on the work branch: it is item 1 one level down.** A copy of `t`
+   settles from the body it carries and does not scan `big` again; the rows of `prog` that body
+   carries reach `a` by reference, and from `t` there is no `a`. `o2.big.s` is `23`, and the copy of
+   `prog` held by `t`'s own anchor concluded too. With a plain `a` the carried body holds the search
+   for `fancy`, which is visible from `t`. Unit test:
+   `an_extracted_value_carries_a_label_that_is_not_visible_from_where_it_lands`.
 
 **Two experiments (spike switches, not rulings):**
 
@@ -827,9 +836,8 @@ search-time `@`; definition-time `@` in the last-but-one item):**
 
 **Date**: 2026-12-17
 **Updated By**: Claude Code / claude-fable-5-2
-**Changes**: Part IV (PROPOSED, unimplemented): added §19a, the measured table of what works and what
-does not when a program holding references is relocated, two spike experiments (`X_SF_KEEP`,
-`X_RESCAN`) and the score with M3 off; withdrew the earlier claim that a join's flattening is an
-exception; opened Q23 and Q24. Earlier the same day: sealing withdrawn, the simple copy rule, why the
-copy maintains no reference structure, `@<<…>>` accepted, definition-time `@name = e`, prefix `@`,
-`=@`. Parts I–III remain in force.
+**Changes**: Part IV: status line records that §17–§19 are implemented on the work branch; §18 states
+that no FIR node is built for `@` and what that costs in rendering; §19a item 6 traced to item 1.
+Earlier the same day: §19a (relocation table, two spike experiments, the score with M3 off), sealing
+withdrawn, the simple copy rule, `@<<…>>` accepted, definition-time `@name = e`, prefix `@`, `=@`.
+Parts I–III remain in force.

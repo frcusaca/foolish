@@ -1,0 +1,40 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: foop/37/r08_extract_after_relocation.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-deferral-by-use-case/foolish-ubca2/einmo_suite
+producer: 3b9d4b52
+producer-diff: sha256:0b8c6f897bbd27575e24d32b043c5af8cc55fe5a6ba87d5199011d18943be9ca
+generated: 2026-12-17T18:27:59.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! A part taken out of `big` once `fancy` is known: the reference inside it concluded while
+	!! `big` was copied, and a concluded reference is carried by value.
+	big = {a = fancy; prog = {r1 = @a + 1; r2 = @a + 2}; s = prog.r1 + prog.r2};
+	fancy = 10;
+	x = big.prog;
+	want_11 = x.r1;
+}
+①
+{
+  big = {
+    a = fancy;
+    prog = {
+      r1 = @a + 1;
+      r2 = @a + 2
+    };
+    s = prog?r1 + prog?r2
+  };
+  fancy = 10;
+  x = {
+    r1 = 11;
+    r2 = 12
+  };
+  wantˍ11 = 11
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:0262d3acab9d5dd618feb2b6d3e9761cfcd4b43c1c09c89620ddf9d116b3322b","timestamp":"2026-12-17T18:27:59.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:0262d3acab9d5dd618feb2b6d3e9761cfcd4b43c1c09c89620ddf9d116b3322b","timestamp":"2026-12-17T18:27:59.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"CfV77o8uImpv/v26zyKE+V+0xqDbYljNV5iqYLMBW+tErWRKOpssx09q4m/aChT+Ll8B3/PGciEg97aB/bCsBQ==","produced_by":"einmo 0.1.0 sha256:0262d3acab9d5dd618feb2b6d3e9761cfcd4b43c1c09c89620ddf9d116b3322b","timestamp":"2026-12-17T18:27:59.000000000Z"}
+{"key":"stage:checked","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"WEkxiplbWEvXJy/cEhY12Vxudd9AV/eNdfAXFbGm751ondpLoKvJIbqSqn8GOV+0vRILiLqt3/ipPKlc7gJOBQ==","produced_by":"einmo 0.1.0 sha256:8fd59b2ce514bb8df0b1124867c4d94a4aee9151712b605b9e70fbcbf1cea845","timestamp":"2026-12-17T18:31:53.000000000Z"}

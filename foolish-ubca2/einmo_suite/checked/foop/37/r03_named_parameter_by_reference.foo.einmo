@@ -1,0 +1,40 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: foop/37/r03_named_parameter_by_reference.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-deferral-by-use-case/foolish-ubca2/einmo_suite
+producer: 3b9d4b52
+producer-diff: sha256:ece5e00306cf9acfce10ac1755e40e7b2853fc099d2e9a2c376a2f806dc17867
+generated: 2026-12-17T18:27:55.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! `r = @p` reads `p`, which the call resolved to the argument. A plain `r = p` would copy
+	!! `p` and search for `q` again from `r`, where the nearest `q` is 99.
+	f = {p = <<q>>; q = 99; r = @p};
+	want_1 = ({q = 1} f)$;
+
+	!! The same repair made at the definition.
+	g = {@p = <<q>>; q = 99; r = p};
+	want_1_at_definition = ({q = 1} g)$;
+}
+①
+{
+  f = {
+    p = <<q>>;
+    q = 99;
+    r = @p
+  };
+  wantˍ1 = 1;
+  g = {
+    @p = <<q>>;
+    q = 99;
+    r = p
+  };
+  wantˍ1ˍatˍdefinition = 1
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:0262d3acab9d5dd618feb2b6d3e9761cfcd4b43c1c09c89620ddf9d116b3322b","timestamp":"2026-12-17T18:27:55.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:0262d3acab9d5dd618feb2b6d3e9761cfcd4b43c1c09c89620ddf9d116b3322b","timestamp":"2026-12-17T18:27:55.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"/bcTUxDv9J6rdsGhhznS2M9ZSuMPjfn6ubEVlxEo8ntoBoFnP/5a7PKqoL7lcRw50fdf+gmSvy2qnmU5OXmaAA==","produced_by":"einmo 0.1.0 sha256:0262d3acab9d5dd618feb2b6d3e9761cfcd4b43c1c09c89620ddf9d116b3322b","timestamp":"2026-12-17T18:27:55.000000000Z"}
+{"key":"stage:checked","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"u8hCzZ9NK4WKwkhK2eYcGsmo3+7jwoghk/scaJV+h+lgThrnf1ZrXQ3nrZ38e9p799XDVD7UDpDDIrBnZmPRCw==","produced_by":"einmo 0.1.0 sha256:8fd59b2ce514bb8df0b1124867c4d94a4aee9151712b605b9e70fbcbf1cea845","timestamp":"2026-12-17T18:31:53.000000000Z"}

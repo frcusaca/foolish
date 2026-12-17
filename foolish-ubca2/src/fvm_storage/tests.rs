@@ -4264,3 +4264,73 @@ fn a_verbatim_copy_drops_a_reference_without_a_value() {
         (Some(23), Nyes::Constant)
     );
 }
+
+/// FOOP-37 §19a, items 1 and 6 — the CAUSE, shown, not a ruling on what should happen (Q23 is open).
+///
+/// `t = big.s` extracts a value from `big`. A search to value carries the found statement's BODY out of
+/// the brane, and a copy of `t` settles from the body it carries; it does not scan `big` again. Here
+/// that body reaches the label `a` by reference. A label is looked up from where the code stands, and
+/// from `t` there is no `a` — it lives inside `big`. So in the copy of `outer` the carried reference
+/// misses (ECONSTANIC) and `t` waits, although `big.s` in that same copy concluded, and although the
+/// copy of `prog` that `t`'s own anchor holds, right beside the miss, concluded too. With a plain `a`
+/// the carried body would hold the search for `fancy` instead, which IS visible from `t`, and `t`
+/// would give 23.
+///
+/// Item 6 is item 1 one level down: the reference is not written in `s` itself but in `prog`, whose
+/// rows `s`'s own searches carry.
+#[test]
+fn an_extracted_value_carries_a_label_that_is_not_visible_from_where_it_lands() {
+    let (storage, program) = eval_program(
+        "{outer = {big = {a = fancy; prog = {r1 = @a + 1, r2 = @a + 2}; s = prog.r1 + prog.r2}; \
+          t = big.s}; fancy = 10; o2 = outer; in_place = o2.big.s; extracted = o2.t;}",
+    );
+    assert_eq!(
+        stmt_int_and_nyes(&storage, program, 3),
+        (Some(23), Nyes::Constant)
+    );
+    assert_eq!(stmt_body_and_nyes(&storage, program, 4).1, Nyes::Woconstanic);
+
+    // Inside the copy's `t`: every reference is a miss holding nothing.
+    let o2 = written_body(&storage, program, 2).value(&storage);
+    let t = written_body(&storage, o2, 1);
+    let mut references = Vec::new();
+    let mut stack = vec![t];
+    let mut seen = std::collections::HashSet::new();
+    while let Some(node) = stack.pop() {
+        if !seen.insert(node) {
+            continue;
+        }
+        if is_by_reference(&storage, node) {
+            references.push(node);
+        }
+        // Of a search, follow what it is anchored on and what it holds; of anything else, what is
+        // written beneath it.
+        match storage.get(node) {
+            FirSpec::Search { anchored, .. } | FirSpec::Index { anchored, .. } => {
+                if *anchored {
+                    stack.extend(storage.foolish_children(node).first().copied());
+                }
+                stack.extend(FirCursor::new(node, &storage).ubc_children().first().copied());
+            }
+            _ => stack.extend(storage.foolish_children(node).iter().copied()),
+        }
+    }
+    let misses = references
+        .iter()
+        .filter(|&&r| {
+            storage.get_nyes(r) == Nyes::Econstanic && FirCursor::new(r, &storage).ubc_children().is_empty()
+        })
+        .count();
+    let concluded = references
+        .iter()
+        .filter(|&&r| storage.get_nyes(r) == Nyes::Constant)
+        .count();
+    assert!(
+        misses > 0,
+        "the carried rows look `a` up from `t`, where it is not visible"
+    );
+    assert!(
+        concluded > 0,
+        "the copy of `prog` the anchors hold found its `a` and concluded"
+    );
+}
