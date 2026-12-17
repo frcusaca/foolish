@@ -1,0 +1,57 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: foop/37/d02_extracted_sum_after_relocation.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-deferral-by-use-case/foolish-ubca2/einmo_suite
+producer: 0e9c1257
+producer-diff: sha256:8fe69242a615a2aa6f4530f13687950f3498a2413637b1752f8e204809fa615d
+generated: 2026-12-17T19:58:40.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! `t = big.s` takes the sum out of `big`. While `fancy` is unknown the sum waits, because
+	!! `prog` holds references to `big`'s `a` and cannot be copied yet; `t` waits with it,
+	!! holding nothing (FOOP-37 §20). After `outer` is copied to a place where `fancy` is 10,
+	!! `t` scans the copied `big` again and is 23, as the sum inside the copy is.
+	!! (Before, `t` carried a copy of the waiting sum and went on waiting: FOOP-37 Q25.)
+	outer = {
+		big = {a = fancy; prog = {r1 = @a + 1; r2 = @a + 2}; s = prog.r1 + prog.r2};
+		t = big.s
+	};
+	fancy = 10;
+	again = outer;
+	want_23_in_place = again.big.s;
+	want_23 = again.t;
+}
+①
+{
+  outer = {
+    big = {
+      a = fancy;
+      prog = {
+        r1 = @a + 1;
+        r2 = @a + 2
+      };
+      s = prog?r1 + prog?r2
+    };
+    t = big?s
+  };
+  fancy = 10;
+  again = {
+    big = {
+      a = 10;
+      prog = {
+        r1 = 11;
+        r2 = 12
+      };
+      s = 23
+    };
+    t = 23
+  };
+  wantˍ23ˍinˍplace = 23;
+  wantˍ23 = 23
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:8e55f37a6c68ad2f5e8d6502656c3203b6fe723358524320d5329b143f93a215","timestamp":"2026-12-17T19:58:40.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:8e55f37a6c68ad2f5e8d6502656c3203b6fe723358524320d5329b143f93a215","timestamp":"2026-12-17T19:58:40.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"YOraP15THtCk8fbyfwXfvIoZiL1lXFek93wzUsT5rHKVOxLWa/3Oj0xm60eK5O5rx3sX+azfOgDsR+vayt3QDQ==","produced_by":"einmo 0.1.0 sha256:8e55f37a6c68ad2f5e8d6502656c3203b6fe723358524320d5329b143f93a215","timestamp":"2026-12-17T19:58:40.000000000Z"}

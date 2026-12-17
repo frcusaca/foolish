@@ -1,9 +1,11 @@
 {
 
-	!! DEFECT (FOOP-37 Q28), not yet repaired. Two positional parameters read by plain name, with
-	!! no mark and no `@` anywhere. The human's ruling: this should work and give 1 + 2.
-	!! Today the plain read `p1` takes a copy of `#-2` and counts it from the line of `r`, where
-	!! it lands on `p1` itself, and the definition never settles.
+	!! Two positional parameters read by plain name, with no mark and no `@` anywhere.
+	!! A statement that holds a `#-N` which has found nothing yet is a parameter waiting for
+	!! its argument, and a sibling reads it by reference (FOOP-37 §18a). So `r` waits on `p1` and
+	!! `p2` where `add` is defined, and in the joined brane reads 1 and 2.
+	!! (Before §18a the read took a copy of `#-2` that counted from the line of `r`, landed on
+	!! `p1` itself, and the definition never settled: FOOP-37 Q28.)
 	add = {p1 = #-2; p2 = #-2; r = p1 + p2};
 	want_3 = ({1, 2} add)$;
 }

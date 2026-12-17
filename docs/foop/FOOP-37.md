@@ -237,6 +237,14 @@ of every constituent into it, in order. Statements resolve **inside the joined b
   the quote as written, with quotes written directly in them removed (M1, M2).
 - Any other constituent's statements are copied with state reset, as before.
 
+**A copy that resets a concatenation does not carry its join** (2026-12-17). The join is a function
+of the constituents; the copy resets them, and the concatenation joins again when it is stepped. The
+same holds for an **anchored** search or index: what it found is a function of its anchor, which the
+copy resets with it, so it scans again once the anchor has settled. An unanchored search still rests
+at its result (what it found lies outside the copy). A copy that keeps state (beneath an SF) keeps
+both. Before this a call written without an SFF inside a function was joined twice and never concluded
+(`foop/37/d03_unquoted_call_in_function`).
+
 A call written inside the argument of another call therefore waits with its argument for the outer
 join, arrives in the joined brane as written — its `StayFoolish` and its quoted argument intact — and
 runs there.
@@ -289,13 +297,15 @@ UFM `<<<…>>>` (FOOP-26 §3) is not built and is not part of this FOOP.
 - **Positional partial application binds the LAST parameter first.** Under R7 `{1} add` works, and the
   one argument is taken by whichever `#-N` reaches it: for `add = {@p1 = #-2; @p2 = #-2; …}` that is
   `p2` (`foop/37/r17_positional_without_marks`). Named parameters (`u08`) say which is meant.
-- **An unmarked read of a quoted positional parameter does not terminate.** In
-  `{100, n = <<#-1>>; r = n + 1}`, `r` reads `n`, which un-quotes `#-1` at `r`; counted from `r` that is
-  `n` itself, and so on. (Traced 2026-12-16: after 200 steps the search for `n` holds a chain of 190
-  `#-1` indexes, each the result of the one above; it stops growing only at the stepper's depth
-  guard.) The same holds for `add = {a = <<#-2>>; b = <<#-2>>; r = a + b}`. Write the
-  read quoted (`r = <<a + b>>`, `u04`) or use named parameters (`u05`). Foolish does not detect cycles.
-  See Q1.
+- **An unmarked read of a positional parameter settles** (since 2026-12-17, §18a; it did not
+  terminate before). In `{100, n = <<#-1>>; r = n + 1}` the sibling `r` reads `n` by reference and
+  waits with it; with a bare `n = #-1` it is `101`. `add = {p1 = #-2; p2 = #-2; r = p1 + p2}` called
+  with `{1, 2}` gives `3` (`foop/37/d01_unmarked_positional_read`), and SFF parameters read by plain
+  name give `7`. What it was: the read took a copy of the index, counted from the reader's line, landed
+  on the parameter itself, and so on (traced 2026-12-16: a chain of 190 `#-1` indexes after 200 steps).
+  **Still a limit:** a reader in a NESTED brane takes a relocating copy, so
+  `add = {p1 = #-2; p2 = #-2; r = {s = p1 + p2}}` leaves `s` waiting after the call; write `@p1 = …`
+  there (`foop/37/r10_positional_parameter_nested_reader`).
 - **Project Euler 1 is right, and is stopped by two guards, not by the marks.** The program is
   `future_exercise_inputs/project_euler/1.foop37.foo`. Measured 2026-12-16:
 
@@ -599,6 +609,17 @@ statement (STV runs it again at the reader, STR waits on it), and being copied (
    reads by reference when **either** flag is set: its own, or the found statement's. The statement's
    flag applies to every search that finds it, anchored ones included.
 
+**§18a — a positional parameter is read by reference by its siblings (agent, 2026-12-17, to meet the
+human's ruling that the unmarked form "should produce 3"; repairs Q28).** A statement whose body holds
+an unanchored `#-N` that has found nothing yet — it missed, or an SFF intercepted it — written in the
+statement itself and not inside a nested brane, is read by reference by any search **in the same
+brane**, as if it were written `@name = …`. Its index counts from its own line; a sibling's copy would
+count from the sibling's line of the same brane. A reader in **another** brane still takes a copy that
+counts that brane's lines: that is the relocatable snippet (`snip = <<#-2 + #-1>>; {3, 4, snip}$` is
+`7`), and it is how a system comparison reads its operands (`{n, 0, 'eq}$`). Decided where the search
+accepts what it found (`search_dispatch::reads_by_reference`); nothing is stored. A first version
+without the same-brane condition broke every comparison and the snippet, and was not kept.
+
 **Mechanism — proposed by the agent 2026-12-17, to meet the human's request for "an efficient design
 for updates to search FIRs to handle both types and support the sealing". Not ruled on, not built.**
 
@@ -708,14 +729,17 @@ A name bound before a join stays bound (`a = 1; f = {c = @a}; ({a = -1} f)$` giv
 3. A by-reference name as a concatenation constituent — `alias = @inc; ({3} alias)$` — **gives `4`**:
    the constituent's copy keeps the pointer to the waiting `inc` (§19 (a)).
 4. **A table written inside the function** still does not terminate without marks: the join copies it.
-5. **A call written unquoted inside a function** (`r = ({({q} inc)$} inc)$`) still does not terminate
-   at its definition. Older than `@`.
-6. `outer = {BIG; t = big.s}; fancy = 10; o2 = outer; w = o2.t` **still waits**, although the same
-   program with plain `a` gives `23` and `o2.big.s` is `23`. **Cause not established.** Observed in the
-   copy: the body `t` carries, `prog.r1 + prog.r2`, has had its inner results discarded by §19 (c), and
-   the name `prog` is then looked up from `t`, where it is not visible (ECONSTANIC). A refinement
-   tried — rescan only when the search's own starting label is inside the copy — changed no other
-   result and did not repair this, so it was not kept.
+5. A call written unquoted inside a function — `twice = {@q = <<#-1>>; r = ({({q} inc)$} inc)$}` —
+   **gives `6`** (`foop/37/d03_unquoted_call_in_function`). It never concluded before, for two causes
+   older than `@`: a copy that reset a concatenation carried the join made where it stood, beside the
+   new one, so every statement appeared twice; and a reset anchored index re-ran the result it carried
+   (`p + 1`) outside the joined brane. Now a reset concatenation joins again from its copied
+   constituents, and a reset **anchored** search or index scans again once its anchor has settled (§7).
+6. `outer = {BIG; t = big.s}; fancy = 10; o2 = outer; w = o2.t` **gives `23`**
+   (`foop/37/d02_extracted_sum_after_relocation`). Cause, found 2026-12-17: `s = prog.r1 + prog.r2`
+   waits because `prog` cannot be copied yet (§20); `t = big.s` copied that waiting sum out of `big`,
+   and the copy looked `prog` up from `t`, where it is not in reach. Now a read waits, holding nothing,
+   when the body it would copy holds a plain search that is itself waiting to copy (§20).
 
 The switches these were first tried behind were `X_RESCAN` (adopted as §19 (c)) and `X_SF_KEEP` (a
 verbatim copy keeps every pointer; not adopted — §19 (a) keeps a pointer by where the target lies, not
@@ -757,6 +781,11 @@ it means telling a stepping-stone copy from a delivered one.
 The first form of this section settled such a read NK ("moot search result") and was withdrawn; an
 interim form removed the check altogether ("no sealing"), and was withdrawn in turn for the wrong value
 shown in §19.
+
+**A read of a statement that is itself waiting to copy waits too** (2026-12-17). If the body a read
+would copy holds, outside any nested brane, a plain search that found its statement and is waiting
+under this section, the read waits as well, holding nothing. The waiting search knows its label only
+from where it stands; copied elsewhere it would look that label up from the reader's place.
 
 ### `@` together with SFF
 
@@ -835,14 +864,16 @@ search-time `@`; definition-time `@` in the last-but-one item):**
   "answered by §19" or "answered (2026-12-17)" for Q12, Q14, Q16, Q19, Q20, Q22–Q24 record the
   agent's implementation, pending this confirmation. The check of §20 is a walk of the brane on every
   copying read, which is not the efficient design the human asked for.
-- [ ] **Q28 — R7 makes the unmarked positional form hang.** `add = {p1 = #-2, p2 = #-2; p1 + p2}` —
-  the form the human wrote when proposing R7 — no longer settles at its definition (before R7 it
-  settled NK). `@p1 = #-2, @p2 = #-2; p1 + p2` gives `7`. Pinned by the unit test
-  `known_defect_unmarked_read_of_a_positional_parameter_does_not_settle`. This is §11's
-  non-terminating read, now reached without any mark.
-- [ ] **Q25 — §19a item 6** still waits and its cause is not established. Pinned by
-  `known_defect_extracted_sum_in_a_relocated_program_still_waits`. (Commit `09523340`'s message says
-  "item 6 traced"; it was not.)
+- **Q28 — repaired (2026-12-17), pending the human's confirmation of the rule:** §18a. The unmarked
+  form gives `3`; regression test `a_sibling_reads_an_unresolved_positional_parameter_by_reference`,
+  case `foop/37/d01_unmarked_positional_read`.
+- **Q25 — repaired (2026-12-17):** §19a item 6, cause found; regression test
+  `a_read_of_a_statement_that_is_waiting_to_copy_waits_and_scans_again_after_relocation`, case
+  `foop/37/d02_extracted_sum_after_relocation`. (Commit `09523340`'s message says "item 6 traced"; it
+  was not, until `39bb9410`.)
+- [ ] **Q29 — two rules added while repairing, the human's to confirm:** §18a (same-brane readers of a
+  positional parameter read by reference), and §7's "a reset anchored search scans again". The second
+  changes what every resetting copy does with an anchored search; no existing checked case moved.
 - [ ] **Q26 — the coarseness of §20**: a sibling's `c = b.b2` waits. Accept, or refine later?
 - [ ] **Q15 — which marks remain.** Whether M3 can be withdrawn (Q4) and whether R2's `<inc>` is still
   the recommended form depend on rows 5 and 6 of §21.
@@ -860,12 +891,10 @@ search-time `@`; definition-time `@` in the last-but-one item):**
 
 **Date**: 2026-12-17
 **Updated By**: Claude Code / claude-fable-5-2
-**Changes**: Q27 (the copy rule is the agent's, pending the human) and Q28 (R7 makes the unmarked
-positional form hang) opened; three known defects pinned by unit tests. Before that, the same day: Part IV §19 and §20 rewritten to the rule implemented on the work branch: a reference is
-classified at copy time against the root of the copy (inside: forgotten and found again; outside and
-waiting: pointer kept), a search to value whose carried result holds a valueless reference scans again,
-and a brane bound to a valueless outside label cannot be copied yet — the read waits, never NK. The
-interim "simple rule" and "no sealing" are recorded as withdrawn with the program that refuted them.
-§19a's list re-measured; item 6 still open (Q25). Ruling R7 recorded (out-of-bounds unanchored `#-N` is
-ECONSTANIC), R1 marked reversed, Rejected Alternative C marked adopted, Q8/Q12/Q14/Q16/Q19–Q24 closed.
-Parts I–III otherwise unchanged.
+**Changes**: Three defects repaired and recorded: §18a (a sibling reads an unresolved positional
+parameter by reference; Q28), §20's addition (a read of a statement that is waiting to copy waits; Q25,
+cause found) and §7's addition (a reset concatenation joins again, a reset anchored search scans again;
+§19a item 5). §11's non-terminating read rewritten as settled, with the nested-reader limit; §19a items
+5 and 6 re-measured; Q29 opened for the two new rules. Earlier the same day: Part IV's copy rule
+(§19, §20), R7, definition-time `@name = e`, prefix `@`, `=@`. Part IV is implemented but not yet in
+force.

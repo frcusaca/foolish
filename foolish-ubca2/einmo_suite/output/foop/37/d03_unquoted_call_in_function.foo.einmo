@@ -1,0 +1,50 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: foop/37/d03_unquoted_call_in_function.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-deferral-by-use-case/foolish-ubca2/einmo_suite
+producer: 0e9c1257
+producer-diff: sha256:c318438bc73d2f4c35a41ccd0b1762c3d67968cd16bea3160f0c8c673722a20d
+generated: 2026-12-17T19:58:40.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! `twice` calls `inc` on the result of calling `inc`, with neither call inside an SFF.
+	!! Both joins are made where `twice` is defined, with `q` unknown, and wait. The call's copy
+	!! makes them again from its own constituents (FOOP-37 §7): 4 + 1 + 1.
+	!! (Before, the copy carried the old join beside the new one, every statement twice, and
+	!! the call never concluded: FOOP-37 §19a item 5.)
+	inc = {@p = <<#-1>>; r = p + 1};
+	twice = {@q = <<#-1>>; r = ({({q} inc)$} inc)$};
+	want_6 = ({4} twice)$;
+
+	!! The same with bare parameters.
+	inc_bare = {@p = #-1; r = p + 1};
+	twice_bare = {@q = #-1; r = ({({q} inc_bare)$} inc_bare)$};
+	want_6_bare = ({4} twice_bare)$;
+}
+①
+{
+  inc = {
+    @p = <<#-1>>;
+    r = p + 1
+  };
+  twice = {
+    @q = <<#-1>>;
+    r =$ {{q; @p = #-1; r = p + 1}$; @p = #-1; r = p + 1}
+  };
+  wantˍ6 = 6;
+  incˍbare = {
+    @p = #-1;
+    r = p + 1
+  };
+  twiceˍbare = {
+    @q = #-1;
+    r =$ {{q; @p = #-1; r = p + 1}$; @p = #-1; r = p + 1}
+  };
+  wantˍ6ˍbare = 6
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:8e55f37a6c68ad2f5e8d6502656c3203b6fe723358524320d5329b143f93a215","timestamp":"2026-12-17T19:58:41.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:8e55f37a6c68ad2f5e8d6502656c3203b6fe723358524320d5329b143f93a215","timestamp":"2026-12-17T19:58:41.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"Es3cW+avtgJKb+HEOGzRqggnr9kfh8V0XQ4vKdPC625Cn4y/Vbs69z1A3DyvnsXi4JqoFC1lC7x67DlMzBMwCA==","produced_by":"einmo 0.1.0 sha256:8e55f37a6c68ad2f5e8d6502656c3203b6fe723358524320d5329b143f93a215","timestamp":"2026-12-17T19:58:41.000000000Z"}

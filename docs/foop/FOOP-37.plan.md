@@ -292,23 +292,46 @@ approved the implementation outline on 2026-12-17; the approval did not answer Q
       positional read "should produce 3". `foop/37/n01_at_between_two_expressions` is a negative
       example kept at the human's word (`a @ 3` is a concatenation of two non-branes, NK).
       (2026-12-17 11:40)
-- [ ] Fix the three defects above — before merge. Confirm `d01`, `d02`, `d03` meet their `want_`
-      names, flip the three `known_defect_…` unit tests, review and promote. Q28: either a
-      plain read of a statement holding an unresolved relative index must not relocate it, or the
-      unmarked form is ruled bad code. Q25: find why `t = big.s` in a relocated `outer` waits when
-      `o2.big.s` is 23 (lead: what `t` carries is a plain read that waited under §20, not a reference,
-      so §19 (c)'s rescan never fires). Item 5: the join is doubled. Each test's assertion flips when
-      its defect is repaired.
+- [x] Fix the three defects above — before merge. All three repaired; `d01`, `d02`, `d03` meet their
+      `want_` names; the three `known_defect_…` unit tests are replaced by regression tests; no existing
+      checked case moved under any of the three fixes.
+      (2026-12-17 12:00)
+  - [x] Q28 / `d01` (`4fe698f4`): `search_dispatch::reads_by_reference` — a statement holding an
+        unresolved relative `#-N` is read by reference by a reader in the SAME brane (FOOP-37 §18a).
+        A first version without the same-brane condition broke every comparison and the relocatable
+        snippet (44 of 61 `want_`s); narrowed, not kept. Test
+        `a_sibling_reads_an_unresolved_positional_parameter_by_reference`.
+        (2026-12-17 11:50)
+  - [x] Q25 / `d02` (`39bb9410`): cause found — `t = big.s` copied a sum that was waiting because
+        `prog` cannot be copied yet, and the copy looked `prog` up from `t`. `handle_found` now makes
+        such a read wait, holding nothing (§20). Test
+        `a_read_of_a_statement_that_is_waiting_to_copy_waits_and_scans_again_after_relocation`.
+        (2026-12-17 11:55)
+  - [x] Item 5 / `d03` (`0e9c1257`): two causes in `FVMStorage::revive_at` — a reset concatenation
+        carried its old join beside the new one, and a reset anchored index re-ran the result it
+        carried. A reset concatenation now drops its join and a reset ANCHORED search or index drops
+        what it found (§7). Test
+        `a_reset_concatenation_joins_again_and_a_reset_anchored_search_scans_again`.
+        (2026-12-17 11:58)
+  - [x] Promotion Review Gate, third round: `d01`, `d02`, `d03`, `n01` read statement by statement
+        and promoted; only these four were added to `checked/` (the promote command re-stamped every
+        case; the others were restored from git, so their signatures are unchanged).
+        (2026-12-17 12:00)
+    - [x] `foop/37/d01_unmarked_positional_read` — `add` renders as written because it waits (both
+          parameters are misses, `r` reads them by reference); `want_3 = 3` is `1 + 2` read in the
+          joined brane `{1; 2; p1; p2; r}`, `p1 = #-2` reaching `1` and `p2 = #-2` reaching `2`.
+    - [x] `foop/37/d02_extracted_sum_after_relocation` — in `outer`, `a = fancy` is a miss, `s` and
+          `t` wait and render as written; in `again`, `a = 10`, `r1 = 11`, `r2 = 12`, `s = 23`,
+          `t = 23`; both `want_23`s are 23 = (10 + 1) + (10 + 2).
+    - [x] `foop/37/d03_unquoted_call_in_function` — `twice.r` renders the two joins made at the
+          definition, each statement once, waiting on `q`; `want_6 = 6` is 4 + 1 + 1; the bare-parameter
+          twin agrees.
+    - [x] `foop/37/n01_at_between_two_expressions` — `a @ 3` is the concatenation of `a` (5) and
+          `@3`; neither is a brane, so the concatenation is NK with the non-brane reason (FOOP-75 §4).
+          A legitimate NK: a type error, not a search miss.
 - [ ] HOLD for the human: withdraw M3 (Q4/Q15). M3 is unchanged. (Out-of-bounds `#-N` was ruled —
-      R7; the copy rule was ruled — §19, §20.)
-- [ ] §19a item 6 (`t = big.s` in a relocated `outer` waits): NOT traced to a cause. An earlier entry
-      here claimed it was item 1 one level down; that described the simple rule, which is gone, and the
-      unit test written for it was removed. Observed under the present rule: `t`'s carried body has had
-      its inner results discarded by §19 (c), and `prog` is then looked up from `t`, where it is not
-      visible. A refinement tried (rescan only when the search's starting label is inside the copy)
-      changed nothing else and did not repair it; not kept. FOOP-37 Q25.
-- [ ] §19a item 5 (an unquoted call inside a function does not terminate; older than `@`): still needs
-      a pinning test before it is deferred or fixed. Not done in this pass.
+      R7.) Also the human's to confirm: the copy rule (FOOP-37 Q27) and the two rules added while
+      repairing (Q29).
 - [x] Promotion Review Gate for the new cases, one sub-task per case. Each OUTPUT was read statement by
       statement against Part IV §17–§19a; every definition renders as written (it waits), every `want_`
       holds its value. Promoted by file name; no existing case was promoted, and none moved.
@@ -378,7 +401,7 @@ approved the implementation outline on 2026-12-17; the approval did not answer Q
 
 **Date**: 2026-12-17
 **Updated By**: Claude Code / claude-fable-5-2
-**Changes**: Phase 5b: the copy rule replaced by §19/§20 as now specified; ruling R7 implemented; cases
-`foop/37/r01`–`r17` checked; six cases moved by R7 re-checked (moved-baselines B7–B12). Open in 5b:
-item 6 (untraced, Q25), item 5's pinning test, M3 on HOLD, the README/AGENTS documentation box and the
-final full-suite box. Phases 0–5 as before; Phase 6 (merge) awaits the human.
+**Changes**: Phase 5b: the three defects (`d01`, `d02`, `d03`) repaired, each with its cause, commit and
+regression test; third Promotion Review Gate round for `d01`–`d03` and `n01`. Still open in Phase 5b:
+M3 on HOLD, the human's confirmation of the copy rule and the two new rules, the README/AGENTS
+documentation box and the final full-suite box. Phase 6 (merge) awaits the human.
