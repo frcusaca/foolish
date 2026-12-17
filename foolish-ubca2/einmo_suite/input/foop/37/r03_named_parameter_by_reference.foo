@@ -1,0 +1,11 @@
+{
+
+	!! `r = @p` reads `p`, which the call resolved to the argument. A plain `r = p` would copy
+	!! `p` and search for `q` again from `r`, where the nearest `q` is 99.
+	f = {p = <<q>>; q = 99; r = @p};
+	want_1 = ({q = 1} f)$;
+
+	!! The same repair made at the definition.
+	g = {@p = <<q>>; q = 99; r = p};
+	want_1_at_definition = ({q = 1} g)$;
+}

@@ -1,0 +1,6 @@
+{
+
+	!! A positional parameter read by reference from inside a nested brane.
+	big = {@p = <<#-1>>; prog = {r1 = @p + 1}; s = prog.r1};
+	want_11 = ({10} big)$;
+}

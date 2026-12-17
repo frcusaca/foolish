@@ -106,6 +106,9 @@ pub struct Identifier {
     characterization_string: String,
     /// Whether this is a null-characterized coordinate name.
     characterizations: Characterizations,
+    /// FOOP-37 §17: the statement was written `@name = e` — every search that finds it reads it by
+    /// reference. Fixed by the source.
+    by_ref: bool,
 }
 
 impl Identifier {
@@ -137,7 +140,20 @@ impl Identifier {
             name,
             characterization_string,
             characterizations,
+            by_ref: false,
         }
+    }
+
+    /// Marks the statement as written `@name = e` (FOOP-37 §17).
+    #[must_use]
+    pub fn read_by_reference(mut self) -> Self {
+        self.by_ref = true;
+        self
+    }
+
+    /// Whether the statement was written `@name = e` (FOOP-37 §17).
+    pub fn is_read_by_reference(&self) -> bool {
+        self.by_ref
     }
 
     /// The bare coordinate name — e.g. `"x"`. No characterizations. Not what

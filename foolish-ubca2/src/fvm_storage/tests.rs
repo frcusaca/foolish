@@ -588,6 +588,7 @@ fn search_fir_structural_construction_and_accessors_round_trip() {
             forward: false,
             is_value_search: false,
             contexted: true,
+            by_ref: false,
         },
     );
 
@@ -613,6 +614,7 @@ fn index_fir_structural_construction_and_accessors_round_trip() {
             offset: -1,
             anchored: true,
             contexted: false,
+            by_ref: false,
         },
     );
 
@@ -1005,6 +1007,7 @@ fn comparison_settles_econstanic_when_an_operand_is_unevaluated_here() {
             offset: -1,
             anchored: true,
             contexted: false,
+            by_ref: false,
         },
     );
     storage.with_mut(inner_search, |fir| fir.set_nyes(Nyes::Econstanic));
@@ -1482,6 +1485,7 @@ fn search_fir_anchored_finds_statement_in_resolved_brane() {
             forward: false,
             is_value_search: false,
             contexted: false,
+            by_ref: false,
         },
     );
     // The anchor: search's own foolish_children[0].
@@ -1522,6 +1526,7 @@ fn search_fir_anchored_miss_settles_nk() {
             forward: false,
             is_value_search: false,
             contexted: false,
+            by_ref: false,
         },
     );
     let anchor_brane = search.create_child(
@@ -1576,6 +1581,7 @@ fn search_fir_ib_search_finds_earlier_statement_in_same_brane() {
             forward: false,
             is_value_search: false,
             contexted: false,
+            by_ref: false,
         },
     );
 
@@ -1622,6 +1628,7 @@ fn search_fir_unanchored_miss_settles_econstanic() {
             forward: false,
             is_value_search: false,
             contexted: false,
+            by_ref: false,
         },
     );
 
@@ -1681,6 +1688,7 @@ fn search_fir_ab_search_finds_in_ancestor_brane() {
             forward: false,
             is_value_search: false,
             contexted: false,
+            by_ref: false,
         },
     );
 
@@ -2023,6 +2031,7 @@ fn index_with_anchor_brane(offset: i32, anchored: bool) -> (FVMStorage, FirPoint
         offset,
         anchored,
         contexted: false,
+        by_ref: false,
     });
     let anchor_brane = idx.create_child(
         &mut storage,
@@ -2119,6 +2128,7 @@ fn index_fir_unanchored_negative_offset_finds_preceding_statement() {
             offset: -1,
             anchored: false,
             contexted: false,
+            by_ref: false,
         },
     );
 
@@ -2154,6 +2164,7 @@ fn index_fir_unanchored_negative_offset_at_index_zero_settles_nk() {
             offset: -1,
             anchored: false,
             contexted: false,
+            by_ref: false,
         },
     );
 
@@ -2175,6 +2186,7 @@ fn index_fir_anchor_not_a_brane_names_the_value() {
         offset: 0,
         anchored: true,
         contexted: false,
+        by_ref: false,
     });
     idx.create_child(&mut storage, FirSpec::IndepInt { value: 4 });
 
@@ -2205,6 +2217,7 @@ fn index_fir_anchor_not_a_brane_and_unnameable_records_no_reason() {
         offset: 0,
         anchored: true,
         contexted: false,
+        by_ref: false,
     });
     // An anchor that resolves to Nk (unnameable: as_i64() is None for
     // an Nk node) rather than to a brane or a nameable integer.
@@ -2263,6 +2276,7 @@ fn index_fir_contexted_finds_statement_relative_to_anchors_referent() {
         offset: 1,
         anchored: true,
         contexted: true,
+        by_ref: false,
     });
     let anchor = idx.create_child(
         &mut storage,
@@ -2272,6 +2286,7 @@ fn index_fir_contexted_finds_statement_relative_to_anchors_referent() {
             forward: false,
             is_value_search: false,
             contexted: false,
+            by_ref: false,
         },
     );
     let a_value_clone = anchor.create_child(&mut storage, FirSpec::IndepInt { value: 10 });
@@ -2311,6 +2326,7 @@ fn index_fir_contexted_out_of_range_is_nk() {
         offset: 5,
         anchored: true,
         contexted: true,
+        by_ref: false,
     });
     let anchor = idx.create_child(
         &mut storage,
@@ -2320,6 +2336,7 @@ fn index_fir_contexted_out_of_range_is_nk() {
             forward: false,
             is_value_search: false,
             contexted: false,
+            by_ref: false,
         },
     );
     let a_value_clone = anchor.create_child(&mut storage, FirSpec::IndepInt { value: 10 });
@@ -3373,6 +3390,7 @@ fn ib_search_at_index_zero_does_not_find_self() {
             forward: false,
             is_value_search: false,
             contexted: false,
+            by_ref: false,
         },
     );
     op.create_child(&mut storage, FirSpec::IndepInt { value: 1 });
@@ -3928,4 +3946,321 @@ fn sf_keeps_state_only_for_what_an_unanchored_search_brings_back() {
     assert_eq!(r_of(3), (None, Nyes::Woconstanic));
     // Brought back by the anchored `box.g`: an ordinary copy, so `r` runs here and finds `zz`.
     assert_eq!(r_of(4), (Some(6), Nyes::Constant));
+}
+
+// ── FOOP-37 Part IV: search to reference (`@`) ──────────────────────────────────────────────────────
+
+/// The body of statement `index` of `brane`, as written (not looked through).
+fn written_body(storage: &FVMStorage, brane: FirPointer, index: usize) -> FirPointer {
+    let stmt = FirCursor::new(brane, storage)
+        .stmt_at(index)
+        .expect("statement exists");
+    storage.foolish_children(stmt)[0]
+}
+
+fn is_by_reference(storage: &FVMStorage, node: FirPointer) -> bool {
+    matches!(
+        storage.get(node),
+        FirSpec::Search { by_ref: true, .. } | FirSpec::Index { by_ref: true, .. }
+    )
+}
+
+/// FOOP-37 §18: the compiler flags every UNANCHORED search written beneath an `@`, at any depth, and
+/// builds no node for the `@` itself. An anchored search is not flagged — only its anchor is — and a
+/// value search's pattern is left alone, so a comparison written there is still read by value.
+#[test]
+fn compiler_flags_unanchored_searches_beneath_at_and_nothing_else() {
+    let mut storage = FVMStorage::new();
+    let roots = compile(
+        &mut storage,
+        "{a = @p; b = @(p + q); c = @t.k; d = @t~key=(n); e = @<<#-2>>; f = p; g =@ p + q;}",
+    )
+    .unwrap();
+    let root = roots[0];
+    let body = |i: usize| storage.foolish_children(storage.foolish_children(root)[i])[0];
+
+    assert!(
+        is_by_reference(&storage, body(0)),
+        "`@p`: the search itself, no wrapper node"
+    );
+
+    let sum = body(1);
+    assert!(matches!(storage.get(sum), FirSpec::Operator { .. }));
+    for &operand in storage.foolish_children(sum) {
+        assert!(is_by_reference(&storage, operand), "`@(p + q)` marks both reads");
+    }
+
+    let anchored = body(2);
+    assert!(matches!(
+        storage.get(anchored),
+        FirSpec::Search { anchored: true, .. }
+    ));
+    assert!(
+        !is_by_reference(&storage, anchored),
+        "an anchored search stays a search to value"
+    );
+    assert!(
+        is_by_reference(&storage, storage.foolish_children(anchored)[0]),
+        "its anchor is marked"
+    );
+
+    let value_search = body(3);
+    let operands = storage.foolish_children(value_search).to_vec();
+    assert!(is_by_reference(&storage, operands[0]), "the anchor `t`");
+    assert!(
+        !is_by_reference(&storage, operands[1]),
+        "the value pattern is a separate expression and is read by value"
+    );
+
+    let sff = body(4);
+    assert!(matches!(storage.get(sff), FirSpec::StayFullyFoolish));
+    assert!(
+        is_by_reference(&storage, storage.foolish_children(sff)[0]),
+        "`@<<#-2>>` marks the index"
+    );
+
+    assert!(
+        !is_by_reference(&storage, body(5)),
+        "a plain search is a search to value"
+    );
+
+    for &operand in storage.foolish_children(body(6)) {
+        assert!(
+            is_by_reference(&storage, operand),
+            "`=@` covers the whole right-hand side"
+        );
+    }
+}
+
+/// FOOP-37 §17: `@name = e` flags the STATEMENT and leaves the searches in `e` alone; `name =@ e` does
+/// the opposite.
+#[test]
+fn compiler_flags_the_statement_for_at_before_its_name() {
+    let mut storage = FVMStorage::new();
+    let roots = compile(&mut storage, "{@p = q; r =@ q;}").unwrap();
+    let stmts = storage.foolish_children(roots[0]).to_vec();
+    let flagged = |stmt: FirPointer| {
+        FirCursor::new(stmt, &storage)
+            .as_stmt_identifier()
+            .is_some_and(|identifier| identifier.is_read_by_reference())
+    };
+    assert!(flagged(stmts[0]));
+    assert!(!is_by_reference(&storage, storage.foolish_children(stmts[0])[0]));
+    assert!(!flagged(stmts[1]));
+    assert!(is_by_reference(&storage, storage.foolish_children(stmts[1])[0]));
+}
+
+/// FOOP-37 §18: a search to reference takes NO copy. It holds the found statement's own body beside the
+/// usual `FoolRef`; a search to value beside it holds a clone.
+#[test]
+fn a_search_to_reference_holds_the_found_body_and_a_search_to_value_holds_a_clone() {
+    let (storage, program) = eval_program("{a = not_found; by_ref = @a; by_value = a;}");
+    let target = written_body(&storage, program, 0);
+    let reference = written_body(&storage, program, 1);
+    let value = written_body(&storage, program, 2);
+
+    let held = FirCursor::new(reference, &storage).ubc_children().to_vec();
+    assert_eq!(held.len(), 2, "the two-child shape holds");
+    assert_eq!(held[0], target, "`[0]` is the statement's own body, not a clone");
+    assert_eq!(
+        FirCursor::new(held[1], &storage).as_fool_ref_referent(),
+        FirCursor::new(program, &storage).stmt_at(0)
+    );
+    assert_eq!(storage.held_by_reference(reference), Some(target));
+
+    assert_ne!(FirCursor::new(value, &storage).ubc_children()[0], target);
+    assert_eq!(storage.held_by_reference(value), None);
+}
+
+/// NYES of a search to reference (FOOP-37 §18): it settles the moment it finds, because it has nothing
+/// of its own to step. Conclusive target → CONSTANT; NK target → NK; any other target → WOCONSTANIC;
+/// a miss → ECONSTANIC, as for any unanchored search; beneath an SFF it is intercepted → ECONSTANIC.
+#[test]
+fn a_search_to_reference_settles_from_its_target() {
+    let (storage, program) = eval_program(
+        "{five = 5; unknown = 1 / 0; waiting = not_found; \
+          conclusive = @five; nk = @unknown; waits = @waiting; miss = @nowhere; quoted = <<@five>>;}",
+    );
+    assert_eq!(stmt_int_and_nyes(&storage, program, 3), (Some(5), Nyes::Constant));
+    assert_eq!(stmt_body_and_nyes(&storage, program, 4).1, Nyes::Nk);
+    assert_eq!(stmt_body_and_nyes(&storage, program, 5).1, Nyes::Woconstanic);
+    assert_eq!(stmt_body_and_nyes(&storage, program, 6).1, Nyes::Econstanic);
+    let sff = written_body(&storage, program, 7);
+    assert_eq!(
+        storage.get_nyes(storage.foolish_children(sff)[0]),
+        Nyes::Econstanic
+    );
+}
+
+/// NYES progression of a search to reference, one step at a time: PREMBRIONIC, then pre-constanic until
+/// it scans, then straight to its settled state — it never passes through BRANING holding a result, as
+/// a search to value does while its clone steps, and the progression never regresses.
+#[test]
+fn a_search_to_reference_nyes_progression() {
+    let mut storage = FVMStorage::new();
+    let roots = compiler::compose_program_with_system(&mut storage, "{a = not_found; r = @a;}").unwrap();
+    let root = roots[0];
+    let search = {
+        let mut stack = vec![root];
+        let mut found = None;
+        while let Some(node) = stack.pop() {
+            if is_by_reference(&storage, node) {
+                found = Some(node);
+                break;
+            }
+            stack.extend(storage.foolish_children(node).iter().copied());
+        }
+        found.expect("the program has one search to reference")
+    };
+
+    let mut seen = vec![storage.get_nyes(search)];
+    for _ in 0..10_000 {
+        root.step(&mut storage);
+        let now = storage.get_nyes(search);
+        if seen.last() != Some(&now) {
+            seen.push(now);
+        }
+        if now == Nyes::Braning {
+            assert!(
+                FirCursor::new(search, &storage).ubc_children().is_empty(),
+                "a search to reference holds nothing while it is still stepping"
+            );
+        }
+        if storage.get_nyes(root).is_constanic() {
+            break;
+        }
+    }
+    assert_eq!(seen.first(), Some(&Nyes::Prembrionic));
+    assert_eq!(
+        seen.last(),
+        Some(&Nyes::Woconstanic),
+        "`a` has no value, so the reference waits"
+    );
+    let first_constanic = seen.iter().position(|n| n.is_constanic()).unwrap();
+    assert_eq!(
+        first_constanic,
+        seen.len() - 1,
+        "monotone: once constanic it does not change: {seen:?}"
+    );
+}
+
+/// FOOP-37 §17: a statement written `@name = e` is read by reference by every search that finds it —
+/// a plain name, an anchored name, an index, head and tail.
+#[test]
+fn a_statement_written_with_at_is_read_by_reference_by_every_search() {
+    let (storage, program) = eval_program(
+        "{b = {@p = not_found; @q = not_found}; @top = not_found; \
+          plain = top; name = b.p; index = b#0; head = b^; tail = b$; back = #-6;}",
+    );
+    for (index, what) in [
+        (2, "plain"),
+        (3, "anchored name"),
+        (4, "index"),
+        (5, "head"),
+        (6, "tail"),
+        (7, "back"),
+    ] {
+        let search = written_body(&storage, program, index);
+        assert!(
+            storage.held_by_reference(search).is_some(),
+            "{what}: the search holds the found statement's own body"
+        );
+        assert_eq!(storage.get_nyes(search), Nyes::Woconstanic, "{what}");
+    }
+}
+
+/// The defects of FOOP-37 §15, repaired by reading by reference — at the read (`@p1 + @p2`, `r = @p`)
+/// or at the definition (`@p1 = …`, `@p = …`).
+#[test]
+fn reading_a_parameter_by_reference_reads_the_parameter() {
+    let (storage, program) = eval_program(
+        "{at_read = {p1 = <<#-2>>, p2 = <<#-2>>; @p1 + @p2}; a = ({3, 4} at_read)$; \
+          at_def = {@p1 = <<#-2>>, @p2 = <<#-2>>; p1 + p2}; b = ({3, 4} at_def)$; \
+          nested = ({1, ({2, ({3, 4} at_def)$} at_def)$} at_def)$; \
+          f = {p = <<q>>; q = 99; r = @p}; c = ({q = 1} f)$; \
+          g = {@p = <<q>>; q = 99; r = p}; d = ({q = 1} g)$; \
+          h = {p = <<q>>; q = 99; r = p}; old = ({q = 1} h)$;}",
+    );
+    assert_eq!(stmt_int_and_nyes(&storage, program, 1), (Some(7), Nyes::Constant));
+    assert_eq!(stmt_int_and_nyes(&storage, program, 3), (Some(7), Nyes::Constant));
+    assert_eq!(
+        stmt_int_and_nyes(&storage, program, 4),
+        (Some(10), Nyes::Constant)
+    );
+    assert_eq!(stmt_int_and_nyes(&storage, program, 6), (Some(1), Nyes::Constant));
+    assert_eq!(stmt_int_and_nyes(&storage, program, 8), (Some(1), Nyes::Constant));
+    // The search to value beside them still relocates: `r = p` runs the search for `q` again at `r`.
+    assert_eq!(
+        stmt_int_and_nyes(&storage, program, 10),
+        (Some(99), Nyes::Constant)
+    );
+}
+
+/// FOOP-37 §19: the copy maintains no reference structure. After `again = big`, every reference in the
+/// copy points at a statement OF THE COPY: each one forgot its target and looked its label up again, and
+/// the copy has the shape of the original. None points back into `big`.
+#[test]
+fn references_in_a_copy_point_into_the_copy() {
+    fn held_bodies(storage: &FVMStorage, root: FirPointer) -> Vec<FirPointer> {
+        let mut out = Vec::new();
+        let mut stack = vec![root];
+        let mut seen = std::collections::HashSet::new();
+        while let Some(node) = stack.pop() {
+            if !seen.insert(node) {
+                continue;
+            }
+            if let Some(held) = storage.held_by_reference(node) {
+                out.push(held);
+                continue;
+            }
+            stack.extend(storage.foolish_children(node).iter().copied());
+            stack.extend(FirCursor::new(node, storage).ubc_children().first().copied());
+        }
+        out
+    }
+    let (storage, program) = eval_program(
+        "{big = {a = fancy; prog = {r1 = @a + 1, r2 = @a + 2}; s = prog.r1 + prog.r2}; fancy = 10; \
+          again = big; v = again.s;}",
+    );
+    let big = written_body(&storage, program, 0);
+    let again = written_body(&storage, program, 2).value(&storage);
+    assert_ne!(big, again);
+
+    let in_big = held_bodies(&storage, big);
+    assert!(!in_big.is_empty());
+    assert!(in_big.iter().all(|&held| storage.is_at_or_beneath(held, big)));
+
+    let in_copy = held_bodies(&storage, again);
+    assert!(!in_copy.is_empty());
+    assert!(
+        in_copy.iter().all(|&held| !storage.is_at_or_beneath(held, big)),
+        "no reference in the copy points into the original"
+    );
+    assert_eq!(
+        stmt_int_and_nyes(&storage, program, 3),
+        (Some(23), Nyes::Constant)
+    );
+}
+
+/// FOOP-37 §19: a reference whose target concluded is carried by value, like any search result. A part
+/// extracted from its brane keeps the `5` it read there, though another `a` stands where it lands.
+#[test]
+fn a_concluded_reference_is_carried_by_value() {
+    let (storage, program) =
+        eval_program("{prog = {a = 5; b = {b2 = @a}}; a = 100; moved = prog.b; m2 = moved.b2;}");
+    assert_eq!(stmt_int_and_nyes(&storage, program, 3), (Some(5), Nyes::Constant));
+}
+
+/// FOOP-37 §19: a reference without a value is forgotten by ANY copy, a verbatim one included, so no
+/// copy ever holds a pointer into the original. Through two SFs the program still runs once it is used.
+#[test]
+fn a_verbatim_copy_drops_a_reference_without_a_value() {
+    let (storage, program) = eval_program(
+        "{big = {a = fancy; prog = {r1 = @a + 1, r2 = @a + 2}; s = prog.r1 + prog.r2}; fancy = 10; \
+          kept = <big>; again = kept; v = again.s;}",
+    );
+    assert_eq!(
+        stmt_int_and_nyes(&storage, program, 4),
+        (Some(23), Nyes::Constant)
+    );
 }

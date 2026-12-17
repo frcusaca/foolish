@@ -1,0 +1,9 @@
+{
+
+	!! `big` cannot finish where it is written: `fancy` is defined after it. Its copy can. In
+	!! the copy each `@a` looks its label up again and finds the copy's own `a`.
+	big = {a = fancy; prog = {r1 = @a + 1; r2 = @a + 2}; s = prog.r1 + prog.r2};
+	fancy = 10;
+	again = big;
+	want_23 = again.s;
+}

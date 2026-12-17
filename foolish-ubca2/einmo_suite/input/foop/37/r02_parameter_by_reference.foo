@@ -1,0 +1,10 @@
+{
+
+	!! Search to reference at the definition: `@p1 = …` makes every read of `p1` a reference,
+	!! so the readers are written plainly.
+	add = {@p1 = <<#-2>>; @p2 = <<#-2>>; r = p1 + p2};
+	want_7 = ({3, 4} add)$;
+
+	!! The same function placed three times: 1 + (2 + (3 + 4)).
+	want_10 = ({1, ({2, ({3, 4} add)$} add)$} add)$;
+}

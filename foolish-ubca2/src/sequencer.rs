@@ -251,6 +251,7 @@ impl<'a> DetailedRenderer<'a> {
                 forward,
                 is_value_search,
                 contexted,
+                ..
             } => format!(
                 "Search(pattern={pattern:?}, anchored={anchored}, forward={forward}, \
                  is_value_search={is_value_search}, contexted={contexted})"
@@ -259,6 +260,7 @@ impl<'a> DetailedRenderer<'a> {
                 offset,
                 anchored,
                 contexted,
+                ..
             } => format!("Index(offset={offset}, anchored={anchored}, contexted={contexted})"),
             FirSpec::FoolRef { .. } => "FoolRef".to_string(),
             FirSpec::StayFoolish => "StayFoolish".to_string(),
@@ -637,6 +639,7 @@ impl<'a> Renderer<'a> {
             forward,
             is_value_search,
             contexted,
+            by_ref,
         } = cursor.node()
         else {
             unreachable!()
@@ -701,10 +704,12 @@ impl<'a> Renderer<'a> {
             }
         };
 
-        vec![match anchor {
+        let written = match anchor {
             Some(anchor) => format!("{anchor}{query}"),
             None => query,
-        }]
+        };
+        // FOOP-37 §18: there is no `@` node, so each by-reference search is written with its own `@`.
+        vec![if *by_ref { format!("@{written}") } else { written }]
     }
 
     fn render_index(&self, fir: FirPointer, width: usize, current_stmt: Option<FirPointer>) -> Vec<String> {
@@ -713,6 +718,7 @@ impl<'a> Renderer<'a> {
             offset,
             anchored,
             contexted,
+            by_ref,
         } = cursor.node()
         else {
             unreachable!()
@@ -731,7 +737,8 @@ impl<'a> Renderer<'a> {
                 .unwrap_or_else(|| "???".to_string());
             vec![format!("{anchor}{context}{marker}")]
         } else {
-            vec![format!("{context}{marker}")]
+            let written = format!("{context}{marker}");
+            vec![if *by_ref { format!("@{written}") } else { written }]
         }
     }
 
@@ -1221,10 +1228,19 @@ impl<'a> Renderer<'a> {
 
     fn render_statement(&self, statement: FirPointer, width: usize, is_last: bool) -> Vec<String> {
         let cursor = FirCursor::new(statement, self.storage);
-        let name = cursor
+        // FOOP-37 §17: a statement written `@name = e` is printed that way.
+        let shown_name = cursor
             .as_stmt_identifier()
-            .map(|identifier| identifier.searchable_name())
-            .filter(|name| *name != ANON_STMT_NAME);
+            .filter(|identifier| identifier.searchable_name() != ANON_STMT_NAME)
+            .map(|identifier| {
+                let at = if identifier.is_read_by_reference() {
+                    "@"
+                } else {
+                    ""
+                };
+                format!("{at}{}", identifier.searchable_name())
+            });
+        let name = shown_name.as_deref();
         let Some(&body) = cursor.foolish_children().first() else {
             return vec!["???".to_string()];
         };
@@ -1984,6 +2000,7 @@ mod tests {
             forward: false,
             is_value_search: false,
             contexted: false,
+            by_ref: false,
         });
         search.step(&mut storage);
         assert_eq!(storage.get_nyes(search), Nyes::Embryonic);
@@ -2126,27 +2143,96 @@ mod tests {
         );
     }
 
-    /// Renders the UNEVALUATED program `{ statement }` and requires the rendering to be exactly `expected`
-    /// and to parse to the tree the source parsed to (FOOP-36 §2 Property 3, at the one point where it is
-    /// a plain tree comparison: nothing has collapsed to a value yet). `Astn` carries no source locations,
-    /// so equality is equality of the program.
-    fn assert_unevaluated_statement_renders_as(statement: &str, expected: &str) {
+    /// The rendering of the one statement `r = …` of the UNEVALUATED program `{ statement }`.
+    fn unevaluated_statement_rendering(statement: &str) -> String {
         let source = format!("{{\n  {statement}\n}}");
         let mut storage = FVMStorage::new();
         let roots = compose_program_with_system(&mut storage, &source).expect("source compiles");
         // The composed root also holds the system brane's statements; the program's one statement is the
         // line that carries its name.
         let all = Ubca2Sequencer::format(&storage, roots[0], SequenceMode::Foolish);
-        let written = all
-            .lines()
+        all.lines()
             .map(|line| line.split("  !!").next().unwrap_or(line).trim())
             .find(|line| line.starts_with("r ="))
-            .expect("the statement is rendered");
+            .expect("the statement is rendered")
+            .to_string()
+    }
+
+    /// Renders the UNEVALUATED program `{ statement }` and requires the rendering to be exactly `expected`
+    /// and to parse to the tree the source parsed to (FOOP-36 §2 Property 3, at the one point where it is
+    /// a plain tree comparison: nothing has collapsed to a value yet). `Astn` carries no source locations,
+    /// so equality is equality of the program.
+    fn assert_unevaluated_statement_renders_as(statement: &str, expected: &str) {
+        let source = format!("{{\n  {statement}\n}}");
+        let written = unevaluated_statement_rendering(statement);
         assert_eq!(written, expected, "rendering of `{statement}`");
         assert_eq!(
             foolish_parser::parse(&format!("{{\n  {written}\n}}")).expect("rendering parses"),
             foolish_parser::parse(&source).expect("source parses"),
             "`{statement}` rendered as `{expected}`, which is a different program"
+        );
+    }
+
+    /// FOOP-37 Part IV: `@` written directly on a search renders where it was written and parses back to
+    /// the source's own tree.
+    #[test]
+    fn foolish_search_to_reference_parses_to_the_source_tree() {
+        for (statement, expected) in [
+            ("r = @p", "r = @p"),
+            ("r = @p1 + @p2", "r = @p1 + @p2"),
+            ("r = @p1 + p2", "r = @p1 + p2"),
+            ("r = @#-2", "r = @#-2"),
+            ("r = <<@q>>", "r = <<@q>>"),
+            ("r = <@q>", "r = <@q>"),
+            ("r = -@p", "r = -@p"),
+            ("r = {3; 4} @add", "r = {3; 4} @add"),
+            ("r = @t?k", "r = @t?k"),
+            ("r = @t~key=({n; 0; 'eq}$)&#1", "r = @t~key=({n; 0; 'eq}$)&#1"),
+        ] {
+            assert_unevaluated_statement_renders_as(statement, expected);
+        }
+    }
+
+    /// FOOP-37 §18: there is no `@` node in the FIR — the compiler distributes `@` onto the unanchored
+    /// searches beneath it, and that is what is rendered. So `@` written around a parenthesis, a mark or
+    /// a whole right-hand side renders in its distributed form: the same program, a different tree. The
+    /// rendering is a fixed point (rendering it again changes nothing), and it compiles to the same
+    /// flags.
+    #[test]
+    fn foolish_search_to_reference_around_a_group_renders_distributed() {
+        for (statement, expected) in [
+            ("r = @(p1 + p2)", "r = @p1 + @p2"),
+            ("r =@ p1 + p2", "r = @p1 + @p2"),
+            ("r = @<<q>>", "r = <<@q>>"),
+            ("r = @<q + 1>", "r = <@q + 1>"),
+            ("r = @({3; 4} add)", "r = {3; 4} @add"),
+        ] {
+            let written = unevaluated_statement_rendering(statement);
+            assert_eq!(written, expected, "rendering of `{statement}`");
+            assert_eq!(
+                unevaluated_statement_rendering(&written),
+                written,
+                "the distributed form of `{statement}` renders as itself"
+            );
+        }
+    }
+
+    /// FOOP-37 §17: a statement written `@name = e` renders that way and parses back to the same tree.
+    #[test]
+    fn foolish_statement_read_by_reference_renders_its_at() {
+        let source = "{\n  @p = q;\n  s = p\n}";
+        let mut storage = FVMStorage::new();
+        let roots = compose_program_with_system(&mut storage, source).expect("source compiles");
+        let all = Ubca2Sequencer::format(&storage, roots[0], SequenceMode::Foolish);
+        let written: Vec<&str> = all
+            .lines()
+            .map(|line| line.split("  !!").next().unwrap_or(line).trim())
+            .filter(|line| line.starts_with("@p =") || line.starts_with("s ="))
+            .collect();
+        assert_eq!(written, ["@p = q;", "s = p"]);
+        assert_eq!(
+            foolish_parser::parse(&format!("{{\n  {}\n  {}\n}}", written[0], written[1])).unwrap(),
+            foolish_parser::parse(source).unwrap()
         );
     }
 

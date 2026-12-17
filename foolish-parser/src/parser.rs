@@ -248,6 +248,17 @@ impl Parser {
 
     // --- stmt_body: assignment | expr ---
     fn parse_stmt_body(&mut self) -> Result<Astn> {
+        // FOOP-37 §17: `@name = e` — the STATEMENT is read by reference by whatever finds it.
+        if self.peek_token() == Some(&Token::At) {
+            self.pos += 1;
+            if self.is_assignment_start() {
+                let assignment = self.parse_assignment()?;
+                return Ok(Astn::SearchToReference {
+                    expr: Box::new(assignment),
+                });
+            }
+            self.pos -= 1;
+        }
         if self.is_assignment_start() {
             return self.parse_assignment();
         }
@@ -438,6 +449,20 @@ impl Parser {
             }
             Some(Token::Assign) => {
                 self.advance();
+                // FOOP-37 §17: `A =@ D`, with `@` ADJACENT to the `=` as for `=$` / `=^`, takes the whole
+                // right-hand side: `A = @(D)`. With a space, `@` is the ordinary tight prefix.
+                if self.peek_token() == Some(&Token::At)
+                    && self.current().is_some_and(|t| !t.preceded_by_space)
+                {
+                    self.advance();
+                    let expr = self.parse_expr()?;
+                    return Ok(Astn::Assignment {
+                        characterizations: chars,
+                        identifier: ident,
+                        operator: AssignmentOperator::Assign,
+                        expr: Box::new(Astn::SearchToReference { expr: Box::new(expr) }),
+                    });
+                }
                 // FOOP-75 §1/§2: an ATTACHED SEARCH — a search written
                 // immediately after the `=` with no intervening space.
                 // `A =SPEC B` is defined as `A = B SPEC`.
@@ -542,7 +567,13 @@ impl Parser {
             None => return false,
         };
         match current_token.token {
-            Token::LBrace | Token::LParen | Token::Ident(_) | Token::Up | Token::LtLt | Token::Lt => {
+            Token::LBrace
+            | Token::LParen
+            | Token::Ident(_)
+            | Token::Up
+            | Token::LtLt
+            | Token::Lt
+            | Token::At => {
                 let Some(prev_idx) = self.pos.checked_sub(1) else {
                     return false;
                 };
@@ -741,6 +772,11 @@ impl Parser {
 
     // --- postfixExpr: primary (postfix_op)* ---
     fn parse_postfix_expr(&mut self) -> Result<Astn> {
+        // FOOP-37 §17: prefix `@` binds to the primary that follows, with its suffix chain.
+        if self.eat(&Token::At) {
+            let expr = self.parse_postfix_expr()?;
+            return Ok(Astn::SearchToReference { expr: Box::new(expr) });
+        }
         let expr = self.parse_primary()?;
         self.apply_search_suffixes(expr)
     }
@@ -1268,6 +1304,7 @@ impl std::fmt::Display for Token {
             Token::Semicolon => write!(f, ";"),
             Token::Comma => write!(f, ","),
             Token::Assign => write!(f, "="),
+            Token::At => write!(f, "@"),
             Token::Plus => write!(f, "+"),
             Token::Minus => write!(f, "-"),
             Token::Mul => write!(f, "*"),
@@ -1613,6 +1650,100 @@ mod tests {
             },
             _ => panic!("expected brane"),
         }
+    }
+
+    // ── FOOP-37 Part IV: search to reference, prefix `@` ──
+    fn str_of(expr: Astn) -> Astn {
+        Astn::SearchToReference { expr: Box::new(expr) }
+    }
+
+    fn rhs(source: &str) -> Astn {
+        match parse_single(source).unwrap() {
+            Astn::Brane { mut statements, .. } => match statements.remove(0) {
+                Astn::Assignment { expr, .. } => *expr,
+                other => other,
+            },
+            other => other,
+        }
+    }
+
+    #[test]
+    fn at_is_a_tight_prefix_on_the_primary_and_its_suffix_chain() {
+        assert_eq!(rhs("{s = @p1 + @p2}"), rhs("{s = (@p1) + (@p2)}"));
+        assert_ne!(rhs("{s = @p1 + p2}"), rhs("{s = @(p1 + p2)}"));
+        assert_eq!(
+            rhs("{s = @a.k}"),
+            str_of(rhs("{s = a.k}")),
+            "the suffix chain is inside the `@`"
+        );
+        assert_eq!(rhs("{s = @<<#-2>>}"), str_of(rhs("{s = <<#-2>>}")));
+        assert_eq!(rhs("{s = @#-2}"), str_of(rhs("{s = #-2}")));
+        assert_eq!(rhs("{s = -@a}"), rhs("{s = -(@a)}"));
+    }
+
+    #[test]
+    fn at_attached_to_the_assignment_takes_the_whole_right_hand_side() {
+        assert_eq!(rhs("{s =@ p1 + p2}"), rhs("{s = @(p1 + p2)}"));
+        assert_eq!(
+            rhs("{s = @ p1 + p2}"),
+            rhs("{s = (@p1) + p2}"),
+            "with a space it is the prefix"
+        );
+        assert_eq!(
+            rhs("{s =$ @a}"),
+            rhs("{s = (@a)$}"),
+            "`=$` still dispatches first"
+        );
+    }
+
+    /// `@` with nothing to mark is refused. Before FOOP-37 the lexer swallowed a stray `@` silently.
+    #[test]
+    fn at_with_nothing_to_mark_is_an_error() {
+        assert!(parse("{a = 5; b = a@}").is_err());
+        assert!(parse("{a = 5; b @= a}").is_err());
+        assert!(parse("{@}").is_err());
+    }
+
+    /// Recorded wart (FOOP-37 §17): written between two expressions, `@` is the prefix of the second,
+    /// and the two then form a concatenation. It is not an error.
+    #[test]
+    fn at_between_two_expressions_is_a_prefix_inside_a_concatenation() {
+        assert_eq!(rhs("{b = a @ 3}"), rhs("{b = a (@3)}"));
+        assert!(matches!(rhs("{b = a @ 3}"), Astn::Concatenation { .. }));
+    }
+
+    /// Recorded wart (FOOP-37 §17): with no space anywhere, `=@` is still the attached form and takes
+    /// the whole right-hand side, though it reads like a prefix on the first operand.
+    #[test]
+    fn at_attached_with_no_space_after_it_still_takes_the_whole_right_hand_side() {
+        assert_eq!(rhs("{sum =@p1+p2}"), rhs("{sum = @(p1 + p2)}"));
+        assert_ne!(rhs("{sum =@p1+p2}"), rhs("{sum = @p1+p2}"));
+    }
+
+    /// `@name = e` marks the statement: the assignment itself sits beneath the `@`.
+    #[test]
+    fn at_before_a_statement_name_marks_the_statement() {
+        let stmt = |source: &str| match parse_single(source).unwrap() {
+            Astn::Brane { mut statements, .. } => statements.remove(0),
+            other => other,
+        };
+        assert_eq!(stmt("{@p = q}"), str_of(stmt("{p = q}")));
+        assert_ne!(
+            stmt("{@p = q}"),
+            stmt("{p =@ q}"),
+            "not the same as marking the right-hand side"
+        );
+        assert_eq!(stmt("{@p =@ q}"), str_of(stmt("{p = @q}")));
+        // Not followed by an assignment, `@` is the ordinary prefix on an expression statement.
+        assert_eq!(stmt("{@p + 1}"), stmt("{(@p) + 1}"));
+    }
+
+    /// `@` stands before a parenthesis or a mark and takes all of it.
+    #[test]
+    fn at_stands_before_a_parenthesis_or_a_mark() {
+        assert_eq!(rhs("{s = @(p1 + p2)}"), str_of(rhs("{s = (p1 + p2)}")));
+        assert_eq!(rhs("{s = @<p>}"), str_of(rhs("{s = <p>}")));
+        assert_eq!(rhs("{s = @<<p + 1>>}"), str_of(rhs("{s = <<p + 1>>}")));
     }
 
     #[test]

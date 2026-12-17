@@ -41,9 +41,62 @@ pub(super) fn clone_stmt_result(
     storage.revive_constanic(body, new_parent, index, sfm, false)
 }
 
+/// FOOP-37 §18: whether search `ptr`, having found `stmt`, reads it by reference. Either the search was
+/// written beneath an `@`, or the statement was written `@name = e`. The statement's flag applies to
+/// every search that finds it, anchored ones included.
+fn reads_by_reference(storage: &FVMStorage, ptr: FirPointer, stmt: FirPointer) -> bool {
+    matches!(
+        storage.get(ptr),
+        FirSpec::Search { by_ref: true, .. } | FirSpec::Index { by_ref: true, .. }
+    ) || matches!(storage.get(stmt), FirSpec::Statement { identifier, .. } if identifier.is_read_by_reference())
+}
+
+/// FOOP-37 §18 — search to reference. If search `ptr` reads the found `stmt` by reference, settles it
+/// and returns `true`; otherwise does nothing and returns `false`, and the caller takes its copy.
+///
+/// A search to reference takes NO copy. It holds the found statement's own body, shared, beside the
+/// usual `FoolRef` — the two-child shape holds, but `[0]` is not a clone. The body is never queued as
+/// this search's task: it belongs to the statement that wrote it, and a constanic statement is never
+/// stepped again in place. So the search settles at once: `Constant` or `Nk` with a target that
+/// concluded or is NK, `Woconstanic` otherwise.
+///
+/// Two cases are left to the copying path, which already handles them: a HALTED brane (FOOP-86 §6.4b,
+/// the access must settle NK), and a statement the search is itself written in. The scan does not
+/// normally offer a search its own enclosing statement; if it ever does, a shared child pointing up the
+/// tree would make every walk over the result loop.
+pub(super) fn found_by_reference(storage: &mut FVMStorage, ptr: FirPointer, stmt: FirPointer) -> bool {
+    if !reads_by_reference(storage, ptr, stmt) || storage.is_at_or_beneath(ptr, stmt) {
+        return false;
+    }
+    let Some(body) = storage.foolish_children(stmt).first().copied() else {
+        return false;
+    };
+    if storage.unsteppable_cause(body.value(storage)).is_some() {
+        return false;
+    }
+    let settled = match storage.get_nyes(body) {
+        Nyes::Constant | Nyes::Independent => Nyes::Constant,
+        Nyes::Nk => Nyes::Nk,
+        _ => Nyes::Woconstanic,
+    };
+    let mut cursor = super::FirCursorMut::new(ptr, storage);
+    let fool_ref = cursor.create_child(FirSpec::FoolRef { referent: stmt });
+    storage.with_mut(fool_ref, |fir| fir.set_nyes(Nyes::Constant));
+    let me = storage.get_mut(ptr);
+    // Pushed as already constanic whatever the body's state, so that it is not queued as a task.
+    me.push_search_result(body, Nyes::Constant);
+    me.push_ubc_child(fool_ref, Nyes::Constant);
+    me.set_nyes(settled);
+    true
+}
+
 /// Clones the found statement's value under `self`, pairs it with a `FoolRef` wrapping the ORIGINAL
-/// statement (the two-child invariant), and moves to `Braning`.
+/// statement (the two-child invariant), and moves to `Braning`. A search to reference (FOOP-37 §18)
+/// takes no clone and is settled by [`found_by_reference`] instead.
 fn handle_found(storage: &mut FVMStorage, ptr: FirPointer, stmt: FirPointer, sfm: bool) {
+    if found_by_reference(storage, ptr, stmt) {
+        return;
+    }
     let clone = clone_stmt_result(storage, stmt, ptr, sfm);
     // FOOP-86 §6.4b: if what was found is a HALTED brane, this access settles NK. `revive_constanic`
     // carries the cause onto the clone, so a plain reference (`r = bad`) is caught here the same way an

@@ -1,0 +1,7 @@
+{
+
+	!! `big` joined in front of a brane that reads its result.
+	big = {a = fancy; prog = {r1 = @a + 1; r2 = @a + 2}; s = prog.r1 + prog.r2};
+	fancy = 10;
+	want_24 = (big {t = s + 1})$;
+}

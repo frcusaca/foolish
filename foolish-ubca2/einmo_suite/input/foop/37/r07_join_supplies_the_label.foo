@@ -1,0 +1,6 @@
+{
+
+	!! The label the reference names does not exist until the call supplies it.
+	big = {prog = {r1 = @a + 1}; s = prog.r1};
+	want_11 = ({a = 10} big)$;
+}

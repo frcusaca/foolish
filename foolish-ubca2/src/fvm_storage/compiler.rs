@@ -75,6 +75,7 @@ fn validate_astn(ast: &Astn) -> anyhow::Result<()> {
         }
         Astn::StayFoolish { expr } => validate_astn(expr),
         Astn::StayFullyFoolish { expr } => validate_astn(expr),
+        Astn::SearchToReference { expr } => validate_astn(expr),
         Astn::IntLit(_)
         | Astn::UnknownLit
         | Astn::Creation
@@ -88,6 +89,8 @@ fn validate_astn(ast: &Astn) -> anyhow::Result<()> {
 /// `ConcatElemKind`/`validate_astn` above.
 fn classify_concat_element(ast: &Astn) -> ConcatElemKind {
     match ast {
+        // FOOP-37 §17: `@x` as a constituent is classified as what it marks.
+        Astn::SearchToReference { expr } => classify_concat_element(expr),
         Astn::Brane { .. } => ConcatElemKind::BareBrane,
         Astn::Concatenation { .. } => ConcatElemKind::BareConcat,
         Astn::Identifier { .. }
@@ -235,6 +238,7 @@ fn build_fir(storage: &mut FVMStorage, ast: Astn, parent: Option<FirPointer>) ->
                     forward: false,
                     is_value_search: false,
                     contexted: false,
+                    by_ref: false,
                 },
             )
         }
@@ -276,6 +280,7 @@ fn build_fir(storage: &mut FVMStorage, ast: Astn, parent: Option<FirPointer>) ->
                     forward: false,
                     is_value_search: false,
                     contexted: false,
+                    by_ref: false,
                 },
             );
             build_fir(storage, *anchor, Some(node));
@@ -296,6 +301,7 @@ fn build_fir(storage: &mut FVMStorage, ast: Astn, parent: Option<FirPointer>) ->
                     forward: operator == SearchOperator::RegexpForward,
                     is_value_search: false,
                     contexted: false,
+                    by_ref: false,
                 },
             );
             if let Some(a) = anchor {
@@ -319,6 +325,7 @@ fn build_fir(storage: &mut FVMStorage, ast: Astn, parent: Option<FirPointer>) ->
                     forward,
                     is_value_search: true,
                     contexted: false,
+                    by_ref: false,
                 },
             );
             if let Some(a) = anchor {
@@ -334,6 +341,7 @@ fn build_fir(storage: &mut FVMStorage, ast: Astn, parent: Option<FirPointer>) ->
                     offset,
                     anchored: true,
                     contexted: false,
+                    by_ref: false,
                 },
             );
             build_fir(storage, *anchor, Some(node));
@@ -347,6 +355,7 @@ fn build_fir(storage: &mut FVMStorage, ast: Astn, parent: Option<FirPointer>) ->
                     offset,
                     anchored: true,
                     contexted: false,
+                    by_ref: false,
                 },
             );
             build_fir(storage, *anchor, Some(node));
@@ -358,6 +367,7 @@ fn build_fir(storage: &mut FVMStorage, ast: Astn, parent: Option<FirPointer>) ->
                 offset,
                 anchored: false,
                 contexted: false,
+                by_ref: false,
             },
         ),
         Astn::Concatenation { elements } => {
@@ -409,6 +419,13 @@ fn build_fir(storage: &mut FVMStorage, ast: Astn, parent: Option<FirPointer>) ->
             build_fir(storage, *expr, Some(node));
             node
         }
+        Astn::SearchToReference { expr } => {
+            // FOOP-37 §18: `@` builds no node of its own. Every unanchored search written beneath it is
+            // flagged, and the flag is all there is.
+            let node = build_fir(storage, *expr, parent);
+            flag_by_reference(storage, node);
+            node
+        }
         Astn::ContextedSearch { inner } => {
             let node = build_fir(storage, *inner, parent);
             storage.with_mut(node, |fir| fir.set_contexted(true));
@@ -418,6 +435,23 @@ fn build_fir(storage: &mut FVMStorage, ast: Astn, parent: Option<FirPointer>) ->
             unreachable!("standalone Assignment should be wrapped in Brane by parser")
         }
         _ => unreachable!("validate_astn should have rejected this"),
+    }
+}
+
+/// FOOP-37 §18: flags every UNANCHORED search written at or beneath `node`, at any depth, as read by
+/// reference. The flag is fixed by the source, so a copy carries it and maintains nothing.
+///
+/// Of an anchored search only the anchor is descended into. Its value pattern is a separate expression,
+/// and a comparison written there (`tbl~key=({n, 0, 'eq}$)`) must still be read by value.
+fn flag_by_reference(storage: &mut FVMStorage, node: FirPointer) {
+    storage.with_mut(node, |fir| fir.set_by_reference());
+    let anchored = matches!(
+        storage.get(node),
+        FirSpec::Search { anchored: true, .. } | FirSpec::Index { anchored: true, .. }
+    );
+    let children: Vec<FirPointer> = storage.foolish_children(node).to_vec();
+    for child in children.into_iter().take(if anchored { 1 } else { usize::MAX }) {
+        flag_by_reference(storage, child);
     }
 }
 
@@ -434,6 +468,12 @@ fn build_stmts(storage: &mut FVMStorage, asts: Vec<Astn>, parent: FirPointer) {
 /// own arena migration is out of this task's scope; only the ordinary, unoverridden path is
 /// implemented).
 fn build_as_statement(storage: &mut FVMStorage, ast: Astn, parent: FirPointer, line: usize) -> FirPointer {
+    // FOOP-37 §17: `@name = e` arrives as a `SearchToReference` around the assignment, and marks the
+    // STATEMENT: whatever finds `name` reads it by reference.
+    let (ast, stmt_by_ref) = match ast {
+        Astn::SearchToReference { expr } if matches!(*expr, Astn::Assignment { .. }) => (*expr, true),
+        other => (other, false),
+    };
     let (characterizations, name, expr, operator) = match ast {
         Astn::Assignment {
             characterizations,
@@ -449,6 +489,11 @@ fn build_as_statement(storage: &mut FVMStorage, ast: Astn, parent: FirPointer, l
         ),
     };
     let identifier = Identifier::from_parts(characterizations, &name);
+    let identifier = if stmt_by_ref {
+        identifier.read_by_reference()
+    } else {
+        identifier
+    };
     let stmt = parent.create_child(
         storage,
         FirSpec::Statement {

@@ -1,0 +1,9 @@
+{
+
+	!! A part taken out of `big` once `fancy` is known: the reference inside it concluded while
+	!! `big` was copied, and a concluded reference is carried by value.
+	big = {a = fancy; prog = {r1 = @a + 1; r2 = @a + 2}; s = prog.r1 + prog.r2};
+	fancy = 10;
+	x = big.prog;
+	want_11 = x.r1;
+}

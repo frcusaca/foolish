@@ -1,0 +1,6 @@
+{
+
+	!! The argument supplies the name `big` was waiting for.
+	big = {a = fancy; prog = {r1 = @a + 1; r2 = @a + 2}; s = prog.r1 + prog.r2};
+	want_23 = ({fancy = 10} big)$;
+}

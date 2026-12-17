@@ -26,6 +26,7 @@ pub enum Token {
     TildeEquals,      // ~=
     Hash,             // #
     Ampersand,        // &
+    At,               // @ (search to reference, prefix; FOOP-37 Part IV)
 
     Lt,         // <
     Gt,         // >

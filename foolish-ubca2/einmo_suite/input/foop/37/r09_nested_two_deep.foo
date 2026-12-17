@@ -1,0 +1,8 @@
+{
+
+	!! The reference and its label sit two branes down; the whole of `outer` is copied.
+	outer = {mid = {a = fancy; big = {r1 = @a + 1}}};
+	fancy = 10;
+	again = outer;
+	want_11 = again.mid.big.r1;
+}

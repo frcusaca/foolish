@@ -290,6 +290,10 @@ impl Lexer {
                 self.advance();
                 return (self.make_token(Token::Backtick), false);
             }
+            '@' => {
+                self.advance();
+                return (self.make_token(Token::At), false);
+            }
 
             // Upward arrow ↑
             '\u{2191}' => {

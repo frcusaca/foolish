@@ -1,0 +1,7 @@
+{
+
+	!! Search to reference at the read: `@p1` holds the statement `p1` itself and takes no copy,
+	!! so the parameter's `#-2` is not run again from the sum's line. No mark on the read.
+	add = {p1 = <<#-2>>; p2 = <<#-2>>; r = @p1 + @p2};
+	want_7 = ({3, 4} add)$;
+}
