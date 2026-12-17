@@ -632,9 +632,10 @@ is re-pointed. Measured by the spike's unit test
 `walkthrough_references_in_a_copy_point_into_the_copy`: after `again = big`, none of the copy's
 references points into `big`.
 
-This holds only where the label resolves to the same relative statement after the copy. It does not
-where a join flattens its constituents (§7, by ruling), or where the copy lands beside a nearer
-statement of the same name (the cost recorded below).
+This holds only where the label resolves to the same relative statement after the copy. A join's
+flattening was first listed here as an exception; that was wrong — no join tried broke it (table
+below). The real exceptions are a value *extracted* from the structure its label lives in (§19a,
+item 1) and a copy that lands beside a nearer statement of the same name (item 2).
 
 **A possible optimization, not part of this design:** preserve the structure *while* cloning — map
 each copied statement to its copy and re-point the references — to save the re-searching and
@@ -659,8 +660,64 @@ Measured with this rule (spike branch head, `X_SIMPLE=1`):
 - **The cost, to be accepted knowingly:** `prog = {a = not_found; b = {b2 = @a}}; a = 100; moved =
   prog.b; m2 = moved.b2` gives `m2 = 100`. The copied reference had no value, looked `a` up from where
   `moved` stands, and found the other `a`. With `a = 5` in `prog` it gives `5`.
-- **Not working:** `alias = @inc; v = ({4} alias)$` waits (a by-reference name as a concatenation
-  constituent). A table written *inside* the function still does not terminate without marks.
+- What does not work is listed in §19a.
+
+## §19a. Relocating a program that holds references: measured
+
+Spike, `X_SIMPLE=1`. `BIG` is
+`big = {a = fancy; prog = {r1 = @a + 1, r2 = @a + 2}; s = prog.r1 + prog.r2}`.
+
+| Works | Program | Result |
+|---|---|---|
+| Plain copy | `fancy = 10; again = big; v = again.s` | 23 |
+| Join, the argument supplies the missing name | `v = ({fancy = 10} big)$` | 23 |
+| Join, the argument has a name `big` also defines | `v = ({a = 100; fancy = 10} big)$` | 23 |
+| Join, `big` in front | `fancy = 10; v = (big {t = s + 1})$` | 24 |
+| Join supplies the label itself | `big = {prog = {r1 = @a + 1}; s = prog.r1}; v = ({a = 10} big)$` | 11 |
+| Extract a part after relocation | `fancy = 10; x = big.prog; y = x.r1` | 11, also with a top-level `a = 100` |
+| Through SF, twice | `kept = <big>; again = kept; v = again.s` | 23 |
+| Nested two deep | `outer = {mid = {a = fancy; big = {r1 = @a + 1}}}; fancy = 10; o2 = outer` | `o2.mid.big.r1 = 11` |
+| Positional parameter, nested reader | `big = {@p = <<#-1>>; prog = {r1 = @p + 1}; s = prog.r1}; ({10} big)$` | 11 |
+
+A name bound before a join stays bound (`a = 1; f = {c = @a}; ({a = -1} f)$` gives `1`, as plain
+`c = a` does); deferred by an SFF or written in a bare constituent it binds in the joined brane (`-1`).
+
+**Does not work:**
+
+1. **A plain read of a statement that holds a value-less reference, then relocated.**
+   `outer = {big = {a = fancy; s = @a}; t = big.s}; fancy = 10; o2 = outer; w = o2.t` waits for good
+   (`10` with plain `s = a`). `t` carries a copy of `s`'s body, which is the label `a`; from `t` there is
+   no `a`. The same with `@a = fancy; s = a`, and through a join. It works when `s` is itself read by
+   reference (`@s = a`). Same family as `p1 = @<<#-2>>; p1 + p2` giving `6`.
+2. **A value-less reference lands beside another statement of the same name:**
+   `prog = {a = not_found; b = {b2 = @a}}; a = 100; moved = prog.b` gives `moved.b2 = 100`. Likewise a
+   function holding `@inc`, called inside a brane with its own `inc`, uses that one.
+3. **A by-reference name as a concatenation constituent:** `alias = @inc; ({4} alias)$` waits, because
+   the constituent's verbatim copy drops the value-less reference. `({4} @alias)$` and `alias = <inc>`
+   work.
+4. **A table written inside the function** does not terminate without marks: the join copies it.
+5. **A call written unquoted inside a function** (`r = ({({q} inc)$} inc)$`) does not terminate at its
+   definition. Older than `@`.
+6. `outer = {BIG; t = big.s}; fancy = 10; o2 = outer; w = o2.t` waits, although the same program with
+   plain `a` gives `23`. **Cause not identified**; neither experiment below repairs it.
+
+**Two experiments (spike switches, not rulings):**
+
+- `X_SF_KEEP` — a *verbatim* copy keeps a reference's pointer; only a resetting copy drops it. Repairs
+  item 3 (`4`). This is SF's own promise ("the copy doesn't reset state"); the pointer is to a frozen
+  original and is dropped by the next resetting copy.
+- `X_RESCAN` — a resetting copy of an STV search whose carried result holds a value-less reference
+  discards the result and scans again. Repairs item 1 (`10`, also through a join). It is the reset
+  principle applied to the reader, and narrow: results without references are carried as before.
+- Both together also turn `p1 = @<<#-2>>, p2 = @<<#-2>>; p1 + p2` from `6` into `7`. Twenty earlier
+  probes were re-run with both on: eighteen identical, two improved, none worse.
+
+**With M3 switched off** (`X_NO_M3`), the FOOP-37 cases score 24 of 31. Failing: the plain alias
+(`u06b_plain_reference_positional`, NK), `u13_unselected_row_stays` (`want_1_by_name` gives `9`),
+`u14_count_down`, `u15_sum_to_n`, `u16_fibonacci` and one statement of `comprehensive` — every case
+with its table inside the function. Rewritten with the table outside and reached as `@tbl`, count-down,
+sum, fibonacci and Euler below 10 pass with M3 on or off. For passing a function along, with M3 off
+only `alias = <inc>` and `alias = @inc` used as `@alias` work; plain `alias = inc` is NK again (R2).
 
 ## §20. Moot search results — withdrawn
 
@@ -749,7 +806,11 @@ search-time `@`; definition-time `@` in the last-but-one item):**
 - **Q19, Q20 — moot:** sealing is withdrawn (§20).
 - **Q21 — answered (2026-12-17):** `@<<q>>` is right as it stands ("okay, I understand that's right").
   `@` may stand in front of a mark or a parenthesis and marks every unanchored search inside.
-- [ ] **Q22 — accept the cost in §19** (`m2 = 100`)?
+- [ ] **Q22 — accept §19a item 2** (`m2 = 100`)?
+- [ ] **Q23 — §19a item 1.** Accept the rule of thumb "a statement that holds a reference must itself
+  be read by reference", or adopt `X_RESCAN`?
+- [ ] **Q24 — adopt `X_SF_KEEP`** (a verbatim copy keeps a reference's pointer)? It replaces the
+  proposal in Q14 that SF does nothing around a reference.
 - [ ] **Q15 — which marks remain.** Whether M3 can be withdrawn (Q4) and whether R2's `<inc>` is still
   the recommended form depend on rows 5 and 6 of §21.
 
@@ -766,9 +827,9 @@ search-time `@`; definition-time `@` in the last-but-one item):**
 
 **Date**: 2026-12-17
 **Updated By**: Claude Code / claude-fable-5-2
-**Changes**: Part IV (PROPOSED, unimplemented) §19: stated directly why the copy maintains no reference
-structure (the FIR shape is preserved and a reset reference finds its label again), noted
-structure-preserving cloning as a possible optimization, and recorded SF around a reference and the
-term "moot reference" (Q14). Earlier the same day: sealing withdrawn, the simple copy rule with spike
-measurements, `@<<…>>` accepted, definition-time `@name = e`, prefix `@`, `=@`. Parts I–III remain in
-force.
+**Changes**: Part IV (PROPOSED, unimplemented): added §19a, the measured table of what works and what
+does not when a program holding references is relocated, two spike experiments (`X_SF_KEEP`,
+`X_RESCAN`) and the score with M3 off; withdrew the earlier claim that a join's flattening is an
+exception; opened Q23 and Q24. Earlier the same day: sealing withdrawn, the simple copy rule, why the
+copy maintains no reference structure, `@<<…>>` accepted, definition-time `@name = e`, prefix `@`,
+`=@`. Parts I–III remain in force.
