@@ -225,6 +225,38 @@ marked `#[ignore]`. Every other test in the workspace passes and must keep passi
       (2026-12-16 14:45, approximate)
 - [ ] Run all tests — old and new — and make sure they all pass correctly.
 
+## Phase 5b — search to reference, `@` (FOOP-37 Part IV)
+
+Spiked on `claude/foop-37-str-spike-1346c51b` (throwaway; port by reading, never merge). Human
+approved the implementation outline on 2026-12-17; the approval did not answer Q14, Q15, Q22–Q24, M3
+(Q4) or out-of-bounds `#-N`, and nothing below assumes an answer to them.
+
+- [ ] Establish relevant tests: `cargo test -p foolish-parser`; `cargo test -p foolish-ubca2 --lib --
+      str_ by_reference einmo_gate_checked einmo_corpus_wide`; the new einmo cases
+      `foop/37/r*` (see `README.md` §"Running specific tests").
+- [ ] einmo inputs first, only for results no open question touches: `@p1 + @p2` (7),
+      `@p1 = <<#-2>>` parameters (7, and the nested sum 10), `r = @p` (1), `@p = <<q>>` (1), the plain
+      copy, the joins and the nested relocation of §19a's "works" table.
+- [ ] Parser: `Token::At`; prefix `@` on a primary; `=@` with no space, beside `=$`/`=^`; `@name = e`.
+      Unit tests, including `sum =@p1+p2` (recorded wart) and `b = a @ 3` (parses as the concatenation
+      `a (@3)` — a wart to raise with the human, not an error).
+- [ ] Compiler: the by-reference flag on unanchored `Search`/`Index` beneath `@` (not on a value
+      search's pattern); the flag on the statement for `@name =`.
+- [ ] Search: share the found body when either flag is set — `handle_found`, the unanchored index arm,
+      and the anchored index arms (`a#N`, `a$`, `a^`) for a flagged statement.
+- [ ] Copy: the simple rule of §19 (conclusive carried; otherwise reset). No sealing.
+- [ ] Renderer: print `@`; round-trip tests by AST equality.
+- [ ] Unit tests for each rule; NYES progression of a by-reference search.
+- [ ] HOLD for the human: withdraw M3 (Q4/Q15); out-of-bounds `#-N`; `X_RESCAN` (Q23); `X_SF_KEEP`
+      (Q24, Q14); `m2 = 100` (Q22). No existing `foop/37` or older case is rewritten or re-promoted
+      before these are ruled.
+- [ ] Found on the spike, to trace here: §19a item 6 (`t = big.s` in a relocated `outer` waits; cause
+      not identified) and item 5 (an unquoted call inside a function does not terminate; older than
+      `@`). Each needs a pinning test before it is deferred or fixed.
+- [ ] Promotion Review Gate for the new cases, one sub-task per case.
+- [ ] Docs: Part IV becomes in-force; README §"Calls and Marks"; AGENTS.md terms (STV, STR).
+- [ ] Run all tests — old and new — and make sure they all pass correctly.
+
 ## Phase 6 — merge
 
 - [ ] Verify all work is complete in
@@ -242,7 +274,8 @@ marked `#[ignore]`. Every other test in the workspace passes and must keep passi
 
 ## Last Updated
 
-**Date**: 2026-12-16
+**Date**: 2026-12-17
 **Updated By**: Claude Code / claude-fable-5-2
-**Changes**: Phases 0–4 done; Phase 5's promotion of the 21 `foop/37/` cases done with its
-justification summary; the six moved baselines and Phase 6 (merge) await the human.
+**Changes**: Added Phase 5b (search to reference, FOOP-37 Part IV) with its test subset, the parts
+already ruled, and an explicit HOLD on the parts awaiting the human. Phases 0–5 as before; Phase 6
+(merge) awaits the human.
