@@ -661,6 +661,26 @@ means telling a stepping-stone copy from a delivered one. Refinements are for la
 | 5 | Passing a function along needs `<inc>` (R2, Q2) | `alias = @inc` holds `inc` itself. Depends on Q16 once `alias` is inside a called function | — |
 | 6 | A table copied by a call runs its unselected rows (Q4, M3) | Only if the table is reached without a copy: `@tbl`, table outside the function, **and** Q16 is answered "keep the pointer" — a table of quoted rows is waiting, not conclusive | — |
 
+**Measured on the spike (2026-12-17, branch `claude/foop-37-str-spike-1346c51b` @ `7c177ebe`,
+search-time `@` only; definition-time `@` not yet measured):**
+
+- Row 1: `r = @p` gives `1`. `p = @<<q>>; r = p` still gives `99`.
+- Row 2: `@p1 + @p2` over `<<#-2>>` parameters gives `7`. **`p1 = @<<#-2>>; p1 + p2` gives `6`,
+  silently** — the agent's reasoning that a search-time `@` on the parameter's own search would be
+  enough was wrong. A mixed read `(@p1) + p2` does not terminate.
+- Row 3: the definition terminates whenever every read is `@`. The nested sum of 1, 2, 3, 4 gives `10`.
+- Row 5: an uncalled function and a table of SFF rows both settle WOCONSTANIC, so the seal (keyed on
+  ECONSTANIC) never fires on `@inc` or `@tbl`.
+- Row 6 and Q16: with **"keep the pointer"** for an outside WOCONSTANIC target, count-down, sum,
+  fibonacci (5, 6) and Euler below 10 (`23`) run **with no marks at all**, table outside the function
+  and reached as `@tbl~key=(…)&#1`, with M3 on or off. With "carry as STV" the mark-free forms do not
+  terminate, and the SFF-row forms need M3.
+- The `prog` example: `a = not_found` → `prog.b`, `.b1`, `.b2` all NK, `prog` usable; `a = 5` →
+  `prog.b.b2 = 5`. No silent rebind in any variant tried.
+- No pre-existing `checked/` case moved; `foop/37` stays 31 of 31.
+- A hazard: marking everything beneath `@` breaks comparisons (`'eq` must be read by value); the spike
+  marks only an anchored search's anchor, not its value pattern.
+
 **Not addressed by STR:**
 
 - Stopping a name from binding where a function is *defined*. That is SFF, unchanged.
