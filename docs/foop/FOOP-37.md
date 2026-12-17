@@ -550,9 +550,8 @@ statement (STV runs it again at the reader, STR waits on it), and being copied (
 
 - `@` is a **suffix operator of the lowest precedence**: `p1 + p2 @` is `(p1 + p2) @`. Parentheses
   narrow it: `(p1)@ + p2`.
-- `A @= D` is sugar for `A = D @` (human, 2026-12-17: "`A C= D` translates to `A = DC`"). The parser's
-  existing sugar is spelled the other way round, `a =$ b` and `a =^ b` (FOOP-75 calls FOOP-23's
-  `a$=b` a transposition). See Q11.
+- `A =@ D` is sugar for `A = D @`, following the parser's existing `a =$ b` and `a =^ b` (human,
+  2026-12-17: "use parser's current convention then, `u =@ search`").
 - `@` becomes a token. Today the lexer swallows it: `b = a @ 3` evaluates as `b = a; 3`. That leniency
   is closed.
 
@@ -588,7 +587,7 @@ Classified when the copy is made, against the root of what is being copied:
 | Never found | Reset; searches in the new place (ordinary ECONSTANIC) |
 | Inside what is being copied | Reset; finds the copied target in the new place. This is the join: parameter and reader arrive together |
 | Outside, and CONSTANT, INDEPENDENT, NK or WOCONSTANIC | Becomes what an STV search would hold: a copy of the value (human, 2026-12-17: no seal "when it is woconstanic") |
-| Outside, and ECONSTANIC | Cannot arise for a copy rooted at a brane: that brane is moot (§20). For a copy rooted at a statement body — an STV reader of `p @= …` — see Q12 |
+| Outside, and ECONSTANIC | Cannot arise for a copy rooted at a brane: that brane is moot (§20). For a copy rooted at a statement body — an STV reader of `p =@ …` — see Q12 |
 
 ## §20. Moot branes
 
@@ -601,7 +600,7 @@ again elsewhere (it was bound, not missed).
   constituent.
 - The cause is recorded on the brane, as `unsteppable_cause` is (FOOP-86 §6). See Q10 on whether this is
   a class of NK.
-- A brane that only *contains* a moot brane is not moot: for `prog = {a = nf; b = {b2 @= a}}`, `a` is
+- A brane that only *contains* a moot brane is not moot: for `prog = {a = nf; b = {b2 =@ a}}`, `a` is
   inside `prog`, and `prog` can be copied and joined.
 
 **This is deliberately coarse** (human, 2026-12-17). `prog.b.b2` is a perfectly good value in place and
@@ -612,11 +611,11 @@ means telling a stepping-stone copy from a delivered one. Refinements are for la
 
 | # | Problem | With STR | Measured |
 |---|---|---|---|
-| 1 | A read of a parameter runs the parameter's search again at the reader (§15, `y = 99`) | `r @= p` reads `p` itself | — |
-| 2 | Two positional parameters read in one expression collapse to one (§15, `z = 6`) | `p1 + p2 @`, or `p1 @= <<#-2>>` | — |
+| 1 | A read of a parameter runs the parameter's search again at the reader (§15, `y = 99`) | `r =@ p` reads `p` itself | — |
+| 2 | Two positional parameters read in one expression collapse to one (§15, `z = 6`) | `p1 + p2 @`, or `p1 =@ <<#-2>>` | — |
 | 3 | An unmarked read of a quoted positional parameter does not terminate (§11, Q1) | An STR search that finds takes no copy, so no chain grows | — |
 | 4 | The read must itself be quoted (`<<p1+p2>>`, `u04`) for positional parameters | No quote on the read | — |
-| 5 | Passing a function along needs `<inc>` (R2, Q2) | `alias @= inc` holds `inc` itself | — |
+| 5 | Passing a function along needs `<inc>` (R2, Q2) | `alias =@ inc` holds `inc` itself | — |
 | 6 | A table copied by a call runs its unselected rows (Q4, M3) | Only if the table is reached without a copy: `tbl @`, table outside the function | — |
 
 **Not addressed by STR:**
@@ -624,7 +623,7 @@ means telling a stepping-stone copy from a delivered one. Refinements are for la
 - Stopping a name from binding where a function is *defined*. That is SFF, unchanged.
 - Carrying a thing out of the scope it was defined in. That is SF: it carries a copy, where STR must
   find its target again.
-- An out-of-bounds `#-N` (R1). A bare `p1 @= #-2` is NK at the definition exactly as `p1 = #-2` is,
+- An out-of-bounds `#-N` (R1). A bare `p1 =@ #-2` is NK at the definition exactly as `p1 = #-2` is,
   and NK is not run again by a copy; the parameter is still written `<<#-2>>`.
 - The stepper's depth and step limits (§11).
 
@@ -633,9 +632,9 @@ means telling a stepping-stone copy from a delivered one. Refinements are for la
 - [ ] **Q10 — is "moot" a class of NK?** The human proposed "a new class of NK"; FOOP-86 §6.4c rules
   that there are no classes of NK, only a cause recorded on the brane. Proposed: ordinary NK, cause
   recorded.
-- [ ] **Q11 — `@=` or `=@`?** (§17)
+- **Q11 — answered (2026-12-17):** the sugar is `=@`.
 - [ ] **Q12 — an STV reader of an STR statement whose target is still ECONSTANIC.** In
-  `{x, 4} add` with `x` not yet supplied and `p1 @= <<#-2>>`, the sum's plain `p1` copies `p1`'s body.
+  `{x, 4} add` with `x` not yet supplied and `p1 =@ <<#-2>>`, the sum's plain `p1` copies `p1`'s body.
   The target is outside that copy and has no value. Resetting sends `#-2` off from the sum's line —
   the original defect. Proposed: a copy rooted at a statement body **keeps the pointer**.
 - [ ] **Q13 — anchored searches beneath `@`** stay STV (proposed, by R3). Is that intended?
@@ -657,7 +656,7 @@ means telling a stepping-stone copy from a delivered one. Refinements are for la
 **Date**: 2026-12-17
 **Updated By**: Claude Code / claude-fable-5-2
 **Changes**: Added Part IV, a PROPOSED and unimplemented design for search to reference (`@`): the
-human's diagnosis of search-to-value relocation, the terms STV and STR, suffix `@` and `@=`, STR as a
+human's diagnosis of search-to-value relocation, the terms STV and STR, suffix `@` and `=@`, STR as a
 compile-time flag on unanchored searches, the copy rules, moot branes, the problems it is meant to
 solve (unmeasured) and open questions Q10–Q15. Parts I–III are unchanged and remain the in-force
 specification (rewritten 2026-12-16 after implementation; status `Implementing`).
