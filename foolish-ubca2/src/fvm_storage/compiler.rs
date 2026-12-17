@@ -423,6 +423,7 @@ fn build_fir(storage: &mut FVMStorage, ast: Astn, parent: Option<FirPointer>) ->
             // FOOP-37 §18: `@` builds no node of its own. Every unanchored search written beneath it is
             // flagged, and the flag is all there is.
             let node = build_fir(storage, *expr, parent);
+            storage.has_references = true;
             flag_by_reference(storage, node);
             node
         }
@@ -474,6 +475,9 @@ fn build_as_statement(storage: &mut FVMStorage, ast: Astn, parent: FirPointer, l
         Astn::SearchToReference { expr } if matches!(*expr, Astn::Assignment { .. }) => (*expr, true),
         other => (other, false),
     };
+    if stmt_by_ref {
+        storage.has_references = true;
+    }
     let (characterizations, name, expr, operator) = match ast {
         Astn::Assignment {
             characterizations,

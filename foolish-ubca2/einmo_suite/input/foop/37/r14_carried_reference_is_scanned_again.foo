@@ -1,0 +1,11 @@
+{
+
+	!! `t = big.s` carries the body of `s`, which is the label `a`. In the copy of `outer` the
+	!! search for `s` runs again against the copied `big`, where `a` is 10; the `a = 77` beside
+	!! the copy is not consulted.
+	outer = {big = {a = fancy; s = @a}; t = big.s};
+	a = 77;
+	fancy = 10;
+	again = outer;
+	want_10 = again.t;
+}

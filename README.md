@@ -630,9 +630,11 @@ human's confirmation — FOOP-37 Q4.)
 }
 ```
 
-A positional parameter that runs off the front of its brane is **NK**, and NK does not revive.
-`{1} add`, with `add = {r = <<#-2>> + <<#-1>>}`, prepends one statement where `#-2` needs two, so
-partial application is written with names: `inc = {p = 1} add`.
+A positional parameter that runs off the front of its brane has **missed**: it waits (ECONSTANIC),
+as an unfound name does, and counts again when its brane is joined behind another. So
+`inc = {1} add`, with `add = {r = <<#-2>> + <<#-1>>}`, leaves `#-2` waiting, and `({5} inc)$` is `6`.
+The one argument is taken by whichever parameter's index reaches it; names say which is meant:
+`inc = {p = 1} add`.
 
 ### Choosing: a table and a selection
 
@@ -704,9 +706,12 @@ The following documents in `docs/vintage_legacy/` document the original ubc0 imp
 
 ## Last Updated
 
-**Date**: 2026-12-16
+**Date**: 2026-12-17
 **Updated By**: Claude Code / claude-fable-5-2
-**Changes**: FOOP-37 added §"Calls and Marks" — a call as a concatenation, the two marks `<<…>>`
+**Changes**: §"Calls and Marks": a positional parameter that runs off the front of its brane now waits
+(ECONSTANIC) and no longer settles NK — FOOP-37 ruling R7 — so positional partial application works.
+Search to reference (`@`, FOOP-37 Part IV) is implemented but not yet described here. Previous entry
+(2026-12-16): FOOP-37 added §"Calls and Marks" — a call as a concatenation, the two marks `<<…>>`
 (a quote: unanchored searches beneath it wait) and `<…>` (what a search brings back arrives as
 built), when a mark comes off, selection from a table, and recursion — and one line to §"NK from a
 search": a search over an anchor that is itself still waiting settles WOCONSTANIC. The prior entry

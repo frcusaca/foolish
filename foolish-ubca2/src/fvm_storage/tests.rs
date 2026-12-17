@@ -2146,7 +2146,7 @@ fn index_fir_unanchored_negative_offset_finds_preceding_statement() {
 /// preceding statement to find) must settle Nk, not panic or hang — the same index-0 boundary
 /// discipline `_ib_search`'s own regression test enforces for name search.
 #[test]
-fn index_fir_unanchored_negative_offset_at_index_zero_settles_nk() {
+fn index_fir_unanchored_negative_offset_at_index_zero_settles_econstanic() {
     let mut storage = FVMStorage::new();
     let brane = storage.make_root(FirSpec::Brane {
         characterizations: Characterizations::default(),
@@ -2171,8 +2171,8 @@ fn index_fir_unanchored_negative_offset_at_index_zero_settles_nk() {
     stepping::step_to_constanic(&mut storage, brane).unwrap();
     assert_eq!(
         storage.get_nyes(idx),
-        Nyes::Nk,
-        "no statement precedes index 0 -- must settle Nk, not hang or find itself"
+        Nyes::Econstanic,
+        "no statement precedes index 0 -- a miss (FOOP-37 R7), not a hang and not the statement itself"
     );
 }
 
@@ -4251,10 +4251,10 @@ fn a_concluded_reference_is_carried_by_value() {
     assert_eq!(stmt_int_and_nyes(&storage, program, 3), (Some(5), Nyes::Constant));
 }
 
-/// FOOP-37 §19: a reference without a value is forgotten by ANY copy, a verbatim one included, so no
-/// copy ever holds a pointer into the original. Through two SFs the program still runs once it is used.
+/// A program holding references, carried through two SFs and then used, runs: a verbatim copy treats a
+/// reference as any other copy does (FOOP-37 §19).
 #[test]
-fn a_verbatim_copy_drops_a_reference_without_a_value() {
+fn a_program_holding_references_runs_after_two_verbatim_copies() {
     let (storage, program) = eval_program(
         "{big = {a = fancy; prog = {r1 = @a + 1, r2 = @a + 2}; s = prog.r1 + prog.r2}; fancy = 10; \
           kept = <big>; again = kept; v = again.s;}",
@@ -4265,72 +4265,140 @@ fn a_verbatim_copy_drops_a_reference_without_a_value() {
     );
 }
 
-/// FOOP-37 §19a, items 1 and 6 — the CAUSE, shown, not a ruling on what should happen (Q23 is open).
-///
-/// `t = big.s` extracts a value from `big`. A search to value carries the found statement's BODY out of
-/// the brane, and a copy of `t` settles from the body it carries; it does not scan `big` again. Here
-/// that body reaches the label `a` by reference. A label is looked up from where the code stands, and
-/// from `t` there is no `a` — it lives inside `big`. So in the copy of `outer` the carried reference
-/// misses (ECONSTANIC) and `t` waits, although `big.s` in that same copy concluded, and although the
-/// copy of `prog` that `t`'s own anchor holds, right beside the miss, concluded too. With a plain `a`
-/// the carried body would hold the search for `fancy` instead, which IS visible from `t`, and `t`
-/// would give 23.
-///
-/// Item 6 is item 1 one level down: the reference is not written in `s` itself but in `prog`, whose
-/// rows `s`'s own searches carry.
+/// FOOP-37 §20 — a brane that cannot be copied yet. `prog` and `r` hold references bound to `big`'s
+/// `a`, which lies outside them and has no value. Taking a copy of either out of `big` would let the
+/// reference bind to whatever is called `a` where the copy lands — here the top-level `a = 11`, giving
+/// 25 for a sum that is 1 once `fancy` is known. So the read WAITS. It is never NK: a waiting search
+/// runs again when its brane is relocated, NK would not.
 #[test]
-fn an_extracted_value_carries_a_label_that_is_not_visible_from_where_it_lands() {
+fn a_read_that_would_copy_a_brane_bound_to_a_valueless_outside_label_waits() {
+    let big = "big = {a = fancy; prog = {r1 = @a + 1, r2 = @a + 2}; r = {s = prog.r1 + prog.r2}}";
+
+    let (storage, program) = eval_program(&format!("{{{big}; a = 11; v = big.r.s; x = big.prog.r1;}}"));
+    for index in [2, 3] {
+        let (body, nyes) = stmt_body_and_nyes(&storage, program, index);
+        assert_eq!(nyes, Nyes::Woconstanic, "statement {index} waits");
+        assert!(
+            FirCursor::new(body.value(&storage), &storage).as_i64().is_none(),
+            "and has no value"
+        );
+    }
+
+    // With `fancy` known where `big` is written, nothing waits, and `a = 11` is not consulted.
+    let (storage, program) = eval_program(&format!("{{fancy = -1; {big}; a = 11; v = big.r.s;}}"));
+    assert_eq!(stmt_int_and_nyes(&storage, program, 3), (Some(1), Nyes::Constant));
+}
+
+/// FOOP-37 §20: the wait ends when the brane AROUND the uncopyable one is relocated to where its label
+/// gets a value. `moved = prog.b` waits beside another `a`; a copy of `prog` made once `not_found`
+/// exists gives `b2 = 3`.
+#[test]
+fn a_brane_that_cannot_be_copied_yet_can_once_its_surroundings_are_relocated() {
     let (storage, program) = eval_program(
-        "{outer = {big = {a = fancy; prog = {r1 = @a + 1, r2 = @a + 2}; s = prog.r1 + prog.r2}; \
-          t = big.s}; fancy = 10; o2 = outer; in_place = o2.big.s; extracted = o2.t;}",
+        "{prog = {a = not_found; b = {b2 = @a}}; a = 100; moved = prog.b; m2 = moved.b2; \
+          not_found = 3; again = prog; v = again.b.b2;}",
+    );
+    assert_eq!(stmt_body_and_nyes(&storage, program, 2).1, Nyes::Woconstanic);
+    assert_eq!(stmt_body_and_nyes(&storage, program, 3).1, Nyes::Woconstanic);
+    assert_eq!(stmt_int_and_nyes(&storage, program, 6), (Some(3), Nyes::Constant));
+}
+
+/// FOOP-37 §20: reading such a brane BY REFERENCE takes no copy and is allowed; a plain read beside it
+/// waits and holds nothing.
+#[test]
+fn a_brane_that_cannot_be_copied_yet_can_be_read_by_reference() {
+    let (storage, program) =
+        eval_program("{prog = {a = not_found; b = {b2 = @a}; by_ref = @b; plain = b};}");
+    let prog = written_body(&storage, program, 0);
+    let b = written_body(&storage, prog, 1);
+    assert!(storage.cannot_be_copied_yet(b));
+    assert!(!storage.cannot_be_copied_yet(prog), "`a` is inside `prog`");
+    assert_eq!(
+        storage.held_by_reference(written_body(&storage, prog, 2)),
+        Some(b)
+    );
+    let plain = written_body(&storage, prog, 3);
+    assert_eq!(storage.get_nyes(plain), Nyes::Woconstanic);
+    assert!(FirCursor::new(plain, &storage).ubc_children().is_empty());
+}
+
+/// FOOP-37 §19: a search to value whose carried result reaches a valueless label by reference scans
+/// again when it is copied. `t = big.s` carries `s`'s body, the label `a`; in the copy of `outer` the
+/// search for `s` runs afresh against the copied `big`, where `a` is 10. The top-level `a = 77` is not
+/// consulted.
+#[test]
+fn a_carried_result_holding_a_valueless_reference_is_scanned_for_again() {
+    let (storage, program) = eval_program(
+        "{outer = {big = {a = fancy; s = @a}; t = big.s}; a = 77; fancy = 10; o2 = outer; w = o2.t;}",
     );
     assert_eq!(
-        stmt_int_and_nyes(&storage, program, 3),
-        (Some(23), Nyes::Constant)
+        stmt_int_and_nyes(&storage, program, 4),
+        (Some(10), Nyes::Constant)
     );
-    assert_eq!(stmt_body_and_nyes(&storage, program, 4).1, Nyes::Woconstanic);
+}
 
-    // Inside the copy's `t`: every reference is a miss holding nothing.
-    let o2 = written_body(&storage, program, 2).value(&storage);
-    let t = written_body(&storage, o2, 1);
-    let mut references = Vec::new();
-    let mut stack = vec![t];
-    let mut seen = std::collections::HashSet::new();
-    while let Some(node) = stack.pop() {
-        if !seen.insert(node) {
-            continue;
-        }
-        if is_by_reference(&storage, node) {
-            references.push(node);
-        }
-        // Of a search, follow what it is anchored on and what it holds; of anything else, what is
-        // written beneath it.
-        match storage.get(node) {
-            FirSpec::Search { anchored, .. } | FirSpec::Index { anchored, .. } => {
-                if *anchored {
-                    stack.extend(storage.foolish_children(node).first().copied());
-                }
-                stack.extend(FirCursor::new(node, &storage).ubc_children().first().copied());
-            }
-            _ => stack.extend(storage.foolish_children(node).iter().copied()),
-        }
-    }
-    let misses = references
-        .iter()
-        .filter(|&&r| {
-            storage.get_nyes(r) == Nyes::Econstanic && FirCursor::new(r, &storage).ubc_children().is_empty()
-        })
-        .count();
-    let concluded = references
-        .iter()
-        .filter(|&&r| storage.get_nyes(r) == Nyes::Constant)
-        .count();
-    assert!(
-        misses > 0,
-        "the carried rows look `a` up from `t`, where it is not visible"
+/// FOOP-37 §19: a reference to a WOCONSTANIC statement outside the copy keeps its pointer. `b` is copied
+/// out of `prog` to stand beside another `a`; its `b2` still holds `prog`'s `a` — it neither binds to
+/// the `a = 100` beside it nor runs `a`'s waiting parts again there. And a function passed along by
+/// reference can be called through the alias: the constituent's copy keeps the pointer to `inc`.
+#[test]
+fn a_reference_to_a_waiting_statement_outside_the_copy_keeps_its_pointer() {
+    let (storage, program) = eval_program(
+        "{prog = {a = not_found + 0; b = {b2 = @a}}; a = 100; moved = prog.b; m2 = moved.b2; \
+          inc = {@p = <<#-1>>; p + 1}; alias = @inc; through_alias = ({3} alias)$;}",
     );
+    // `prog.b` reads `b` out of the copy of `prog` its anchor holds, so the `a` in question is that
+    // copy's: a waiting `not_found + 0`, never the top-level `100`.
+    let moved = written_body(&storage, program, 2).value(&storage);
+    let b2 = written_body(&storage, moved, 0);
+    let held = storage
+        .held_by_reference(b2)
+        .expect("the copy of `b` kept its pointer");
     assert!(
-        concluded > 0,
-        "the copy of `prog` the anchors hold found its `a` and concluded"
+        matches!(storage.get(held), FirSpec::Operator { .. }),
+        "it points at an `a = not_found + 0`"
     );
+    assert_eq!(storage.get_nyes(held), Nyes::Woconstanic);
+    assert!(
+        !storage.is_at_or_beneath(held, moved),
+        "which is outside the copy of `b`"
+    );
+    assert_eq!(
+        stmt_body_and_nyes(&storage, program, 3).1,
+        Nyes::Woconstanic,
+        "`m2` waits; it is not 100"
+    );
+
+    assert_eq!(stmt_int_and_nyes(&storage, program, 6), (Some(4), Nyes::Constant));
+}
+
+/// FOOP-37 ruling R7 (2026-12-17, reversing R1): an unanchored `#-N` that runs off the front of its
+/// brane has missed — ECONSTANIC — and counts again in the joined brane. Positional parameters then
+/// need no SFF, and positional partial application works.
+#[test]
+fn an_out_of_bounds_unanchored_index_misses_and_counts_again_after_a_join() {
+    let (storage, program) = eval_program(
+        "{add = {@p1 = #-2, @p2 = #-2; p1 + p2}; seven = ({3, 4} add)$; \
+          ten = ({1, ({2, ({3, 4} add)$} add)$} add)$; part = {1} add; three = ({2} part)$;}",
+    );
+    let add = written_body(&storage, program, 0);
+    assert_eq!(storage.get_nyes(written_body(&storage, add, 0)), Nyes::Econstanic);
+    assert_eq!(stmt_int_and_nyes(&storage, program, 1), (Some(7), Nyes::Constant));
+    assert_eq!(
+        stmt_int_and_nyes(&storage, program, 2),
+        (Some(10), Nyes::Constant)
+    );
+    assert_eq!(stmt_int_and_nyes(&storage, program, 4), (Some(3), Nyes::Constant));
+}
+
+/// Recursion with no marks: the table lives outside the function and is reached by reference, so a
+/// call's join copies no row, and only the selected row is ever copied out and run (FOOP-37 §21).
+#[test]
+fn recursion_runs_with_no_marks_when_the_table_is_reached_by_reference() {
+    let (storage, program) = eval_program(
+        "{tbl = {key = 'True; value = n; key = 'False; value = ({n = n - 1} fib)$ + ({n = n - 2} fib)$}; \
+          fib = {r = @tbl~key=({n, 2, 'lt}$)&#1}; five = ({n = 5} fib)$; eight = ({n = 6} fib)$;}",
+    );
+    assert_eq!(stmt_int_and_nyes(&storage, program, 2), (Some(5), Nyes::Constant));
+    assert_eq!(stmt_int_and_nyes(&storage, program, 3), (Some(8), Nyes::Constant));
 }

@@ -1,0 +1,13 @@
+{
+
+	!! `b` cannot be copied out of `prog` while `prog`'s `a` has no value, so `moved` waits
+	!! and does not take the `a = 100` beside it.
+	prog = {a = not_found; b = {b2 = @a}};
+	a = 100;
+	waits_moved = prog.b;
+
+	!! Once `not_found` exists, a copy of the whole of `prog` resolves it.
+	not_found = 3;
+	again = prog;
+	want_3 = again.b.b2;
+}

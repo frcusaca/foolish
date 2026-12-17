@@ -853,8 +853,9 @@ a following `&`-search can read.
   whose anchor is itself still ECONSTANIC or WOCONSTANIC and not yet a brane to scan has not
   missed — its scan never ran — and settles WOCONSTANIC, not NK. The same holds for a comparison
   over a waiting operand.
-- **An unanchored `#-N` that runs off the front of its brane → NK** (FOOP-37 ruling R1). That is
-  bad code, not a deferred lookup; a parameter is deferred by quoting it, `<<#-N>>`.
+- **An unanchored `#-N` that runs off the front of its brane → ECONSTANIC** (FOOP-37 ruling R7,
+  2026-12-17, reversing R1). It has missed, as an unanchored name misses, and counts again when its
+  brane is joined behind another.
 
 #### Marks: SF `<…>` and SFF `<<…>>` (FOOP-37)
 
@@ -1090,9 +1091,10 @@ When proposing updates, explain what has changed and why the documentation needs
 
 ## Last Updated
 
-**Date**: 2026-12-16
+**Date**: 2026-12-17
 **Updated By**: Claude Code / claude-fable-5-2
-**Changes**: Added §"Two-phase validation: the agent CHECKS, the human VERIFIES" (the human's ruling of 2026-12-16)
+**Changes**: "NK vs ECONSTANIC miss outcomes": an unanchored `#-N` that runs off the front of its brane
+is now ECONSTANIC (FOOP-37 ruling R7, reversing R1). Previous entry (2026-12-16): Added §"Two-phase validation: the agent CHECKS, the human VERIFIES" (the human's ruling of 2026-12-16)
 and reworded the non-regression invariant to match: a pre-existing baseline may be re-checked when the
 FOOP deliberately changes it, with a written justification; `verified/` is never touched by an agent.
 Also from FOOP-37 the same day: §"Marks: SF `<…>` and SFF `<<…>>`", the waiting-anchor and

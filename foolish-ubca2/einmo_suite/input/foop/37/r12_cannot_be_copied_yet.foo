@@ -1,0 +1,10 @@
+{
+
+	!! Here `fancy` is unknown, so `big`'s `a` has no value and the references to it are bound
+	!! but empty. `r` and `prog` cannot be copied out of `big` yet: a copy would bind to the
+	!! `a = 11` beside it. Both reads wait. Neither is NK, and neither is 25 or 12.
+	big = {a = fancy; prog = {r1 = @a + 1; r2 = @a + 2}; r = {s = prog.r1 + prog.r2}};
+	a = 11;
+	waits_sum = big.r.s;
+	waits_row = big.prog.r1;
+}

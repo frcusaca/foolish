@@ -1,0 +1,9 @@
+{
+
+	!! `prog` reads `big`'s own `a` by reference. Taking `r.s` out of `big` to stand beside
+	!! another `a` does not rebind it: (-1 + 1) + (-1 + 2).
+	fancy = -1;
+	big = {a = fancy; prog = {r1 = @a + 1; r2 = @a + 2}; r = {s = prog.r1 + prog.r2}};
+	a = 11;
+	want_1 = big.r.s;
+}

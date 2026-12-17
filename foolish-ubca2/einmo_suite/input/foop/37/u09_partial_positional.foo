@@ -1,9 +1,10 @@
 {
 
-	!! Partial application does NOT work with positional parameters: the first call prepends one
-	!! statement where `#-2` needs two, so `#-2` runs off the front of the joined brane. That is
-	!! NK, and NK does not revive (FOOP-37 ruling R1). Write it with names, as in u08.
+	!! Partial application with positional parameters. `{1} add` joins one statement in front
+	!! where `#-2` needs two, so `#-2` runs off the front of the joined brane. That is a miss
+	!! (ECONSTANIC), not NK (FOOP-37 ruling R7, reversing R1), so it counts again when `inc` is
+	!! joined behind the second argument: 5 + 1.
 	add = {r = <<#-2>> + <<#-1>>};
 	inc = {1} add;
-	want_nk = ({5} inc)$;
+	want_6 = ({5} inc)$;
 }

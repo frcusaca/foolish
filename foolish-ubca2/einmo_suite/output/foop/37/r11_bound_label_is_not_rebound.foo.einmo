@@ -1,0 +1,38 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: foop/37/r11_bound_label_is_not_rebound.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-deferral-by-use-case/foolish-ubca2/einmo_suite
+producer: 09523340
+producer-diff: sha256:e76874b458331674407451450585582961f23c65275574bfcf2bfa3e24561e8c
+generated: 2026-12-17T18:52:52.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! `prog` reads `big`'s own `a` by reference. Taking `r.s` out of `big` to stand beside
+	!! another `a` does not rebind it: (-1 + 1) + (-1 + 2).
+	fancy = -1;
+	big = {a = fancy; prog = {r1 = @a + 1; r2 = @a + 2}; r = {s = prog.r1 + prog.r2}};
+	a = 11;
+	want_1 = big.r.s;
+}
+①
+{
+  fancy = -1;
+  big = {
+    a = -1;
+    prog = {
+      r1 = 0;
+      r2 = 1
+    };
+    r = {
+      s = 1
+    }
+  };
+  a = 11;
+  wantˍ1 = 1
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:99c5a641e8ad92e298ceb51bbdbead66a95248569327f1baeb20e1dde8a9932f","timestamp":"2026-12-17T18:52:52.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:99c5a641e8ad92e298ceb51bbdbead66a95248569327f1baeb20e1dde8a9932f","timestamp":"2026-12-17T18:52:52.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"f9BwqH7eND9O8Kv1yZgpVT138dfnoiJj/e3vzBUI3DNg+tr9mq+bxiZc3O3pYUE8TGOBzRWHV68kxGSEelNeDw==","produced_by":"einmo 0.1.0 sha256:99c5a641e8ad92e298ceb51bbdbead66a95248569327f1baeb20e1dde8a9932f","timestamp":"2026-12-17T18:52:52.000000000Z"}

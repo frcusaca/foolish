@@ -1,4 +1,4 @@
-# FOOP-37 — the six pre-existing cases the agent re-checked
+# FOOP-37 — the pre-existing cases the agent re-checked
 
 Companion to [FOOP-37.md](FOOP-37.md) §13. Under the two-phase rule (FOOP-37 ruling R6: the agent checks,
 the human verifies) **the agent has re-checked each case below and signed `checked`**. Each still has its
@@ -137,9 +137,111 @@ earlier — when `<<f3>>` was resolved, before the join — and found the OUTER 
       -1`) the new value is the right one, and the old value was an instance of the wrong-neighbour
       defect. But it is a signed numeric result, so it should not change on my reading alone.
 
+## B7–B12 — the out-of-bounds unanchored `#-N` (ruling R7, 2026-12-17)
+
+**Rule:** "`#-N` is econstanic" (human, 2026-12-17; FOOP-37 §10, R7, reversing R1). An unanchored `#-N`
+that runs off the front of its brane has missed, as an unanchored name misses: it settles ECONSTANIC,
+not NK. An ECONSTANIC statement renders as written with no annotation, and a result that has not
+concluded renders as the written search.
+
+The agent re-checked each line below under R6 and signed `checked`. Each `misc/` case still has its
+previous human-signed `verified/` twin, untouched.
+
+### B7 — `misc/seek_beyond_start` (`{a=1; c=#-99;}`)
+
+```diff
+-  c = #-99  !! NK: unknown
++  c = #-99
+```
+
+`#-99` from the second statement runs off the front. It was NK; it is now a miss.
+
+- [ ] Verify. Agent's reason: exactly the ruling; the statement still renders as written.
+
+### B8 — `misc/seek_negative_clamping` (`{a=1,b=2; c=#-99;}`)
+
+```diff
+-  c = #-99  !! NK: unknown
++  c = #-99
+```
+
+- [ ] Verify. Agent's reason: as B7. The case's name says "clamping"; there is none — the index misses,
+      it is not clamped to the first statement — which was already true before.
+
+### B9 — `misc/unanchored_seek_large_negative` (`{a=1; b=2; c=3; d=#-100;}`)
+
+```diff
+-  d = #-100  !! NK: unknown
++  d = #-100
+```
+
+- [ ] Verify. Agent's reason: as B7.
+
+### B10 — `misc/nested_brane_boundary` (`{a = 1; b = {c = #-1; d = 2; e = #-1}; f = #-1;}`)
+
+```diff
+-    c = #-1;  !! NK: unknown
++    c = #-1;
+     d = 2;
+     e = 2
+   };
+-  f = {
+-    c = #-1;  !! NK: unknown
+-    d = 2;
+-    e = 2
+-  }
++  f = #-1
+```
+
+`c` is the first statement of `b`, so its `#-1` runs off the front of `b` (an index does not leave its
+brane): now a miss. `f = #-1` finds `b` and takes a copy of it. Before, the copy held an NK `c`, which
+nothing runs again, so `f` was a finished brane and rendered as one. Now the copy's `c` runs again,
+misses again, and `f` has not concluded — so it renders as the written search, as every unconcluded
+result does. `b` itself still shows `d = 2; e = 2`.
+
+- [ ] Verify. Agent's reason: follows from the ruling plus the existing rendering rule for unconcluded
+      results. **A doubt, not blocking:** the old output showed the reader that `f` is `b`; the new one
+      shows only `#-1`. That is the general price of rendering unconcluded results as written, now
+      paid here.
+
+### B11 — `misc/seek_across_nested_brane_boundary` (`{a = 1; b = 2; inner = {x = #-1}; c = #-1;}`)
+
+```diff
+-    x = #-1  !! NK: unknown
++    x = #-1
+   };
+-  c = {
+-    x = #-1  !! NK: unknown
+-  }
++  c = #-1
+```
+
+- [ ] Verify. Agent's reason: as B10 — `x` misses, and `c`, a copy of `inner`, has not concluded.
+
+### B12 — `foop/37/u09_partial_positional` (this FOOP's own case; **input edited**)
+
+The statement `want_nk` was renamed `want_6` and the comment rewritten: the case used to assert that
+positional partial application is NK under R1, and R7 reverses exactly that.
+
+```diff
+   inc = {
+     1;
+-    r = #-2 + 1  !! NK: operator nk
++    r = #-2 + 1
+   };
+-  wantˍnk =$ {5; 1; r = #-2 + 1}  !! NK: operator nk
++  wantˍ6 = 6
+```
+
+`{1} add` joins one statement in front of `r = #-2 + #-1`: `#-1` is `1`, `#-2` misses and waits. Joined
+behind `{5}`, `#-2` counts again and finds `5`: 5 + 1.
+
+- [ ] Verify. Agent's reason: the ruling's direct consequence. No `verified/` twin exists for this case.
+
 ## Last Updated
 
-**Date**: 2026-12-16
+**Date**: 2026-12-17
 **Updated By**: Claude Code / claude-fable-5-2
-**Changes**: The six cases are now re-checked and signed `checked` by the agent under ruling R6; this file
-is the record for the human's verification. Full paths added; B2 records its input edit.
+**Changes**: Added B7–B12: the five `misc/` cases and `foop/37/u09` that move under ruling R7 (an
+out-of-bounds unanchored `#-N` is ECONSTANIC), re-checked and signed `checked` by the agent under R6,
+with old against new and a reason for each. B1–B6 (2026-12-16) unchanged.

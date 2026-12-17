@@ -1,0 +1,30 @@
+{
+
+	!! Recursion with no marks. Each table is outside its function and reached by reference, so
+	!! a call's join copies no row; the value search copies out the selected row alone, and
+	!! only that row runs.
+	down_rows = {
+		key = 'True; value = 0;
+		key = 'False; value = ({n = n - 1} down)$
+	};
+	down = {r = @down_rows~key=({n, 0, 'eq}$)&#1};
+	want_0_from_0 = ({n = 0} down)$;
+	want_0_from_2 = ({n = 2} down)$;
+
+	!! Sum of 1..n.
+	sum_rows = {
+		key = 'True; value = 0;
+		key = 'False; value = n + ({n = n - 1} sum)$
+	};
+	sum = {r = @sum_rows~key=({n, 0, 'eq}$)&#1};
+	want_10 = ({n = 4} sum)$;
+
+	!! Fibonacci: two recursive calls in the selected row.
+	fib_rows = {
+		key = 'True; value = n;
+		key = 'False; value = ({n = n - 1} fib)$ + ({n = n - 2} fib)$
+	};
+	fib = {r = @fib_rows~key=({n, 2, 'lt}$)&#1};
+	want_5 = ({n = 5} fib)$;
+	want_8 = ({n = 6} fib)$;
+}

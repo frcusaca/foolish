@@ -1,0 +1,8 @@
+{
+
+	!! A function passed along by reference. `alias` holds `inc` itself; the call's copy of the
+	!! constituent keeps that pointer, and the join takes its statements from `inc`.
+	inc = {@p = <<#-1>>; r = p + 1};
+	alias = @inc;
+	want_4 = ({3} alias)$;
+}

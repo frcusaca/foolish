@@ -97,6 +97,15 @@ fn handle_found(storage: &mut FVMStorage, ptr: FirPointer, stmt: FirPointer, sfm
     if found_by_reference(storage, ptr, stmt) {
         return;
     }
+    // FOOP-37 §20: what was found is a brane that cannot be copied yet, and this read would copy it.
+    // The search waits, holding nothing, so that a copy of it scans again.
+    if storage.has_references
+        && let Some(&body) = storage.foolish_children(stmt).first()
+        && storage.cannot_be_copied_yet(body.value(storage))
+    {
+        storage.with_mut(ptr, |fir| fir.set_nyes(Nyes::Woconstanic));
+        return;
+    }
     let clone = clone_stmt_result(storage, stmt, ptr, sfm);
     // FOOP-86 §6.4b: if what was found is a HALTED brane, this access settles NK. `revive_constanic`
     // carries the cause onto the clone, so a plain reference (`r = bad`) is caught here the same way an
@@ -426,6 +435,10 @@ pub(super) fn populate_concat_helpers(storage: &mut FVMStorage, ptr: FirPointer)
         // here: its statements leave the quote as written (FOOP-37 §7).
         let quoted = matches!(storage.get(elem), FirSpec::StayFullyFoolish);
         let count = FirCursor::new(resolved, storage).stmt_count().unwrap_or(0);
+        // FOOP-37 §19: the constituent's statements arrive in the joined brane together, so a reference
+        // from one of them to another is "inside the copy" — judged against the constituent brane, not
+        // against each statement as it is copied.
+        storage.copy_scope = Some(resolved);
         for i in 0..count {
             let Some(stmt) = FirCursor::new(resolved, storage).stmt_at(i) else {
                 continue;
@@ -439,6 +452,7 @@ pub(super) fn populate_concat_helpers(storage: &mut FVMStorage, ptr: FirPointer)
             apply_null_const_rule_to_merged_stmt(storage, clone, &cloned_stmts, helper);
             cloned_stmts.push(clone);
         }
+        storage.copy_scope = None;
     }
 
     if cloned_stmts.is_empty() {
@@ -693,7 +707,8 @@ pub(crate) fn name_search_step(
             } else if anchored {
                 let anchor = storage.foolish_children(ptr)[0];
                 let resolved = anchor.value(storage);
-                if anchor.is_waiting_anchor(storage) {
+                if anchor.is_waiting_anchor(storage) || storage.cannot_be_copied_yet(resolved) {
+                    // A waiting anchor (§8), or one that cannot be copied yet (§20): the scan never ran.
                     storage.with_mut(ptr, |fir| fir.set_nyes(Nyes::Woconstanic));
                 } else if storage.get_nyes(resolved) == Nyes::Nk
                     || storage.unsteppable_cause(resolved).is_some()
@@ -912,7 +927,7 @@ pub(crate) fn value_search_step(
                     storage.with_mut(ptr, |fir| fir.set_nyes(Nyes::Nk));
                     return;
                 }
-                if anchor.is_waiting_anchor(storage) {
+                if anchor.is_waiting_anchor(storage) || storage.cannot_be_copied_yet(resolved) {
                     storage.with_mut(ptr, |fir| fir.set_nyes(Nyes::Woconstanic));
                     return;
                 }

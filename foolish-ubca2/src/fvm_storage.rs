@@ -251,6 +251,14 @@ impl ProtoBrane {
 pub struct FVMStorage {
     arena_id: ArenaId,
     slots: Vec<Slot>,
+    /// FOOP-37 §18: whether the program reads anything by reference (`@x`, `@name = e`). Set by the
+    /// compiler. It guards the two walks only a by-reference program needs — [`Self::cannot_be_copied_yet`]
+    /// and the rescan test in `revive_at` — so a program without `@` pays nothing for them.
+    pub(crate) has_references: bool,
+    /// FOOP-37 §19: the root of the constanic copy in progress, against which "inside the copy" is
+    /// judged. `revive_constanic` sets it to the root it was handed; a join sets it to the constituent
+    /// brane, because the constituent's statements arrive in the joined brane together.
+    pub(crate) copy_scope: Option<FirPointer>,
 }
 
 /// How a concatenation was spelled in source. Affects SEQUENCING ONLY — never evaluation (FOOP-65 §5.3).
@@ -395,6 +403,8 @@ impl FVMStorage {
         Self {
             arena_id: ArenaId::mint(),
             slots: Vec::new(),
+            has_references: false,
+            copy_scope: None,
         }
     }
 
@@ -1353,7 +1363,11 @@ fn fir_op_step(ptr: FirPointer, storage: &mut FVMStorage, scope: ArenaScope) {
                                             FirCursor::new(brane_ref, storage).stmt_count().unwrap_or(0)
                                                 as i32;
                                         if target < 0 || target >= len {
-                                            storage.with_mut(ptr, |fir| fir.set_nyes(Nyes::Nk));
+                                            // FOOP-37 ruling R7 (2026-12-17, reversing R1): an unanchored
+                                            // `#-N` that runs off the front of its brane has MISSED, as an
+                                            // unanchored name search misses. It settles ECONSTANIC and
+                                            // counts again when its brane is joined behind another.
+                                            storage.with_mut(ptr, |fir| fir.set_nyes(Nyes::Econstanic));
                                         } else {
                                             let mut nav = search_engine::BraneNavigator::new(
                                                 storage, brane_ref, true,
@@ -1444,6 +1458,11 @@ fn fir_op_step(ptr: FirPointer, storage: &mut FVMStorage, scope: ArenaScope) {
                         // Checked before `is_brane_like`, which a halted brane still satisfies.
                         if storage.unsteppable_cause(resolved).is_some() {
                             storage.with_mut(ptr, |fir| fir.set_nyes(Nyes::Nk));
+                            return;
+                        }
+                        // FOOP-37 §20: indexing into a brane takes a copy of what it finds there.
+                        if storage.cannot_be_copied_yet(resolved) {
+                            storage.with_mut(ptr, |fir| fir.set_nyes(Nyes::Woconstanic));
                             return;
                         }
                         if anchor.is_waiting_anchor(storage) {
@@ -2132,14 +2151,22 @@ impl FVMStorage {
         sfm: bool,
         skip_foolish_children: bool,
     ) -> FirPointer {
-        self.revive_at(
+        let outermost = self.copy_scope.is_none();
+        if outermost {
+            self.copy_scope = Some(root);
+        }
+        let copy = self.revive_at(
             root,
             new_parent,
             index,
             sfm,
             skip_foolish_children,
             MarkPlace::default(),
-        )
+        );
+        if outermost {
+            self.copy_scope = None;
+        }
+        copy
     }
 
     /// [`Self::revive_constanic`]'s recursion, carrying where `root` sits relative to the marks around
@@ -2181,24 +2208,61 @@ impl FVMStorage {
 
         let nyes = self.get_nyes(root);
 
-        // FOOP-37 §19 — the copy of a search that read by reference. A target that concluded, or is NK,
-        // is carried by the ordinary path below, exactly as a search to value carries what it found.
-        // Any other target is FORGOTTEN: the copy holds no result, and when it is stepped it looks its
-        // label up again from where it now stands. Nothing asks whether the target lies inside or
-        // outside what is being copied, and nothing is re-pointed — the copy has the shape of the
-        // original, so the label resolves to the corresponding statement of the copy. A verbatim copy
-        // does the same; it keeps the search's state and so leaves it waiting with nothing held.
-        if let Some(held) = self.held_by_reference(root)
-            && !matches!(self.get_nyes(held), Nyes::Constant | Nyes::Independent | Nyes::Nk)
+        // FOOP-37 §19 — a resetting copy of a search to VALUE whose carried result reaches a label by
+        // reference that has no value yet. The carried result has left the brane that label lives in,
+        // so stepping it again here could not find the label, or would find another statement of the
+        // same name. The result is discarded and the search is copied as written: it scans again, and
+        // takes its result from where the copy now stands.
+        if !sfm
+            && self.has_references
+            && matches!(spec, FirSpec::Search { .. } | FirSpec::Index { .. })
+            && self.reference_of(root).is_none()
+            && !self.is_shared_by_a_copy(root)
+            && self.carried_result_holds_a_valueless_reference(root)
         {
-            let child_place = place.beneath(&spec);
-            let new_ptr = new_parent.create_child(self, spec);
-            self.with_mut(new_ptr, |fir| fir.set_nyes(nyes.transform_for_clone(sfm)));
-            let children: Vec<FirPointer> = self.foolish_children(root).to_vec();
-            for (i, child) in children.into_iter().enumerate() {
-                self.revive_at(child, new_ptr, i, sfm, false, child_place);
+            return self.revive_as_written(root, new_parent, index, true, place);
+        }
+
+        // FOOP-37 §19 — the copy of a search that read by reference and has not concluded.
+        //
+        // - Target INSIDE what is being copied: the search forgets it and looks its label up again when
+        //   the copy is stepped. The copy has the shape of the original, so the label resolves to the
+        //   corresponding statement of the copy; nothing is re-pointed.
+        // - Target OUTSIDE and NK: carried by the ordinary path below, as a search to value carries
+        //   what it found.
+        // - Target OUTSIDE and WOCONSTANIC: the copy keeps the pointer. The target is not in the copy,
+        //   so there is nothing to find again, and carrying a copy of it would run its waiting parts
+        //   again in the new place — the relocation `@` exists to prevent.
+        // - Target OUTSIDE and ECONSTANIC: reset. For a copy rooted at a brane this cannot arise — such
+        //   a brane cannot be copied yet (`cannot_be_copied_yet`).
+        //
+        // A search that concluded is shared like any concluded node and never reaches here.
+        if let Some((held, target)) = self.reference_of(root)
+            && !self.is_shared_by_a_copy(root)
+        {
+            let inside = self
+                .copy_scope
+                .is_some_and(|scope| self.is_at_or_beneath(target, scope));
+            let held_nyes = self.get_nyes(held);
+            if inside || held_nyes != Nyes::Nk {
+                let child_place = place.beneath(&spec);
+                let new_ptr = new_parent.create_child(self, spec);
+                self.with_mut(new_ptr, |fir| fir.set_nyes(nyes.transform_for_clone(sfm)));
+                let children: Vec<FirPointer> = self.foolish_children(root).to_vec();
+                for (i, child) in children.into_iter().enumerate() {
+                    self.revive_at(child, new_ptr, i, sfm, false, child_place);
+                }
+                if !inside && held_nyes == Nyes::Woconstanic {
+                    let mut cursor = FirCursorMut::new(new_ptr, self);
+                    let fool_ref = cursor.create_child(FirSpec::FoolRef { referent: target });
+                    self.with_mut(fool_ref, |fir| fir.set_nyes(Nyes::Constant));
+                    let me = self.get_mut(new_ptr);
+                    // Pushed as constanic so that the shared body is not queued as this node's task.
+                    me.push_search_result(held, Nyes::Woconstanic);
+                    me.push_ubc_child(fool_ref, Nyes::Constant);
+                }
+                return new_ptr;
             }
-            return new_ptr;
         }
 
         // Share-not-clone: Constant/Independent non-Brane always shares; FoolRef/Creation always share
@@ -2262,10 +2326,11 @@ impl FVMStorage {
         new_ptr
     }
 
-    /// FOOP-37 §18: what `node` holds by reference, if it is a search that found a statement and took
-    /// no copy of it. Such a search is recognised by what it holds — the found statement's OWN body —
-    /// which covers a search written beneath `@` and one that found a statement written `@name = e`.
-    pub(crate) fn held_by_reference(&self, node: FirPointer) -> Option<FirPointer> {
+    /// FOOP-37 §18: what `node` holds by reference and the statement it belongs to, if `node` is a
+    /// search that found a statement and took no copy of it. Such a search is recognised by what it
+    /// holds — the found statement's OWN body — which covers a search written beneath `@` and one that
+    /// found a statement written `@name = e`.
+    pub(crate) fn reference_of(&self, node: FirPointer) -> Option<(FirPointer, FirPointer)> {
         if !matches!(self.get(node), FirSpec::Search { .. } | FirSpec::Index { .. }) {
             return None;
         }
@@ -2273,7 +2338,80 @@ impl FVMStorage {
         let held = cursor.ubc_children().first().copied()?;
         let fool_ref = cursor.ubc_children().get(1).copied()?;
         let target = FirCursor::new(fool_ref, self).as_fool_ref_referent()?;
-        (self.foolish_children(target).first() == Some(&held)).then_some(held)
+        (self.foolish_children(target).first() == Some(&held)).then_some((held, target))
+    }
+
+    /// The body a search to reference holds; see [`Self::reference_of`]. Used by the unit tests.
+    #[cfg(test)]
+    pub(crate) fn held_by_reference(&self, node: FirPointer) -> Option<FirPointer> {
+        self.reference_of(node).map(|(held, _)| held)
+    }
+
+    /// FOOP-37 §20 — whether `brane` cannot be copied yet: a search beneath it reads by reference a
+    /// statement that lies OUTSIDE the brane and is ECONSTANIC. A copy could neither carry that value
+    /// (there is none) nor find it again from the new place (the search was bound, not missed) — it
+    /// would bind to whatever carries the same name where the copy lands.
+    ///
+    /// A read that would copy such a brane WAITS; it is never NK, because the brane around it may
+    /// still be recoordinated, and a waiting search runs again in a copy where NK would not. A read by
+    /// reference takes no copy and is allowed. Computed by a walk; nothing is stored on the brane, so
+    /// no copy has anything to maintain.
+    pub(crate) fn cannot_be_copied_yet(&self, brane: FirPointer) -> bool {
+        if !self.has_references || !FirCursor::new(brane, self).is_brane_like() {
+            return false;
+        }
+        let mut stack = vec![brane];
+        let mut seen = std::collections::HashSet::new();
+        while let Some(node) = stack.pop() {
+            if !seen.insert(node) {
+                continue;
+            }
+            if let Some((held, target)) = self.reference_of(node) {
+                if self.get_nyes(held) == Nyes::Econstanic && !self.is_at_or_beneath(target, brane) {
+                    return true;
+                }
+                continue;
+            }
+            stack.extend(self.foolish_children(node).iter().copied());
+            if matches!(
+                self.get(node),
+                FirSpec::Concatenation { .. } | FirSpec::ConcatHelper
+            ) {
+                stack.extend(FirCursor::new(node, self).ubc_children().iter().copied());
+            }
+        }
+        false
+    }
+
+    /// FOOP-37 §19: whether the result a search to value carries reaches, by reference, a label that
+    /// has no value — a by-reference search that holds an unconcluded statement, or one that missed.
+    fn carried_result_holds_a_valueless_reference(&self, search: FirPointer) -> bool {
+        let Some(result) = FirCursor::new(search, self).ubc_children().first().copied() else {
+            return false;
+        };
+        let mut stack = vec![result];
+        let mut seen = std::collections::HashSet::new();
+        while let Some(node) = stack.pop() {
+            if !seen.insert(node) {
+                continue;
+            }
+            if let Some((held, _)) = self.reference_of(node) {
+                if !self.get_nyes(held).is_conclusive() {
+                    return true;
+                }
+                continue;
+            }
+            let missed_reference = matches!(
+                self.get(node),
+                FirSpec::Search { by_ref: true, .. } | FirSpec::Index { by_ref: true, .. }
+            ) && self.get_nyes(node) == Nyes::Econstanic;
+            if missed_reference {
+                return true;
+            }
+            stack.extend(self.foolish_children(node).iter().copied());
+            stack.extend(FirCursor::new(node, self).ubc_children().first().copied());
+        }
+        false
     }
 
     /// Whether `node` is `ancestor` or lies beneath it by the parent chain.

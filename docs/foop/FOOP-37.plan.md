@@ -255,10 +255,17 @@ approved the implementation outline on 2026-12-17; the approval did not answer Q
       One function, `search_dispatch::found_by_reference`, called from `handle_found` and the three
       `Index` sites. A halted brane and a statement enclosing the search are left to the copying path.
       (2026-12-17 10:36)
-- [x] Copy: the simple rule of §19 (conclusive carried; otherwise reset). No sealing.
-      `FVMStorage::held_by_reference` recognises the search by what it holds; `revive_at` resets it
-      unless the target is CONSTANT, INDEPENDENT or NK. Same under a verbatim copy.
-      (2026-12-17 10:36)
+- [x] Copy: §19 as now specified. First built as "the simple rule" and replaced the same day, after
+      `big.r.s` beside another `a` gave 25: (a) a search holding a shared result is classified against
+      `FVMStorage::copy_scope` — inside: reset; outside and WOCONSTANIC: pointer kept; (b)
+      `FVMStorage::cannot_be_copied_yet`, a read that would copy such a brane waits (§20); (c) a search
+      to value whose carried result holds a valueless reference is copied as written and scans again.
+      No env switches; both walks are guarded by `FVMStorage::has_references`.
+      (2026-12-17 10:58)
+- [x] Ruling R7: an out-of-bounds unanchored `#-N` settles ECONSTANIC. One line in the `Index` arm.
+      Three unit tests that used `#-1` at index 0 as a convenient NK were given a different NK
+      (`1/0`) or re-pointed at the new outcome (`…_at_index_zero_settles_econstanic`).
+      (2026-12-17 10:58)
 - [x] Renderer: print `@`; round-trip tests by AST equality.
       `@` written on a search parses back to the source's tree. Around a group it renders distributed
       (`@(p1 + p2)` → `@p1 + @p2`): same program, different tree, a fixed point of rendering — the
@@ -267,15 +274,14 @@ approved the implementation outline on 2026-12-17; the approval did not answer Q
 - [x] Unit tests for each rule; NYES progression of a by-reference search.
       Eleven tests in `fvm_storage/tests.rs`, three in `sequencer.rs`.
       (2026-12-17 10:36)
-- [ ] HOLD for the human: withdraw M3 (Q4/Q15); out-of-bounds `#-N`; `X_RESCAN` (Q23); `X_SF_KEEP`
-      (Q24, Q14); `m2 = 100` (Q22). No existing `foop/37` or older case is rewritten or re-promoted
-      before these are ruled.
-- [x] Traced §19a item 6 (`t = big.s` in a relocated `outer` waits). It is item 1 one level down, and
-      not a spike defect: a copy of `t` settles from the body it carries and does not scan `big` again;
-      that body reaches `a` by reference, and from `t` the label `a` is not visible. Shown by the unit
-      test `an_extracted_value_carries_a_label_that_is_not_visible_from_where_it_lands`, which records
-      the cause and rules on nothing (Q23).
-      (2026-12-17 10:36)
+- [ ] HOLD for the human: withdraw M3 (Q4/Q15). M3 is unchanged. (Out-of-bounds `#-N` was ruled —
+      R7; the copy rule was ruled — §19, §20.)
+- [ ] §19a item 6 (`t = big.s` in a relocated `outer` waits): NOT traced to a cause. An earlier entry
+      here claimed it was item 1 one level down; that described the simple rule, which is gone, and the
+      unit test written for it was removed. Observed under the present rule: `t`'s carried body has had
+      its inner results discarded by §19 (c), and `prog` is then looked up from `t`, where it is not
+      visible. A refinement tried (rescan only when the search's starting label is inside the copy)
+      changed nothing else and did not repair it; not kept. FOOP-37 Q25.
 - [ ] §19a item 5 (an unquoted call inside a function does not terminate; older than `@`): still needs
       a pinning test before it is deferred or fixed. Not done in this pass.
 - [x] Promotion Review Gate for the new cases, one sub-task per case. Each OUTPUT was read statement by
@@ -304,6 +310,27 @@ approved the implementation outline on 2026-12-17; the approval did not answer Q
         of `outer` resolves `a = 10`, `r1 = 11`.
   - [x] `foop/37/r10_positional_parameter_nested_reader` — `want_11 = 11`. `@p = <<#-1>>` takes the
         argument `10`; `@p` inside `prog` holds that statement.
+- [x] Promotion Review Gate, second round (2026-12-17 10:58): seven more new cases and the six that R7 moves. Each
+      OUTPUT read statement by statement; promoted by file name; `verified/` untouched.
+  - [x] `foop/37/r11_bound_label_is_not_rebound` — `want_1 = 1`: `a = -1`, `r1 = 0`, `r2 = 1`, `s = 1`
+        where `big` is written; the read out of `big` carries concluded values and ignores `a = 11`.
+  - [x] `foop/37/r12_cannot_be_copied_yet` — `waits_sum` and `waits_row` render as written, with no
+        NK annotation: `r` and `prog` hold references bound to a valueless `a` outside them (§20).
+  - [x] `foop/37/r13_wait_ends_on_relocation` — `waits_moved` renders as written; `again` resolves to
+        `a = 3; b = {b2 = 3}`; `want_3 = 3`.
+  - [x] `foop/37/r14_carried_reference_is_scanned_again` — `again.t = 10`, `want_10 = 10`; `a = 77` is
+        not consulted (§19 (c)).
+  - [x] `foop/37/r15_alias_by_reference` — `want_4 = 4`; `alias = @inc` renders as written, since
+        `inc` waits (§19 (a), pointer kept).
+  - [x] `foop/37/r16_recursion_without_marks` — `0`, `0`, `10`, `5`, `8` with no mark anywhere; each
+        table precedes its function, so its recursive row misses the function's name where written
+        and does not run there.
+  - [x] `foop/37/r17_positional_without_marks` — `7`, `10`; `part = {1; @p1 = #-2; @p2 = 1; r = p1 + 1}`
+        and `want_3 = 3`: the one argument is taken by `p2`, whose `#-2` reaches it (§11).
+  - [x] `foop/37/u09_partial_positional`, `misc/seek_beyond_start`, `misc/seek_negative_clamping`,
+        `misc/unanchored_seek_large_negative`, `misc/nested_brane_boundary`,
+        `misc/seek_across_nested_brane_boundary` — re-checked under R6; old against new and the reason
+        for each in `docs/foop/FOOP-37.moved-baselines.md`, B7–B12. No other existing case moved.
 - [ ] Docs: Part IV becomes in-force; README §"Calls and Marks"; AGENTS.md terms (STV, STR).
 - [ ] Run all tests — old and new — and make sure they all pass correctly.
 
@@ -326,7 +353,7 @@ approved the implementation outline on 2026-12-17; the approval did not answer Q
 
 **Date**: 2026-12-17
 **Updated By**: Claude Code / claude-fable-5-2
-**Changes**: Phase 5b: parser, compiler flags, by-reference find, the simple copy rule, renderer and
-unit tests done; ten new cases `foop/37/r01`–`r10` reviewed and promoted to `checked`; §19a item 6
-traced. Still open in 5b: the HOLD items awaiting the human, item 5's pinning test, the documentation
-box, and the full-suite box. Phases 0–5 as before; Phase 6 (merge) awaits the human.
+**Changes**: Phase 5b: the copy rule replaced by §19/§20 as now specified; ruling R7 implemented; cases
+`foop/37/r01`–`r17` checked; six cases moved by R7 re-checked (moved-baselines B7–B12). Open in 5b:
+item 6 (untraced, Q25), item 5's pinning test, M3 on HOLD, the README/AGENTS documentation box and the
+final full-suite box. Phases 0–5 as before; Phase 6 (merge) awaits the human.

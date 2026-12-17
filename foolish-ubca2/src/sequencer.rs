@@ -2568,7 +2568,7 @@ mod tests {
     /// resolve. Per §4.0 the rendered brane's own opening line stays bare.
     #[test]
     fn foolish_nk_brane_result_renders_the_brane_not_the_written_search() {
-        let (storage, program) = evaluated_program("{a = 1; b = {c = #-1; d = 2; e = #-1}; f = #-1;}");
+        let (storage, program) = evaluated_program("{a = 1; b = {c = 1/0; d = 2; e = 1/0}; f = #-1;}");
         let rendered = Ubca2Sequencer::format(&storage, program, SequenceMode::Foolish);
         assert!(
             rendered.contains("f = {"),
@@ -2697,7 +2697,7 @@ mod tests {
         // brane NK records a run-time error rather than rolling up member states. This block
         // formerly asserted that a rollup NK was quiet by default and SHOWN under verbose; the
         // second half is now unsatisfiable by design, and the first holds for a stronger reason.
-        let (storage, program) = evaluated_program("{a = 1; b = {c = #-1; d = 2; e = #-1}; f = #-1;}");
+        let (storage, program) = evaluated_program("{a = 1; b = {c = 1/0; d = 2; e = 1/0}; f = #-1;}");
         for (label, rendered) in [
             (
                 "default",
@@ -2713,7 +2713,7 @@ mod tests {
                 "{label}: a brane with NK members is not NK, so it has no brane-level annotation"
             );
             assert!(
-                rendered.contains("c = #-1;  !! NK:"),
+                rendered.contains("c = 1 / 0;  !! NK:"),
                 "{label}: the NK MEMBER still carries its own annotation -- the information is not \
                  lost, it sits where it belongs"
             );

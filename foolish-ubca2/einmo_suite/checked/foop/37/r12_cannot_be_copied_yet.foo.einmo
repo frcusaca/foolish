@@ -1,0 +1,40 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: foop/37/r12_cannot_be_copied_yet.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-deferral-by-use-case/foolish-ubca2/einmo_suite
+producer: 09523340
+producer-diff: sha256:d1262d05e40c9781a3dd0f5542030c214dc7ab789166ffcd2441d7d88a58a231
+generated: 2026-12-17T18:52:58.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Here `fancy` is unknown, so `big`'s `a` has no value and the references to it are bound
+	!! but empty. `r` and `prog` cannot be copied out of `big` yet: a copy would bind to the
+	!! `a = 11` beside it. Both reads wait. Neither is NK, and neither is 25 or 12.
+	big = {a = fancy; prog = {r1 = @a + 1; r2 = @a + 2}; r = {s = prog.r1 + prog.r2}};
+	a = 11;
+	waits_sum = big.r.s;
+	waits_row = big.prog.r1;
+}
+①
+{
+  big = {
+    a = fancy;
+    prog = {
+      r1 = @a + 1;
+      r2 = @a + 2
+    };
+    r = {
+      s = prog?r1 + prog?r2
+    }
+  };
+  a = 11;
+  waitsˍsum = big?r?s;
+  waitsˍrow = big?prog?r1
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:99c5a641e8ad92e298ceb51bbdbead66a95248569327f1baeb20e1dde8a9932f","timestamp":"2026-12-17T18:52:58.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:99c5a641e8ad92e298ceb51bbdbead66a95248569327f1baeb20e1dde8a9932f","timestamp":"2026-12-17T18:52:58.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"eXehzKUgpclvcgYxo1vuCFlj6xz1nmNk7pwcDb6lSjz4JBYISTigluTE5b5JpSFUQpTwu2SegEZkQzvHfinfDA==","produced_by":"einmo 0.1.0 sha256:99c5a641e8ad92e298ceb51bbdbead66a95248569327f1baeb20e1dde8a9932f","timestamp":"2026-12-17T18:52:58.000000000Z"}
+{"key":"stage:checked","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"uzeruv4EJQxTcymTqHdwEjtWdiFhwdxgc65f7iNn9M3EoixRsyVMAG1TpbupBO3bzPDwI5NY6rL0rG1bPMBmDQ==","produced_by":"einmo 0.1.0 sha256:8fd59b2ce514bb8df0b1124867c4d94a4aee9151712b605b9e70fbcbf1cea845","timestamp":"2026-12-17T18:56:21.000000000Z"}

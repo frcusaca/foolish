@@ -1,0 +1,13 @@
+{
+
+	!! Positional parameters with no SFF: where `add` is written each `#-2` runs off the front
+	!! of the brane and misses (ECONSTANIC), and counts again in the joined brane. `@` on the
+	!! parameters makes the plain readers references.
+	add = {@p1 = #-2; @p2 = #-2; r = p1 + p2};
+	want_7 = ({3, 4} add)$;
+	want_10 = ({1, ({2, ({3, 4} add)$} add)$} add)$;
+
+	!! One argument supplied, then the other.
+	part = {1} add;
+	want_3 = ({2} part)$;
+}

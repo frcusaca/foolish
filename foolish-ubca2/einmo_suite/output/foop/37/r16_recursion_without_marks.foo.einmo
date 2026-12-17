@@ -1,0 +1,78 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: foop/37/r16_recursion_without_marks.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-deferral-by-use-case/foolish-ubca2/einmo_suite
+producer: 09523340
+producer-diff: sha256:87a1d310c88c9bf99ae1639300632b53f08c75d07669d9919ec64ee78bbc701c
+generated: 2026-12-17T18:53:11.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Recursion with no marks. Each table is outside its function and reached by reference, so
+	!! a call's join copies no row; the value search copies out the selected row alone, and
+	!! only that row runs.
+	down_rows = {
+		key = 'True; value = 0;
+		key = 'False; value = ({n = n - 1} down)$
+	};
+	down = {r = @down_rows~key=({n, 0, 'eq}$)&#1};
+	want_0_from_0 = ({n = 0} down)$;
+	want_0_from_2 = ({n = 2} down)$;
+
+	!! Sum of 1..n.
+	sum_rows = {
+		key = 'True; value = 0;
+		key = 'False; value = n + ({n = n - 1} sum)$
+	};
+	sum = {r = @sum_rows~key=({n, 0, 'eq}$)&#1};
+	want_10 = ({n = 4} sum)$;
+
+	!! Fibonacci: two recursive calls in the selected row.
+	fib_rows = {
+		key = 'True; value = n;
+		key = 'False; value = ({n = n - 1} fib)$ + ({n = n - 2} fib)$
+	};
+	fib = {r = @fib_rows~key=({n, 2, 'lt}$)&#1};
+	want_5 = ({n = 5} fib)$;
+	want_8 = ({n = 6} fib)$;
+}
+①
+{
+  downˍrows = {
+    key = 'True;
+    value = 0;
+    key = 'False;
+    value =$ {n = n - 1} down
+  };
+  down = {
+    r = @downˍrows~key=({n; 0; 'eq}$)&#1
+  };
+  wantˍ0ˍfromˍ0 = 0;
+  wantˍ0ˍfromˍ2 = 0;
+  sumˍrows = {
+    key = 'True;
+    value = 0;
+    key = 'False;
+    value = n + ({n = n - 1} sum)$
+  };
+  sum = {
+    r = @sumˍrows~key=({n; 0; 'eq}$)&#1
+  };
+  wantˍ10 = 10;
+  fibˍrows = {
+    key = 'True;
+    value = n;
+    key = 'False;
+    value = ({n = n - 1} fib)$ + ({n = n - 2} fib)$
+  };
+  fib = {
+    r = @fibˍrows~key=({n; 2; 'lt}$)&#1
+  };
+  wantˍ5 = 5;
+  wantˍ8 = 8
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:99c5a641e8ad92e298ceb51bbdbead66a95248569327f1baeb20e1dde8a9932f","timestamp":"2026-12-17T18:53:11.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:99c5a641e8ad92e298ceb51bbdbead66a95248569327f1baeb20e1dde8a9932f","timestamp":"2026-12-17T18:53:11.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"FJg0/s4M/Q/QttIs9+iM3HXXmPTMyxbxbaXEqpSfZWuJbKOwaxcRAAfSrkWCWc7XSoMZyClbaYxiONBQjIKRDg==","produced_by":"einmo 0.1.0 sha256:99c5a641e8ad92e298ceb51bbdbead66a95248569327f1baeb20e1dde8a9932f","timestamp":"2026-12-17T18:53:11.000000000Z"}
