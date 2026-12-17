@@ -128,6 +128,32 @@ pub(super) fn found_by_reference(storage: &mut FVMStorage, ptr: FirPointer, stmt
     true
 }
 
+/// FOOP-37 §20: whether `body` holds, outside any nested brane, a plain search that found its statement
+/// and is WAITING because what it found cannot be copied yet — `Woconstanic`, holding nothing.
+///
+/// Such a search knows its label only from where it stands. A copy of `body` taken by a reader elsewhere
+/// would look that label up again from the reader's place, where it may not be in reach (`t = big.s`
+/// with `s = prog.r1 + prog.r2`: `prog` lives inside `big`). So the reader waits as well, holding
+/// nothing, and scans again when the program around it is relocated.
+///
+/// A sift, not a search.
+fn sift_holds_a_read_that_is_waiting_to_copy(storage: &FVMStorage, body: FirPointer) -> bool {
+    let mut stack = vec![body];
+    while let Some(node) = stack.pop() {
+        match storage.get(node) {
+            FirSpec::Search { anchored: false, .. }
+                if storage.get_nyes(node) == Nyes::Woconstanic
+                    && FirCursor::new(node, storage).ubc_children().is_empty() =>
+            {
+                return true;
+            }
+            FirSpec::Brane { .. } => {}
+            _ => stack.extend(storage.foolish_children(node).iter().copied()),
+        }
+    }
+    false
+}
+
 /// Clones the found statement's value under `self`, pairs it with a `FoolRef` wrapping the ORIGINAL
 /// statement (the two-child invariant), and moves to `Braning`. A search to reference (FOOP-37 §18)
 /// takes no clone and is settled by [`found_by_reference`] instead.
@@ -139,7 +165,8 @@ fn handle_found(storage: &mut FVMStorage, ptr: FirPointer, stmt: FirPointer, sfm
     // The search waits, holding nothing, so that a copy of it scans again.
     if storage.has_references
         && let Some(&body) = storage.foolish_children(stmt).first()
-        && storage.cannot_be_copied_yet(body.value(storage))
+        && (storage.cannot_be_copied_yet(body.value(storage))
+            || sift_holds_a_read_that_is_waiting_to_copy(storage, body))
     {
         storage.with_mut(ptr, |fir| fir.set_nyes(Nyes::Woconstanic));
         return;
