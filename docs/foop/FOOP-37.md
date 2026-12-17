@@ -829,7 +829,20 @@ search-time `@`; definition-time `@` in the last-but-one item):**
 - **Q21 — answered (2026-12-17):** `@<<q>>` is right as it stands ("okay, I understand that's right").
   `@` may stand in front of a mark or a parenthesis and marks every unanchored search inside.
 - **Q22, Q23 — answered (2026-12-17):** neither is accepted as it stood; §19 (c) and §20 replace both.
-- [ ] **Q25 — §19a item 6** still waits and its cause is not established.
+- [ ] **Q27 — the copy rule of §19 and the wait of §20 are the agent's, not ruled.** The human ruled
+  the *outcome* (2026-12-17: "It should be constanic, if it's NK or something else, then it isn't
+  right"); "wait, keep the pointer, scan again" is how the agent met it. The entries above that read
+  "answered by §19" or "answered (2026-12-17)" for Q12, Q14, Q16, Q19, Q20, Q22–Q24 record the
+  agent's implementation, pending this confirmation. The check of §20 is a walk of the brane on every
+  copying read, which is not the efficient design the human asked for.
+- [ ] **Q28 — R7 makes the unmarked positional form hang.** `add = {p1 = #-2, p2 = #-2; p1 + p2}` —
+  the form the human wrote when proposing R7 — no longer settles at its definition (before R7 it
+  settled NK). `@p1 = #-2, @p2 = #-2; p1 + p2` gives `7`. Pinned by the unit test
+  `known_defect_unmarked_read_of_a_positional_parameter_does_not_settle`. This is §11's
+  non-terminating read, now reached without any mark.
+- [ ] **Q25 — §19a item 6** still waits and its cause is not established. Pinned by
+  `known_defect_extracted_sum_in_a_relocated_program_still_waits`. (Commit `09523340`'s message says
+  "item 6 traced"; it was not.)
 - [ ] **Q26 — the coarseness of §20**: a sibling's `c = b.b2` waits. Accept, or refine later?
 - [ ] **Q15 — which marks remain.** Whether M3 can be withdrawn (Q4) and whether R2's `<inc>` is still
   the recommended form depend on rows 5 and 6 of §21.
@@ -847,7 +860,8 @@ search-time `@`; definition-time `@` in the last-but-one item):**
 
 **Date**: 2026-12-17
 **Updated By**: Claude Code / claude-fable-5-2
-**Changes**: Part IV §19 and §20 rewritten to the rule implemented on the work branch: a reference is
+**Changes**: Q27 (the copy rule is the agent's, pending the human) and Q28 (R7 makes the unmarked
+positional form hang) opened; three known defects pinned by unit tests. Before that, the same day: Part IV §19 and §20 rewritten to the rule implemented on the work branch: a reference is
 classified at copy time against the root of the copy (inside: forgotten and found again; outside and
 waiting: pointer kept), a search to value whose carried result holds a valueless reference scans again,
 and a brane bound to a valueless outside label cannot be copied yet — the read waits, never NK. The

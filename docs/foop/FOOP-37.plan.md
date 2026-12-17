@@ -274,6 +274,21 @@ approved the implementation outline on 2026-12-17; the approval did not answer Q
 - [x] Unit tests for each rule; NYES progression of a by-reference search.
       Eleven tests in `fvm_storage/tests.rs`, three in `sequencer.rs`.
       (2026-12-17 10:36)
+- [x] Found three defects during this work, each now pinned by a unit test in
+      `foolish-ubca2/src/fvm_storage/tests.rs` that asserts the CURRENT wrong behaviour and says what
+      flips when it is repaired: `known_defect_unmarked_read_of_a_positional_parameter_does_not_settle`
+      (FOOP-37 Q28, a consequence of ruling R7), `known_defect_extracted_sum_in_a_relocated_program_
+      still_waits` (§19a item 6, Q25), `known_defect_unquoted_call_inside_a_function_does_not_conclude`
+      (§19a item 5, older than `@`). No einmo baseline asserts any of the three. All OTHER test and gate
+      requirements remain in force unchanged — only these three behaviours are the accepted
+      exceptions. Reported to the human 2026-12-17; the deferral itself awaits their word.
+      (2026-12-17 11:25)
+- [ ] Fix, or have the human rule on, the three defects pinned above — before merge. Q28: either a
+      plain read of a statement holding an unresolved relative index must not relocate it, or the
+      unmarked form is ruled bad code. Q25: find why `t = big.s` in a relocated `outer` waits when
+      `o2.big.s` is 23 (lead: what `t` carries is a plain read that waited under §20, not a reference,
+      so §19 (c)'s rescan never fires). Item 5: the join is doubled. Each test's assertion flips when
+      its defect is repaired.
 - [ ] HOLD for the human: withdraw M3 (Q4/Q15). M3 is unchanged. (Out-of-bounds `#-N` was ruled —
       R7; the copy rule was ruled — §19, §20.)
 - [ ] §19a item 6 (`t = big.s` in a relocated `outer` waits): NOT traced to a cause. An earlier entry

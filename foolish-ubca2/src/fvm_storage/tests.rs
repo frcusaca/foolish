@@ -4402,3 +4402,62 @@ fn recursion_runs_with_no_marks_when_the_table_is_reached_by_reference() {
     assert_eq!(stmt_int_and_nyes(&storage, program, 2), (Some(5), Nyes::Constant));
     assert_eq!(stmt_int_and_nyes(&storage, program, 3), (Some(8), Nyes::Constant));
 }
+
+/// KNOWN DEFECT, pinned (FOOP-37 plan Phase 5b, deferred): an UNMARKED read of a positional parameter does
+/// not settle. Since ruling R7 an out-of-bounds `#-N` is a miss, so `p1 + p2` copies `p1`'s body and runs
+/// `#-2` again from the sum's line, where it lands on `p1` itself, and so on. Before R7 the parameters
+/// were NK and the definition settled. Written `@p1 = #-2` the same function gives 7.
+///
+/// When this is repaired the assertion on `add` flips: the definition should settle.
+#[test]
+fn known_defect_unmarked_read_of_a_positional_parameter_does_not_settle() {
+    let (storage, program) = eval_program("{add = {p1 = #-2, p2 = #-2; p1 + p2};}");
+    let (_, nyes) = stmt_body_and_nyes(&storage, program, 0);
+    assert!(
+        nyes.is_preconstanic(),
+        "the definition is still stepping at the limit, got {nyes:?}"
+    );
+
+    let (storage, program) = eval_program("{add = {@p1 = #-2, @p2 = #-2; p1 + p2}; y = ({3, 4} add)$;}");
+    assert_eq!(stmt_int_and_nyes(&storage, program, 1), (Some(7), Nyes::Constant));
+}
+
+/// KNOWN DEFECT, pinned (FOOP-37 §19a item 6, Q25; cause not established): a sum extracted from a nested
+/// brane by a plain read still waits after the program around it is relocated, although the sum itself
+/// is 23 in the copy. With plain `a` in place of `@a` the extracted statement is 23.
+///
+/// When this is repaired `w` should be `(Some(23), Constant)`.
+#[test]
+fn known_defect_extracted_sum_in_a_relocated_program_still_waits() {
+    let (storage, program) = eval_program(
+        "{outer = {big = {a = fancy; prog = {r1 = @a + 1, r2 = @a + 2}; s = prog.r1 + prog.r2}; t = big.s}; \
+         fancy = 10; o2 = outer; w = o2.t; k = o2.big.s;}",
+    );
+    assert_eq!(
+        stmt_int_and_nyes(&storage, program, 4),
+        (Some(23), Nyes::Constant)
+    );
+    let (value, nyes) = stmt_int_and_nyes(&storage, program, 3);
+    assert_eq!(value, None);
+    assert!(!nyes.is_conclusive(), "`w` waits, got {nyes:?}");
+}
+
+/// KNOWN DEFECT, pinned (FOOP-37 §19a item 5; older than `@`): a call written without an SFF inside a
+/// function, over SFF parameters, joins once at the definition and again in the copy, and the call never
+/// concludes. With bare `#-1` parameters (ruling R7) the same function gives 6.
+///
+/// When this is repaired the first program's `v` should be `(Some(6), Constant)`.
+#[test]
+fn known_defect_unquoted_call_inside_a_function_does_not_conclude() {
+    let (storage, program) = eval_program(
+        "{inc = {@p = <<#-1>>; p + 1}; twice = {@q = <<#-1>>; r = ({({q} inc)$} inc)$}; v = ({4} twice)$;}",
+    );
+    let (value, nyes) = stmt_int_and_nyes(&storage, program, 2);
+    assert_eq!(value, None);
+    assert!(!nyes.is_conclusive(), "`v` does not conclude, got {nyes:?}");
+
+    let (storage, program) = eval_program(
+        "{inc = {@p = #-1; p + 1}; twice = {@q = #-1; r = ({({q} inc)$} inc)$}; v = ({4} twice)$;}",
+    );
+    assert_eq!(stmt_int_and_nyes(&storage, program, 2), (Some(6), Nyes::Constant));
+}
