@@ -552,9 +552,12 @@ statement (STV runs it again at the reader, STR waits on it), and being copied (
   "it would actually look better if we did `@a`, it more fits English: the value at that label").
   `@p1 + @p2` marks both reads; `@(p1 + p2)` marks a group; `p1 = @<<#-2>>` marks a parameter's own
   search. (A suffix form of lowest precedence was considered first and replaced.)
-- **There is only search-time `@`** (human, 2026-12-17: "we only have search time '@', there is no
-  definition time '@'"). `p = @q` makes the search for `q` STR. It says nothing about how `p` is read:
-  a later plain `p` is an STV read of `p`.
+- **Search-time `@`**: `p = @q` makes the search for `q` STR. It says nothing about how `p` is read: a
+  later plain `p` is an STV read of `p`.
+- **Definition-time `@`**: `@special = blah` (human, 2026-12-17: "Let's do definition time STR"; it
+  "means that `@special` cannot be constanically cloned when constanic"). Every search that finds
+  `special` reads it by reference, whatever the reader wrote. It is not `special =@ blah`. (This
+  replaces the ruling of earlier the same day that only search-time `@` exists.)
 - **`a =@ b` makes the whole right-hand side the child of `@`** (human, 2026-12-17: "just make b the
   child of @"). Like the existing `=$` and `=^`, it requires **no space between `=` and `@`** (human,
   2026-12-17). `sum =@ p1 + p2` is `sum = @(p1 + p2)`; `sum = @p1 + p2`, with the space, marks `p1`
@@ -580,7 +583,28 @@ statement (STV runs it again at the reader, STR waits on it), and being copied (
    written.
 3. Anchored searches beneath an `@` are STV, as they are beneath the marks (R3). See Q13.
 
-**The life of an STR search:**
+4. **Definition-time STR is a flag on the statement**, set by the compiler for `@name = …`. A search
+   reads by reference when **either** flag is set: its own, or the found statement's. The statement's
+   flag applies to every search that finds it, anchored ones included.
+
+**Mechanism — proposed by the agent 2026-12-17, to meet the human's request for "an efficient design
+for updates to search FIRs to handle both types and support the sealing". Not ruled on, not built.**
+
+- *Two static flags.* One on `Search`/`Index` (written beneath `@`), one on the statement
+  (`@name =`). Both come from the source; a copy carries them and maintains nothing.
+- *One decision point.* `search_dispatch::handle_found` already receives the search and the found
+  statement. It shares the body if either flag is set and clones it otherwise. No other search code
+  learns about STR.
+- *One bit per brane for sealing (§20), set on the way up.* When a search reads by reference a target
+  that is ECONSTANIC, it walks its parent chain up to the target's home brane and sets "holds an
+  unready reference" on each brane it passes. Those are exactly the branes the target is outside of.
+  The cost is the nesting depth, once per such find; no brane ever walks its own subtree.
+- *Three checks.* The bit is read where a brane would be copied: in `handle_found` before an STV
+  clone, at an anchored search's scan of its anchor, and at a join's constituent.
+- *One classification in the copy* (§19), keyed on "is this result shared", which the node already
+  shows: its first child has another parent.
+
+**The life of a search that reads by reference:**
 
 | Stage | What happens |
 |---|---|
@@ -602,19 +626,25 @@ Classified when the copy is made, against the root of what is being copied:
 | The statement that encloses the search, or one of its ancestors (`@fib` inside `fib`) | "Inside" and "outside" do not apply. **Open, Q17.** Proposed: such a search never shares its target and always resets |
 | Outside, and ECONSTANIC | Cannot arise for a copy rooted at a brane: that brane is moot (§20). For a copy rooted at a statement body — an STV reader of `p =@ …` — see Q12 |
 
-## §20. Moot branes
+## §20. Moot branes ("sealing")
 
-A brane is **moot** when it settles constanic and an STR search beneath it found a target that is
-outside the brane and ECONSTANIC. Such a reference can neither be carried (there is no value) nor found
-again elsewhere (it was bound, not missed).
+In the human's words (2026-12-17): sealing "regards a value that is unready to be referenced STV".
 
-- Any search that lands on a moot brane or passes through it settles NK: an anchored chain
-  (`prog.b`, `prog.b.b2`), an unanchored name that finds it, a concatenation that takes it as a
-  constituent.
-- It is ordinary NK with a description (human, 2026-12-17: "just NK with desc"). The cause is recorded
-  on the brane, as `unsteppable_cause` is (FOOP-86 §6); there is no new class of NK.
-- A brane that only *contains* a moot brane is not moot: for `prog = {a = nf; b = {b2 = @a}}`, `a` is
-  inside `prog`, and `prog` can be copied and joined.
+An STV read takes a **copy**. A brane cannot be copied while a reference inside it is bound to
+something outside it that has no value yet: the copy can neither carry that value (there is none) nor
+find it again from the new place (it was bound, not missed). Such a brane is **moot**.
+
+- **When.** A brane is moot when it has settled constanic and a search beneath it reads by reference a
+  target that is outside the brane and ECONSTANIC.
+- **Effect.** A search that would copy a moot brane settles NK instead: an anchored chain (`prog.b`,
+  `prog.b.b2`), an STV name search that finds it, a concatenation that takes it as a constituent.
+- **NK with a description** (human, 2026-12-17: "just NK with desc"), recorded on the brane as
+  `unsteppable_cause` is (FOOP-86 §6); no new class of NK.
+- **Not moot:** a reference that found nothing (ordinary ECONSTANIC); a target inside the brane; an
+  outside target that is conclusive, NK, or WOCONSTANIC (Q16). A brane that only *contains* a moot
+  brane is not moot: for `prog = {a = nf; b = {b2 = @a}}`, `a` is inside `prog`.
+- **Proposed by the agent (Q19):** a read *by reference* of a moot brane is allowed, since it takes no
+  copy.
 
 **This is deliberately coarse** (human, 2026-12-17). `prog.b.b2` is a perfectly good value in place and
 is refused, as is a sibling's `c = b.b2`; an anchored chain passes through a copy of `b`, so sparing it
@@ -625,7 +655,7 @@ means telling a stepping-stone copy from a delivered one. Refinements are for la
 | # | Problem | With STR | Measured |
 |---|---|---|---|
 | 1 | A read of a parameter runs the parameter's search again at the reader (§15, `y = 99`) | `r = @p` reads `p` itself | — |
-| 2 | Two positional parameters read in one expression collapse to one (§15, `z = 6`) | `@p1 + @p2`, or `p1 = @<<#-2>>` | — |
+| 2 | Two positional parameters read in one expression collapse to one (§15, `z = 6`) | `@p1 = <<#-2>>, @p2 = <<#-2>>; p1 + p2`, or `@p1 + @p2` at the read | — |
 | 3 | An unmarked read of a quoted positional parameter does not terminate (§11, Q1) | Written with `@` the read takes no copy, so no chain grows. Written without, it still does not terminate | — |
 | 4 | The read must itself be quoted (`<<p1+p2>>`, `u04`) for positional parameters | No quote on the read | — |
 | 5 | Passing a function along needs `<inc>` (R2, Q2) | `alias = @inc` holds `inc` itself. Depends on Q16 once `alias` is inside a called function | — |
@@ -649,6 +679,9 @@ means telling a stepping-stone copy from a delivered one. Refinements are for la
   sum out of `add`, and `p1`, `p2` stay behind, ECONSTANIC. Also `s = r` beside `r = @p`. Resetting
   sends the search off from the reader's line — the original defect. Proposed: a copy rooted at a
   statement body **keeps the pointer**, so `x` waits on the original `p1` and `p2`.
+  With definition-time parameters (`@p1 = <<#-2>>; p1 + p2`) this case does not arise: the readers are
+  plain name searches, the copy resets them, and from `x` they find no `p1` and wait as ordinary
+  ECONSTANIC.
 - [ ] **Q13 — anchored searches beneath `@`** stay STV (proposed, by R3). Is that intended?
 - [ ] **Q14 — `@` with SF.** `@<p>`: SF says "copy verbatim", STR says "take no copy". Proposed: STR
   wins. The reverse, an SF's verbatim copy of content that holds a found STR search: proposed, the
@@ -658,12 +691,10 @@ means telling a stepping-stone copy from a delivered one. Refinements are for la
   again from the new place, silently. Proposed: keep the pointer.
 - [ ] **Q17 — a search whose target encloses it** (§19). Decides whether recursion can be written
   with `@` at all.
-- [ ] **Q18 — a definition-time form, `@special = blah`** (floated by the human, 2026-12-17, as
-  "closest to classical programming"): the statement `special` is never constanically cloned once
-  constanic, so every read of it is a reference whatever the reader wrote. This is not `special =@ blah`,
-  which makes the searches *in* `blah` STR. Not part of this Part unless ruled in; it would restore the
-  protection search-time `@` lacks (one forgotten `@` on a read brings the relocation back) and it
-  raises Q12 and Q16 for every reader.
+- **Q18 — answered (2026-12-17):** definition-time `@name = e` is in (§17, §18).
+- [ ] **Q19 — may a moot brane be read by reference?** (§20) Proposed: yes.
+- [ ] **Q20 — is the mechanism in §18 acceptable**, in particular one more bit on a brane set by a
+  walk up at find time?
 - [ ] **Q15 — which marks remain.** Whether M3 can be withdrawn (Q4) and whether R2's `<inc>` is still
   the recommended form depend on rows 5 and 6 of §21.
 
@@ -680,9 +711,8 @@ means telling a stepping-stone copy from a delivered one. Refinements are for la
 
 **Date**: 2026-12-17
 **Updated By**: Claude Code / claude-fable-5-2
-**Changes**: Added Part IV, a PROPOSED and unimplemented design for search to reference (`@`): the
-human's diagnosis of search-to-value relocation, the terms STV and STR, prefix `@`, STR as a
-compile-time flag on unanchored searches, the copy rules, moot branes, the problems it is meant to
-solve (unmeasured) and open questions Q12–Q17 (Q10, Q11 answered: moot is NK with a description; `@` is a
-tight prefix; only search-time `@` exists). Parts I–III are unchanged and remain the in-force
-specification (rewritten 2026-12-16 after implementation; status `Implementing`).
+**Changes**: Part IV (PROPOSED, unimplemented): definition-time `@name = e` ruled in beside search-time
+`@`; §20 restated as "a brane that cannot be copied yet"; an agent-proposed mechanism added to §18 (two
+static flags, one decision in `handle_found`, one bit per brane set on the way up); Q18 answered, Q19
+and Q20 opened. Earlier the same day Part IV was added with STV/STR, prefix `@`, `=@` (no space, whole
+right-hand side), the copy rules and Q12–Q17. Parts I–III are unchanged and remain in force.
