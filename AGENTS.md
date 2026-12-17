@@ -1116,7 +1116,49 @@ For complete details on:
 
 ## Markdown File Update Protocol
 
-**IMPORTANT**: Whenever ANY AI agent modifies a `*.md` file in this repository, the agent MUST update the "## Last Updated
+**IMPORTANT**: Whenever ANY AI agent modifies a `*.md` file in this repository, the agent MUST update the "## Last Updated" section at the end of that file with:
+
+1. **Current timestamp** (YYYY-MM-DD format)
+2. **Agent identifier** (as specific as possible, including model name/version)
+3. **Brief summary** of what was changed
+
+**The log keeps only the single newest entry — REPLACE it, do not append.** Overwrite the
+existing entry with a new one describing the latest change (folding in anything from the
+overwritten entry still relevant, if the changes are related). Prior history lives in `git
+log`/`git blame` on the file, not in an accumulating in-file log.
+
+Example format (illustrative only — the real, current log lives in the actual
+**"## Last Updated"** section near the end of this file; entries must go there, never in
+this example block):
+```markdown
+## Last Updated
+
+**Date**: 2026-01-20
+**Updated By**: Claude Code v1.0.0 / claude-sonnet-4-5-20250929
+**Changes**: Added a **Source Control** section stating plainly that the Foolish project's main
+branch is **`jia`** — the role other projects give to `master`/`main`/`trunk`. No such branch
+exists here; PRs target `jia`; worktrees are created from `jia`.
+```
+
+This ensures all AI agents can track who most recently modified documentation and why; full
+history is git's job, not this section's.
+
+## Maintenance Instructions
+
+**Weekly Check**: After one week past the day of last update to AGENTS.md (either by git timestamp or the Last Updated section below), please review this file for accuracy:
+
+1. Verify that project structure, build commands, and setup instructions are still accurate
+2. Check if new project conventions or workflows need documentation
+3. Ensure UBC architecture details match current implementation
+4. Confirm test infrastructure documentation reflects actual test structure
+5. Verify that all AI agents have access to necessary information
+6. Check that environment detection and CCW setup instructions are current
+7. Propose updates to the user if discrepancies are found
+8. Update the Last Updated section below--even if user makes no changes
+
+When proposing updates, explain what has changed and why the documentation needs adjustment. After user review, update the "Last Updated" date below whether changes are accepted or the user confirms current state is acceptable.
+
+## Last Updated
 
 **Date**: 2026-12-17
 **Updated By**: Claude Code / claude-fable-5-2
