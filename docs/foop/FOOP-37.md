@@ -554,7 +554,11 @@ statement (STV runs it again at the reader, STR waits on it), and being copied (
   search. (A suffix form of lowest precedence was considered first and replaced.)
 - **There is only search-time `@`** (human, 2026-12-17: "we only have search time '@', there is no
   definition time '@'"). `p = @q` makes the search for `q` STR. It says nothing about how `p` is read:
-  a later plain `p` is an STV read of `p`. `p =@ q` is the same tokens and needs no sugar rule.
+  a later plain `p` is an STV read of `p`.
+- **`a =@ b` makes the whole right-hand side the child of `@`** (human, 2026-12-17: "just make b the
+  child of @"), by the parser's existing `=$` / `=^` dispatch on the token after the statement's `=`.
+  `sum =@ p1 + p2` is `sum = @(p1 + p2)`. To mark one operand at the head of a statement, write
+  `sum = (@p1) + p2`.
 - `@` becomes a token. Today the lexer swallows it: `b = a @ 3` evaluates as `b = a; 3`. That leniency
   is closed.
 
@@ -635,7 +639,7 @@ means telling a stepping-stone copy from a delivered one. Refinements are for la
 ## §22. Open questions of this Part
 
 - **Q10 — answered (2026-12-17):** moot is ordinary NK with a description.
-- **Q11 — answered (2026-12-17):** prefix `@`; no sugar is needed.
+- **Q11 — answered (2026-12-17):** prefix `@`; `a =@ b` covers the whole right-hand side.
 - [ ] **Q12 — an STV read of a statement that holds an STR search with no value yet.** The everyday
   form is `x = add$` on an uncalled `add = {p1 = <<#-2>>, p2 = <<#-2>>; @p1 + @p2}`: `$` copies the
   sum out of `add`, and `p1`, `p2` stay behind, ECONSTANIC. Also `s = r` beside `r = @p`. Resetting
