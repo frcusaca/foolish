@@ -623,6 +623,29 @@ refused. `@a` reads as the human put it: "the value at that label" — and a lab
 where the code now stands. An STV search differs only in *what* it carries to the new place: the found
 statement's body, to be run again there. An STR search carries nothing and finds the statement again.
 
+**Why the copy maintains no reference structure (human, 2026-12-17): "reference structure is
+preserved by virtue of FIR structure is preserved, as long as constanic reset happens."** A copy
+reproduces the FIR tree shape for shape. A reference without a value is dropped by the reset and is
+found again by its label when the copy is stepped; because the shape is the same, the label resolves to
+the corresponding statement *of the copy*. No map from old statements to new ones is built, and nothing
+is re-pointed. Measured by the spike's unit test
+`walkthrough_references_in_a_copy_point_into_the_copy`: after `again = big`, none of the copy's
+references points into `big`.
+
+This holds only where the label resolves to the same relative statement after the copy. It does not
+where a join flattens its constituents (§7, by ruling), or where the copy lands beside a nearer
+statement of the same name (the cost recorded below).
+
+**A possible optimization, not part of this design:** preserve the structure *while* cloning — map
+each copied statement to its copy and re-point the references — to save the re-searching and
+re-computation a reset causes. It would change no result; it is recorded here so that the reset is not
+mistaken for the only possible implementation.
+
+**SF around a reference (Q14, open).** On the spike `<@x>` behaves as `@x`, and a verbatim copy drops
+a value-less reference like any other copy, so no reference is ever carried across a copy. If SF
+instead kept its promise — "carry what I found, intact" — the copy would hold the *original* target
+and wait on it for good: a **moot reference**. Proposed: SF does nothing around a reference.
+
 Measured with this rule (spike branch head, `X_SIMPLE=1`):
 
 - The human's counter-example: `big = {a = fancy; prog = {r1 = @a + 1, r2 = @a + 2}; s = prog.r1 +
@@ -715,9 +738,8 @@ search-time `@`; definition-time `@` in the last-but-one item):**
   plain name searches, the copy resets them, and from `x` they find no `p1` and wait as ordinary
   ECONSTANIC.
 - [ ] **Q13 — anchored searches beneath `@`** stay STV (proposed, by R3). Is that intended?
-- [ ] **Q14 — `@` with SF.** `@<p>`: SF says "copy verbatim", STR says "take no copy". Proposed: STR
-  wins. The reverse, an SF's verbatim copy of content that holds a found STR search: proposed, the
-  pointer is kept.
+- [ ] **Q14 — `@` with SF** (§19). Proposed: SF does nothing around a reference, so no moot reference
+  can exist; the cost is that a reference cannot be taken out of the scope its label lives in.
 - [ ] **Q16 — an outside WOCONSTANIC target at copy time** (§19). `b = {b2 = @a}` with `a = nf` makes
   `b` moot; with `a = nf + 0` it does not, and under "carry as STV" a copy of `b` searches for `nf`
   again from the new place, silently. Proposed: keep the pointer.
@@ -744,7 +766,9 @@ search-time `@`; definition-time `@` in the last-but-one item):**
 
 **Date**: 2026-12-17
 **Updated By**: Claude Code / claude-fable-5-2
-**Changes**: Part IV (PROPOSED, unimplemented): sealing withdrawn at the human's direction after the
-`big_program` counter-example; §19 replaced by the simple copy rule (conclusive is carried, anything
-else looks its label up again), with spike measurements; `@` with SFF recorded; Q19–Q21 closed, Q22 open. Q12, Q16 and Q17 predate the simple rule and are answered by it. Earlier the same day:
-Part IV added with STV/STR, prefix `@`, `=@`, definition-time `@name = e`. Parts I–III remain in force.
+**Changes**: Part IV (PROPOSED, unimplemented) §19: stated directly why the copy maintains no reference
+structure (the FIR shape is preserved and a reset reference finds its label again), noted
+structure-preserving cloning as a possible optimization, and recorded SF around a reference and the
+term "moot reference" (Q14). Earlier the same day: sealing withdrawn, the simple copy rule with spike
+measurements, `@<<…>>` accepted, definition-time `@name = e`, prefix `@`, `=@`. Parts I–III remain in
+force.
