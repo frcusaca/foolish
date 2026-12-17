@@ -4403,23 +4403,44 @@ fn recursion_runs_with_no_marks_when_the_table_is_reached_by_reference() {
     assert_eq!(stmt_int_and_nyes(&storage, program, 3), (Some(8), Nyes::Constant));
 }
 
-/// KNOWN DEFECT, pinned (FOOP-37 plan Phase 5b, deferred): an UNMARKED read of a positional parameter does
-/// not settle. Since ruling R7 an out-of-bounds `#-N` is a miss, so `p1 + p2` copies `p1`'s body and runs
-/// `#-2` again from the sum's line, where it lands on `p1` itself, and so on. Before R7 the parameters
-/// were NK and the definition settled. Written `@p1 = #-2` the same function gives 7.
+/// FOOP-37 §18a (repairs Q28): a statement whose body holds an unanchored `#-N` that has found nothing
+/// yet is a positional parameter waiting for its argument, and a SIBLING reads it by reference. Before
+/// this rule `p1 + p2` copied `p1`'s body and ran `#-2` again from the sum's line, where it landed on
+/// `p1` itself without end (and, with SFF parameters, gave 6 for 7 after the call).
 ///
-/// When this is repaired the assertion on `add` flips: the definition should settle.
+/// A reader in another brane still takes a copy that counts that brane's lines — the relocatable
+/// snippet, which is also how a system comparison reads its operands.
 #[test]
-fn known_defect_unmarked_read_of_a_positional_parameter_does_not_settle() {
-    let (storage, program) = eval_program("{add = {p1 = #-2, p2 = #-2; p1 + p2};}");
+fn a_sibling_reads_an_unresolved_positional_parameter_by_reference() {
+    // The definition settles, and waits.
+    let (storage, program) = eval_program("{add = {p1 = #-2; p2 = #-2; r = p1 + p2};}");
     let (_, nyes) = stmt_body_and_nyes(&storage, program, 0);
     assert!(
-        nyes.is_preconstanic(),
-        "the definition is still stepping at the limit, got {nyes:?}"
+        nyes.is_constanic() && !nyes.is_conclusive(),
+        "the definition waits, got {nyes:?}"
     );
 
-    let (storage, program) = eval_program("{add = {@p1 = #-2, @p2 = #-2; p1 + p2}; y = ({3, 4} add)$;}");
+    // No mark and no `@` anywhere.
+    let (storage, program) = eval_program(
+        "{add = {p1 = #-2; p2 = #-2; r = p1 + p2}; y = ({1, 2} add)$; \
+         u = ({1, ({2, ({3, 4} add)$} add)$} add)$;}",
+    );
+    assert_eq!(stmt_int_and_nyes(&storage, program, 1), (Some(3), Nyes::Constant));
+    assert_eq!(
+        stmt_int_and_nyes(&storage, program, 2),
+        (Some(10), Nyes::Constant)
+    );
+
+    // SFF parameters read by plain name: 7, where the relocated copy gave 6.
+    let (storage, program) =
+        eval_program("{add = {p1 = <<#-2>>; p2 = <<#-2>>; r = p1 + p2}; y = ({3, 4} add)$;}");
     assert_eq!(stmt_int_and_nyes(&storage, program, 1), (Some(7), Nyes::Constant));
+
+    // A reader in ANOTHER brane still relocates: the snippet counts the reader's lines.
+    let (storage, program) =
+        eval_program("{snip = <<#-2 + #-1>>; a = {3, 4, snip}$; n = 0; b = {n, 0, 'eq}$;}");
+    assert_eq!(stmt_int_and_nyes(&storage, program, 1), (Some(7), Nyes::Constant));
+    assert_eq!(stmt_body_and_nyes(&storage, program, 3).1, Nyes::Constant);
 }
 
 /// KNOWN DEFECT, pinned (FOOP-37 §19a item 6, Q25; cause not established): a sum extracted from a nested

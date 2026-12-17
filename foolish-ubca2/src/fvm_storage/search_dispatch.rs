@@ -49,6 +49,42 @@ fn reads_by_reference(storage: &FVMStorage, ptr: FirPointer, stmt: FirPointer) -
         storage.get(ptr),
         FirSpec::Search { by_ref: true, .. } | FirSpec::Index { by_ref: true, .. }
     ) || matches!(storage.get(stmt), FirSpec::Statement { identifier, .. } if identifier.is_read_by_reference())
+        || (ptr.home_brane(storage) == stmt.home_brane(storage)
+            && sift_holds_unresolved_relative_index(storage, stmt))
+}
+
+/// FOOP-37 §18a: whether `stmt`'s body holds an unanchored `#-N` that has found nothing yet — one that
+/// missed, or that an SFF intercepted — written in the statement itself and not inside a nested brane.
+///
+/// Such a statement is a positional parameter still waiting for its argument. Its index counts from the
+/// line it is written on, so a copy of it taken by a reader IN THE SAME BRANE would count from the
+/// reader's line of that brane and land on the wrong statement (or on the parameter itself, without
+/// end). A sibling therefore reads it by reference, as if it were written `@name = …`.
+///
+/// A reader in ANOTHER brane still takes a copy, which counts that brane's lines: that is how a
+/// relocatable snippet works (`snip = <<#-2 + #-1>>; {3, 4, snip}$`), and a system comparison is one.
+///
+/// A sift, not a search: a plain walk over the foolish store with no Foolish search semantics.
+fn sift_holds_unresolved_relative_index(storage: &FVMStorage, stmt: FirPointer) -> bool {
+    let Some(&body) = storage.foolish_children(stmt).first() else {
+        return false;
+    };
+    let mut stack = vec![body];
+    while let Some(node) = stack.pop() {
+        match storage.get(node) {
+            FirSpec::Index { anchored: false, .. } => {
+                if FirCursor::new(node, storage).ubc_children().is_empty()
+                    && storage.get_nyes(node) != Nyes::Nk
+                {
+                    return true;
+                }
+            }
+            // A nested brane counts its own lines; a concatenation is a brane in the making.
+            FirSpec::Brane { .. } | FirSpec::Concatenation { .. } => {}
+            _ => stack.extend(storage.foolish_children(node).iter().copied()),
+        }
+    }
+    false
 }
 
 /// FOOP-37 §18 — search to reference. If search `ptr` reads the found `stmt` by reference, settles it
@@ -79,6 +115,8 @@ pub(super) fn found_by_reference(storage: &mut FVMStorage, ptr: FirPointer, stmt
         Nyes::Nk => Nyes::Nk,
         _ => Nyes::Woconstanic,
     };
+    // A program without any written `@` can still hold a reference (§18a), and the copy must know.
+    storage.has_references = true;
     let mut cursor = super::FirCursorMut::new(ptr, storage);
     let fool_ref = cursor.create_child(FirSpec::FoolRef { referent: stmt });
     storage.with_mut(fool_ref, |fir| fir.set_nyes(Nyes::Constant));
