@@ -548,13 +548,13 @@ statement (STV runs it again at the reader, STR waits on it), and being copied (
 
 ## §17. Syntax
 
-- `@` is a **suffix operator of the lowest precedence**: `p1 + p2 @` is `(p1 + p2) @`. Parentheses
-  narrow it: `(p1)@ + p2`.
-- `A =@ D` is sugar for `A = D @`, following the parser's existing `a =$ b` and `a =^ b` (human,
-  2026-12-17: "use parser's current convention then, `u =@ search`").
+- `@` is a **prefix operator that binds tight**, to the primary that follows it (human, 2026-12-17:
+  "it would actually look better if we did `@a`, it more fits English: the value at that label").
+  `@p1 + @p2` marks both reads; `@(p1 + p2)` marks a group; `p1 = @<<#-2>>` marks a parameter's own
+  search. (A suffix form of lowest precedence was considered first and replaced.)
 - **There is only search-time `@`** (human, 2026-12-17: "we only have search time '@', there is no
-  definition time '@'"). `p =@ q` makes the search for `q` STR. It says nothing about how `p` is read:
-  a later plain `p` is an STV read of `p`.
+  definition time '@'"). `p = @q` makes the search for `q` STR. It says nothing about how `p` is read:
+  a later plain `p` is an STV read of `p`. `p =@ q` is the same tokens and needs no sugar rule.
 - `@` becomes a token. Today the lexer swallows it: `b = a @ 3` evaluates as `b = a; 3`. That leniency
   is closed.
 
@@ -591,7 +591,7 @@ Classified when the copy is made, against the root of what is being copied:
 | Inside what is being copied | Reset; finds the copied target in the new place. This is the join: parameter and reader arrive together |
 | Outside, and CONSTANT, INDEPENDENT or NK | Becomes what an STV search would hold: a copy of the value. Nothing in it can run again, so this equals keeping the pointer |
 | Outside, and WOCONSTANIC | Not moot (human, 2026-12-17: no seal "when it is woconstanic"). **Open, Q16**: carry a copy as STV does, which runs its waiting parts again in the new place; or keep the pointer |
-| The statement that encloses the search, or one of its ancestors (`fib @` inside `fib`) | "Inside" and "outside" do not apply. **Open, Q17.** Proposed: such a search never shares its target and always resets |
+| The statement that encloses the search, or one of its ancestors (`@fib` inside `fib`) | "Inside" and "outside" do not apply. **Open, Q17.** Proposed: such a search never shares its target and always resets |
 | Outside, and ECONSTANIC | Cannot arise for a copy rooted at a brane: that brane is moot (§20). For a copy rooted at a statement body — an STV reader of `p =@ …` — see Q12 |
 
 ## §20. Moot branes
@@ -605,7 +605,7 @@ again elsewhere (it was bound, not missed).
   constituent.
 - It is ordinary NK with a description (human, 2026-12-17: "just NK with desc"). The cause is recorded
   on the brane, as `unsteppable_cause` is (FOOP-86 §6); there is no new class of NK.
-- A brane that only *contains* a moot brane is not moot: for `prog = {a = nf; b = {b2 =@ a}}`, `a` is
+- A brane that only *contains* a moot brane is not moot: for `prog = {a = nf; b = {b2 = @a}}`, `a` is
   inside `prog`, and `prog` can be copied and joined.
 
 **This is deliberately coarse** (human, 2026-12-17). `prog.b.b2` is a perfectly good value in place and
@@ -616,36 +616,36 @@ means telling a stepping-stone copy from a delivered one. Refinements are for la
 
 | # | Problem | With STR | Measured |
 |---|---|---|---|
-| 1 | A read of a parameter runs the parameter's search again at the reader (§15, `y = 99`) | `r =@ p` reads `p` itself | — |
-| 2 | Two positional parameters read in one expression collapse to one (§15, `z = 6`) | `p1 + p2 @`, or `p1 =@ <<#-2>>` | — |
+| 1 | A read of a parameter runs the parameter's search again at the reader (§15, `y = 99`) | `r = @p` reads `p` itself | — |
+| 2 | Two positional parameters read in one expression collapse to one (§15, `z = 6`) | `@p1 + @p2`, or `p1 = @<<#-2>>` | — |
 | 3 | An unmarked read of a quoted positional parameter does not terminate (§11, Q1) | Written with `@` the read takes no copy, so no chain grows. Written without, it still does not terminate | — |
 | 4 | The read must itself be quoted (`<<p1+p2>>`, `u04`) for positional parameters | No quote on the read | — |
-| 5 | Passing a function along needs `<inc>` (R2, Q2) | `alias =@ inc` holds `inc` itself. Depends on Q16 once `alias` is inside a called function | — |
-| 6 | A table copied by a call runs its unselected rows (Q4, M3) | Only if the table is reached without a copy: `tbl @`, table outside the function, **and** Q16 is answered "keep the pointer" — a table of quoted rows is waiting, not conclusive | — |
+| 5 | Passing a function along needs `<inc>` (R2, Q2) | `alias = @inc` holds `inc` itself. Depends on Q16 once `alias` is inside a called function | — |
+| 6 | A table copied by a call runs its unselected rows (Q4, M3) | Only if the table is reached without a copy: `@tbl`, table outside the function, **and** Q16 is answered "keep the pointer" — a table of quoted rows is waiting, not conclusive | — |
 
 **Not addressed by STR:**
 
 - Stopping a name from binding where a function is *defined*. That is SFF, unchanged.
 - Carrying a thing out of the scope it was defined in. That is SF: it carries a copy, where STR must
   find its target again.
-- An out-of-bounds `#-N` (R1). A bare `p1 =@ #-2` is NK at the definition exactly as `p1 = #-2` is,
+- An out-of-bounds `#-N` (R1). A bare `p1 = @#-2` is NK at the definition exactly as `p1 = #-2` is,
   and NK is not run again by a copy; the parameter is still written `<<#-2>>`.
 - The stepper's depth and step limits (§11).
 
 ## §22. Open questions of this Part
 
 - **Q10 — answered (2026-12-17):** moot is ordinary NK with a description.
-- **Q11 — answered (2026-12-17):** the sugar is `=@`.
+- **Q11 — answered (2026-12-17):** prefix `@`; no sugar is needed.
 - [ ] **Q12 — an STV read of a statement that holds an STR search with no value yet.** The everyday
-  form is `x = add$` on an uncalled `add = {p1 = <<#-2>>, p2 = <<#-2>>; p1 + p2 @}`: `$` copies the
-  sum out of `add`, and `p1`, `p2` stay behind, ECONSTANIC. Also `s = r` beside `r =@ p`. Resetting
+  form is `x = add$` on an uncalled `add = {p1 = <<#-2>>, p2 = <<#-2>>; @p1 + @p2}`: `$` copies the
+  sum out of `add`, and `p1`, `p2` stay behind, ECONSTANIC. Also `s = r` beside `r = @p`. Resetting
   sends the search off from the reader's line — the original defect. Proposed: a copy rooted at a
   statement body **keeps the pointer**, so `x` waits on the original `p1` and `p2`.
 - [ ] **Q13 — anchored searches beneath `@`** stay STV (proposed, by R3). Is that intended?
-- [ ] **Q14 — `@` with SF.** `<p> @`: SF says "copy verbatim", STR says "take no copy". Proposed: STR
+- [ ] **Q14 — `@` with SF.** `@<p>`: SF says "copy verbatim", STR says "take no copy". Proposed: STR
   wins. The reverse, an SF's verbatim copy of content that holds a found STR search: proposed, the
   pointer is kept.
-- [ ] **Q16 — an outside WOCONSTANIC target at copy time** (§19). `b = {b2 =@ a}` with `a = nf` makes
+- [ ] **Q16 — an outside WOCONSTANIC target at copy time** (§19). `b = {b2 = @a}` with `a = nf` makes
   `b` moot; with `a = nf + 0` it does not, and under "carry as STV" a copy of `b` searches for `nf`
   again from the new place, silently. Proposed: keep the pointer.
 - [ ] **Q17 — a search whose target encloses it** (§19). Decides whether recursion can be written
@@ -667,8 +667,8 @@ means telling a stepping-stone copy from a delivered one. Refinements are for la
 **Date**: 2026-12-17
 **Updated By**: Claude Code / claude-fable-5-2
 **Changes**: Added Part IV, a PROPOSED and unimplemented design for search to reference (`@`): the
-human's diagnosis of search-to-value relocation, the terms STV and STR, suffix `@` and `=@`, STR as a
+human's diagnosis of search-to-value relocation, the terms STV and STR, prefix `@`, STR as a
 compile-time flag on unanchored searches, the copy rules, moot branes, the problems it is meant to
-solve (unmeasured) and open questions Q12–Q17 (Q10, Q11 answered: moot is NK with a description; the
-sugar is `=@`; only search-time `@` exists). Parts I–III are unchanged and remain the in-force
+solve (unmeasured) and open questions Q12–Q17 (Q10, Q11 answered: moot is NK with a description; `@` is a
+tight prefix; only search-time `@` exists). Parts I–III are unchanged and remain the in-force
 specification (rewritten 2026-12-16 after implementation; status `Implementing`).
