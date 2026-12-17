@@ -662,7 +662,7 @@ means telling a stepping-stone copy from a delivered one. Refinements are for la
 | 6 | A table copied by a call runs its unselected rows (Q4, M3) | Only if the table is reached without a copy: `@tbl`, table outside the function, **and** Q16 is answered "keep the pointer" — a table of quoted rows is waiting, not conclusive | — |
 
 **Measured on the spike (2026-12-17, branch `claude/foop-37-str-spike-1346c51b` @ `7c177ebe`,
-search-time `@` only; definition-time `@` not yet measured):**
+search-time `@`; definition-time `@` in the last-but-one item):**
 
 - Row 1: `r = @p` gives `1`. `p = @<<q>>; r = p` still gives `99`.
 - Row 2: `@p1 + @p2` over `<<#-2>>` parameters gives `7`. **`p1 = @<<#-2>>; p1 + p2` gives `6`,
@@ -678,6 +678,13 @@ search-time `@` only; definition-time `@` not yet measured):**
 - The `prog` example: `a = not_found` → `prog.b`, `.b1`, `.b2` all NK, `prog` usable; `a = 5` →
   `prog.b.b2 = 5`. No silent rebind in any variant tried.
 - No pre-existing `checked/` case moved; `foop/37` stays 31 of 31.
+- **Definition-time `@` (spike @ `0bf6e95b`):** `add = {@p1 = <<#-2>>, @p2 = <<#-2>>; p1 + p2}` called
+  with `{3, 4}` gives `7`; uncalled, it terminates; `x = add$` waits; the nested sum gives `10`;
+  `f = {@p = <<q>>; q = 99; r = p}` called with `{q = 1}` gives `1`; an anchored read `j.p1` of a
+  flagged statement gives `3`. With out-of-bounds `#-N` switched to ECONSTANIC, `@p1 = #-2` with no
+  marks at all gives `7` and `10`. Not measured: the recursion use cases with `@name` parameters.
+  One failure, not introduced by `@name`: a call written unquoted inside a function,
+  `twice = {@q = <<#-1>>; r = ({({q} inc)$} inc)$}`, does not terminate at its definition.
 - A hazard: marking everything beneath `@` breaks comparisons (`'eq` must be read by value); the spike
   marks only an anchored search's anchor, not its value pattern.
 
