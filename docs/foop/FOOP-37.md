@@ -858,6 +858,12 @@ search-time `@`; definition-time `@` in the last-but-one item):**
 - **Q21 — answered (2026-12-17):** `@<<q>>` is right as it stands ("okay, I understand that's right").
   `@` may stand in front of a mark or a parenthesis and marks every unanchored search inside.
 - **Q22, Q23 — answered (2026-12-17):** neither is accepted as it stood; §19 (c) and §20 replace both.
+- [ ] **Q30 — how an unconcluded result that FOUND a brane is rendered.** After R7,
+  `misc/nested_brane_boundary` and `misc/seek_across_nested_brane_boundary` print `f = #-1` as written
+  where they used to print the brane found. Human, 2026-12-17: "that should be a sequencer flag. In the
+  round-trip sequencer this makes sense but is inefficient. Let's put a note to think about it more."
+  To think about: a sequencer flag choosing between "as written" (round-trips) and "what was found so
+  far" (informative). Not designed, not built.
 - [ ] **Q27 — the copy rule of §19 and the wait of §20 are the agent's, not ruled.** The human ruled
   the *outcome* (2026-12-17: "It should be constanic, if it's NK or something else, then it isn't
   right"); "wait, keep the pointer, scan again" is how the agent met it. The entries above that read

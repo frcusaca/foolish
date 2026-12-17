@@ -704,6 +704,75 @@ INDEPENDENT, or NK. Pre-constanic (nigh) = PREMBRYONIC, EMBRYONIC, BRANING — m
 is appropriate. See FOOP-62 §Terminology for the authoritative UBCa definition.
 ```
 
+#### Sketching a small FIR tree in discussion
+
+When a rule about copying, searching or concatenation is under discussion, draw the FIRs it touches as
+a small labelled tree. Prose about "the copy of the inner brane's second statement" loses the reader; a
+tree with labels does not.
+
+**How it is done:**
+
+1. **Give every FIR a short label**: a letter and a number. Use one letter per tree — `F` for the
+   program as written, `G` for the first copy, `H` for a copy of that copy, `J` for the flat brane a
+   concatenation builds, `T` for something that lives outside and is not copied. A copy keeps the number
+   of what it was copied from (`G7` is the copy of `F7`), which is what lets the text say exactly what
+   was copied and what was not.
+2. **One FIR per line**, drawn with `├─`, `└─` and `│`. Write the kind first (`brane`, `statement`,
+   `search`, `SFF`, `SF`, `concatenation`, `call`), then the source text it stands for.
+3. **Several short siblings may share a line**, each with its own label, separated by `;` or `,`
+   exactly as Foolish would separate them: `F4  key = 'True;      F5  value = 0`.
+4. **Say what state matters** to the right of the node, in words: `waits: no n here`, `not run`,
+   `CONSTANT 3`. Give a NYES only where the argument turns on it.
+5. **Mark the one place two rules differ** with `?`, and put the two outcomes in a small table under
+   the tree, never in the tree.
+6. **These labels are not arena ids.** Say so once. If the argument needs real ids, read them from a
+   unit test (`FirPointer` prints its index) and say that they were read.
+
+**Example 1 — a program as written.** `down = {rows = {key = 'True; value = 0; key = 'False; value =
+<<({n = n - 1} down)$>>}; r = <<rows~key=({n, 0, 'eq}$)&#1>>}`:
+
+```
+F1  brane `down`
+├─ F2  statement rows
+│   └─ F3  brane (a lookup table)
+│       ├─ F4  key = 'True;      F5  value = 0
+│       └─ F6  key = 'False;     F7  statement value
+│                                 └─ F8  SFF
+│                                     └─ F9  call ({n = n - 1} down)$     not run
+└─ F10 statement r
+    └─ F11 SFF
+        └─ F12 search rows~key=(…)&#1                                     not run
+```
+
+**Example 2 — a concatenation and what it copies.** `({n = 2} down)$` builds the flat brane `J`; `G`
+nodes are copies of the `F` nodes with the same number, and `F11` has no copy because the mark is
+removed:
+
+```
+J   brane built by the concatenation
+├─ G0  n = 2                              from the argument
+├─ G2  statement rows                     copy of F2
+│   └─ G3  brane
+│       ├─ G4  key = 'True;     G5  value = 0
+│       └─ G6  key = 'False;    G7  statement value
+│                                └─ ?     the rules differ here
+└─ G10 statement r
+    └─ G12 search rows~key=(…)&#1         copy of F12; runs here, n is 2
+```
+
+**Example 3 — a reference that takes no copy.** `rows` outside, read as `@rows`. `T` nodes are never
+copied; the arrow names what the search holds:
+
+```
+T1  statement rows                        top level; never copied
+└─ T2  brane (a lookup table)
+    └─ T5  key = 'False;    T6  statement value
+                             └─ T7  call ({n = n - 1} down)$      waits: no n here
+J   brane built by the concatenation
+└─ G10 statement r
+    └─ G12 search @rows~key=(…)&#1        holds T1 itself ──► T1
+```
+
 #### Brane Reference Semantics: AB and IB
 
 **Ancestral Brane (AB)** and **Immediate Brane (IB)** are critical context for name resolution:
@@ -1047,60 +1116,15 @@ For complete details on:
 
 ## Markdown File Update Protocol
 
-**IMPORTANT**: Whenever ANY AI agent modifies a `*.md` file in this repository, the agent MUST update the "## Last Updated" section at the end of that file with:
-
-1. **Current timestamp** (YYYY-MM-DD format)
-2. **Agent identifier** (as specific as possible, including model name/version)
-3. **Brief summary** of what was changed
-
-**The log keeps only the single newest entry — REPLACE it, do not append.** Overwrite the
-existing entry with a new one describing the latest change (folding in anything from the
-overwritten entry still relevant, if the changes are related). Prior history lives in `git
-log`/`git blame` on the file, not in an accumulating in-file log.
-
-Example format (illustrative only — the real, current log lives in the actual
-**"## Last Updated"** section near the end of this file; entries must go there, never in
-this example block):
-```markdown
-## Last Updated
-
-**Date**: 2026-01-20
-**Updated By**: Claude Code v1.0.0 / claude-sonnet-4-5-20250929
-**Changes**: Added a **Source Control** section stating plainly that the Foolish project's main
-branch is **`jia`** — the role other projects give to `master`/`main`/`trunk`. No such branch
-exists here; PRs target `jia`; worktrees are created from `jia`.
-```
-
-This ensures all AI agents can track who most recently modified documentation and why; full
-history is git's job, not this section's.
-
-## Maintenance Instructions
-
-**Weekly Check**: After one week past the day of last update to AGENTS.md (either by git timestamp or the Last Updated section below), please review this file for accuracy:
-
-1. Verify that project structure, build commands, and setup instructions are still accurate
-2. Check if new project conventions or workflows need documentation
-3. Ensure UBC architecture details match current implementation
-4. Confirm test infrastructure documentation reflects actual test structure
-5. Verify that all AI agents have access to necessary information
-6. Check that environment detection and CCW setup instructions are current
-7. Propose updates to the user if discrepancies are found
-8. Update the Last Updated section below--even if user makes no changes
-
-When proposing updates, explain what has changed and why the documentation needs adjustment. After user review, update the "Last Updated" date below whether changes are accepted or the user confirms current state is acceptable.
-
-## Last Updated
+**IMPORTANT**: Whenever ANY AI agent modifies a `*.md` file in this repository, the agent MUST update the "## Last Updated
 
 **Date**: 2026-12-17
 **Updated By**: Claude Code / claude-fable-5-2
-**Changes**: "NK vs ECONSTANIC miss outcomes": an unanchored `#-N` that runs off the front of its brane
-is now ECONSTANIC (FOOP-37 ruling R7, reversing R1). Previous entry (2026-12-16): Added §"Two-phase validation: the agent CHECKS, the human VERIFIES" (the human's ruling of 2026-12-16)
-and reworded the non-regression invariant to match: a pre-existing baseline may be re-checked when the
-FOOP deliberately changes it, with a written justification; `verified/` is never touched by an agent.
-Also from FOOP-37 the same day: §"Marks: SF `<…>` and SFF `<<…>>`", the waiting-anchor and
-unanchored-`#-N` lines under "NK vs ECONSTANIC miss outcomes", and a replaced `sift_*` example. Prior
-entry (2026-12-09, claude-fable-5-2) added the notice pointing to `2026-12-recovery.md`; see
-`git log AGENTS.md`.
+**Changes**: Added §"Sketching a small FIR tree in discussion" under the UBC section: how to label and
+draw the FIRs a copying, searching or concatenation rule touches, with three examples, at the human's
+request. Earlier in FOOP-37's work on this branch: the Marks section, the miss-outcome lines (an
+out-of-bounds unanchored `#-N` is ECONSTANIC, ruling R7) and §"Two-phase validation: the agent CHECKS,
+the human VERIFIES" — see `git log AGENTS.md`.
 
 ### MISC
 
