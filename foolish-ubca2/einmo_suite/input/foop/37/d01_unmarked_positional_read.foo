@@ -1,0 +1,9 @@
+{
+
+	!! DEFECT (FOOP-37 Q28), not yet repaired. Two positional parameters read by plain name, with
+	!! no mark and no `@` anywhere. The human's ruling: this should work and give 1 + 2.
+	!! Today the plain read `p1` takes a copy of `#-2` and counts it from the line of `r`, where
+	!! it lands on `p1` itself, and the definition never settles.
+	add = {p1 = #-2; p2 = #-2; r = p1 + p2};
+	want_3 = ({1, 2} add)$;
+}

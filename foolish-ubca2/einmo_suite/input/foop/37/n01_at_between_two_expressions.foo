@@ -1,0 +1,7 @@
+{
+
+	!! A negative example. `@` is a prefix, so `a @ 3` is the concatenation of `a` and `@3`.
+	!! Neither is a brane, so the concatenation is NK.
+	a = 5;
+	want_nk = a @ 3;
+}

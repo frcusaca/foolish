@@ -1,0 +1,15 @@
+{
+
+	!! DEFECT (FOOP-37 §19a item 6, Q25), not yet repaired. `t = big.s` takes the sum out of
+	!! `big`. While `fancy` is unknown it waits, which is right. After `outer` is copied to a
+	!! place where `fancy` is 10, the sum inside the copy is 23 and `t` should be 23 too.
+	!! Today `t` still waits.
+	outer = {
+		big = {a = fancy; prog = {r1 = @a + 1; r2 = @a + 2}; s = prog.r1 + prog.r2};
+		t = big.s
+	};
+	fancy = 10;
+	again = outer;
+	want_23_in_place = again.big.s;
+	want_23 = again.t;
+}

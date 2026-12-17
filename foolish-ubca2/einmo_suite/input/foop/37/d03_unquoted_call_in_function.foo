@@ -1,0 +1,15 @@
+{
+
+	!! DEFECT (FOOP-37 §19a item 5), not yet repaired; older than `@`. `twice` calls `inc` on the
+	!! result of calling `inc`, with neither call inside an SFF. 4 + 1 + 1.
+	!! Today the join is made once where `twice` is defined and again in the call's copy, and the
+	!! call never concludes.
+	inc = {@p = <<#-1>>; r = p + 1};
+	twice = {@q = <<#-1>>; r = ({({q} inc)$} inc)$};
+	want_6 = ({4} twice)$;
+
+	!! The same with bare parameters, which works today.
+	inc_bare = {@p = #-1; r = p + 1};
+	twice_bare = {@q = #-1; r = ({({q} inc_bare)$} inc_bare)$};
+	want_6_bare = ({4} twice_bare)$;
+}

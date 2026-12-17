@@ -283,7 +283,17 @@ approved the implementation outline on 2026-12-17; the approval did not answer Q
       requirements remain in force unchanged — only these three behaviours are the accepted
       exceptions. Reported to the human 2026-12-17; the deferral itself awaits their word.
       (2026-12-17 11:25)
-- [ ] Fix, or have the human rule on, the three defects pinned above — before merge. Q28: either a
+- [x] At the human's direction (2026-12-17: "put new defects into cases and let's review and fix") the
+      three defects are also einmo cases, each named for the RIGHT result so that it fails until
+      repaired: `foop/37/d01_unmarked_positional_read` (`want_3`), `foop/37/d02_extracted_sum_after_
+      relocation` (`want_23`), `foop/37/d03_unquoted_call_in_function` (`want_6`). They are NOT
+      promoted: `einmo_gate_checked` is red for exactly these three until each is repaired. All OTHER
+      test and gate requirements remain in force unchanged. The human also ruled D2: the unmarked
+      positional read "should produce 3". `foop/37/n01_at_between_two_expressions` is a negative
+      example kept at the human's word (`a @ 3` is a concatenation of two non-branes, NK).
+      (2026-12-17 11:40)
+- [ ] Fix the three defects above — before merge. Confirm `d01`, `d02`, `d03` meet their `want_`
+      names, flip the three `known_defect_…` unit tests, review and promote. Q28: either a
       plain read of a statement holding an unresolved relative index must not relocate it, or the
       unmarked form is ruled bad code. Q25: find why `t = big.s` in a relocated `outer` waits when
       `o2.big.s` is 23 (lead: what `t` carries is a plain read that waited under §20, not a reference,
