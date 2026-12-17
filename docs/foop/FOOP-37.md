@@ -595,14 +595,9 @@ for updates to search FIRs to handle both types and support the sealing". Not ru
 - *One decision point.* `search_dispatch::handle_found` already receives the search and the found
   statement. It shares the body if either flag is set and clones it otherwise. No other search code
   learns about STR.
-- *One bit per brane for sealing (§20), set on the way up.* When a search reads by reference a target
-  that is ECONSTANIC, it walks its parent chain up to the target's home brane and sets "holds an
-  unready reference" on each brane it passes. Those are exactly the branes the target is outside of.
-  The cost is the nesting depth, once per such find; no brane ever walks its own subtree.
-- *Three checks.* The bit is read where a brane would be copied: in `handle_found` before an STV
-  clone, at an anchored search's scan of its anchor, and at a join's constituent.
-- *One classification in the copy* (§19), keyed on "is this result shared", which the node already
-  shows: its first child has another parent.
+- *One rule in the copy* (§19): a search that holds a shared result carries it if conclusive and
+  resets otherwise. The node already shows that its result is shared: its first child has another
+  parent. (A per-brane sealing bit was proposed here and dropped with §20.)
 
 **The life of a search that reads by reference:**
 
@@ -613,42 +608,52 @@ for updates to search FIRs to handle both types and support the sealing". Not ru
 | NYES | The target's, if the target is conclusive or NK. Otherwise WOCONSTANIC |
 | Copy | §19 |
 
-## §19. The copy of an STR search
+## §19. The copy of a search that read by reference
 
-Classified when the copy is made, against the root of what is being copied:
+**The simple rule (human, 2026-12-17: "we just need to remove worries about escape analysis or any kind
+of sealing"; measured on the spike the same day, switch `X_SIMPLE`):**
 
-| The search's target | The copy |
+| The target, when the copy is made | The copy |
 |---|---|
-| Never found | Reset; searches in the new place (ordinary ECONSTANIC) |
-| Inside what is being copied | Reset; finds the copied target in the new place. This is the join: parameter and reader arrive together |
-| Outside, and CONSTANT, INDEPENDENT or NK | Becomes what an STV search would hold: a copy of the value. Nothing in it can run again, so this equals keeping the pointer |
-| Outside, and WOCONSTANIC | Not moot (human, 2026-12-17: no seal "when it is woconstanic"). **Open, Q16**: carry a copy as STV does, which runs its waiting parts again in the new place; or keep the pointer |
-| The statement that encloses the search, or one of its ancestors (`@fib` inside `fib`) | "Inside" and "outside" do not apply. **Open, Q17.** Proposed: such a search never shares its target and always resets |
-| Outside, and ECONSTANIC | Cannot arise for a copy rooted at a brane: that brane is moot (§20). For a copy rooted at a statement body — an STV reader of `p =@ …` — see Q12 |
+| Conclusive or NK | Carries the value, as an STV search does |
+| Anything else, or never found | Forgets what it held and **looks the label up again** in the new place |
 
-## §20. Moot branes ("sealing")
+Nothing asks whether the target is inside or outside what is being copied, and no brane is ever
+refused. `@a` reads as the human put it: "the value at that label" — and a label is looked up from
+where the code now stands. An STV search differs only in *what* it carries to the new place: the found
+statement's body, to be run again there. An STR search carries nothing and finds the statement again.
 
-In the human's words (2026-12-17): sealing "regards a value that is unready to be referenced STV".
+Measured with this rule (spike branch head, `X_SIMPLE=1`):
 
-An STV read takes a **copy**. A brane cannot be copied while a reference inside it is bound to
-something outside it that has no value yet: the copy can neither carry that value (there is none) nor
-find it again from the new place (it was bound, not missed). Such a brane is **moot**.
+- The human's counter-example: `big = {a = fancy; prog = {r1 = @a + 1, r2 = @a + 2}; s = prog.r1 +
+  prog.r2}; fancy = 10; again = big; v = again.s` gives `v = 23`. With sealing as first specified, `s`
+  was NK in `big` and **stayed NK in the copy** although `again.prog.r1` was `11` — NK is not run again
+  by a copy. That is why §20 was wrong.
+- Count-down, sum to 4, fibonacci 5 and 6, and Euler below 10 run **with no marks**, the table outside
+  the function and reached as `@tbl~key=(…)&#1`, with M3 on or off.
+- Definition-time parameters: `7`, `10`, `1` as in §21; `prog.b.b2` and `prog.b` simply wait, and
+  resolve in a copy of `prog` once `not_found` exists.
+- **The cost, to be accepted knowingly:** `prog = {a = not_found; b = {b2 = @a}}; a = 100; moved =
+  prog.b; m2 = moved.b2` gives `m2 = 100`. The copied reference had no value, looked `a` up from where
+  `moved` stands, and found the other `a`. With `a = 5` in `prog` it gives `5`.
+- **Not working:** `alias = @inc; v = ({4} alias)$` waits (a by-reference name as a concatenation
+  constituent). A table written *inside* the function still does not terminate without marks.
 
-- **When.** A brane is moot when it has settled constanic and a search beneath it reads by reference a
-  target that is outside the brane and ECONSTANIC.
-- **Effect.** A search that would copy a moot brane settles NK instead: an anchored chain (`prog.b`,
-  `prog.b.b2`), an STV name search that finds it, a concatenation that takes it as a constituent.
-- **NK with a description** (human, 2026-12-17: "just NK with desc"), recorded on the brane as
-  `unsteppable_cause` is (FOOP-86 §6); no new class of NK.
-- **Not moot:** a reference that found nothing (ordinary ECONSTANIC); a target inside the brane; an
-  outside target that is conclusive, NK, or WOCONSTANIC (Q16). A brane that only *contains* a moot
-  brane is not moot: for `prog = {a = nf; b = {b2 = @a}}`, `a` is inside `prog`.
-- **Proposed by the agent (Q19):** a read *by reference* of a moot brane is allowed, since it takes no
-  copy.
+## §20. Moot search results — withdrawn
 
-**This is deliberately coarse** (human, 2026-12-17). `prog.b.b2` is a perfectly good value in place and
-is refused, as is a sibling's `c = b.b2`; an anchored chain passes through a copy of `b`, so sparing it
-means telling a stepping-stone copy from a delivered one. Refinements are for later.
+An earlier form of this Part refused ("sealed") any copy of a brane holding a reference bound to an
+outside target with no value, and called the refused read a **moot search result**. It is withdrawn
+(human, 2026-12-17): such a brane is not useless, because the brane around it may still be
+recoordinated, and NK made the refusal permanent. §19's rule needs no detection at all. The spike
+keeps the walk (`FVMStorage::is_moot`) behind its default setting for comparison only.
+
+### `@` together with SFF
+
+On the spike `@<<q>>` and `<<@q>>` are the same program — a search for `q` that is deferred by the SFF
+and, when it finally runs, reads by reference — and both render `<<@q>>`. Measured:
+`f = {p = @<<q>>; q = 99; r = p}` called with `{q = 1}` gives `99` (the plain reader `r` copies `p`'s
+body and runs it again at `r`); with `r = @p` it gives `1`; with `@p = <<q>>; r = p` it gives `1`.
+Open: Q21.
 
 ## §21. Problems this is meant to solve
 
@@ -719,9 +724,10 @@ search-time `@`; definition-time `@` in the last-but-one item):**
 - [ ] **Q17 — a search whose target encloses it** (§19). Decides whether recursion can be written
   with `@` at all.
 - **Q18 — answered (2026-12-17):** definition-time `@name = e` is in (§17, §18).
-- [ ] **Q19 — may a moot brane be read by reference?** (§20) Proposed: yes.
-- [ ] **Q20 — is the mechanism in §18 acceptable**, in particular one more bit on a brane set by a
-  walk up at find time?
+- **Q19, Q20 — moot:** sealing is withdrawn (§20).
+- [ ] **Q21 — `@` in front of a mark or a parenthesis.** Is `@<<q>>` allowed as a spelling of `<<@q>>`,
+  or may `@` only stand directly on a name or search (with `=@` for a whole right-hand side)?
+- [ ] **Q22 — accept the cost in §19** (`m2 = 100`)?
 - [ ] **Q15 — which marks remain.** Whether M3 can be withdrawn (Q4) and whether R2's `<inc>` is still
   the recommended form depend on rows 5 and 6 of §21.
 
@@ -738,8 +744,8 @@ search-time `@`; definition-time `@` in the last-but-one item):**
 
 **Date**: 2026-12-17
 **Updated By**: Claude Code / claude-fable-5-2
-**Changes**: Part IV (PROPOSED, unimplemented): definition-time `@name = e` ruled in beside search-time
-`@`; §20 restated as "a brane that cannot be copied yet"; an agent-proposed mechanism added to §18 (two
-static flags, one decision in `handle_found`, one bit per brane set on the way up); Q18 answered, Q19
-and Q20 opened. Earlier the same day Part IV was added with STV/STR, prefix `@`, `=@` (no space, whole
-right-hand side), the copy rules and Q12–Q17. Parts I–III are unchanged and remain in force.
+**Changes**: Part IV (PROPOSED, unimplemented): sealing withdrawn at the human's direction after the
+`big_program` counter-example; §19 replaced by the simple copy rule (conclusive is carried, anything
+else looks its label up again), with spike measurements; `@` with SFF recorded; Q19/Q20 closed, Q21 and
+Q22 opened. Q12, Q16 and Q17 predate the simple rule and are answered by it. Earlier the same day:
+Part IV added with STV/STR, prefix `@`, `=@`, definition-time `@name = e`. Parts I–III remain in force.
