@@ -653,7 +653,7 @@ On the spike `@<<q>>` and `<<@q>>` are the same program — a search for `q` tha
 and, when it finally runs, reads by reference — and both render `<<@q>>`. Measured:
 `f = {p = @<<q>>; q = 99; r = p}` called with `{q = 1}` gives `99` (the plain reader `r` copies `p`'s
 body and runs it again at `r`); with `r = @p` it gives `1`; with `@p = <<q>>; r = p` it gives `1`.
-Open: Q21.
+Accepted by the human (Q21).
 
 ## §21. Problems this is meant to solve
 
@@ -725,8 +725,8 @@ search-time `@`; definition-time `@` in the last-but-one item):**
   with `@` at all.
 - **Q18 — answered (2026-12-17):** definition-time `@name = e` is in (§17, §18).
 - **Q19, Q20 — moot:** sealing is withdrawn (§20).
-- [ ] **Q21 — `@` in front of a mark or a parenthesis.** Is `@<<q>>` allowed as a spelling of `<<@q>>`,
-  or may `@` only stand directly on a name or search (with `=@` for a whole right-hand side)?
+- **Q21 — answered (2026-12-17):** `@<<q>>` is right as it stands ("okay, I understand that's right").
+  `@` may stand in front of a mark or a parenthesis and marks every unanchored search inside.
 - [ ] **Q22 — accept the cost in §19** (`m2 = 100`)?
 - [ ] **Q15 — which marks remain.** Whether M3 can be withdrawn (Q4) and whether R2's `<inc>` is still
   the recommended form depend on rows 5 and 6 of §21.
@@ -746,6 +746,5 @@ search-time `@`; definition-time `@` in the last-but-one item):**
 **Updated By**: Claude Code / claude-fable-5-2
 **Changes**: Part IV (PROPOSED, unimplemented): sealing withdrawn at the human's direction after the
 `big_program` counter-example; §19 replaced by the simple copy rule (conclusive is carried, anything
-else looks its label up again), with spike measurements; `@` with SFF recorded; Q19/Q20 closed, Q21 and
-Q22 opened. Q12, Q16 and Q17 predate the simple rule and are answered by it. Earlier the same day:
+else looks its label up again), with spike measurements; `@` with SFF recorded; Q19–Q21 closed, Q22 open. Q12, Q16 and Q17 predate the simple rule and are answered by it. Earlier the same day:
 Part IV added with STV/STR, prefix `@`, `=@`, definition-time `@name = e`. Parts I–III remain in force.
