@@ -2304,7 +2304,31 @@ impl FVMStorage {
                 self.revive_at(child, new_ptr, i, sfm, false, child_place);
             }
         }
-        let ubc_children: Vec<FirPointer> = {
+        // A concatenation that a copy has RESET joins again when it is stepped, from its copied
+        // constituents (FOOP-37 §7). The join it made where it stood before is not carried: a carried
+        // joined brane beside the fresh one doubles every statement, and the node — its "joined already"
+        // gate reset with it — never settles. A copy that keeps state keeps the join and the gate.
+        let rejoins =
+            matches!(self.get(new_ptr), FirSpec::Concatenation { .. }) && clone_nyes.is_preconstanic();
+        if matches!(self.get(new_ptr), FirSpec::Concatenation { .. })
+            && !rejoins
+            && self.get_mut(root).helpers_populated()
+        {
+            self.get_mut(new_ptr).set_helpers_populated();
+        }
+        // An ANCHORED search or index that a copy has reset scans again once its anchor — copied and
+        // reset with it — has settled. What it found before is a function of the anchor as it stood
+        // there; carried along, it would run again at the reader, out of reach of the labels of the
+        // brane it was taken from (`r = ({q} inc)$` read `p + 1` out of a join that the copy makes anew).
+        // An unanchored search still rests at its result: what it found lies outside the copy.
+        let rescans = clone_nyes.is_preconstanic()
+            && matches!(
+                self.get(new_ptr),
+                FirSpec::Search { anchored: true, .. } | FirSpec::Index { anchored: true, .. }
+            );
+        let ubc_children: Vec<FirPointer> = if rejoins || rescans {
+            Vec::new()
+        } else {
             let index_in_slots = self.validate(root);
             self.slots[index_in_slots].payload.ubc_children().to_vec()
         };

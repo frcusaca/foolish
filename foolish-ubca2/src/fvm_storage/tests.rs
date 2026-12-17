@@ -4443,39 +4443,68 @@ fn a_sibling_reads_an_unresolved_positional_parameter_by_reference() {
     assert_eq!(stmt_body_and_nyes(&storage, program, 3).1, Nyes::Constant);
 }
 
-/// KNOWN DEFECT, pinned (FOOP-37 §19a item 6, Q25; cause not established): a sum extracted from a nested
-/// brane by a plain read still waits after the program around it is relocated, although the sum itself
-/// is 23 in the copy. With plain `a` in place of `@a` the extracted statement is 23.
+/// FOOP-37 §20 (repairs §19a item 6, Q25): a read waits when the body it would copy holds a plain search
+/// that is itself waiting because what it found cannot be copied yet.
 ///
-/// When this is repaired `w` should be `(Some(23), Constant)`.
+/// `s = prog.r1 + prog.r2` inside `big` waits while `fancy` is unknown: `prog` holds references to
+/// `big`'s `a`, which has no value, so `prog` cannot be copied. `t = big.s` used to copy that waiting sum
+/// out of `big`; the copy looked `prog` up again from `t`, where `prog` is not in reach, and went on
+/// missing after `outer` was relocated to where `fancy` is known. Now `t` waits holding nothing, and in
+/// the relocated copy it scans `big` again.
 #[test]
-fn known_defect_extracted_sum_in_a_relocated_program_still_waits() {
+fn a_read_of_a_statement_that_is_waiting_to_copy_waits_and_scans_again_after_relocation() {
     let (storage, program) = eval_program(
         "{outer = {big = {a = fancy; prog = {r1 = @a + 1, r2 = @a + 2}; s = prog.r1 + prog.r2}; t = big.s}; \
-         fancy = 10; o2 = outer; w = o2.t; k = o2.big.s;}",
+         a = 77; fancy = 10; o2 = outer; w = o2.t; k = o2.big.s;}",
+    );
+    assert_eq!(
+        stmt_int_and_nyes(&storage, program, 5),
+        (Some(23), Nyes::Constant)
     );
     assert_eq!(
         stmt_int_and_nyes(&storage, program, 4),
         (Some(23), Nyes::Constant)
     );
-    let (value, nyes) = stmt_int_and_nyes(&storage, program, 3);
-    assert_eq!(value, None);
-    assert!(!nyes.is_conclusive(), "`w` waits, got {nyes:?}");
-}
 
-/// KNOWN DEFECT, pinned (FOOP-37 §19a item 5; older than `@`): a call written without an SFF inside a
-/// function, over SFF parameters, joins once at the definition and again in the copy, and the call never
-/// concludes. With bare `#-1` parameters (ruling R7) the same function gives 6.
-///
-/// When this is repaired the first program's `v` should be `(Some(6), Constant)`.
-#[test]
-fn known_defect_unquoted_call_inside_a_function_does_not_conclude() {
+    // Where `fancy` is unknown the extracted sum waits: not NK, and not a value built on the `a` beside it.
     let (storage, program) = eval_program(
-        "{inc = {@p = <<#-1>>; p + 1}; twice = {@q = <<#-1>>; r = ({({q} inc)$} inc)$}; v = ({4} twice)$;}",
+        "{outer = {big = {a = fancy; prog = {r1 = @a + 1, r2 = @a + 2}; s = prog.r1 + prog.r2}; t = big.s}; \
+         a = 77; w = outer.t;}",
     );
     let (value, nyes) = stmt_int_and_nyes(&storage, program, 2);
     assert_eq!(value, None);
-    assert!(!nyes.is_conclusive(), "`v` does not conclude, got {nyes:?}");
+    assert!(
+        nyes.is_constanic() && nyes != Nyes::Nk && !nyes.is_conclusive(),
+        "`w` waits, got {nyes:?}"
+    );
+}
+
+/// FOOP-37 §7 (repairs §19a item 5): a copy that RESETS a concatenation does not carry the join it made
+/// where it stood, and a reset ANCHORED search does not carry what it found there. Both are functions of
+/// constituents and anchors that the copy rebuilds; they are made again when the copy is stepped.
+///
+/// `twice` calls `inc` on the result of calling `inc`, with neither call inside an SFF. Each call joins
+/// once where `twice` is defined, with `q` unknown. The call's copy used to carry that join beside the
+/// fresh one — every statement twice — and `$` re-ran the old `p + 1` outside the joined brane, where
+/// `p` is not in reach, so the call never concluded.
+#[test]
+fn a_reset_concatenation_joins_again_and_a_reset_anchored_search_scans_again() {
+    let (storage, program) = eval_program(
+        "{inc = {@p = <<#-1>>; r = p + 1}; once = {@q = <<#-1>>; r = ({q} inc)$}; v = ({4} once)$; \
+         twice = {@q = <<#-1>>; r = ({({q} inc)$} inc)$}; w = ({4} twice)$;}",
+    );
+    assert_eq!(stmt_int_and_nyes(&storage, program, 2), (Some(5), Nyes::Constant));
+    assert_eq!(stmt_int_and_nyes(&storage, program, 4), (Some(6), Nyes::Constant));
+
+    // The joined brane of the call holds each statement once: the argument, `q`, and `r`.
+    let (storage, program) = eval_program(
+        "{inc = {@p = <<#-1>>; r = p + 1}; once = {@q = <<#-1>>; r = ({q} inc)$}; j = {4} once;}",
+    );
+    let (body, _) = stmt_body_and_nyes(&storage, program, 2);
+    assert_eq!(
+        FirCursor::new(body.value(&storage), &storage).stmt_count(),
+        Some(3)
+    );
 
     let (storage, program) = eval_program(
         "{inc = {@p = #-1; p + 1}; twice = {@q = #-1; r = ({({q} inc)$} inc)$}; v = ({4} twice)$;}",
