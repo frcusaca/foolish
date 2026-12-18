@@ -4293,7 +4293,7 @@ fn a_read_that_would_copy_a_brane_bound_to_a_valueless_outside_label_waits() {
 /// gets a value. `moved = prog.b` waits beside another `a`; a copy of `prog` made once `not_found`
 /// exists gives `b2 = 3`.
 #[test]
-fn a_brane_that_cannot_be_copied_yet_can_once_its_surroundings_are_relocated() {
+fn a_copy_waiting_on_an_outside_label_resolves_once_its_surroundings_are_relocated() {
     let (storage, program) = eval_program(
         "{prog = {a = not_found; b = {b2 = @a}}; a = 100; moved = prog.b; m2 = moved.b2; \
           not_found = 3; again = prog; v = again.b.b2;}",
@@ -4303,23 +4303,27 @@ fn a_brane_that_cannot_be_copied_yet_can_once_its_surroundings_are_relocated() {
     assert_eq!(stmt_int_and_nyes(&storage, program, 6), (Some(3), Nyes::Constant));
 }
 
-/// FOOP-37 §20: reading such a brane BY REFERENCE takes no copy and is allowed; a plain read beside it
-/// waits and holds nothing.
+/// FOOP-37 §19: a copy of a brane that holds a reference to a valueless statement OUTSIDE it keeps
+/// that reference pointed at the same statement — it neither forgets it nor looks the label up again.
+/// A read by reference of the same brane takes no copy at all.
 #[test]
-fn a_brane_that_cannot_be_copied_yet_can_be_read_by_reference() {
+fn a_copied_reference_to_a_valueless_outside_statement_keeps_its_target() {
     let (storage, program) =
         eval_program("{prog = {a = not_found; b = {b2 = @a}; by_ref = @b; plain = b};}");
     let prog = written_body(&storage, program, 0);
+    let a_body = written_body(&storage, prog, 0);
     let b = written_body(&storage, prog, 1);
-    assert!(storage.cannot_be_copied_yet(b));
-    assert!(!storage.cannot_be_copied_yet(prog), "`a` is inside `prog`");
     assert_eq!(
         storage.held_by_reference(written_body(&storage, prog, 2)),
         Some(b)
     );
+    // `plain = b` took a copy of the brane; the copy's `b2` holds `prog`'s own `a`.
     let plain = written_body(&storage, prog, 3);
-    assert_eq!(storage.get_nyes(plain), Nyes::Woconstanic);
-    assert!(FirCursor::new(plain, &storage).ubc_children().is_empty());
+    let copy = plain.value(&storage);
+    assert_ne!(copy, b, "a copy, not the brane itself");
+    let b2_in_copy = written_body(&storage, copy, 0);
+    assert_eq!(storage.held_by_reference(b2_in_copy), Some(a_body));
+    assert_eq!(storage.get_nyes(b2_in_copy), Nyes::Woconstanic);
 }
 
 /// FOOP-37 §19: a search to value whose carried result reaches a valueless label by reference scans
@@ -4737,4 +4741,187 @@ fn unstay_foolish_on_a_function_with_a_marked_recursive_row_does_not_conclude() 
         !nyes.is_conclusive(),
         "the call through a UFM does not conclude, got {nyes:?}"
     );
+}
+
+/// Statement `index`'s value is no integer and its state is not conclusive: it waits.
+fn assert_waits(storage: &FVMStorage, program: FirPointer, index: usize, what: &str) {
+    let (value, nyes) = stmt_int_and_nyes(storage, program, index);
+    assert_eq!(value, None, "{what}: no value");
+    assert!(
+        !nyes.is_conclusive() && nyes != Nyes::Nk,
+        "{what}: waits, got {nyes:?}"
+    );
+}
+
+/// Review finding A (2026-12-18): a concluded brane must stay readable. `view` concluded (`n = 6`), but
+/// reading `view.n` waited for good, because a walk over the copy of `view` entered a shared, concluded
+/// statement and met a stale carried copy of `obj`, in which a positional parameter is read by
+/// reference. The walk is gone (FOOP-37 §19): nothing inspects a brane before copying it.
+#[test]
+fn a_concluded_brane_stays_readable_beside_an_unfilled_positional_parameter() {
+    for parameter in ["p = #-1", "@p = #-1"] {
+        let obj = format!("obj = {{inc = {{{parameter}; r = p + 1}}; data = {{v = 5}}}}");
+        let view = "view = {d = obj.data; n = d.v + 1}";
+        let (storage, program) = eval_program(&format!(
+            "{{{obj}; {view}; y = view.n; w = view; x = w.n; z = ({{q = 1}} view)$;}}"
+        ));
+        for index in [2, 4, 5] {
+            assert_eq!(
+                stmt_int_and_nyes(&storage, program, index),
+                (Some(6), Nyes::Constant),
+                "{parameter}: statement {index}"
+            );
+        }
+    }
+}
+
+/// Review finding B: a copy rooted at a STATEMENT of a read by reference whose target has no value must
+/// not look the label up again from where the copy lands — it would take the `a`, or the `p`, standing
+/// there. It keeps its target and waits (FOOP-37 §19).
+#[test]
+fn a_statement_rooted_copy_of_a_valueless_reference_waits_and_does_not_rebind() {
+    for (program, index) in [
+        ("{a = 77; big = {a = fancy; s = @a}; t = big.s;}", 2),
+        ("{a = 77; f = {a = fancy; @a + 1}; x = f$;}", 2),
+        ("{p = 50; f = {p = #-1; r = p + 1}; x = f.r;}", 2),
+        ("{inc = {@p = #-1; r = p + 1}; p = 50; x = inc$;}", 2),
+    ] {
+        let (storage, root) = eval_program(program);
+        assert_waits(&storage, root, index, program);
+    }
+    // The wait ends when the program around it is relocated to where the label has a value; the `a = 77`
+    // in reach of where `outer` is written is never taken.
+    let (storage, program) = eval_program(
+        "{a = 77; outer = {big = {a = fancy; s = @a}; t = big.s}; fancy = 10; again = outer; v = again.t;}",
+    );
+    assert_eq!(
+        stmt_int_and_nyes(&storage, program, 4),
+        (Some(10), Nyes::Constant)
+    );
+}
+
+/// Review finding C: every way of taking a brane out of the place its reference is bound in waits alike
+/// — a name, the tail, an index, a contexted index, a value search, a concatenation, a UFM — and resolves
+/// from a place where the label has a value.
+#[test]
+fn every_way_of_taking_a_brane_with_a_valueless_outside_reference_waits() {
+    for read in ["prog.b", "prog~b", "prog$", "prog#1", "prog#-1", "prog.a&#1"] {
+        let (storage, program) = eval_program(&format!(
+            "{{prog = {{a = missing; b = {{b2 = @a}}}}; a = 100; m = {read}; v = m.b2; missing = 3; \
+              again = {read}; w = again.b2;}}"
+        ));
+        assert_waits(&storage, program, 3, read);
+        assert_eq!(
+            stmt_int_and_nyes(&storage, program, 6),
+            (Some(3), Nyes::Constant),
+            "{read}"
+        );
+    }
+    let (storage, program) =
+        eval_program("{prog = {a = missing; k = 1; b = {b2 = @a}}; a = 100; m = prog~k=1&#1; v = m.b2;}");
+    assert_waits(&storage, program, 3, "a value search stepped forward");
+    let (storage, program) = eval_program(
+        "{prog = {a = missing; @b = {b2 = @a}}; a = 100; v = ({zz = 1} prog.b)$; u = <<<prog.b>>>; x = u.b2;}",
+    );
+    assert_waits(&storage, program, 2, "a concatenation");
+    assert_waits(&storage, program, 4, "a UFM");
+}
+
+/// FOOP-37 §19: a copy that KEEPS state (beneath an SF) is not stepped again, so a reference in it is
+/// pointed at the copy of the statement it held. A function passed along through SF marks keeps reading
+/// its own parameters.
+#[test]
+fn a_state_keeping_copy_points_its_references_at_the_copied_statements() {
+    let (storage, program) = eval_program(
+        "{add = {@p1 = <<#-2>>; @p2 = <<#-2>>; r = p1 + p2}; y = ({3, 4} <add>)$; g = <add>; \
+          z = ({5, 6} g)$; h = <g>; w = ({7, 8} <h>)$;}",
+    );
+    assert_eq!(stmt_int_and_nyes(&storage, program, 1), (Some(7), Nyes::Constant));
+    assert_eq!(
+        stmt_int_and_nyes(&storage, program, 3),
+        (Some(11), Nyes::Constant)
+    );
+    assert_eq!(
+        stmt_int_and_nyes(&storage, program, 5),
+        (Some(15), Nyes::Constant)
+    );
+}
+
+/// Review findings D and E: a statement cannot read itself. Each of these aborted the process with a
+/// native stack overflow (D and E on this branch; `b = a&#1` on `jia` as well). They settle NK, as an
+/// anchored search that finds nothing does, and the statements around them are unaffected.
+#[test]
+fn a_statement_that_reads_itself_settles_nk() {
+    for (program, index) in [
+        ("{x = 1; @u = x&#2; @t = u;}", 2),
+        ("{x = 1; u = x&#2; t = u;}", 2),
+        ("{x = 1; u = x&#2; t = 5 + u;}", 2),
+        ("{a = 0; b = a&#1; c = 7;}", 1),
+    ] {
+        let (storage, root) = eval_program(program);
+        assert_eq!(stmt_body_and_nyes(&storage, root, index).1, Nyes::Nk, "{program}");
+    }
+    // A forward read of ANOTHER statement is not a read of itself.
+    let (storage, program) = eval_program("{a = 0; b = a&#2; c = 7;}");
+    assert_eq!(stmt_int_and_nyes(&storage, program, 1), (Some(7), Nyes::Constant));
+    // An unanchored scan never offers a search its own statement: a miss, not NK.
+    let (storage, program) = eval_program("{a = a + 1;}");
+    assert_ne!(stmt_body_and_nyes(&storage, program, 0).1, Nyes::Nk);
+}
+
+/// KNOWN DEFECT, pinned (docs/todo/async-fvm, question Q6; on `jia` as well): a contexted FORWARD name
+/// search that reaches a statement not yet stepped panics in the scan's body check, where the same read
+/// by index copies the unstepped body. What it should do is the human's to rule. When repaired, this
+/// test stops panicking and must be rewritten to assert the ruled outcome.
+#[test]
+#[should_panic(expected = "pre-constanic body in search candidate")]
+fn known_defect_forward_contexted_name_search_over_an_unstepped_statement_panics() {
+    let _ = eval_program("{a = 0; b = a&~c; c = 2 + 3;}");
+}
+
+/// AWAITING A RULING, pinned as it stands (FOOP-37 Q35, review finding F): a callee NAME written in call
+/// position is looked up again in every concatenation it is copied into, unless the callee had already
+/// concluded where the call was written. M5 says an SF is replaced by what it found; a found SF standing
+/// as a concatenation's constituent is reproduced as written instead (§7, §27.2). The four results below
+/// are today's; the ruling flips the first and the last, or the middle two.
+#[test]
+fn awaiting_ruling_a_callee_name_in_call_position_is_looked_up_again_at_each_join() {
+    let run = |program: &str| {
+        let (storage, root) = eval_program(program);
+        stmt_int_and_nyes(&storage, root, 2).0
+    };
+    assert_eq!(
+        run("{inc = {r = #-1 + 1}; f = {g = ({q} inc)$}; v = ({inc = {r = #-1 + 100}; q = 3} f)$;}"),
+        Some(103),
+        "the caller's `inc` is used"
+    );
+    assert_eq!(
+        run("{inc = {r = #-1 + 1}; f = {h = inc; g = ({q} h)$}; v = ({inc = {r = #-1 + 100}; q = 3} f)$;}"),
+        Some(4),
+        "through a plain alias the definition's `inc` is used"
+    );
+    assert_eq!(
+        run("{k = {r = 5}; f = {g = ({q} k)$}; v = ({k = {r = 100}; q = 3} f)$;}"),
+        Some(5),
+        "a callee that concluded stays bound"
+    );
+    assert_eq!(
+        run("{k = {r = zz}; f = {g = ({q} k)$}; v = ({k = {r = 100}; q = 3} f)$;}"),
+        Some(100),
+        "a callee that had not concluded is rebound"
+    );
+}
+
+/// AWAITING A RULING, pinned as it stands (FOOP-37 Q36, review finding G; adds to Q29): §18a reads a
+/// statement holding an unresolved `#-N` by reference from the same brane, so M2 does not un-quote it at
+/// a sibling reader; and after R7 a read of such a statement from OUTSIDE its brane counts from the
+/// reader's line, so the head of `b` evaluates to a statement that is not in `b`.
+#[test]
+fn awaiting_ruling_an_unresolved_relative_index_read_by_a_sibling_and_from_outside() {
+    let (storage, program) = eval_program("{5, c = <<#-1>>; r = c;}");
+    assert_waits(&storage, program, 2, "`r = c` beside `c = <<#-1>>`");
+
+    let (storage, program) = eval_program("{a = 1; b = {c = #-1; d = 2}; z = 9; v = b.c; w = b^;}");
+    assert_eq!(stmt_int_and_nyes(&storage, program, 3), (Some(9), Nyes::Constant));
+    assert_eq!(stmt_int_and_nyes(&storage, program, 4), (Some(9), Nyes::Constant));
 }

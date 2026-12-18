@@ -87,6 +87,51 @@ fn sift_holds_unresolved_relative_index(storage: &FVMStorage, stmt: FirPointer) 
     false
 }
 
+/// A statement cannot read itself. Called by every path that has just found `stmt` for search `ptr`,
+/// before anything is copied or shared; if the find is a read of itself, settles `ptr` NK and returns
+/// `true`.
+///
+/// Two shapes reach here, both through a contexted or indexed read that looks FORWARD (an unanchored
+/// scan never offers a search its own statement, and settles as a miss — `{a = a + 1}`):
+///
+/// - `ptr` is written in, or was copied into, the very statement it found (`b = a&#1`; and `u = x&#2;
+///   t = u`, where the copy of `u`'s index that `t` takes lands on `t`). Copying that statement's body
+///   would copy the result under construction, without end.
+/// - `ptr` would hold by reference a body that, through what it holds by reference in turn, leads back
+///   to `ptr` (`@u = x&#2; @t = u`). Every reader of the value would follow that ring without end.
+///
+/// NK, as an anchored search that finds nothing is NK: the same statement stands in the same place in
+/// every copy, so no recoordination can give it a value.
+fn settle_a_read_of_itself(storage: &mut FVMStorage, ptr: FirPointer, stmt: FirPointer) -> bool {
+    let reads_itself = storage.is_at_or_beneath(ptr, stmt)
+        || (reads_by_reference(storage, ptr, stmt) && {
+            let mut at = storage.foolish_children(stmt).first().copied();
+            let mut seen = std::collections::HashSet::new();
+            let mut ring = false;
+            while let Some(node) = at {
+                if !seen.insert(node) {
+                    break;
+                }
+                if storage.is_at_or_beneath(ptr, node) {
+                    ring = true;
+                    break;
+                }
+                at = FirCursor::new(node, storage).ubc_children().first().copied();
+            }
+            ring
+        });
+    if !reads_itself {
+        return false;
+    }
+    let reason = "a statement cannot read itself".to_string();
+    let nk = storage.make_orphan_child(ptr, FirSpec::Nk { reason });
+    storage.with_mut(nk, |fir| fir.set_nyes(Nyes::Nk));
+    let mut cursor = super::FirCursorMut::new(ptr, storage);
+    cursor.push_search_result_pair(nk, stmt);
+    cursor.set_nyes(Nyes::Nk);
+    true
+}
+
 /// FOOP-37 §18 — search to reference. If search `ptr` reads the found `stmt` by reference, settles it
 /// and returns `true`; otherwise does nothing and returns `false`, and the caller takes its copy.
 ///
@@ -101,7 +146,10 @@ fn sift_holds_unresolved_relative_index(storage: &FVMStorage, stmt: FirPointer) 
 /// normally offer a search its own enclosing statement; if it ever does, a shared child pointing up the
 /// tree would make every walk over the result loop.
 pub(super) fn found_by_reference(storage: &mut FVMStorage, ptr: FirPointer, stmt: FirPointer) -> bool {
-    if !reads_by_reference(storage, ptr, stmt) || storage.is_at_or_beneath(ptr, stmt) {
+    if settle_a_read_of_itself(storage, ptr, stmt) {
+        return true;
+    }
+    if !reads_by_reference(storage, ptr, stmt) {
         return false;
     }
     let Some(body) = storage.foolish_children(stmt).first().copied() else {
@@ -128,47 +176,11 @@ pub(super) fn found_by_reference(storage: &mut FVMStorage, ptr: FirPointer, stmt
     true
 }
 
-/// FOOP-37 §20: whether `body` holds, outside any nested brane, a plain search that found its statement
-/// and is WAITING because what it found cannot be copied yet — `Woconstanic`, holding nothing.
-///
-/// Such a search knows its label only from where it stands. A copy of `body` taken by a reader elsewhere
-/// would look that label up again from the reader's place, where it may not be in reach (`t = big.s`
-/// with `s = prog.r1 + prog.r2`: `prog` lives inside `big`). So the reader waits as well, holding
-/// nothing, and scans again when the program around it is relocated.
-///
-/// A sift, not a search.
-fn sift_holds_a_read_that_is_waiting_to_copy(storage: &FVMStorage, body: FirPointer) -> bool {
-    let mut stack = vec![body];
-    while let Some(node) = stack.pop() {
-        match storage.get(node) {
-            FirSpec::Search { anchored: false, .. }
-                if storage.get_nyes(node) == Nyes::Woconstanic
-                    && FirCursor::new(node, storage).ubc_children().is_empty() =>
-            {
-                return true;
-            }
-            FirSpec::Brane { .. } => {}
-            _ => stack.extend(storage.foolish_children(node).iter().copied()),
-        }
-    }
-    false
-}
-
 /// Clones the found statement's value under `self`, pairs it with a `FoolRef` wrapping the ORIGINAL
 /// statement (the two-child invariant), and moves to `Braning`. A search to reference (FOOP-37 §18)
 /// takes no clone and is settled by [`found_by_reference`] instead.
 fn handle_found(storage: &mut FVMStorage, ptr: FirPointer, stmt: FirPointer, sfm: bool) {
     if found_by_reference(storage, ptr, stmt) {
-        return;
-    }
-    // FOOP-37 §20: what was found is a brane that cannot be copied yet, and this read would copy it.
-    // The search waits, holding nothing, so that a copy of it scans again.
-    if storage.has_references
-        && let Some(&body) = storage.foolish_children(stmt).first()
-        && (storage.cannot_be_copied_yet(body.value(storage))
-            || sift_holds_a_read_that_is_waiting_to_copy(storage, body))
-    {
-        storage.with_mut(ptr, |fir| fir.set_nyes(Nyes::Woconstanic));
         return;
     }
     let clone = clone_stmt_result(storage, stmt, ptr, sfm);
@@ -500,9 +512,9 @@ pub(super) fn populate_concat_helpers(storage: &mut FVMStorage, ptr: FirPointer)
         // here: its statements leave the quote as written (FOOP-37 §7).
         let quoted = matches!(storage.get(elem), FirSpec::StayFullyFoolish);
         let count = FirCursor::new(resolved, storage).stmt_count().unwrap_or(0);
-        // FOOP-37 §19: the constituent's statements arrive in the joined brane together, so a reference
-        // from one of them to another is "inside the copy" — judged against the constituent brane, not
-        // against each statement as it is copied.
+        // FOOP-37 §19: the constituent's statements arrive in the joined brane together, so they are
+        // copied as ONE copy: a reference from one of them to another finds the other already copied
+        // ("inside the copy") and looks its label up again in the joined brane.
         storage.copy_scope = Some(resolved);
         for i in 0..count {
             let Some(stmt) = FirCursor::new(resolved, storage).stmt_at(i) else {
@@ -518,6 +530,7 @@ pub(super) fn populate_concat_helpers(storage: &mut FVMStorage, ptr: FirPointer)
             cloned_stmts.push(clone);
         }
         storage.copy_scope = None;
+        storage.copied_statements.clear();
     }
 
     if cloned_stmts.is_empty() {
@@ -772,8 +785,8 @@ pub(crate) fn name_search_step(
             } else if anchored {
                 let anchor = storage.foolish_children(ptr)[0];
                 let resolved = anchor.value(storage);
-                if anchor.is_waiting_anchor(storage) || storage.cannot_be_copied_yet(resolved) {
-                    // A waiting anchor (§8), or one that cannot be copied yet (§20): the scan never ran.
+                if anchor.is_waiting_anchor(storage) {
+                    // A waiting anchor (§8): the scan never ran.
                     storage.with_mut(ptr, |fir| fir.set_nyes(Nyes::Woconstanic));
                 } else if storage.get_nyes(resolved) == Nyes::Nk
                     || storage.unsteppable_cause(resolved).is_some()
@@ -992,7 +1005,7 @@ pub(crate) fn value_search_step(
                     storage.with_mut(ptr, |fir| fir.set_nyes(Nyes::Nk));
                     return;
                 }
-                if anchor.is_waiting_anchor(storage) || storage.cannot_be_copied_yet(resolved) {
+                if anchor.is_waiting_anchor(storage) {
                     storage.with_mut(ptr, |fir| fir.set_nyes(Nyes::Woconstanic));
                     return;
                 }

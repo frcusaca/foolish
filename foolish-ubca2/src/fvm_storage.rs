@@ -251,14 +251,20 @@ impl ProtoBrane {
 pub struct FVMStorage {
     arena_id: ArenaId,
     slots: Vec<Slot>,
-    /// FOOP-37 §18: whether the program reads anything by reference (`@x`, `@name = e`). Set by the
-    /// compiler. It guards the two walks only a by-reference program needs — [`Self::cannot_be_copied_yet`]
-    /// and the rescan test in `revive_at` — so a program without `@` pays nothing for them.
+    /// FOOP-37 §18: whether the arena holds anything read by reference — set by the compiler for `@x`
+    /// and `@name = e`, and by `found_by_reference` when a sibling reads an unfilled positional
+    /// parameter (§18a). It guards the bookkeeping only such a program needs: the map of copied
+    /// statements and the rescan test in `revive_at`. A program with neither takes no new path.
     pub(crate) has_references: bool,
-    /// FOOP-37 §19: the root of the constanic copy in progress, against which "inside the copy" is
-    /// judged. `revive_constanic` sets it to the root it was handed; a join sets it to the constituent
-    /// brane, because the constituent's statements arrive in the joined brane together.
+    /// Whether a constanic copy is in progress, and its root: `revive_constanic` sets it for the
+    /// outermost copy, a join for each constituent, so that nested copies made on the way share one
+    /// extent (and one `copied_statements` map).
     pub(crate) copy_scope: Option<FirPointer>,
+    /// For the duration of one copy (the same extent as `copy_scope`): each statement copied so far,
+    /// mapped to its copy. A copy that KEEPS state (beneath an SF) is not stepped again, so a reference
+    /// in it cannot find its label anew; it is pointed at the copy of the statement it held (FOOP-37
+    /// §19). Filled only when the arena holds references.
+    pub(crate) copied_statements: std::collections::HashMap<FirPointer, FirPointer>,
 }
 
 /// How a concatenation was spelled in source. Affects SEQUENCING ONLY — never evaluation (FOOP-65 §5.3).
@@ -409,6 +415,7 @@ impl FVMStorage {
             slots: Vec::new(),
             has_references: false,
             copy_scope: None,
+            copied_statements: std::collections::HashMap::new(),
         }
     }
 
@@ -1509,11 +1516,6 @@ fn fir_op_step(ptr: FirPointer, storage: &mut FVMStorage, scope: ArenaScope) {
                             storage.with_mut(ptr, |fir| fir.set_nyes(Nyes::Nk));
                             return;
                         }
-                        // FOOP-37 §20: indexing into a brane takes a copy of what it finds there.
-                        if storage.cannot_be_copied_yet(resolved) {
-                            storage.with_mut(ptr, |fir| fir.set_nyes(Nyes::Woconstanic));
-                            return;
-                        }
                         if anchor.is_waiting_anchor(storage) {
                             storage.with_mut(ptr, |fir| fir.set_nyes(Nyes::Woconstanic));
                             return;
@@ -2214,6 +2216,7 @@ impl FVMStorage {
         );
         if outermost {
             self.copy_scope = None;
+            self.copied_statements.clear();
         }
         copy
     }
@@ -2238,6 +2241,7 @@ impl FVMStorage {
         let copy = self.revive_at(root, ufm, 0, false, false, place);
         if outermost {
             self.copy_scope = None;
+            self.copied_statements.clear();
         }
         let index = self.validate(ufm);
         self.slots[index].foolish_children.truncate(written);
@@ -2323,19 +2327,21 @@ impl FVMStorage {
         //   corresponding statement of the copy; nothing is re-pointed.
         // - Target OUTSIDE and NK: carried by the ordinary path below, as a search to value carries
         //   what it found.
-        // - Target OUTSIDE and WOCONSTANIC: the copy keeps the pointer. The target is not in the copy,
-        //   so there is nothing to find again, and carrying a copy of it would run its waiting parts
-        //   again in the new place — the relocation `@` exists to prevent.
-        // - Target OUTSIDE and ECONSTANIC: reset. For a copy rooted at a brane this cannot arise — such
-        //   a brane cannot be copied yet (`cannot_be_copied_yet`).
+        // - Target OUTSIDE and without a value (ECONSTANIC or WOCONSTANIC): the copy keeps the pointer.
+        //   The target is not in the copy, so there is nothing to find again; carrying a copy of it would
+        //   run its waiting parts again in the new place — the relocation `@` exists to prevent — and
+        //   looking the label up again would bind to whatever carries that name where the copy lands. The
+        //   copy waits on the statement the original was bound to, whatever the copy is rooted at.
         //
         // A search that concluded is shared like any concluded node and never reaches here.
         if let Some((held, target)) = self.reference_of(root)
             && !self.is_shared_by_a_copy(root)
         {
-            let inside = self
-                .copy_scope
-                .is_some_and(|scope| self.is_at_or_beneath(target, scope));
+            // "Inside" is exact: the statement has itself been copied by this copy. A reader follows what
+            // it reads, so a target that is part of the copy is in the map by now. (The parent chain
+            // would be wrong: a statement can hang beneath the copy's root in a carried result that this
+            // copy never visits.)
+            let inside = self.copied_statements.contains_key(&target);
             let held_nyes = self.get_nyes(held);
             if inside || held_nyes != Nyes::Nk {
                 let child_place = place.beneath(&spec);
@@ -2345,7 +2351,23 @@ impl FVMStorage {
                 for (i, child) in children.into_iter().enumerate() {
                     self.revive_at(child, new_ptr, i, sfm, false, child_place);
                 }
-                if !inside && held_nyes == Nyes::Woconstanic {
+                // What the copy holds: the same statement when it lies outside; the COPY of that statement
+                // when it lies inside and this copy keeps state, since a kept state is never stepped
+                // again and so could not find its label anew. A resetting copy holds nothing and looks up.
+                let kept = if !inside {
+                    Some((held, target))
+                } else if sfm {
+                    self.copied_statements
+                        .get(&target)
+                        .copied()
+                        .and_then(|new_target| {
+                            let new_held = self.foolish_children(new_target).first().copied()?;
+                            Some((new_held, new_target))
+                        })
+                } else {
+                    None
+                };
+                if let Some((held, target)) = kept {
                     let mut cursor = FirCursorMut::new(new_ptr, self);
                     let fool_ref = cursor.create_child(FirSpec::FoolRef { referent: target });
                     self.with_mut(fool_ref, |fir| fir.set_nyes(Nyes::Constant));
@@ -2389,6 +2411,9 @@ impl FVMStorage {
         // exactly as the original does.
         if let Some(cause) = self.unsteppable_cause(root) {
             self.set_unsteppable_cause(new_ptr, cause);
+        }
+        if self.has_references && matches!(self.get(new_ptr), FirSpec::Statement { .. }) {
+            self.copied_statements.insert(root, new_ptr);
         }
 
         if !skip_foolish_children {
@@ -2462,42 +2487,6 @@ impl FVMStorage {
     #[cfg(test)]
     pub(crate) fn held_by_reference(&self, node: FirPointer) -> Option<FirPointer> {
         self.reference_of(node).map(|(held, _)| held)
-    }
-
-    /// FOOP-37 §20 — whether `brane` cannot be copied yet: a search beneath it reads by reference a
-    /// statement that lies OUTSIDE the brane and is ECONSTANIC. A copy could neither carry that value
-    /// (there is none) nor find it again from the new place (the search was bound, not missed) — it
-    /// would bind to whatever carries the same name where the copy lands.
-    ///
-    /// A read that would copy such a brane WAITS; it is never NK, because the brane around it may
-    /// still be recoordinated, and a waiting search runs again in a copy where NK would not. A read by
-    /// reference takes no copy and is allowed. Computed by a walk; nothing is stored on the brane, so
-    /// no copy has anything to maintain.
-    pub(crate) fn cannot_be_copied_yet(&self, brane: FirPointer) -> bool {
-        if !self.has_references || !FirCursor::new(brane, self).is_brane_like() {
-            return false;
-        }
-        let mut stack = vec![brane];
-        let mut seen = std::collections::HashSet::new();
-        while let Some(node) = stack.pop() {
-            if !seen.insert(node) {
-                continue;
-            }
-            if let Some((held, target)) = self.reference_of(node) {
-                if self.get_nyes(held) == Nyes::Econstanic && !self.is_at_or_beneath(target, brane) {
-                    return true;
-                }
-                continue;
-            }
-            stack.extend(self.foolish_children(node).iter().copied());
-            if matches!(
-                self.get(node),
-                FirSpec::Concatenation { .. } | FirSpec::ConcatHelper
-            ) {
-                stack.extend(FirCursor::new(node, self).ubc_children().iter().copied());
-            }
-        }
-        false
     }
 
     /// FOOP-37 §19: whether the result a search to value carries reaches, by reference, a label that
@@ -2650,6 +2639,9 @@ impl FVMStorage {
             other => other,
         };
         let new_ptr = new_parent.create_child(self, new_spec);
+        if self.has_references && matches!(self.get(new_ptr), FirSpec::Statement { .. }) {
+            self.copied_statements.insert(root, new_ptr);
+        }
         let children: Vec<FirPointer> = self.foolish_children(root).to_vec();
         for (i, child) in children.into_iter().enumerate() {
             self.revive_as_written(child, new_ptr, i, unquote_beneath, child_place);
