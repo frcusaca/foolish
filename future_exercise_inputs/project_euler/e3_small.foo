@@ -1,0 +1,15 @@
+{
+	!! Euler 3, small number: the largest prime factor of 13195 is 29.
+	!! Divide out the smallest factor f while it divides m; otherwise try f + 1. Stop when m is 1.
+	step = {
+		key = 'True;  value = ({nm = m / f; m = nm} go)$;
+		key = 'False; value = ({nf = f + 1; f = nf} go)$
+	};
+	rows = {
+		key = 'True;  value = f;
+		key = 'False; value = @step~key=({m - m / f * f, 0, 'eq}$)&#1
+	};
+	go = {r = @rows~key=({m, 1, 'eq}$)&#1};
+	want_7 = ({m = 35; f = 2} go)$;
+	want_29 = ({m = 13195; f = 2} go)$;
+}

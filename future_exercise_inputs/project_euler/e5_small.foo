@@ -1,0 +1,13 @@
+{
+	!! Euler 5, small bound: the smallest number divisible by each of 1..6 is 60.
+	!! gcd by Euclid, then fold lcm over 1..n.
+	gcd_rows = {key = 'True; value = x; key = 'False; value = ({nx = y; ny = x - x / y * y; x = nx; y = ny} gcd)$};
+	gcd = {r = @gcd_rows~key=({y, 0, 'eq}$)&#1};
+	want_6 = ({x = 48; y = 18} gcd)$;
+	rows = {
+		key = 'True;  value = acc;
+		key = 'False; value = ({nacc = acc / ({x = acc; y = i} gcd)$ * i; ni = i + 1; acc = nacc; i = ni} go)$
+	};
+	go = {r = @rows~key=({i, n, 'gt}$)&#1};
+	want_60 = ({n = 6; i = 1; acc = 1} go)$;
+}

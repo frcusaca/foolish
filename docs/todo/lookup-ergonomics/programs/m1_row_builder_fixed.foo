@@ -1,0 +1,8 @@
+{
+	'lookup = <<#-1~key=(#-2)&#1>>;
+	row = {key = <<#-2>>; value = <<#-2>>};
+	tbl = ({1, 10} row) ({2, 20} row);
+	want_20 = tbl~key=(2)&#1;
+	want_10 = {1, tbl, 'lookup}$;
+	rec = ({1, <<nowhere>>} row) ({2, 20} row);
+}

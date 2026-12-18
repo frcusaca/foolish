@@ -1,0 +1,10 @@
+{
+	!! Euler 2, small bound: the sum of the even Fibonacci numbers not above 100 is 2 + 8 + 34.
+	pick = {key = 'True; value = b; key = 'False; value = 0};
+	rows = {
+		key = 'True;  value = acc;
+		key = 'False; value = ({na = b; nb = a + b; nacc = acc + @pick~key=({b - b / 2 * 2, 0, 'eq}$)&#1; a = na; b = nb; acc = nacc} go)$
+	};
+	go = {r = @rows~key=({b, 100, 'gt}$)&#1};
+	want_44 = ({a = 1; b = 2; acc = 0} go)$;
+}

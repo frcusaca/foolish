@@ -1,0 +1,10 @@
+{
+	zz = 100;
+	tbl = {key = 1; value = <<zz>>};
+	at_reader_7_or_table_100 = {1, tbl, zz = 7, #-2~key=(#-3)&#1}$;
+	direct = {zz = 7, r = tbl~key=(1)&#1}$;
+	fn = {@on = #-2; @t = #-2; zz = 7; r = t~key=(on)&#1};
+	via_fn = ({1, tbl} fn)$;
+	fn2 = {on = #-2; t = #-2; zz = 7; r = t~key=(on)&#1};
+	via_fn_noat = ({1, tbl} fn2)$;
+}

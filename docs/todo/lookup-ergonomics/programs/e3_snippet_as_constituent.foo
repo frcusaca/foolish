@@ -1,0 +1,5 @@
+{
+	'lookup = <<?key=(on)&#1>>;
+	tbl = {key = 1; value = 10; key = 2; value = 20};
+	b =$ {on = 2} tbl 'lookup;
+}

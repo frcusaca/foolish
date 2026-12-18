@@ -1,0 +1,12 @@
+{
+	'lookup = <<#-1~key=(#-2)&#1>>;
+	down = {
+		tbl = {
+			key = 'True; value = 0;
+			key = 'False; value = ({n = n - 1} down)$
+		};
+		r = {{n, 0, 'eq}$, tbl, 'lookup}$
+	};
+	want_0_from_0 = ({n = 0} down)$;
+	want_0_from_2 = ({n = 2} down)$;
+}

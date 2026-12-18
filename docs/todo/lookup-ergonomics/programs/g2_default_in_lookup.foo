@@ -1,0 +1,11 @@
+{
+	!! 'lookup with a default row named `otherwise`. Scrutinee, table, 'lookup.
+	'lookup = <<(#-1 {key = #-2; value = #-1.otherwise})~key=(#-2)&#1>>;
+	tbl = {key = 1; value = 10; key = 2; value = 20; otherwise = 99};
+	want_10 = {1, tbl, 'lookup}$;
+	want_20 = {2, tbl, 'lookup}$;
+	want_99 = {7, tbl, 'lookup}$;
+	nodefault = {key = 1; value = 10};
+	hit_10 = {1, nodefault, 'lookup}$;
+	miss = {7, nodefault, 'lookup}$;
+}

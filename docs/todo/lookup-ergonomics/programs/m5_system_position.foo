@@ -1,0 +1,15 @@
+{
+	'lookup = <<#-1~key=(#-2)&#1>>;
+	'cond = <<#-1~key=('True)&#1>>;
+	program = {
+		tbl = {key = 1; value = 10; key = 2; value = 20};
+		want_20 = {2, tbl, 'lookup}$;
+		down = {
+			t = {key = 'True; value = 0; key = 'False; value = <<({n = n - 1} down)$>>};
+			r = <<{{n, 0, 'eq}$, t, 'lookup}$>>
+		};
+		want_0 = ({n = 2} down)$;
+		sign = {r = <<{{key = {n, 0, 'lt}$; value = 0 - 1; key = 'True; value = 1}, 'cond}$>>};
+		want_m1 = ({n = 0 - 5} sign)$;
+	};
+}

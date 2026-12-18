@@ -1,0 +1,13 @@
+{
+	!! rows as one-statement branes; the quote is nested, the selected row is opened with $
+	lookup = {r = <<(?key=(on)&#1)$>>};
+	down = {
+		tbl = {
+			key = 'True; value = {0};
+			key = 'False; value = {<<({n = n - 1} down)$>>}
+		};
+		r = <<({on = {n, 0, 'eq}$} tbl lookup)$>>
+	};
+	want_0_from_0 = ({n = 0} down)$;
+	want_0_from_2 = ({n = 2} down)$;
+}

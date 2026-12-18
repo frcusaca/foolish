@@ -1,0 +1,10 @@
+{
+	'cond = <<#-1~key=('True)&#1>>;
+	down = {
+		r = <<{{
+			key = {n, 0, 'eq}$; value = 0;
+			key = 'True;        value = <<({n = n - 1} down)$>>
+		}, 'cond}$>>
+	};
+	want_0 = ({n = 3} down)$;
+}

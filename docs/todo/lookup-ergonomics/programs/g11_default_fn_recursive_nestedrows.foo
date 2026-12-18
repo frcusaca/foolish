@@ -1,0 +1,10 @@
+{
+	lookup = {@on = #-2; @t = #-2; r = ((t {key = on; value = t.otherwise})~key=(on)&#1)$};
+	f = {
+		tbl = {key = 0; value = {100}; key = 1; value = {200}; otherwise = {<<({n = n - 1} f)$>>}};
+		r = <<({n, tbl} lookup)$>>
+	};
+	want_100 = ({n = 0} f)$;
+	want_200 = ({n = 1} f)$;
+	want_200_from_3 = ({n = 3} f)$;
+}

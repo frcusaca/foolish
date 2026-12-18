@@ -1,0 +1,78 @@
+{
+	'lookup = <<#-1~key=(#-2)&#1>>;
+	'cond = <<#-1~key=('True)&#1>>;
+
+	t1 = {
+		tbl = {key = 1; value = 10; key = 2; value = 20};
+		want_20 = {2, tbl, 'lookup}$;
+		want_nk = {3, tbl, 'lookup}$;
+	};
+	t2 = {
+		n = 100;
+		f = {
+			tbl = {key = 'True; value = <<n + 1>>; key = 'False; value = <<n + 2>>};
+			r = <<{{n, 0, 'eq}$, tbl, 'lookup}$>>
+		};
+		want_1 = ({n = 0} f)$;
+		want_5 = ({n = 3} f)$;
+	};
+	t3 = {
+		boom = 9;
+		tbl = {key = 'True; value = 0; key = 'False; value = <<boom>>};
+		boom = 1;
+		want_0 = {'True, tbl, 'lookup}$;
+		want_1 = {'False, tbl, 'lookup}$;
+	};
+	t4 = {
+		down = {
+			tbl = {key = 'True; value = 0; key = 'False; value = <<({n = n - 1} down)$>>};
+			r = <<{{n, 0, 'eq}$, tbl, 'lookup}$>>
+		};
+		want_0_from_0 = ({n = 0} down)$;
+		want_0_from_2 = ({n = 2} down)$;
+	};
+	t5 = {
+		fib_rows = {key = 'True; value = n; key = 'False; value = ({n = n - 1} fib)$ + ({n = n - 2} fib)$};
+		fib = {r = {{n, 2, 'lt}$, @fib_rows, 'lookup}$};
+		want_5 = ({n = 5} fib)$;
+	};
+	t6 = {
+		f = {
+			tbl = {key = 0; value = 100; key = 1; value = 200; key = n; value = <<({n = n - 1} f)$>>};
+			r = <<{n, tbl, 'lookup}$>>
+		};
+		want_100 = ({n = 0} f)$;
+		want_200 = ({n = 1} f)$;
+		want_200_from_3 = ({n = 3} f)$;
+	};
+	t7 = {
+		sign = {
+			r = <<{{
+				key = {n, 0, 'lt}$; value = 0 - 1;
+				key = {n, 0, 'eq}$; value = 0;
+				key = 'True;        value = 1
+			}, 'cond}$>>
+		};
+		want_m1 = ({n = 0 - 5} sign)$;
+		want_0 = ({n = 0} sign)$;
+		want_1 = ({n = 9} sign)$;
+	};
+	t8 = {
+		down = {
+			r = <<{{
+				key = {n, 0, 'eq}$; value = 0;
+				key = 'True;        value = <<({n = n - 1} down)$>>
+			}, 'cond}$>>
+		};
+		want_0_from_2 = ({n = 2} down)$;
+	};
+	t9 = {
+		tbl = {key = 1; value = 10; key = 2; value = 20};
+		want_20 = ({2} {tbl} {'lookup})$;
+	};
+	t10 = {
+		tbl = {key = 1; value = 10; key = 2; value = 20};
+		waits = {nowhere, tbl, 'lookup}$;
+		want_30 = {1, tbl, 'lookup}$ + {2, tbl, 'lookup}$;
+	};
+}

@@ -1,0 +1,6 @@
+{
+	tbl = {key = 1; value = 10; key = 2; value = 20};
+	miss = tbl~key=(3)&#1;
+	hit = tbl~key=(2)&#1;
+	after = 5;
+}

@@ -1,0 +1,8 @@
+{
+	lookup = {@on = #-2; @t = #-2; r = t~key=(on)&#1};
+	t = 5; on = 6;
+	tbl = {key = 1; value = <<t + on>>};
+	want_11 = ({1, tbl} lookup)$;
+	'lookup = <<#-1~key=(#-2)&#1>>;
+	want_11_snippet = {1, tbl, 'lookup}$;
+}

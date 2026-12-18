@@ -1,0 +1,8 @@
+{
+	'pick = <<#-1~=(#-2)&#1>>;
+	tbl = {'True, 0, 'False, 7};
+	want_7 = {'False, tbl, 'pick}$;
+	want_0 = {'True, tbl, 'pick}$;
+	nums = {1, 2, 2, 30};
+	want_30_gets = {2, nums, 'pick}$;
+}

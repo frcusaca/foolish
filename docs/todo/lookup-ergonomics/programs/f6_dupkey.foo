@@ -1,0 +1,5 @@
+{
+	tbl = {key = 1; value = 10; key = 1; value = 11};
+	fwd = tbl~key=(1)&#1;
+	bwd = tbl?key=(1)&#1;
+}

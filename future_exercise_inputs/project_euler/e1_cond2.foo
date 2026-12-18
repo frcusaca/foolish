@@ -1,0 +1,11 @@
+{
+	'cond = <<#-1~key=('True)&#1>>;
+	'mod  = <<#-2 - #-2 / #-1 * #-1>>;
+	sum = {r = <<{{
+		key = {n, 0, 'eq}$;              value = 0;
+		key = {{n, 3, 'mod}$, 0, 'eq}$;  value = <<n + ({n = n - 1} sum)$>>;
+		key = {{n, 5, 'mod}$, 0, 'eq}$;  value = <<n + ({n = n - 1} sum)$>>;
+		key = 'True;                     value = <<({n = n - 1} sum)$>>
+	}, 'cond}$>>};
+	want_23 = ({n = 9} sum)$;
+}

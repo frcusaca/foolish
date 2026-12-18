@@ -1,0 +1,6 @@
+{
+	'cond = <<#-1~key=('True)&#1>>;
+	rows = {key = {n, 0, 'eq}$; value = 0; key = 'True; value = ({n = n - 1} down)$};
+	down = {r = {@rows, 'cond}$};
+	want_0 = ({n = 2} down)$;
+}

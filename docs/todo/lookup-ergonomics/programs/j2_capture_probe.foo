@@ -1,0 +1,13 @@
+{
+	t = 5; on = 6; r = 8;
+	fn = {@on = #-2; @t = #-2; r = t~key=(on)&#1};
+	a = ({1, {key = 1; value = <<on>>}} fn)$;
+	b = ({1, {key = 1; value = <<t>>}} fn)$;
+	c = ({1, {key = 1; value = <<r>>}} fn)$;
+	fn2 = {on = #-2; t = #-2; r = t~key=(on)&#1};
+	a2 = ({1, {key = 1; value = <<on>>}} fn2)$;
+	b2 = ({1, {key = 1; value = <<t>>}} fn2)$;
+	fn3 = {on = #-2; t = #-2; pad = 0; r = t~key=(on)&#1};
+	a3 = ({1, {key = 1; value = <<on>>}} fn3)$;
+	a4 = ({1, {key = 1; value = <<pad>>}} fn3)$;
+}

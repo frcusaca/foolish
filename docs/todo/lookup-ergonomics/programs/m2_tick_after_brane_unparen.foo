@@ -1,0 +1,5 @@
+{
+	lookup2 = {r = <<?key=(on)&#1>>};
+	'lookup = {r = <<?key=(on)&#1>>};
+	c =$ {on = 1} {key = 1; value = 10; key = 2; value = 20} 'lookup;
+}

@@ -1,0 +1,7 @@
+{
+	'lookup = <<#-1~key=(#-2)&#1>>;
+	rows = {key = 0; value = 100; key = 1; value = 200; key = n; value = ({n = n - 1} f)$};
+	f = {r = {n, @rows, 'lookup}$};
+	want_100 = ({n = 0} f)$;
+	want_200_from_3 = ({n = 3} f)$;
+}

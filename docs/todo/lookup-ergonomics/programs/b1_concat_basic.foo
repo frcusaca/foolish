@@ -1,0 +1,8 @@
+{
+	lookup = {r = <<?key=(on)&#1>>};
+	tbl = {key = 1; value = 10; key = 2; value = 20};
+	n = 2;
+	want_20 = ({on = n} tbl lookup)$;
+	want_10 = ({on = 1} tbl lookup)$;
+	miss = ({on = 3} tbl lookup)$;
+}

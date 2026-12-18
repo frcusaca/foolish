@@ -1,0 +1,10 @@
+{
+	'lookup = <<#-1~key=(#-2)&#1>>;
+	n = 100;
+	f = {
+		tbl = {key = 'True; value = <<n + 1>>; key = 'False; value = <<n + 2>>};
+		r = <<{{n, 0, 'eq}$, tbl, 'lookup}$>>
+	};
+	want_1 = ({n = 0} f)$;
+	want_5 = ({n = 3} f)$;
+}

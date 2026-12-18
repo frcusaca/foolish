@@ -1,0 +1,8 @@
+{
+	lookup = {r = <<(?key=(on)&#1)$>>};
+	down = {
+		tbl = {key = 'True; value = {0}; key = 'False; value = {<<({n = n - 1} down)$>>}};
+		r = <<({on = {n, 0, 'eq}$} tbl lookup)$>>
+	};
+	w = ({n = 10} down)$;
+}

@@ -1,0 +1,14 @@
+{
+	!! cond: keys are conditions, first 'True wins, last row key = 'True is the default
+	'cond = <<#-1~key=('True)&#1>>;
+	sign = {
+		r = <<{{
+			key = {n, 0, 'lt}$; value = 0 - 1;
+			key = {n, 0, 'eq}$; value = 0;
+			key = 'True;        value = 1
+		}, 'cond}$>>
+	};
+	want_m1 = ({n = 0 - 5} sign)$;
+	want_0 = ({n = 0} sign)$;
+	want_1 = ({n = 9} sign)$;
+}

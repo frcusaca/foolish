@@ -1,0 +1,9 @@
+{
+	!! Euler 6, small bound: (1 + … + 10)² − (1² + … + 10²) = 3025 − 385.
+	rows = {
+		key = 'True;  value = s * s - q;
+		key = 'False; value = ({ns = s + i; nq = q + i * i; ni = i + 1; s = ns; q = nq; i = ni} go)$
+	};
+	go = {r = @rows~key=({i, n, 'gt}$)&#1};
+	want_2640 = ({n = 10; i = 1; s = 0; q = 0} go)$;
+}

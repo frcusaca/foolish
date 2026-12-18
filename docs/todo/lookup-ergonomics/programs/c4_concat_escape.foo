@@ -1,0 +1,6 @@
+{
+	lookup = {r = <<?key=(on)&#1>>};
+	key = 3; value = 666;
+	tbl = {key = 1; value = 10; key = 2; value = 20};
+	miss_or_666 = ({on = 3} tbl lookup)$;
+}

@@ -1,0 +1,9 @@
+{
+	lookup = {r = <<?key=(on)&#1>>};
+	rows = {
+		key = 'True; value = 0;
+		key = 'False; value = ({n = n - 1} down)$
+	};
+	down = {r = ({on = {n, 0, 'eq}$} @rows lookup)$};
+	want_0_from_0 = ({n = 0} down)$;
+}

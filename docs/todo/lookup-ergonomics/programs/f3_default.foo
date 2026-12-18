@@ -1,0 +1,7 @@
+{
+	!! three-way with default attempts
+	tbl = {key = 1; value = 10; key = 2; value = 20; default = 99};
+	n = 7;
+	a = tbl~key=(n)&#1;
+	d = tbl.default;
+}

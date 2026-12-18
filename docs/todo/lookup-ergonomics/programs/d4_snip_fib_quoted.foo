@@ -1,0 +1,12 @@
+{
+	'lookup = <<#-1~key=(#-2)&#1>>;
+	fib = {
+		tbl = {
+			key = 'True; value = <<n>>;
+			key = 'False; value = <<({n = n - 1} fib)$ + ({n = n - 2} fib)$>>
+		};
+		r = <<{{n, 2, 'lt}$, tbl, 'lookup}$>>
+	};
+	want_5 = ({n = 5} fib)$;
+	want_8 = ({n = 6} fib)$;
+}

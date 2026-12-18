@@ -1,0 +1,7 @@
+{
+	'lookup = <<#-1~key=(#-2)&#1>>;
+	tbl = {key = 1; value = 10; key = 2; value = 20};
+	waits = {nowhere, tbl, 'lookup}$;
+	nottable = {1, 5, 'lookup}$;
+	unk = {???, tbl, 'lookup}$;
+}

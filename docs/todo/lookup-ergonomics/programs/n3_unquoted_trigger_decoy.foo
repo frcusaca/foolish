@@ -1,0 +1,14 @@
+{
+	'lookup = <<#-1~key=(#-2)&#1>>;
+	'cond = <<#-1~key=('True)&#1>>;
+	n = 3;
+	pick = {
+		tbl = {key = 'True; value = 0; key = 'False; value = 7};
+		r = {{n, 0, 'eq}$, tbl, 'lookup}$
+	};
+	a_want_0 = ({n = 0} pick)$;
+	pickc = {
+		r = {{key = {n, 0, 'eq}$; value = 0; key = 'True; value = 7}, 'cond}$
+	};
+	b_want_0 = ({n = 0} pickc)$;
+}

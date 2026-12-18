@@ -1,0 +1,11 @@
+{
+	'cond = <<#-1~key=('True)&#1>>;
+	fib = {
+		tbl = {
+			key = {n, 2, 'lt}$; value = <<n>>;
+			key = 'True;        value = <<({n = n - 1} fib)$ + ({n = n - 2} fib)$>>
+		};
+		r = <<{tbl, 'cond}$>>
+	};
+	want_5 = ({n = 5} fib)$;
+}

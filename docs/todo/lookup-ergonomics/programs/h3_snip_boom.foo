@@ -1,0 +1,9 @@
+{
+	'lookup = <<#-1~key=(#-2)&#1>>;
+	boom = 9;
+	tbl = {key = 'True; value = 0; key = 'False; value = <<boom>>};
+	boom = 1;
+	sel = {'True, tbl, 'lookup};
+	want_0 = sel$;
+	want_1 = {'False, tbl, 'lookup}$;
+}

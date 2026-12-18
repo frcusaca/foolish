@@ -1,0 +1,10 @@
+{
+	!! three-way choice with a default, value-keyed, snippet form, default by computed catch-all row
+	'lookup = <<#-1~key=(#-2)&#1>>;
+	name = {
+		r = <<{n, {key = 1; value = 100; key = 2; value = 200; key = n; value = 999}, 'lookup}$>>
+	};
+	want_100 = ({n = 1} name)$;
+	want_200 = ({n = 2} name)$;
+	want_999 = ({n = 7} name)$;
+}

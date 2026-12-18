@@ -1,0 +1,13 @@
+{
+	'cond = <<#-1~key=('True)&#1>>;
+	f = {
+		r = <<{{
+			key = {n, 0, 'eq}$; value = 100;
+			key = {n, 1, 'eq}$; value = 200;
+			key = 'True;        value = <<({n = n - 1} f)$>>
+		}, 'cond}$>>
+	};
+	want_100 = ({n = 0} f)$;
+	want_200 = ({n = 1} f)$;
+	want_200_from_3 = ({n = 3} f)$;
+}

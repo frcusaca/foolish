@@ -1,0 +1,7 @@
+{
+	lookup = #-1~key=(#-2)&#1;
+	tbl = {key = 1; value = 10; key = 2; value = 20};
+	n = 2;
+	want_20 = {n, tbl, lookup}$;
+	want_10 = {1, tbl, lookup}$;
+}

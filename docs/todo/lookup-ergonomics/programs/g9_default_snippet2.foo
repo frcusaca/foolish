@@ -1,0 +1,7 @@
+{
+	!! snippet with default: the catch-all row is built in a nested brane whose statements read by anchored index
+	'lookup = <<({t = #-1; on = #-2; r = (t {key = on; value = t.otherwise})~key=(on)&#1})$>>;
+	tbl = {key = 1; value = 10; key = 2; value = 20; otherwise = 99};
+	want_10 = {1, tbl, 'lookup}$;
+	want_99 = {7, tbl, 'lookup}$;
+}

@@ -1,0 +1,13 @@
+{
+	'cond = <<#-1~key=('True)&#1>>;
+	'mod = <<#-2 - #-2 / #-1 * #-1>>;
+	!! Euler 2, small bound, written with 'cond: even Fibonacci numbers not above 100.
+	even = {{{b, 2, 'mod}$, 0, 'eq}$};
+	rows = {
+		key = {b, 100, 'gt}$;  value = acc;
+		key = 'True;           value = ({na = b; nb = a + b; nacc = acc + {{key = {{b, 2, 'mod}$, 0, 'eq}$; value = b; key = 'True; value = 0}, 'cond}$; a = na; b = nb; acc = nacc} go)$
+	};
+	go = {r = {@rows, 'cond}$};
+	m7 = {17, 5, 'mod}$;
+	want_44 = ({a = 1; b = 2; acc = 0} go)$;
+}

@@ -1,0 +1,9 @@
+{
+	!! default by a computed catch-all row appended behind the table: forward search meets real rows first
+	tbl = {key = 1; value = 10; key = 2; value = 20};
+	dflt = 99;
+	n = 7;
+	want_99 = (tbl {key = n; value = dflt})~key=(n)&#1;
+	m = 2;
+	want_20 = (tbl {key = m; value = dflt})~key=(m)&#1;
+}

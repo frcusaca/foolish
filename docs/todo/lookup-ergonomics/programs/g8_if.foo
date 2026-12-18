@@ -1,0 +1,4 @@
+{
+	n = 3;
+	a = if {n, 3, 'eq}$ then 1 else 2 fi;
+}

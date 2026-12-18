@@ -1,0 +1,1 @@
+{ down = { tbl = {key = 'True; value = 0; key = 'False; value = <<({n = n - 1} down)$>>}; r = <<tbl~key=({n, 0, 'eq}$)&#1>> }; w = ({n = 17} down)$; }
