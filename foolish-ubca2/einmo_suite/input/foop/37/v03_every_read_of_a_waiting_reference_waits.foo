@@ -1,0 +1,32 @@
+{
+
+	!! `b2` refers to `prog`'s own `a`, which has no value while `missing` is unknown. Every way
+	!! of taking `b` out of `prog` waits alike. None of them takes the `a = 100` beside the read.
+	prog = {a = missing; b = {b2 = @a}};
+	a = 100;
+	waits_by_name = prog.b;
+	waits_by_forward_name = prog~b;
+	waits_by_tail = prog$;
+	waits_by_index = prog#1;
+	waits_by_index_from_the_end = prog#-1;
+	waits_by_contexted_index = prog.a&#1;
+
+	!! Once `missing` is known, a read made from here evaluates `prog` afresh and gives 3.
+	missing = 3;
+	by_name = prog.b;
+	want_3_by_name = by_name.b2;
+	by_tail = prog$;
+	want_3_by_tail = by_tail.b2;
+	by_index = prog#1;
+	want_3_by_index = by_index.b2;
+	by_contexted_index = prog.a&#1;
+	want_3_by_contexted_index = by_contexted_index.b2;
+
+	!! A concatenation and a UFM wait in the same way. Here `b` is itself read by reference.
+	held = {a = absent; @b = {b2 = @a}};
+	waits_as_a_call = ({zz = 1} held.b)$;
+	waits_in_a_ufm = <<<held.b>>>;
+	absent = 3;
+	in_a_ufm = <<<held.b>>>;
+	want_3_in_a_ufm = in_a_ufm.b2;
+}

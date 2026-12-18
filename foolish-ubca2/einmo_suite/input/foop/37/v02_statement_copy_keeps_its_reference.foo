@@ -1,0 +1,25 @@
+{
+
+	!! A reference whose label has no value yet keeps the statement it was bound to when the
+	!! statement holding it is copied somewhere else. It does not look the label up again from the
+	!! new place, where another statement of the same name may stand. The read waits.
+
+	!! `s` refers to `big`'s own `a`, which waits for `fancy`. Reading `big.s` beside `a = 77`
+	!! waits; it is not 77.
+	by_name = {a = 77; big = {a = fancy; s = @a}; waits_t = big.s};
+	!! Joined behind a `fancy`, the whole program is evaluated afresh and the read is 10.
+	by_name_again = {fancy = 10} by_name;
+	want_10 = by_name_again.waits_t;
+
+	!! The same through the tail of a function: not 78.
+	by_tail = {a = 77; f = {a = fancy; r = @a + 1}; waits_x = f$};
+	by_tail_again = {fancy = 10} by_tail;
+	want_11 = by_tail_again.waits_x;
+
+	!! A positional parameter without its argument, read by a sibling (no `@` written). Taking
+	!! `r` out of `f` beside `p = 50` waits; it is not 51. Called with an argument, `f` gives 8.
+	positional = {p = 50; f = {p = #-1; r = p + 1}; waits_x = f.r; want_8 = ({7} f)$};
+
+	!! The same with the parameter written by reference, read through the tail.
+	positional_at = {inc = {@p = #-1; r = p + 1}; p = 50; waits_x = inc$; want_8_at = ({7} inc)$};
+}

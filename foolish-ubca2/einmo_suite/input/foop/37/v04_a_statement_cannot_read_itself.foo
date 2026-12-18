@@ -1,0 +1,22 @@
+{
+
+	!! A statement cannot read itself. A contexted index that looks forward can land on the very
+	!! statement it is written in; that read is NK, as an anchored search that finds nothing is.
+	a = 0;
+	want_nk = a&#1;
+	c = 7;
+
+	!! Landing on another statement is an ordinary forward read.
+	want_7 = a&#2;
+
+	!! The same reached in two steps: `u` is "the statement two after `x`", which is the statement
+	!! that reads `u`.
+	x = 1;
+	u = x&#2;
+	want_nk_in_two_steps = u;
+
+	!! And as a ring of two statements that hold each other by reference.
+	y = 1;
+	@v = y&#2;
+	@want_nk_as_a_ring = v;
+}

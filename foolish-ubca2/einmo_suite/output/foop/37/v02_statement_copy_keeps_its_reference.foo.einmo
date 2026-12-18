@@ -1,0 +1,95 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: foop/37/v02_statement_copy_keeps_its_reference.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-deferral-by-use-case/foolish-ubca2/einmo_suite
+producer: d7e0fb0c
+producer-diff: sha256:a239d4390f80ef61505bcbde933500f4e5699ea0c9401f9bdc2a520b0f84b824
+generated: 2026-12-18T18:54:33.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! A reference whose label has no value yet keeps the statement it was bound to when the
+	!! statement holding it is copied somewhere else. It does not look the label up again from the
+	!! new place, where another statement of the same name may stand. The read waits.
+
+	!! `s` refers to `big`'s own `a`, which waits for `fancy`. Reading `big.s` beside `a = 77`
+	!! waits; it is not 77.
+	by_name = {a = 77; big = {a = fancy; s = @a}; waits_t = big.s};
+	!! Joined behind a `fancy`, the whole program is evaluated afresh and the read is 10.
+	by_name_again = {fancy = 10} by_name;
+	want_10 = by_name_again.waits_t;
+
+	!! The same through the tail of a function: not 78.
+	by_tail = {a = 77; f = {a = fancy; r = @a + 1}; waits_x = f$};
+	by_tail_again = {fancy = 10} by_tail;
+	want_11 = by_tail_again.waits_x;
+
+	!! A positional parameter without its argument, read by a sibling (no `@` written). Taking
+	!! `r` out of `f` beside `p = 50` waits; it is not 51. Called with an argument, `f` gives 8.
+	positional = {p = 50; f = {p = #-1; r = p + 1}; waits_x = f.r; want_8 = ({7} f)$};
+
+	!! The same with the parameter written by reference, read through the tail.
+	positional_at = {inc = {@p = #-1; r = p + 1}; p = 50; waits_x = inc$; want_8_at = ({7} inc)$};
+}
+①
+{
+  byˍname = {
+    a = 77;
+    big = {
+      a = fancy;
+      s = @a
+    };
+    waitsˍt = big?s
+  };
+  byˍnameˍagain = {
+    fancy = 10;
+    a = 77;
+    big = {
+      a = 10;
+      s = 10
+    };
+    waitsˍt = 10
+  };
+  wantˍ10 = 10;
+  byˍtail = {
+    a = 77;
+    f = {
+      a = fancy;
+      r = @a + 1
+    };
+    waitsˍx =$ f
+  };
+  byˍtailˍagain = {
+    fancy = 10;
+    a = 77;
+    f = {
+      a = 10;
+      r = 11
+    };
+    waitsˍx = 11
+  };
+  wantˍ11 = 11;
+  positional = {
+    p = 50;
+    f = {
+      p = #-1;
+      r = p + 1
+    };
+    waitsˍx = f?r;
+    wantˍ8 = 8
+  };
+  positionalˍat = {
+    inc = {
+      @p = #-1;
+      r = p + 1
+    };
+    p = 50;
+    waitsˍx =$ inc;
+    wantˍ8ˍat = 8
+  }
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:93e5ceb8096d5bed08b0a2695b1bc9f6498e1ec5a6841d8215efca5669e0a797","timestamp":"2026-12-18T18:54:33.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:93e5ceb8096d5bed08b0a2695b1bc9f6498e1ec5a6841d8215efca5669e0a797","timestamp":"2026-12-18T18:54:33.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"pO0NKXwBt6or/ubP7zx0iK/mf7mKyCVsYIxVCGjTncCqUYTbHqoo18NJ9WsaPi/f9DC64RuJjXOsJUU/17G7Cg==","produced_by":"einmo 0.1.0 sha256:93e5ceb8096d5bed08b0a2695b1bc9f6498e1ec5a6841d8215efca5669e0a797","timestamp":"2026-12-18T18:54:33.000000000Z"}

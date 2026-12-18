@@ -1,0 +1,18 @@
+{
+
+	!! A brane that has concluded stays readable, whatever else is still waiting near it.
+	!! `obj` holds a function whose positional parameter `p` has no argument yet, and `view`
+	!! reads only `obj.data`. `view` concludes with `n = 6`, and every later read of it gives 6:
+	!! by name, through a copy, and as a call's last statement.
+	obj = {inc = {p = #-1; r = p + 1}; data = {v = 5}};
+	view = {d = obj.data; n = d.v + 1};
+	want_6 = view.n;
+	copy = view;
+	want_6_through_a_copy = copy.n;
+	want_6_as_a_call = ({q = 1} view)$;
+
+	!! The same with the parameter written by reference.
+	obj_at = {inc = {@p = #-1; r = p + 1}; data = {v = 5}};
+	view_at = {d = obj_at.data; n = d.v + 1};
+	want_6_at = view_at.n;
+}

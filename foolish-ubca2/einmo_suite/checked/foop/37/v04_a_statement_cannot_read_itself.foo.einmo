@@ -1,0 +1,49 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: foop/37/v04_a_statement_cannot_read_itself.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-deferral-by-use-case/foolish-ubca2/einmo_suite
+producer: d7e0fb0c
+producer-diff: sha256:20e1b86fe36604c8b5b9e5dd8c8c2783a1e16fdb17f9283603db37e8223991d7
+generated: 2026-12-18T18:54:37.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! A statement cannot read itself. A contexted index that looks forward can land on the very
+	!! statement it is written in; that read is NK, as an anchored search that finds nothing is.
+	a = 0;
+	want_nk = a&#1;
+	c = 7;
+
+	!! Landing on another statement is an ordinary forward read.
+	want_7 = a&#2;
+
+	!! The same reached in two steps: `u` is "the statement two after `x`", which is the statement
+	!! that reads `u`.
+	x = 1;
+	u = x&#2;
+	want_nk_in_two_steps = u;
+
+	!! And as a ring of two statements that hold each other by reference.
+	y = 1;
+	@v = y&#2;
+	@want_nk_as_a_ring = v;
+}
+①
+{
+  a = 0;
+  wantˍnk = a&#1;  !! NK: a statement cannot read itself
+  c = 7;
+  wantˍ7 = 7;
+  x = 1;
+  u = x&#2;
+  wantˍnkˍinˍtwoˍsteps = u;  !! NK: a statement cannot read itself
+  y = 1;
+  @v = y&#2;
+  @wantˍnkˍasˍaˍring = v  !! NK: a statement cannot read itself
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:93e5ceb8096d5bed08b0a2695b1bc9f6498e1ec5a6841d8215efca5669e0a797","timestamp":"2026-12-18T18:54:38.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:93e5ceb8096d5bed08b0a2695b1bc9f6498e1ec5a6841d8215efca5669e0a797","timestamp":"2026-12-18T18:54:38.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"rAzJ/3PYPy+llc9+3PPQoKAPe2KvNK/ixmAW9CfGhsSTSqOp+oaKxOUfgT9Ui9dKN/8+lwpm41S4826V8TP+Cw==","produced_by":"einmo 0.1.0 sha256:93e5ceb8096d5bed08b0a2695b1bc9f6498e1ec5a6841d8215efca5669e0a797","timestamp":"2026-12-18T18:54:38.000000000Z"}
+{"key":"stage:checked","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"nLeYie9rvd8kNmABEnbV4PAzj8xQOljFeXflP392OG3a5d2VT0IHYy0+Giewk1aQ320qH6YeJRCTg9X95qv8CQ==","produced_by":"einmo 0.1.0 sha256:2f6b61984ced1a3b87b3fd87925474c338d4de614946f7f28044a3cac425b961","timestamp":"2026-12-18T18:55:26.000000000Z"}

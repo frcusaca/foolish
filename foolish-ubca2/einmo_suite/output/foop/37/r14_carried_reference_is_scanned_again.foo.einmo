@@ -1,17 +1,18 @@
 #einmo 1 encoding=utf-8 separator=①\n
 test: foop/37/r14_carried_reference_is_scanned_again.foo
 suite: /yolo/foolish/.claude/worktrees/foop-37-deferral-by-use-case/foolish-ubca2/einmo_suite
-producer: 09523340
-producer-diff: sha256:7aac79a309f77c2b17ec7baa11c515826fc279208fcd552254236ddccca169ec
-generated: 2026-12-17T18:52:56.000000000Z
+producer: d7e0fb0c
+producer-diff: sha256:0c9e3a69b9cb4e54ed8b3c8b2e0d6b98116517a6c344fc3b828730f2ef41a085
+generated: 2026-12-18T18:54:37.000000000Z
 status: normal
 status-detail: 
 sections: INPUT, OUTPUT, COMMENTS, STAMPS①
 {
 
-	!! `t = big.s` carries the body of `s`, which is the label `a`. In the copy of `outer` the
-	!! search for `s` runs again against the copied `big`, where `a` is 10; the `a = 77` beside
-	!! the copy is not consulted.
+	!! `t = big.s` takes `s` out of `big` while `big`'s `a` has no value. In the copy of `outer`
+	!! the search for `s` runs again against the copied `big`, where `a` is 10, and `t` is 10.
+	!! The `a = 77` here stands after `outer` and beside the copy; v02 has the case where another
+	!! `a` is in reach of the first read itself.
 	outer = {big = {a = fancy; s = @a}; t = big.s};
 	a = 77;
 	fancy = 10;
@@ -39,6 +40,6 @@ sections: INPUT, OUTPUT, COMMENTS, STAMPS①
   wantˍ10 = 10
 }①
 ①
-{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:99c5a641e8ad92e298ceb51bbdbead66a95248569327f1baeb20e1dde8a9932f","timestamp":"2026-12-17T18:52:56.000000000Z"}
-{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:99c5a641e8ad92e298ceb51bbdbead66a95248569327f1baeb20e1dde8a9932f","timestamp":"2026-12-17T18:52:56.000000000Z"}
-{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"R7E5IsgGGgBP6wIACt4ImBWS4UAWDvjEidjzAEviRxqYsW3tae8qQpHVRXMrgP4HzNtNX36KtP2gZwx1ZfdtCQ==","produced_by":"einmo 0.1.0 sha256:99c5a641e8ad92e298ceb51bbdbead66a95248569327f1baeb20e1dde8a9932f","timestamp":"2026-12-17T18:52:56.000000000Z"}
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:93e5ceb8096d5bed08b0a2695b1bc9f6498e1ec5a6841d8215efca5669e0a797","timestamp":"2026-12-18T18:54:37.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:93e5ceb8096d5bed08b0a2695b1bc9f6498e1ec5a6841d8215efca5669e0a797","timestamp":"2026-12-18T18:54:37.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"XRtZ3m/TtBlMpRc19yDUInrVStufHY0wQclIdKtGPwi+0ZQ5JDDCiI5eSOztAbnV3In9bC4x25NqByfAX5eCAA==","produced_by":"einmo 0.1.0 sha256:93e5ceb8096d5bed08b0a2695b1bc9f6498e1ec5a6841d8215efca5669e0a797","timestamp":"2026-12-18T18:54:37.000000000Z"}

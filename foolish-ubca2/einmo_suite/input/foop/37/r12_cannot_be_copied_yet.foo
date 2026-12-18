@@ -1,8 +1,9 @@
 {
 
 	!! Here `fancy` is unknown, so `big`'s `a` has no value and the references to it are bound
-	!! but empty. `r` and `prog` cannot be copied out of `big` yet: a copy would bind to the
-	!! `a = 11` beside it. Both reads wait. Neither is NK, and neither is 25 or 12.
+	!! but empty. Taken out of `big` through its branes `r` and `prog`, they keep `big`'s own `a`
+	!! and do not take the `a = 11` beside the read. Both reads wait; neither is NK, 25 or 12.
+	!! (Reads that take a single statement out, like `big.s`, are in v02.)
 	big = {a = fancy; prog = {r1 = @a + 1; r2 = @a + 2}; r = {s = prog.r1 + prog.r2}};
 	a = 11;
 	waits_sum = big.r.s;
