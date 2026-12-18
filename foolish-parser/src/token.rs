@@ -32,6 +32,7 @@ pub enum Token {
     Gt,         // >
     LtEqGt,     // <=>
     LtLt,       // <<
+    LtLtLt,     // <<< (UFM opener, FOOP-26 §3 / FOOP-37 Part V)
     GtGt,       // >>
     LtLtEqGtGt, // <<=>>>
 

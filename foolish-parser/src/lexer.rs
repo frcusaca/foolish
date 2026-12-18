@@ -408,10 +408,24 @@ impl Lexer {
             return (TokenAndLocation::new(Token::LtEqGt, line, column, false), false);
         }
 
-        // <<
+        // The angle-run rule (FOOP-26 §3.2): the length of a run of `<` selects the mark — 2 is SFF, 3 is
+        // UFM — and an opener run of 4 or more is rejected here, because a reader cannot tell what it
+        // means. Closers are not counted by the lexer: the parser takes as many `>` as each open mark
+        // needs (`Parser::expect_closer`).
         if self.peek_at(0) == Some('<') {
-            self.advance();
-            return (TokenAndLocation::new(Token::LtLt, line, column, false), false);
+            let mut run = 1;
+            while self.peek_at(run) == Some('<') {
+                run += 1;
+            }
+            for _ in 0..run {
+                self.advance();
+            }
+            let token = match run {
+                1 => Token::LtLt,
+                2 => Token::LtLtLt,
+                _ => Token::Unknown,
+            };
+            return (TokenAndLocation::new(token, line, column, false), false);
         }
 
         (TokenAndLocation::new(Token::Lt, line, column, false), false)

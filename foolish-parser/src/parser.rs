@@ -68,6 +68,46 @@ impl Parser {
         }
     }
 
+    /// Takes the `want` closing `>` of a mark from the cursor (FOOP-26 §3.2: closers are greedy and split
+    /// by nesting depth). The lexer fuses `>>`, so a run arrives as `GtGt` and `Gt` tokens; each open
+    /// mark takes exactly what it needs and leaves the remainder to its parent, splitting a `GtGt` in
+    /// place when it needs only one. The `>` of one closer must be written without space between them.
+    fn expect_closer(&mut self, want: usize) -> Result<()> {
+        let mut remaining = want;
+        while remaining > 0 {
+            let Some(current) = self.current().cloned() else {
+                return Err(ParseError::Eof { line: 0, col: 0 });
+            };
+            let unexpected = || ParseError::UnexpectedToken {
+                expected: "closing `>` of a mark",
+                found: format!("{:?}", current.token),
+                line: current.line,
+                col: current.column,
+            };
+            if remaining < want && current.preceded_by_space {
+                return Err(unexpected());
+            }
+            match current.token {
+                Token::GtGt if remaining >= 2 => {
+                    self.advance();
+                    remaining -= 2;
+                }
+                Token::GtGt => {
+                    // Take one `>` and leave the other, in place, for the enclosing mark.
+                    self.tokens[self.pos] =
+                        TokenAndLocation::new(Token::Gt, current.line, current.column + 1, false);
+                    remaining -= 1;
+                }
+                Token::Gt => {
+                    self.advance();
+                    remaining -= 1;
+                }
+                _ => return Err(unexpected()),
+            }
+        }
+        Ok(())
+    }
+
     fn eat(&mut self, token: &Token) -> bool {
         if self.peek_token() == Some(token) {
             self.advance();
@@ -571,6 +611,7 @@ impl Parser {
             | Token::LParen
             | Token::Ident(_)
             | Token::Up
+            | Token::LtLtLt
             | Token::LtLt
             | Token::Lt
             | Token::At => {
@@ -1153,16 +1194,22 @@ impl Parser {
                 self.expect(&Token::RParen)?;
                 Ok(expr)
             }
+            Some(Token::LtLtLt) => {
+                self.advance();
+                let expr = self.parse_expr()?;
+                self.expect_closer(3)?;
+                Ok(Astn::UnstayFoolish { expr: Box::new(expr) })
+            }
             Some(Token::LtLt) => {
                 self.advance();
                 let expr = self.parse_expr()?;
-                self.expect(&Token::GtGt)?;
+                self.expect_closer(2)?;
                 Ok(Astn::StayFullyFoolish { expr: Box::new(expr) })
             }
             Some(Token::Lt) => {
                 self.advance();
                 let expr = self.parse_expr()?;
-                self.expect(&Token::Gt)?;
+                self.expect_closer(1)?;
                 Ok(Astn::StayFoolish { expr: Box::new(expr) })
             }
             Some(Token::Integer(n)) => {
@@ -1324,6 +1371,7 @@ impl std::fmt::Display for Token {
             Token::Lt => write!(f, "<"),
             Token::Gt => write!(f, ">"),
             Token::LtEqGt => write!(f, "<=>"),
+            Token::LtLtLt => write!(f, "<<<"),
             Token::LtLt => write!(f, "<<"),
             Token::GtGt => write!(f, ">>"),
             Token::LtLtEqGtGt => write!(f, "<<=>>>"),
@@ -1702,6 +1750,86 @@ mod tests {
         assert!(parse("{a = 5; b = a@}").is_err());
         assert!(parse("{a = 5; b @= a}").is_err());
         assert!(parse("{@}").is_err());
+    }
+
+    // ── FOOP-26 §3 / FOOP-37 Part V: UFM `<<<…>>>` and the angle-run rule ─────────────────
+
+    fn ident(name: &str) -> Astn {
+        rhs(&format!("{{s = {name}}}"))
+    }
+    fn sf(expr: Astn) -> Astn {
+        Astn::StayFoolish { expr: Box::new(expr) }
+    }
+    fn sff(expr: Astn) -> Astn {
+        Astn::StayFullyFoolish { expr: Box::new(expr) }
+    }
+    fn ufm(expr: Astn) -> Astn {
+        Astn::UnstayFoolish { expr: Box::new(expr) }
+    }
+
+    /// A run of three `<` opens a UFM; one and two still open SF and SFF.
+    #[test]
+    fn the_length_of_an_opener_run_selects_the_mark() {
+        assert_eq!(rhs("{s = <x>}"), sf(ident("x")));
+        assert_eq!(rhs("{s = <<x>>}"), sff(ident("x")));
+        assert_eq!(rhs("{s = <<<x>>>}"), ufm(ident("x")));
+        assert_eq!(rhs("{s = <<< x >>>}"), ufm(ident("x")));
+    }
+
+    /// An opener run of four or more is rejected: a reader cannot tell what it means.
+    #[test]
+    fn an_opener_run_of_four_or_more_is_rejected() {
+        assert!(parse_single("{s = <<<<x>>>>}").is_err());
+        assert!(parse_single("{s = <<<<<x>>>>>}").is_err());
+        // Spaced, each opener is its own run.
+        assert_eq!(rhs("{s = << <<x>> >>}"), sff(sff(ident("x"))));
+        assert_eq!(rhs("{s = <<< <x> >>>}"), ufm(sf(ident("x"))));
+    }
+
+    /// Closers are greedy and split by nesting depth: each open mark takes the `>` it needs.
+    #[test]
+    fn a_closer_run_splits_by_nesting_depth() {
+        // The one four-run in the corpus (`misc/sff_nested`): 2 + 2.
+        let nested = rhs("{c = <<a + <<b>>>>}");
+        assert_eq!(nested, rhs("{c = <<a + <<b>> >>}"));
+        assert!(matches!(nested, Astn::StayFullyFoolish { .. }));
+        // 2 + 3, 1 + 3, 1 + 2 and 2 + 1.
+        assert_eq!(rhs("{s = <<< <<b>>>>>}"), ufm(sff(ident("b"))));
+        assert_eq!(rhs("{s = <<< <b>>>>}"), ufm(sf(ident("b"))));
+        assert_eq!(rhs("{s = << <b>>>}"), sff(sf(ident("b"))));
+        assert_eq!(rhs("{s = < <<b>>>}"), sf(sff(ident("b"))));
+        assert_eq!(rhs("{s = << <<<b>>>>>}"), sff(ufm(ident("b"))));
+    }
+
+    /// The `>` of ONE closer are written together; a mark is not closed by `> >`.
+    #[test]
+    fn the_closers_of_one_mark_are_not_separated_by_space() {
+        assert!(parse_single("{s = <<x> >}").is_err());
+        assert!(parse_single("{s = <<<x>> >}").is_err());
+        assert!(parse_single("{s = <<<x>>}").is_err());
+        assert!(parse_single("{s = <<x>}").is_err());
+    }
+
+    /// The assignment operators that begin with `<` are untouched by the angle-run rule.
+    #[test]
+    fn mark_assignment_operators_are_unaffected_by_the_angle_run_rule() {
+        for source in ["{a <=> x}", "{a <<=>>> x}"] {
+            match parse_single(source).unwrap() {
+                Astn::Brane { statements, .. } => {
+                    assert!(matches!(statements[0], Astn::Assignment { .. }), "{source}")
+                }
+                other => panic!("expected a brane, got {other:?}"),
+            }
+        }
+    }
+
+    /// A UFM stands wherever a primary does: under an operator, under `@`, as a constituent, anchoring
+    /// a search.
+    #[test]
+    fn a_ufm_is_a_primary() {
+        assert!(matches!(rhs("{s = <<<a>>> + 1}"), Astn::BinaryOp { .. }));
+        assert!(matches!(rhs("{s = {3} <<<f>>>}"), Astn::Concatenation { .. }));
+        assert_eq!(rhs("{s = ({3} <<<f>>>)$}"), rhs("{s = ({3} (<<<f>>>))$}"));
     }
 
     /// Recorded wart (FOOP-37 §17): written between two expressions, `@` is the prefix of the second,

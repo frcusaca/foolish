@@ -117,6 +117,11 @@ pub enum Astn {
         expr: Box<Astn>,
     },
 
+    /// UFM, the Unstay Foolishness Mark: `<<<expr>>>` (FOOP-26 §3; FOOP-37 Part V, draft).
+    UnstayFoolish {
+        expr: Box<Astn>,
+    },
+
     /// Search to reference (FOOP-37 Part IV): `@expr`. Every unanchored search written beneath is read
     /// by reference. Around an `Assignment` (`@name = e`) it marks the STATEMENT instead: every search
     /// that finds `name` reads it by reference.

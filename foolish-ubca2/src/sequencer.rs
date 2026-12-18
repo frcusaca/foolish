@@ -265,6 +265,7 @@ impl<'a> DetailedRenderer<'a> {
             FirSpec::FoolRef { .. } => "FoolRef".to_string(),
             FirSpec::StayFoolish => "StayFoolish".to_string(),
             FirSpec::StayFullyFoolish => "StayFullyFoolish".to_string(),
+            FirSpec::UnstayFoolish => "UnstayFoolish".to_string(),
             FirSpec::ConcatHelper => "ConcatHelper".to_string(),
             FirSpec::Concatenation { provenance, .. } => format!("Concatenation({provenance:?})"),
             FirSpec::Creation => "Creation".to_string(),
@@ -352,8 +353,14 @@ impl<'a> Renderer<'a> {
                 renderer.render_index(fir, width, current_stmt)
             }),
             FirSpec::FoolRef { referent } => self.render_expr(*referent, width, current_stmt, false),
-            FirSpec::StayFoolish => self.render_stay(fir, width, current_stmt, false),
-            FirSpec::StayFullyFoolish => self.render_stay(fir, width, current_stmt, true),
+            FirSpec::StayFoolish => self.render_stay(fir, width, current_stmt, 1),
+            FirSpec::StayFullyFoolish => self.render_stay(fir, width, current_stmt, 2),
+            // A UFM that reached a value renders as that value — it was consumed producing it (FOOP-26 §3).
+            // One that has not concluded renders as written, like every other process, so that what is
+            // printed still parses back to the program (FOOP-37 Part V).
+            FirSpec::UnstayFoolish => self.render_process_or_result(fir, width, current_stmt, |renderer| {
+                renderer.render_stay(fir, width, current_stmt, 3)
+            }),
             FirSpec::Concatenation {
                 provenance,
                 rendering_aid,
@@ -823,7 +830,8 @@ impl<'a> Renderer<'a> {
             | FirSpec::Brane { .. }
             | FirSpec::ConcatHelper
             | FirSpec::StayFoolish
-            | FirSpec::StayFullyFoolish => WrittenLevel::Postfix,
+            | FirSpec::StayFullyFoolish
+            | FirSpec::UnstayFoolish => WrittenLevel::Postfix,
         }
     }
 
@@ -904,7 +912,8 @@ impl<'a> Renderer<'a> {
             | FirSpec::Brane { .. }
             | FirSpec::ConcatHelper
             | FirSpec::StayFoolish
-            | FirSpec::StayFullyFoolish => true,
+            | FirSpec::StayFullyFoolish
+            | FirSpec::UnstayFoolish => true,
             FirSpec::FoolRef { referent } => self.is_written_as_bare_value_pattern(*referent, current_stmt),
             FirSpec::Concatenation { .. } => self.concatenation_is_written_as_brane(fir),
             // The unary `*` is an operator of ordinary expressions only; a value pattern has no such form.
@@ -945,7 +954,7 @@ impl<'a> Renderer<'a> {
         fir: FirPointer,
         width: usize,
         current_stmt: Option<FirPointer>,
-        fully: bool,
+        run: usize,
     ) -> Vec<String> {
         let cursor = FirCursor::new(fir, self.storage);
         let inner = cursor
@@ -979,8 +988,8 @@ impl<'a> Renderer<'a> {
         // exactly this separation (`<c> >`) for the same reason.
         let needs_space_after = inner.starts_with('<');
         let needs_space_before = inner.ends_with('>');
-        let open = if fully { "<<" } else { "<" };
-        let close = if fully { ">>" } else { ">" };
+        let open = "<".repeat(run);
+        let close = ">".repeat(run);
         let sep_after = if needs_space_after { " " } else { "" };
         let sep_before = if needs_space_before { " " } else { "" };
         vec![format!("{open}{sep_after}{inner}{sep_before}{close}")]
@@ -2170,6 +2179,44 @@ mod tests {
             foolish_parser::parse(&format!("{{\n  {written}\n}}")).expect("rendering parses"),
             foolish_parser::parse(&source).expect("source parses"),
             "`{statement}` rendered as `{expected}`, which is a different program"
+        );
+    }
+
+    /// FOOP-26 §3 / FOOP-37 Part V: an unevaluated UFM renders as written, with a space wherever its own
+    /// run of `<` would otherwise fuse with a mark inside it, and parses back to the source's own tree.
+    #[test]
+    fn foolish_unstay_mark_parses_to_the_source_tree() {
+        for (statement, expected) in [
+            ("r = <<<f>>>", "r = <<<f>>>"),
+            ("r = <<<f>>> + 1", "r = <<<f>>> + 1"),
+            ("r = {3} <<<f>>>", "r = {3} <<<f>>>"),
+            ("r = ({3} <<<f>>>)$", "r =$ {3} <<<f>>>"),
+            ("r = <<<{n = 3} f>>>", "r = <<<{n = 3} f>>>"),
+            ("r = (<<<{n = 3} f>>>)$", "r =$ <<<{n = 3} f>>>"),
+            ("r = <<< <<q>> >>>", "r = <<< <<q>> >>>"),
+            ("r = <<< <q> >>>", "r = <<< <q> >>>"),
+            ("r = << <<<q>>> + 1>>", "r = << <<<q>>> + 1>>"),
+            ("r = < <<<q>>> >", "r = < <<<q>>> >"),
+            ("r = <<<@q>>>", "r = <<<@q>>>"),
+        ] {
+            assert_unevaluated_statement_renders_as(statement, expected);
+        }
+    }
+
+    /// A UFM that reached a value renders as that value; one that has not concluded renders as written.
+    #[test]
+    fn foolish_unstay_mark_renders_its_value_once_it_has_one() {
+        let (storage, program) = evaluated_program(
+            "{boom = 9; inner = {v = <<boom>>}; copy = <<<inner>>>; f = {p = <<#-1>>; r = <<p + 1>>}; g = <<<f>>>;}",
+        );
+        let rendered = Ubca2Sequencer::format(&storage, program, SequenceMode::Foolish);
+        assert!(
+            rendered.contains("v = 9"),
+            "the concluded copy renders its value: {rendered}"
+        );
+        assert!(
+            rendered.contains("g = <<<f>>>"),
+            "the unconcluded one renders as written: {rendered}"
         );
     }
 

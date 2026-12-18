@@ -75,6 +75,7 @@ fn validate_astn(ast: &Astn) -> anyhow::Result<()> {
         }
         Astn::StayFoolish { expr } => validate_astn(expr),
         Astn::StayFullyFoolish { expr } => validate_astn(expr),
+        Astn::UnstayFoolish { expr } => validate_astn(expr),
         Astn::SearchToReference { expr } => validate_astn(expr),
         Astn::IntLit(_)
         | Astn::UnknownLit
@@ -91,6 +92,9 @@ fn classify_concat_element(ast: &Astn) -> ConcatElemKind {
     match ast {
         // FOOP-37 §17: `@x` as a constituent is classified as what it marks.
         Astn::SearchToReference { expr } => classify_concat_element(expr),
+        // A UFM constituent is built exactly as written: it is an operator, and the concatenation takes
+        // its result (FOOP-26 §4.3's Marker row; FOOP-37 Part V).
+        Astn::UnstayFoolish { .. } => ConcatElemKind::SfBrane,
         Astn::Brane { .. } => ConcatElemKind::BareBrane,
         Astn::Concatenation { .. } => ConcatElemKind::BareConcat,
         Astn::Identifier { .. }
@@ -416,6 +420,12 @@ fn build_fir(storage: &mut FVMStorage, ast: Astn, parent: Option<FirPointer>) ->
             // An SFF is a real node in the tree: stepping beneath it carries `under_sff` on the scope,
             // and an unanchored search reads that at the moment it would scan (FOOP-37 §4). Nothing
             // beneath it is built in any special state.
+            build_fir(storage, *expr, Some(node));
+            node
+        }
+        Astn::UnstayFoolish { expr } => {
+            // A UFM is an ordinary operator node over ordinary content (FOOP-26 §3; FOOP-37 Part V).
+            let node = child_parent!().create_child(storage, FirSpec::UnstayFoolish);
             build_fir(storage, *expr, Some(node));
             node
         }

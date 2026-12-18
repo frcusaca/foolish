@@ -4511,3 +4511,230 @@ fn a_reset_concatenation_joins_again_and_a_reset_anchored_search_scans_again() {
     );
     assert_eq!(stmt_int_and_nyes(&storage, program, 2), (Some(6), Nyes::Constant));
 }
+
+// ── FOOP-26 §3 / FOOP-37 Part V (draft): UFM `<<<…>>>`, the Unstay Foolishness Mark ─────────────────────
+
+/// Whether any UNCONCLUDED FIR of kind SF, SFF or UFM lies beneath `root`, written or computed. (A mark
+/// that reached a value is shared by a copy along with everything else conclusive; it defers nothing.)
+fn holds_a_mark(storage: &FVMStorage, root: FirPointer) -> bool {
+    let mut stack = vec![root];
+    let mut seen = std::collections::HashSet::new();
+    while let Some(node) = stack.pop() {
+        if !seen.insert(node) {
+            continue;
+        }
+        if matches!(
+            storage.get(node),
+            FirSpec::StayFoolish | FirSpec::StayFullyFoolish | FirSpec::UnstayFoolish
+        ) && !storage.get_nyes(node).is_conclusive()
+        {
+            return true;
+        }
+        stack.extend(storage.foolish_children(node).iter().copied());
+        stack.extend(FirCursor::new(node, storage).ubc_children().first().copied());
+    }
+    false
+}
+
+/// NYES progression of a UFM: PREMBRIONIC, then BRANING while its content and then its copy step, then
+/// the state of what the copy reached. It never returns from a constanic state to a pre-constanic one.
+#[test]
+fn unstay_foolish_nyes_progression() {
+    let mut storage = FVMStorage::new();
+    let ufm = storage.make_root(FirSpec::UnstayFoolish);
+    let content = ufm.create_child(&mut storage, FirSpec::IndepInt { value: 42 });
+    storage.with_mut(content, |fir| fir.set_nyes(Nyes::Constant));
+
+    let mut seen = vec![storage.get_nyes(ufm)];
+    for _ in 0..10 {
+        if storage.get_nyes(ufm).is_constanic() {
+            break;
+        }
+        ufm.step(&mut storage);
+        seen.push(storage.get_nyes(ufm));
+    }
+    assert_eq!(seen.first(), Some(&Nyes::Prembrionic));
+    assert!(
+        seen.contains(&Nyes::Braning),
+        "it steps through BRANING: {seen:?}"
+    );
+    assert_eq!(seen.last(), Some(&Nyes::Constant));
+    let first_constanic = seen.iter().position(|n| n.is_constanic()).expect("it settles");
+    assert!(
+        seen[first_constanic..].iter().all(|n| n.is_constanic()),
+        "monotone: {seen:?}"
+    );
+    assert_eq!(
+        ufm.value(&storage),
+        content,
+        "a conclusive value is shared, not rebuilt"
+    );
+    assert_eq!(
+        storage.foolish_children(ufm),
+        &[content],
+        "the copy is a result, not a written child"
+    );
+}
+
+/// A UFM over a name that is never found waits: its copy runs the search again where the UFM stands,
+/// misses again, and the UFM settles WOCONSTANIC.
+#[test]
+fn unstay_foolish_over_a_miss_waits() {
+    let (storage, program) = eval_program("{x = <<<nowhere>>>;}");
+    let (_, nyes) = stmt_body_and_nyes(&storage, program, 0);
+    assert_eq!(nyes, Nyes::Woconstanic);
+}
+
+/// The contrast the mark exists for. A plain copy of a brane keeps an SFF written inside it (FOOP-37
+/// M3), so the marked statement runs where it is finally read; a UFM's copy removes it, so it runs where
+/// the UFM stands.
+#[test]
+fn unstay_foolish_removes_a_mark_inside_a_nested_brane() {
+    let (storage, program) = eval_program(
+        "{boom = 9; inner = {v = <<boom>>}; plain = inner; unstayed = <<<inner>>>; boom = 1; \
+         x = plain.v; y = unstayed.v;}",
+    );
+    assert_eq!(stmt_int_and_nyes(&storage, program, 5), (Some(1), Nyes::Constant));
+    assert_eq!(stmt_int_and_nyes(&storage, program, 6), (Some(9), Nyes::Constant));
+    let (plain, _) = stmt_body_and_nyes(&storage, program, 2);
+    let (unstayed, unstayed_nyes) = stmt_body_and_nyes(&storage, program, 3);
+    assert!(
+        holds_a_mark(&storage, plain.value(&storage)),
+        "the plain copy keeps `<<boom>>`"
+    );
+    assert!(
+        !holds_a_mark(&storage, unstayed.value(&storage)),
+        "the UFM's copy holds no mark"
+    );
+    assert_eq!(unstayed_nyes, Nyes::Constant);
+}
+
+/// Marks are removed at every depth, and an SF that had found nothing is removed with them.
+#[test]
+fn unstay_foolish_removes_marks_at_every_depth() {
+    let (storage, program) = eval_program(
+        "{n = 7; deep = {l1 = {l2 = {a = <<n>>; b = <<<n>>> ; c = << <n> + 1 >>}}}; \
+         u = <<<deep>>>; a = u.l1.l2.a; c = u.l1.l2.c;}",
+    );
+    let (u, _) = stmt_body_and_nyes(&storage, program, 2);
+    assert!(!holds_a_mark(&storage, u.value(&storage)));
+    assert_eq!(stmt_int_and_nyes(&storage, program, 3), (Some(7), Nyes::Constant));
+    assert_eq!(stmt_int_and_nyes(&storage, program, 4), (Some(8), Nyes::Constant));
+}
+
+/// Written on a statement whose SFF is written directly in it, a UFM reads exactly what a plain name
+/// reads: the plain copy already removes that mark (FOOP-37 M2).
+#[test]
+fn unstay_foolish_on_a_directly_marked_statement_equals_a_plain_read() {
+    let (storage, program) =
+        eval_program("{boom = 9; c = <<boom>>; boom = 1; plain = c; unstayed = <<<c>>>;}");
+    assert_eq!(stmt_int_and_nyes(&storage, program, 3), (Some(1), Nyes::Constant));
+    assert_eq!(stmt_int_and_nyes(&storage, program, 4), (Some(1), Nyes::Constant));
+}
+
+/// A UFM's copy resets state even beneath an enclosing SF (FOOP-26 §3: "UFM wins"). `<inner>` alone
+/// keeps `v` exactly as it settled, still looking for `late`; with the UFM inside, `v` runs again and
+/// finds it.
+#[test]
+fn unstay_foolish_resets_state_beneath_an_sf() {
+    let (storage, program) = eval_program(
+        "{inner = {v = late}; late = 5; kept = <inner>; rerun = < <<<inner>>> >; a = kept.v; b = rerun.v;}",
+    );
+    let (kept, _) = stmt_body_and_nyes(&storage, program, 2);
+    let kept_v = FirCursor::new(kept.value(&storage), &storage)
+        .stmt_at(0)
+        .expect("v");
+    assert_eq!(
+        storage.get_nyes(storage.foolish_children(kept_v)[0]),
+        Nyes::Econstanic
+    );
+    assert_eq!(stmt_int_and_nyes(&storage, program, 5), (Some(5), Nyes::Constant));
+}
+
+/// Beneath an SFF a UFM's content is intercepted like any other unanchored search, and so is its copy:
+/// the deferral belongs to the enclosing mark. Reading the statement removes the SFF and the UFM then
+/// runs.
+#[test]
+fn unstay_foolish_beneath_an_sff_waits_with_it() {
+    let (storage, program) = eval_program("{a = 1; b = 2; s = <a>; t = << <<<s>>> + b >>; u = t;}");
+    let (_, t_nyes) = stmt_body_and_nyes(&storage, program, 3);
+    assert_eq!(t_nyes, Nyes::Woconstanic);
+    assert_eq!(stmt_int_and_nyes(&storage, program, 4), (Some(3), Nyes::Constant));
+}
+
+/// "A UFM does not survive its own copy": a copy of a statement whose UFM has produced its result
+/// carries the result.
+#[test]
+fn unstay_foolish_does_not_survive_a_copy() {
+    let (storage, program) =
+        eval_program("{boom = 9; inner = {v = <<boom>>}; g = <<<inner>>>; h = g; x = h.v;}");
+    let (h, _) = stmt_body_and_nyes(&storage, program, 3);
+    assert!(!holds_a_mark(&storage, h.value(&storage)));
+    assert_eq!(stmt_int_and_nyes(&storage, program, 4), (Some(9), Nyes::Constant));
+}
+
+/// Where the UFM is written decides where the marked statements run. Around the function alone, the
+/// marks are removed BEFORE the concatenation is made, so `a` runs where the UFM stands and finds the
+/// outer `n`. Around the whole concatenation, they are removed in the flat brane, where the argument is
+/// in reach.
+#[test]
+fn unstay_foolish_around_a_concatenation_runs_the_marked_statements_with_the_argument() {
+    let program_with = |call: &str| {
+        format!("{{n = 100; f = {{out = {{a = <<n>>; b = @a * 2}}}}; y = {call}; ya = y.a; yb = y.b;}}")
+    };
+    let (storage, program) = eval_program(&program_with("(<<<{n = 3} f>>>)$"));
+    assert_eq!(stmt_int_and_nyes(&storage, program, 3), (Some(3), Nyes::Constant));
+    assert_eq!(stmt_int_and_nyes(&storage, program, 4), (Some(6), Nyes::Constant));
+
+    let (storage, program) = eval_program(&program_with("({n = 3} <<<f>>>)$"));
+    assert_eq!(
+        stmt_int_and_nyes(&storage, program, 3),
+        (Some(100), Nyes::Constant)
+    );
+    assert_eq!(
+        stmt_int_and_nyes(&storage, program, 4),
+        (Some(200), Nyes::Constant)
+    );
+
+    // Without the UFM the marked statement is still marked when it is read from outside (M3).
+    let (storage, program) = eval_program(&program_with("({n = 3} f)$"));
+    assert_eq!(
+        stmt_int_and_nyes(&storage, program, 3),
+        (Some(100), Nyes::Constant)
+    );
+    let (_, yb) = stmt_int_and_nyes(&storage, program, 4);
+    assert!(!yb.is_conclusive(), "`y.b` waits, got {yb:?}");
+}
+
+/// A UFM as a concatenation's constituent: the concatenation takes its result. A function with
+/// positional parameters called through `<<<f>>>` gives what the plain call gives.
+#[test]
+fn unstay_foolish_is_a_concatenation_constituent() {
+    let (storage, program) =
+        eval_program("{f = {p = <<#-1>>; r = <<p + 1>>}; x = ({3} f)$; y = ({3} <<<f>>>)$;}");
+    assert_eq!(stmt_int_and_nyes(&storage, program, 1), (Some(4), Nyes::Constant));
+    assert_eq!(stmt_int_and_nyes(&storage, program, 2), (Some(4), Nyes::Constant));
+}
+
+/// What the mark costs. A function that keeps its lookup table inside it relies on the SFF around the
+/// recursive row surviving the call's copy (FOOP-37 M3; `foop/37/u14_count_down`). Called through a UFM
+/// the row is unmarked before any row is selected, and the call does not conclude.
+#[test]
+fn unstay_foolish_on_a_function_with_a_marked_recursive_row_does_not_conclude() {
+    let source = |call: &str| {
+        format!(
+            "{{down = {{tbl = {{key = 'True; value = 0; key = 'False; value = <<({{n = n - 1}} down)$>>}}; \
+             r = <<tbl~key=({{n, 0, 'eq}}$)&#1>>}}; x = {call};}}"
+        )
+    };
+    let (storage, program) = eval_program(&source("({n = 2} down)$"));
+    assert_eq!(stmt_int_and_nyes(&storage, program, 1), (Some(0), Nyes::Constant));
+
+    let (storage, program) = eval_program(&source("({n = 2} <<<down>>>)$"));
+    let (value, nyes) = stmt_int_and_nyes(&storage, program, 1);
+    assert_eq!(value, None);
+    assert!(
+        !nyes.is_conclusive(),
+        "the call through a UFM does not conclude, got {nyes:?}"
+    );
+}
