@@ -1,0 +1,73 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: foop/37/s04_unstay_with_the_other_marks.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-deferral-by-use-case/foolish-ubca2/einmo_suite
+producer: 6e61c4fd
+producer-diff: sha256:24d2ce71414a124b8cacecf2710abe709f18346dd3480a041c5237eb6efc5554
+generated: 2026-12-18T18:01:44.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! DRAFT (FOOP-37 Part V). A UFM beside SF and SFF.
+
+	!! Beneath an SF a copy keeps state: the brane `kept` holds still has `v` looking for `late`
+	!! from where `inner` was written, so `kept` has not concluded and prints as written.
+	!! A UFM inside the SF resets the copy: `v` runs where the UFM stands, finds `late`, and
+	!! `rerun` holds a finished brane. (Reading `.v` out of either gives 5, because that read
+	!! takes its own copy of `v`; the difference is in what the two statements hold.)
+	inner = {v = late};
+	late = 5;
+	kept = <inner>;
+	rerun = < <<<inner>>> >;
+	want_5_kept = kept.v;
+	want_5_rerun = rerun.v;
+
+	!! Beneath an SFF a UFM waits with everything else. Reading `t` removes the SFF, and the
+	!! UFM then runs: 1 + 2.
+	a = 1;
+	b = 2;
+	s = <a>;
+	t = << <<<s>>> + b >>;
+	want_3 = t;
+
+	!! A UFM does not survive a copy: `again` is the finished brane, not a mark to run again.
+	boom = 9;
+	marked = {v = <<boom>>};
+	once = <<<marked>>>;
+	boom = 1;
+	again = once;
+	want_9 = again.v;
+}
+①
+{
+  inner = {
+    v = late
+  };
+  late = 5;
+  kept = <inner>;
+  rerun = <{v = 5}>;
+  wantˍ5ˍkept = 5;
+  wantˍ5ˍrerun = 5;
+  a = 1;
+  b = 2;
+  s = <a>;
+  t = << <<<s>>> + b>>;
+  wantˍ3 = 3;
+  boom = 9;
+  marked = {
+    v = <<boom>>
+  };
+  once = {
+    v = 9
+  };
+  boom = 1;
+  again = {
+    v = 9
+  };
+  wantˍ9 = 9
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:00e7235ec96021258ccea34edb4fb90d18b4ddca9445815c293f892e186f4ba2","timestamp":"2026-12-18T18:01:44.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:00e7235ec96021258ccea34edb4fb90d18b4ddca9445815c293f892e186f4ba2","timestamp":"2026-12-18T18:01:44.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"DEK9MQk5QcF4QqAtRRvh7wLdu8it5QPwMoiTyr5Lw3y+1TKUPRsUF/1eYzP9obsmV8MsbdqgD91R06sEGhj4Dw==","produced_by":"einmo 0.1.0 sha256:00e7235ec96021258ccea34edb4fb90d18b4ddca9445815c293f892e186f4ba2","timestamp":"2026-12-18T18:01:44.000000000Z"}

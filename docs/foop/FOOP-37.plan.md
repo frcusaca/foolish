@@ -382,6 +382,58 @@ approved the implementation outline on 2026-12-17; the approval did not answer Q
 - [ ] Docs: Part IV becomes in-force; README §"Calls and Marks"; AGENTS.md terms (STV, STR).
 - [ ] Run all tests — old and new — and make sure they all pass correctly.
 
+## Phase 5c — UFM `<<<…>>>` (FOOP-37 Part V, DRAFT)
+
+Ruling (human, 2026-12-18): keep all names and meanings; implement UFM and "use UFM when we mean it".
+An earlier ruling of the same day (rename `<<…>>` to SSF and add a second definition-time mark) was
+withdrawn before anything was committed; the uncommitted rename was discarded.
+
+- [x] Establish relevant tests: `cargo test -p foolish-parser`; `cargo test -p foolish-ubca2 --lib --
+      unstay_foolish foolish_unstay einmo_gate_checked einmo_corpus_wide`; the cases `foop/37/s01`–`s04`
+      (see `README.md` §"Running specific tests").
+      (2026-12-18 10:20)
+- [x] Parser: `Token::LtLtLt`; the angle-run rule (an opener run of four or more is rejected; closers
+      split by nesting depth in `Parser::expect_closer`); `Astn::UnstayFoolish`. Six parser tests,
+      including that `<<a + <<b>>>>`, `<=>`, `<<=>>>` and `<< <<x>> >>` are unaffected.
+      (2026-12-18 10:35)
+- [x] FIR: `FirSpec::UnstayFoolish`, its step arm, `FVMStorage::revive_unstaying`,
+      `ArenaScope::under_ufm`, the concatenation-constituent arm, the renderer arms. Twelve unit tests
+      (`unstay_foolish_*`), one of them the NYES progression, and two renderer tests.
+      (2026-12-18 11:05)
+- [x] einmo cases `foop/37/s01`–`s04`, new files only. No existing checked case moved.
+      (2026-12-18 11:20)
+- [x] Promotion Review Gate — each output read statement by statement against FOOP-37 Part V.
+  - [x] `foop/37/s01_unstay_copies_a_brane_without_its_marks` — `plain = inner` prints as written
+        because the copy keeps `<<boom>>` (M3) and has not concluded; `unstayed` is `{v = 9}` because the
+        UFM's copy removed the mark and `boom` was 9 where the UFM stands. `want_1`: the mark comes off
+        at the reader, after `boom = 1`. `want_9`: already computed.
+  - [x] `foop/37/s02_unstay_around_a_call` — `plain` is the unconcluded flat brane; `want_100_hazard`
+        is the M3 hazard (the mark comes off at the reader, where the outer `n` is nearest) and
+        `waits_b` waits on an `a` with no value. `whole`: marks removed in the flat brane, `n = 3` in
+        reach, `3` and `3 * 2`. `early`: marks removed where the UFM stands, before the concatenation,
+        so `100` and `200` — recorded as the spelling NOT to use.
+  - [x] `foop/37/s03_unstay_on_a_directly_marked_statement` — both reads of `c` give 1 (M2 already
+        removes a directly written SFF); both calls give 3 + 1.
+  - [x] `foop/37/s04_unstay_with_the_other_marks` — `kept = <inner>` prints as written (state kept, `v`
+        unresolved); `rerun` holds `{v = 5}`; both member reads are 5 because the read takes its own
+        copy. `t` prints as written with its UFM; `want_3` is 1 + 2. `once` and `again` are `{v = 9}`.
+        **A doubt, not blocking:** `rerun = <{v = 5}>` prints the SF around a concluded brane — older
+        renderer behaviour, FOOP-37 Q34.
+        (2026-12-18 11:25)
+- [x] Docs: FOOP-37 Part V; Q4, Q7, Q15 closed; a line in FOOP-26; DRAFT paragraphs in README §"Calls
+      and Marks" and AGENTS.md's Marks section.
+      (2026-12-18 11:40)
+- [x] Run all tests — old and new — and make sure they all pass correctly.
+      (2026-12-18 11:50; everything passes except `einmo_gate_verified`, red for cases awaiting the
+      human)
+
+## Follow-on work
+
+- [ ] **Lookup-table ergonomics** (human, 2026-12-18): "should be easier to construct a table, then
+      `value table 'lookup$` to trigger" — to be done as a future task or by a separate agent, based on
+      the specifications here (FOOP-37 Q31). A read-only design study is running; its proposal will be
+      linked here. Not designed or built in this FOOP.
+
 ## Phase 6 — merge
 
 - [ ] Verify all work is complete in
@@ -399,9 +451,9 @@ approved the implementation outline on 2026-12-17; the approval did not answer Q
 
 ## Last Updated
 
-**Date**: 2026-12-17
+**Date**: 2026-12-18
 **Updated By**: Claude Code / claude-fable-5-2
-**Changes**: Phase 5b: the three defects (`d01`, `d02`, `d03`) repaired, each with its cause, commit and
-regression test; third Promotion Review Gate round for `d01`–`d03` and `n01`. Still open in Phase 5b:
-M3 on HOLD, the human's confirmation of the copy rule and the two new rules, the README/AGENTS
-documentation box and the final full-suite box. Phase 6 (merge) awaits the human.
+**Changes**: Added Phase 5c (UFM `<<<…>>>`, FOOP-37 Part V, DRAFT) with its Promotion Review Gate for
+`foop/37/s01`–`s04`, and a "Follow-on work" section holding the lookup-table ergonomics item. Phase 5b
+as before (its documentation box and final full-suite box are still open); Phase 6 (merge) awaits the
+human.

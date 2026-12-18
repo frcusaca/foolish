@@ -944,8 +944,14 @@ the specification. The essentials an agent needs before touching `foolish-ubca2`
   written**, nothing computed carried over — steps in the new place; a quote inside a nested brane,
   or around a brane that is a concatenation's constituent, is reproduced; an SF is replaced by what
   it found once it has found something.
-  **The nested-brane part of this rule (FOOP-37 M3) is implemented and tested but is the agent's
-  proposal, awaiting the human's confirmation (FOOP-37 Q4)** — do not cite it as settled.
+  The nested-brane part of this rule (FOOP-37 M3) was accepted by the human on 2026-12-18 (FOOP-37
+  Q4).
+- **UFM `<<<…>>>` — DRAFT (FOOP-37 Part V; names and semantics may still change).** An operator
+  written at the place of USE (`FirSpec::UnstayFoolish`): it steps its content, takes a constanic
+  copy of what that resolved to with every SF, SFF and UFM mark removed at every depth and every
+  state reset (`FVMStorage::revive_unstaying`), and steps the copy. Where SFF belongs to the brane
+  it is written in, UFM is how a reader asks for a thing with nothing deferred. A run of four or
+  more `<` is a lexer error; nested marks are written with a space (`<<< <<q>> >>>`).
 - **Statements resolve inside the joined brane.** `{a=1, {a=-1}{b=2, c=a}}` gives `c = -1`. The
   compiler quotes a bare brane constituent (a synthesized `StayFullyFoolish`) so that it waits for
   the join.
@@ -1160,13 +1166,12 @@ When proposing updates, explain what has changed and why the documentation needs
 
 ## Last Updated
 
-**Date**: 2026-12-17
+**Date**: 2026-12-18
 **Updated By**: Claude Code / claude-fable-5-2
-**Changes**: Added §"Sketching a small FIR tree in discussion" under the UBC section: how to label and
-draw the FIRs a copying, searching or concatenation rule touches, with three examples, at the human's
-request. Earlier in FOOP-37's work on this branch: the Marks section, the miss-outcome lines (an
-out-of-bounds unanchored `#-N` is ECONSTANIC, ruling R7) and §"Two-phase validation: the agent CHECKS,
-the human VERIFIES" — see `git log AGENTS.md`.
+**Changes**: Marks section: FOOP-37 M3 is recorded as accepted by the human, and a DRAFT bullet
+describes UFM `<<<…>>>` (FOOP-37 Part V). Previous entry (2026-12-17): added §"Sketching a small FIR
+tree in discussion"; earlier in FOOP-37's work, the Marks section, the miss-outcome lines (ruling R7)
+and §"Two-phase validation: the agent CHECKS, the human VERIFIES" — see `git log AGENTS.md`.
 
 ### MISC
 

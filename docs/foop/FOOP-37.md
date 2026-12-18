@@ -21,6 +21,9 @@ before creating or editing a FOOP.** The `foop:` field is the big-endian sort ke
 > defects found on the way and the proposals that were replaced. Items still needing the human are
 > gathered in §"Open Questions", each marked `[ ]`.
 
+> **2026-12-18:** Part V adds UFM `<<<…>>>` in DRAFT. SF `<…>` and SFF `<<…>>` keep their names and
+> meanings throughout; a proposal of the same day to rename `<<…>>` was withdrawn (Q4).
+
 ## Abstract
 
 Foolish writes functions, conditionals and loops with one device: an expression is **marked** so that
@@ -269,7 +272,8 @@ runs there.
 | During a copy | Replaced by what it found (M5); reproduced as written if it has found nothing; whole beneath an SF | Removed if written directly in the thing used (M2); reproduced inside a nested brane (M3) or around a brane constituent (M4); whole beneath an SF |
 | After the copy | What it found runs with state reset, or kept beneath an SF. A reproduced SF searches again | Removed: the content, as written, steps in the new place and its searches scan. Reproduced: it steps beneath the quote again |
 
-UFM `<<<…>>>` (FOOP-26 §3) is not built and is not part of this FOOP.
+UFM `<<<…>>>` (FOOP-26 §3) was not part of this FOOP as first written. It is now built, in draft: see
+Part V.
 
 ## §10. Rulings recorded
 
@@ -443,9 +447,11 @@ Withdrawn: the design is to resolve in the joined brane, and M1/M4 make the inne
 - [ ] **Q3 — verify the six pre-existing cases the agent re-checked (§13).** Old against new, with the
   agent's reason for each: [FOOP-37.moved-baselines.md](FOOP-37.moved-baselines.md). One changes a
   VALUE (`misc/concat_sf_f_more`, `-54` → `-116`); one had its input edited (`foop/42/…_hfs`).
-- [ ] **Q4 — M3 is the agent's reading of "brane-depth mark remover", not a ruling.** It was proposed
-  on 2026-12-15 and never ruled on. Counting, sum-to-n, fibonacci and Euler 1 all depend on it, and
-  `README.md` and `AGENTS.md` now describe it as language behaviour. Confirm or replace.
+- **Q4 — answered (2026-12-18): M3 stands.** The human first proposed renaming `<<…>>` and adding a
+  second definition-time mark with the old behaviour, then withdrew that the same day: "UFM is exactly
+  SFF just an application time call. Why don't we then keep all names and meanings, and use UFM when
+  we mean it?" So `<<…>>` keeps its name (SFF) and its meaning (M1–M5, M3 included), and the old
+  behaviour — every mark off at every depth — is asked for at the place of use with UFM (Part V).
 - **Q8 — answered by R7 (2026-12-17):** positional partial application works; `u09` expects `want_6`.
 - [ ] **Q9 — three process calls the agent made**, each the human's to confirm: this FOOP's `status:
   Implementing` and `begun: [x]`; the notice on FOOP-26 that its §2 is superseded; and FOOP-37's place
@@ -453,7 +459,10 @@ Withdrawn: the design is to resolve in the joined brane, and M1/M4 make the inne
 - [ ] **Q5 — renderer: a name search anchoring a further suffix** renders without parentheses in signed
   baselines (§12, defect P). Fixing it changes those baselines' text.
 - **Q6.** A doubled quote is redundant under §6. Parse error, warning, or silently accepted?
-- **Q7.** UFM (FOOP-26 §3) would now have a use: un-quote inside nested branes on demand. Build it?
+- **Q7 — answered (2026-12-18):** UFM is built, in draft (Part V).
+- [ ] **Q31 — lookup-table ergonomics** (human, 2026-12-18): "should be easier to construct a table, then
+  `value table 'lookup$` to trigger" — to be done as a future task or by a separate agent, based on the
+  specifications here. A read-only design study is running; its proposal will be linked here.
 
 # Part III — How this was reached
 
@@ -881,8 +890,114 @@ search-time `@`; definition-time `@` in the last-but-one item):**
   positional parameter read by reference), and §7's "a reset anchored search scans again". The second
   changes what every resetting copy does with an anchored search; no existing checked case moved.
 - [ ] **Q26 — the coarseness of §20**: a sibling's `c = b.b2` waits. Accept, or refine later?
-- [ ] **Q15 — which marks remain.** Whether M3 can be withdrawn (Q4) and whether R2's `<inc>` is still
-  the recommended form depend on rows 5 and 6 of §21.
+- **Q15 — answered (2026-12-18):** all of them. SF and SFF keep their names and meanings, M3 stands
+  (Q4), and UFM is added (Part V). Whether `<inc>` or `@inc` is the *recommended* way to pass a function
+  along is a matter for the README, not a change of rule.
+
+# Part V — UFM `<<<…>>>`, the Unstay Foolishness Mark — DRAFT
+
+> **Status: DRAFT PROPOSAL, implemented on the work branch 2026-12-18 (plan Phase 5c). Names and
+> semantics may still change.** Ruling (human, 2026-12-18): "UFM is exactly SFF just an application
+> time call. Why don't we then keep all names and meanings, and use UFM when we mean it?" This Part
+> implements FOOP-26 §3 against the tree as Parts II and IV left it. Nothing in Parts I–IV changes:
+> `<<…>>` is still SFF and still follows M1–M5.
+
+## §23. What it is
+
+SFF `<<…>>` is written where a thing is **defined** and says "do not look this up yet". By M3 it
+belongs to the innermost brane it is written in, so copying that brane does not remove it.
+
+UFM `<<<…>>>` is written where a thing is **used** and says "give me this with nothing deferred".
+
+**The rule in one sentence: a UFM takes a constanic copy of what its content resolved to, with every
+SF, SFF and UFM mark removed at every depth — nested branes included — and every state reset, and steps
+that copy where the UFM stands.**
+
+Side by side, for a copy that is not beneath an SF:
+
+| | removes an SFF written directly in the statement used | removes an SFF inside a nested brane |
+|---|---|---|
+| a plain name (M2, M3) | yes | no |
+| `<<<…>>>` | yes | yes |
+
+## §24. The life of the mark
+
+| Stage | UFM `<<<…>>>` |
+|---|---|
+| Initialization | An ordinary operator node (`FirSpec::UnstayFoolish`) over ordinary content. Never synthesized |
+| Stepping | (1) Its content steps under whatever scope the UFM itself has — beneath an SFF its unanchored searches are intercepted like any others. (2) It copies what the content resolved to: marks removed at every depth, states reset, even when the UFM is beneath an SF. (3) The copy steps where the UFM stands, under `ArenaScope::under_ufm`, which is absorbing: an SF met below does not make later copies keep state |
+| Constanic | Holds the copy as its result. CONSTANT when the copy concluded, WOCONSTANIC while it waits, NK if it is NK |
+| During a copy | "A UFM does not survive its own copy": once it has a result, a copy carries the result. One that has not stepped is reproduced as written; another UFM's copy removes it |
+| Rendering | Once it has a value, the value. Until then, as written |
+
+Syntax is FOOP-26 §3.2's angle-run rule: a run of one, two or three `<` opens SF, SFF or UFM; an opener
+run of four or more is rejected; closers split by nesting depth, so `<<a + <<b>>>>` still parses as it
+did. Nested marks whose openers would touch are written with a space: `<<< <<q>> >>>`.
+
+## §25. Measured
+
+All on the work branch; cases in `foolish-ubca2/einmo_suite/input/foop/37/`.
+
+| Program | Result | Case |
+|---|---|---|
+| `boom = 9; inner = {v = <<boom>>}; plain = inner; boom = 1; plain.v` | `1` | `s01` |
+| the same with `unstayed = <<<inner>>>` | `unstayed` is `{v = 9}`; `unstayed.v` is `9` | `s01` |
+| `n = 100; f = {out = {a = <<n>>; b = @a * 2}}; plain = ({n = 3} f)$` | `plain.a` is `100`, `plain.b` waits (the M3 hazard) | `s02` |
+| `whole = (<<<{n = 3} f>>>)$` — UFM around the whole concatenation | `{a = 3; b = 6}` | `s02` |
+| `early = ({n = 3} <<<f>>>)$` — UFM around the function alone | `{a = 100; b = 200}` | `s02` |
+| `c = <<boom>>` read as `c` and as `<<<c>>>` | the same | `s03` |
+| `({3} inc)$` and `({3} <<<inc>>>)$`, parameters in SFF | `4` and `4` | `s03` |
+| `< <<<inner>>> >` where `inner = {v = late}` and `late` is defined after it | the copy is `{v = 5}`; `<inner>` alone stays unresolved | `s04` |
+| `t = << <<<s>>> + b >>; want_3 = t` | `t` waits; read, it is `3` | `s04` |
+| a function with its lookup table inside and the recursive row in `<<…>>`, called as `({n = 2} <<<down>>>)$` | does not conclude | unit test only |
+
+**Where the UFM is written matters** (row 4 against row 5). Around the function alone, the marks come
+off before the concatenation is made, so a marked statement runs where the UFM stands, out of reach of
+the argument. Around the whole concatenation they come off in the flat brane the concatenation builds,
+where the argument is in reach. To call a function and have its nested marked statements run with the
+argument, write `(<<<{…} f>>>)$`.
+
+**What it costs** (last row). A function that keeps its lookup table inside it relies on M3: the SFF on
+the recursive row must survive the call's copy. A UFM removes it before any row is selected.
+
+## §26. When to reach for it
+
+- **A marked statement inside a brane must run now, here:** `<<<x>>>`. This is the M3 hazard of
+  `s02` — a function returning a brane of marked members.
+- **Pass a thing along intact, or read it without a copy:** not UFM — `<x>` or `@x` (Part IV).
+- **A lookup table whose unselected row must not run:** not UFM — keep the SFF on the row, or put the
+  lookup table outside the function and read it as `@rows`.
+- **Often simpler than a UFM:** move the mark outside the braces. `out = <<{a = n; b = n * 2}>>` is
+  removed by the call itself (M2), and needs nothing at the call site.
+
+## §27. Choices made where FOOP-26 §3 was silent or the tree had moved on
+
+1. **What is copied is what the content resolved to** (`content.value()`), not the content node. For a
+   name that is the copy the search took; the UFM then copies that with marks removed.
+2. **A mark standing as a concatenation's constituent is kept**, as in the ordinary copy (M4, and the
+   SF the compiler puts around a bare search constituent). Those are how a concatenation is written;
+   removing them would change how every call inside the copied thing is made.
+3. **A UFM as a constituent** (`{3} <<<f>>>`) is built as written and the concatenation takes its
+   result.
+4. **An unconcluded UFM renders as written.** FOOP-26 §3 has a constanic UFM render as its result; here
+   that holds once it has a value. Until then it prints as `<<<…>>>`, like every other unconcluded
+   process, so the rendering still parses back to the program. Related to Q30.
+5. **The closers are split by the parser** (`Parser::expect_closer`), with no `>>>` token: the lexer
+   already fuses `>>`, and each open mark takes the `>` it needs. The `>` of one closer may not be
+   separated by space.
+6. **`under-ufm` is a step parameter** (`ArenaScope::under_ufm`) beside `under_sff`, not FOOP-26 §2's
+   three-valued status enum, which was never built.
+7. **Marks that already reached a value are not rebuilt.** A copy shares every conclusive node, a
+   concluded mark included; it defers nothing.
+
+## §28. Open questions of this Part
+
+- [ ] **Q32 — is `(<<<{…} f>>>)$` an acceptable spelling** for "call, and run the nested marked
+  statements with the argument"? `({…} <<<f>>>)$` reads more naturally and does not do that (§25).
+- [ ] **Q33 — the call through a UFM that does not conclude** (§25, last row) settles nothing: it runs
+  to the step limit. Not investigated beyond pinning it.
+- [ ] **Q34 — an SF around a concluded brane renders with its mark** (`rerun = <{v = 5}>` in `s04`).
+  Older than this Part; noticed here.
 
 ## References
 
@@ -895,12 +1010,11 @@ search-time `@`; definition-time `@` in the last-but-one item):**
 
 ## Last Updated
 
-**Date**: 2026-12-17
+**Date**: 2026-12-18
 **Updated By**: Claude Code / claude-fable-5-2
-**Changes**: Three defects repaired and recorded: §18a (a sibling reads an unresolved positional
-parameter by reference; Q28), §20's addition (a read of a statement that is waiting to copy waits; Q25,
-cause found) and §7's addition (a reset concatenation joins again, a reset anchored search scans again;
-§19a item 5). §11's non-terminating read rewritten as settled, with the nested-reader limit; §19a items
-5 and 6 re-measured; Q29 opened for the two new rules. Earlier the same day: Part IV's copy rule
-(§19, §20), R7, definition-time `@name = e`, prefix `@`, `=@`. Part IV is implemented but not yet in
-force.
+**Changes**: Added Part V (DRAFT): UFM `<<<…>>>`, the Unstay Foolishness Mark — the rule, the life of
+the mark, measured contrasts, when to reach for it, and the choices made where FOOP-26 §3 was silent.
+Q4, Q7 and Q15 closed by the human's ruling that all names and meanings are kept and UFM is used "when
+we mean it" (M3 stands); Q31 (lookup-table ergonomics) and Q32–Q34 opened; §9's UFM line updated.
+Parts I–IV are otherwise unchanged (Part IV's last change, 2026-12-17: the three repaired defects,
+§18a, Q25/Q28 closed, Q29 opened).

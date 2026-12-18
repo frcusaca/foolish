@@ -1,0 +1,32 @@
+{
+
+	!! DRAFT (FOOP-37 Part V). A UFM beside SF and SFF.
+
+	!! Beneath an SF a copy keeps state: the brane `kept` holds still has `v` looking for `late`
+	!! from where `inner` was written, so `kept` has not concluded and prints as written.
+	!! A UFM inside the SF resets the copy: `v` runs where the UFM stands, finds `late`, and
+	!! `rerun` holds a finished brane. (Reading `.v` out of either gives 5, because that read
+	!! takes its own copy of `v`; the difference is in what the two statements hold.)
+	inner = {v = late};
+	late = 5;
+	kept = <inner>;
+	rerun = < <<<inner>>> >;
+	want_5_kept = kept.v;
+	want_5_rerun = rerun.v;
+
+	!! Beneath an SFF a UFM waits with everything else. Reading `t` removes the SFF, and the
+	!! UFM then runs: 1 + 2.
+	a = 1;
+	b = 2;
+	s = <a>;
+	t = << <<<s>>> + b >>;
+	want_3 = t;
+
+	!! A UFM does not survive a copy: `again` is the finished brane, not a mark to run again.
+	boom = 9;
+	marked = {v = <<boom>>};
+	once = <<<marked>>>;
+	boom = 1;
+	again = once;
+	want_9 = again.v;
+}

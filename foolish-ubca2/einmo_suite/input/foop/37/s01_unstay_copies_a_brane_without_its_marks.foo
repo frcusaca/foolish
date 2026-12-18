@@ -1,0 +1,17 @@
+{
+
+	!! DRAFT (FOOP-37 Part V). UFM `<<<…>>>` against a plain name, on the same brane.
+	!! `inner` holds a statement marked `<<boom>>`. A plain copy of `inner` keeps that mark,
+	!! because it is written inside the brane, so `v` runs where it is finally read: the
+	!! nearest `boom` there is 1.
+	boom = 9;
+	inner = {v = <<boom>>};
+	plain = inner;
+
+	!! A UFM takes its copy with every mark removed, so `v` runs where the UFM stands: the
+	!! nearest `boom` there is 9, and the copy is a finished brane.
+	unstayed = <<<inner>>>;
+	boom = 1;
+	want_1 = plain.v;
+	want_9 = unstayed.v;
+}

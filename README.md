@@ -599,6 +599,11 @@ it finds the `a` it was joined behind, not the one outside.
   to the moon: each arrives as constructed, and nothing happens until they are assembled there.
   `alias = <inc>` hands the function on intact.
 
+- **`<<<…>>>` undoes both — DRAFT, may still change.** Written where a thing is *used*, it takes a
+  copy with every mark removed at every depth and runs it there. A plain name removes only a quote
+  written directly in the statement it reads; one written inside a brane within it stays (it belongs
+  to that brane). `<<<inner>>>` removes those too. See `docs/foop/FOOP-37.md` Part V.
+
 Only unanchored searches are held back by a quote. An anchored search (`tbl.x`, `tbl$`,
 `tbl~key=(c)`) steps normally, and if its anchor is a quoted name it simply waits for it.
 
@@ -706,9 +711,9 @@ The following documents in `docs/vintage_legacy/` document the original ubc0 imp
 
 ## Last Updated
 
-**Date**: 2026-12-17
+**Date**: 2026-12-18
 **Updated By**: Claude Code / claude-fable-5-2
-**Changes**: §"Calls and Marks": a positional parameter that runs off the front of its brane now waits
+**Changes**: §"Calls and Marks" gains a DRAFT paragraph on UFM `<<<…>>>` (FOOP-37 Part V). Before that: §"Calls and Marks": a positional parameter that runs off the front of its brane now waits
 (ECONSTANIC) and no longer settles NK — FOOP-37 ruling R7 — so positional partial application works.
 Search to reference (`@`, FOOP-37 Part IV) is implemented but not yet described here. Previous entry
 (2026-12-16): FOOP-37 added §"Calls and Marks" — a call as a concatenation, the two marks `<<…>>`

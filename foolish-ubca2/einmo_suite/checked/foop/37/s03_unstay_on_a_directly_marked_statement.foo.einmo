@@ -1,0 +1,43 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: foop/37/s03_unstay_on_a_directly_marked_statement.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-deferral-by-use-case/foolish-ubca2/einmo_suite
+producer: 6e61c4fd
+producer-diff: sha256:8ff8872986de427b830c5fd11e7b2a892ef4e3a1bfe36bd776e32937eba47849
+generated: 2026-12-18T18:01:40.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! DRAFT (FOOP-37 Part V). When the SFF is written directly in the statement being read,
+	!! a plain name already removes it, and a UFM reads exactly the same thing.
+	boom = 9;
+	c = <<boom>>;
+	boom = 1;
+	want_1_plain = c;
+	want_1_unstayed = <<<c>>>;
+
+	!! The same for a function with marked positional parameters: 3 + 1 either way.
+	inc = {p = <<#-1>>; r = <<p + 1>>};
+	want_4_plain = ({3} inc)$;
+	want_4_unstayed = ({3} <<<inc>>>)$;
+}
+①
+{
+  boom = 9;
+  c = <<boom>>;
+  boom = 1;
+  wantˍ1ˍplain = 1;
+  wantˍ1ˍunstayed = 1;
+  inc = {
+    p = <<#-1>>;
+    r = <<p + 1>>
+  };
+  wantˍ4ˍplain = 4;
+  wantˍ4ˍunstayed = 4
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:00e7235ec96021258ccea34edb4fb90d18b4ddca9445815c293f892e186f4ba2","timestamp":"2026-12-18T18:01:40.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:00e7235ec96021258ccea34edb4fb90d18b4ddca9445815c293f892e186f4ba2","timestamp":"2026-12-18T18:01:40.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"mhPEGC4ARaq8RRegW/tZi5qloQVcS/9pVyNcYEez6xA3Y9koHkzKP9baHoLiPfnh37RTGreKrrVEs9PWz/h8AA==","produced_by":"einmo 0.1.0 sha256:00e7235ec96021258ccea34edb4fb90d18b4ddca9445815c293f892e186f4ba2","timestamp":"2026-12-18T18:01:40.000000000Z"}
+{"key":"stage:checked","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"UOjnwgEJO0cBxFGj/nGl8NJNwCjEEktvbI5TwwSInXvTn3EH5w0/Y/L9OzUnGic85ejuKskRugvBVv0zJ9XwDA==","produced_by":"einmo 0.1.0 sha256:8fd59b2ce514bb8df0b1124867c4d94a4aee9151712b605b9e70fbcbf1cea845","timestamp":"2026-12-18T18:02:19.000000000Z"}

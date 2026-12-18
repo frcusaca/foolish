@@ -1,0 +1,45 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: foop/37/s01_unstay_copies_a_brane_without_its_marks.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-deferral-by-use-case/foolish-ubca2/einmo_suite
+producer: 6e61c4fd
+producer-diff: sha256:bd59aafbe0b372dcba341fdb1a1f7fe0c32f7c68fce4c29547f34313166caada
+generated: 2026-12-18T18:01:35.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! DRAFT (FOOP-37 Part V). UFM `<<<…>>>` against a plain name, on the same brane.
+	!! `inner` holds a statement marked `<<boom>>`. A plain copy of `inner` keeps that mark,
+	!! because it is written inside the brane, so `v` runs where it is finally read: the
+	!! nearest `boom` there is 1.
+	boom = 9;
+	inner = {v = <<boom>>};
+	plain = inner;
+
+	!! A UFM takes its copy with every mark removed, so `v` runs where the UFM stands: the
+	!! nearest `boom` there is 9, and the copy is a finished brane.
+	unstayed = <<<inner>>>;
+	boom = 1;
+	want_1 = plain.v;
+	want_9 = unstayed.v;
+}
+①
+{
+  boom = 9;
+  inner = {
+    v = <<boom>>
+  };
+  plain = inner;
+  unstayed = {
+    v = 9
+  };
+  boom = 1;
+  wantˍ1 = 1;
+  wantˍ9 = 9
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:00e7235ec96021258ccea34edb4fb90d18b4ddca9445815c293f892e186f4ba2","timestamp":"2026-12-18T18:01:35.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:00e7235ec96021258ccea34edb4fb90d18b4ddca9445815c293f892e186f4ba2","timestamp":"2026-12-18T18:01:35.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"soqY27PqaoYW9dQBQhhRnQaZcWlVUsMLcUZCx3fmZ3qgrZoeTaX17wQ2BFzDb8KCwBUoJs8bIdSs2LsWkLhRBw==","produced_by":"einmo 0.1.0 sha256:00e7235ec96021258ccea34edb4fb90d18b4ddca9445815c293f892e186f4ba2","timestamp":"2026-12-18T18:01:35.000000000Z"}
+{"key":"stage:checked","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"+vqNtWaIsfMivuxVkSjxmJ9H4lG+pYDCetdJmMFHI93cz8sdWTtEPB9+1gEmHQO5Nv40t7dugKwVwUWVVgAvBQ==","produced_by":"einmo 0.1.0 sha256:8fd59b2ce514bb8df0b1124867c4d94a4aee9151712b605b9e70fbcbf1cea845","timestamp":"2026-12-18T18:02:19.000000000Z"}

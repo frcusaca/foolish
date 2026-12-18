@@ -17,8 +17,9 @@ begun: [ ]
 > ECONSTANIC (an unanchored search is intercepted at its scan instead); a constanic copy **does**
 > reproduce a mark that has not done its work; and the "brane-depth mark remover" this document left
 > to its own FOOP is FOOP-37 §6. The scope value this document reshapes into `MarkState` has gained
-> `under_sff`. §3 (UFM) and §4 (`BraneConcatOp`) have not been re-examined against FOOP-37 and must be
-> before this FOOP is planned or executed. Nothing below has been edited.
+> `under_sff`. **§3 (UFM) is now implemented, in DRAFT, by FOOP-37 Part V (2026-12-18)**, which lists
+> where it departs from §3 (FOOP-37 §27). §4 (`BraneConcatOp`) has not been re-examined against FOOP-37
+> and must be before this FOOP is planned or executed. Nothing below has been edited.
 >
 > **Current-tree note (2026-10-17).** FOOP-86 retired `foolish-ubca` and its
 > `core_fir_conversion` bridge; FOOP-96 split `fvm_storage.rs`. Older measured comparisons
@@ -1477,8 +1478,8 @@ unrecoverable.
 
 ## Last Updated
 
-**Date**: 2026-12-16
+**Date**: 2026-12-18
 **Updated By**: Claude Code / claude-fable-5-2
-**Changes**: Added the "Superseded in part" notice at the top pointing to FOOP-37, which replaces §2's
-mark handling. No other content changed. Prior entry: 2026-10-17, Codex / GPT-6 — see
-`git log docs/foop/FOOP-26.md`.
+**Changes**: The notice at the top now says §3 (UFM) is implemented in draft by FOOP-37 Part V. No other
+content changed. Prior entry (2026-12-16): added the "Superseded in part" notice pointing to FOOP-37 —
+see `git log docs/foop/FOOP-26.md`.

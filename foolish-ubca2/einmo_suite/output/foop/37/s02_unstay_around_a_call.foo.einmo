@@ -1,0 +1,62 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: foop/37/s02_unstay_around_a_call.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-deferral-by-use-case/foolish-ubca2/einmo_suite
+producer: 6e61c4fd
+producer-diff: sha256:bd59aafbe0b372dcba341fdb1a1f7fe0c32f7c68fce4c29547f34313166caada
+generated: 2026-12-18T18:01:35.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! DRAFT (FOOP-37 Part V). Where a UFM is written decides where marked statements run.
+	!! `f` returns a brane whose member `a` is marked inside the braces. Called plainly, the
+	!! call's copy keeps the mark, `a` never runs where the argument is in reach, and a later
+	!! read from outside finds the outer `n`. That is the hazard the UFM is for.
+	n = 100;
+	f = {out = {a = <<n>>; b = @a * 2}};
+	plain = ({n = 3} f)$;
+	want_100_hazard = plain.a;
+	waits_b = plain.b;
+
+	!! A UFM around the whole concatenation removes the mark in the flat brane the
+	!! concatenation builds, where `n = 3` is in reach.
+	whole = (<<<{n = 3} f>>>)$;
+	want_3 = whole.a;
+	want_6 = whole.b;
+
+	!! A UFM around the function alone removes the mark BEFORE the concatenation is made, so
+	!! `a` runs where the UFM stands and finds the outer `n`. Not the spelling to use here.
+	early = ({n = 3} <<<f>>>)$;
+	want_100_early = early.a;
+	want_200_early = early.b;
+}
+①
+{
+  n = 100;
+  f = {
+    out = {
+      a = <<n>>;
+      b = @a * 2
+    }
+  };
+  plain =$ {n = 3; out = {a = <<n>>; b = @a * 2}};
+  wantˍ100ˍhazard = 100;
+  waitsˍb = plain?b;
+  whole = {
+    a = 3;
+    b = 6
+  };
+  wantˍ3 = 3;
+  wantˍ6 = 6;
+  early = {
+    a = 100;
+    b = 200
+  };
+  wantˍ100ˍearly = 100;
+  wantˍ200ˍearly = 200
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:00e7235ec96021258ccea34edb4fb90d18b4ddca9445815c293f892e186f4ba2","timestamp":"2026-12-18T18:01:35.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:00e7235ec96021258ccea34edb4fb90d18b4ddca9445815c293f892e186f4ba2","timestamp":"2026-12-18T18:01:35.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"E+i0VC0T9L7QQPAT4/i/2ah38ZHtwZWHgmYlKgzIUXn5eUC1+wVaw8pvIh9mLLn9BLXOASX+eBGLp2qJTLYABQ==","produced_by":"einmo 0.1.0 sha256:00e7235ec96021258ccea34edb4fb90d18b4ddca9445815c293f892e186f4ba2","timestamp":"2026-12-18T18:01:35.000000000Z"}
