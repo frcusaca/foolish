@@ -5181,6 +5181,23 @@ fn a_positional_read_under_an_operator_is_carried_with_its_copy() {
     );
 }
 
+/// FOOP-37 §19: `revive_as_written` must record the statements it copies, as `revive_at` does. A quote
+/// (`<<{…}>>`) is removed by a copy by way of `revive_as_written`, and a reader elsewhere in the same copy
+/// (`@q?t` reads the statement `t` INSIDE the quote) must see its target as "copied by this copy": it
+/// forgets and looks its label up again. Without the record it kept the original statement and the call
+/// stayed unsettled. (Found by the review of 2026-12-24: removing the record broke no other test.)
+#[test]
+fn a_statement_copied_out_of_a_quote_is_known_to_the_copy_that_reads_it() {
+    // A reset copy: the call concatenates, the copy of `f` removes the quote around `q`'s content.
+    let (storage, program) =
+        eval_program("{f = {q = <<{k = z; @t = k}>>; r = @q.t}; z = 1; m = ({q = 2} f)$;}");
+    assert_eq!(stmt_int_and_nyes(&storage, program, 2), (Some(1), Nyes::Constant));
+    // A state-keeping copy: `g = <f>` is passed on through an SF, then called.
+    let (storage, program) =
+        eval_program("{f = {@p = <<{k = zz; @t = k}>>; r = @p.t}; g = <f>; zz = 9; h = ({zz = 1} <g>)$;}");
+    assert_eq!(stmt_int_and_nyes(&storage, program, 3), (Some(1), Nyes::Constant));
+}
+
 /// Review findings D and E: a statement cannot read itself. Each of these aborted the process with a
 /// native stack overflow (D and E on this branch; `b = a&#1` on `jia` as well). They settle NK, as an
 /// anchored search that finds nothing does, and the statements around them are unaffected.
