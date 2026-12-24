@@ -1,0 +1,40 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: problems2/09_derangements.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-problems2/foolish-ubca2/einmo_suite
+producer: 6fccd769
+producer-diff: sha256:db47a934f15c23c95f9c0ef4c8afcbfb1d27e2466fd6f65ead6ce4c96bf21b2f
+generated: 2026-12-24T23:17:22.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Derangements D(n): permutations with no fixed point. D(0) = 1, D(1) = 0, D(n) = (n - 1) (D(n-1) + D(n-2)), i is the n being built.
+	!! Walk i from 2 to n holding the last two values: 1, 0, 1, 2, 9, 44, 265.
+	rows = {
+		key = 'True; value = cur;
+		key = 'False; value = ({ni = i + 1; nprev = cur; ncur = (i - 1) * (cur + prev); i = ni; prev = nprev; cur = ncur} go)$
+	};
+	go = {r = @rows~key=({i, n, 'gt}$)&#1};
+
+	want_265_for_6 = ({n = 6; i = 2; prev = 1; cur = 0} go)$;
+	want_9_for_4 = ({n = 4; i = 2; prev = 1; cur = 0} go)$;
+}
+①
+{
+  rows = {
+    key = 'True;
+    value = cur;
+    key = 'False;
+    value =$ {ni = i + 1; nprev = cur; ncur = (i - 1) * (cur + prev); i = ni; prev = nprev; cur = ncur} go
+  };
+  go = {
+    r = @rows~key=({i; n; 'gt}$)&#1
+  };
+  wantˍ265ˍforˍ6 = 265;
+  wantˍ9ˍforˍ4 = 9
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:34012bef97b8d00fc8ac7919e6d94752f250da3c1ea0dd1524a02a99ab64231f","timestamp":"2026-12-24T23:17:22.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:34012bef97b8d00fc8ac7919e6d94752f250da3c1ea0dd1524a02a99ab64231f","timestamp":"2026-12-24T23:17:22.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"HV0Y0MXWfJ6JWP0yuOfJ1+lBmZDz0O9kixkEMLQVG/C0ARicBfeowjiI/Dw+2PrB3s7Zwex2Sp3uyw+NOy1ODg==","produced_by":"einmo 0.1.0 sha256:34012bef97b8d00fc8ac7919e6d94752f250da3c1ea0dd1524a02a99ab64231f","timestamp":"2026-12-24T23:17:22.000000000Z"}

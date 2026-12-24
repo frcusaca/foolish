@@ -1,0 +1,51 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: problems2/12_digit_cancelling.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-problems2/foolish-ubca2/einmo_suite
+producer: 6fccd769
+producer-diff: sha256:db47a934f15c23c95f9c0ef4c8afcbfb1d27e2466fd6f65ead6ce4c96bf21b2f
+generated: 2026-12-24T23:17:22.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Euler 33: 49/98 is a curious fraction: cancelling the 9s "wrongly" gives 4/8, which is right.
+	!! For n = ab and d = bc (two digits each, the second digit of n is the first of d) the fraction
+	!! n/d "cancels" to a/c. It is curious when n * c = d * a, which avoids any division.
+	'mod = <<#-2 - #-2 / #-1 * #-1>>;
+	equal = {r = {n * ({d, 10, 'mod}$), d * (n / 10), 'eq}$};
+	curious = {
+		key = 'True; value = ({n, d} equal)$;
+		key = 'False; value = 'False
+	};
+	test = {r = @curious~key=({n - n / 10 * 10, d / 10, 'eq}$)&#1};
+
+	want_true_for_49_98 = ({n = 49; d = 98} test)$;
+	want_true_for_16_64 = ({n = 16; d = 64} test)$;
+	want_false_for_12_24 = ({n = 12; d = 24} test)$;
+	want_false_for_13_52 = ({n = 13; d = 52} test)$;
+}
+①
+{
+  'mod = <<#-2 - #-2 / #-1 * #-1>>;
+  equal = {
+    r =$ {n * {d; 10; 'mod}$; d * (n / 10); 'eq}
+  };
+  curious = {
+    key = 'True;
+    value =$ {n; d; r =$ {n * {d; 10; 'mod}$; d * (n / 10); 'eq}};
+    key = 'False;
+    value = 'False
+  };
+  test = {
+    r = @curious~key=({n - n / 10 * 10; d / 10; 'eq}$)&#1
+  };
+  wantˍtrueˍforˍ49ˍ98 = 'True;
+  wantˍtrueˍforˍ16ˍ64 = 'True;
+  wantˍfalseˍforˍ12ˍ24 = 'False;
+  wantˍfalseˍforˍ13ˍ52 = 'False
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:34012bef97b8d00fc8ac7919e6d94752f250da3c1ea0dd1524a02a99ab64231f","timestamp":"2026-12-24T23:17:22.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:34012bef97b8d00fc8ac7919e6d94752f250da3c1ea0dd1524a02a99ab64231f","timestamp":"2026-12-24T23:17:22.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"/4QcadSWELWpj7PSjgorGiu9Z1Laaeyzcf4ovlQxt9ctnhKnGTYoY+Njb4L/z5coAk5AMVL4JpF2i1tDo78kDw==","produced_by":"einmo 0.1.0 sha256:34012bef97b8d00fc8ac7919e6d94752f250da3c1ea0dd1524a02a99ab64231f","timestamp":"2026-12-24T23:17:22.000000000Z"}

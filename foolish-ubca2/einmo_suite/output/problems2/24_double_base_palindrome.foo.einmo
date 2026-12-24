@@ -1,0 +1,59 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: problems2/24_double_base_palindrome.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-problems2/foolish-ubca2/einmo_suite
+producer: 6fccd769
+producer-diff: sha256:7f738773a6a1b47ac23b8c8f312036d244dd11071aab7680ef90efa9d7da4435
+generated: 2026-12-24T23:17:22.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Euler 36: is n a palindrome both in base 10 and in base 2? Reverse the digits in base b
+	!! (take the last digit, put it at the end of the answer) and compare with n.
+	!! 585 is 1001001001 in binary: both palindromes. 11 is a palindrome in base 10 only (1011 reversed is 1101).
+	'mod = <<#-2 - #-2 / #-1 * #-1>>;
+	rows = {
+		key = 'True; value = acc;
+		key = 'False; value = ({nacc = acc * b + ({n, b, 'mod}$); nn = n / b; acc = nacc; n = nn} reverse)$
+	};
+	reverse = {r = @rows~key=({n, 0, 'eq}$)&#1};
+	in_binary = {
+		key = 'True; value = {({n = m; b = 2; acc = 0} reverse)$, m, 'eq}$;
+		key = 'False; value = 'False
+	};
+	double = {r = @in_binary~key=({({n = m; b = 10; acc = 0} reverse)$, m, 'eq}$)&#1};
+
+	want_true_for_585 = ({m = 585} double)$;
+	want_false_for_11 = ({m = 11} double)$;
+	want_true_for_9 = ({m = 9} double)$;
+}
+①
+{
+  'mod = <<#-2 - #-2 / #-1 * #-1>>;
+  rows = {
+    key = 'True;
+    value = acc;
+    key = 'False;
+    value =$ {nacc = acc * b + {n; b; 'mod}$; nn = n / b; acc = nacc; n = nn} reverse
+  };
+  reverse = {
+    r = @rows~key=({n; 0; 'eq}$)&#1
+  };
+  inˍbinary = {
+    key = 'True;
+    value =$ {{n = m; b = 2; acc = 0; r = @rows~key=({n; 0; 'eq}$)&#1}$; m; 'eq};
+    key = 'False;
+    value = 'False
+  };
+  double = {
+    r = @inˍbinary~key=({{n = m; b = 10; acc = 0; r = @rows~key=({n; 0; 'eq}$)&#1}$; m; 'eq}$)&#1
+  };
+  wantˍtrueˍforˍ585 = 'True;
+  wantˍfalseˍforˍ11 = 'False;
+  wantˍtrueˍforˍ9 = 'True
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:34012bef97b8d00fc8ac7919e6d94752f250da3c1ea0dd1524a02a99ab64231f","timestamp":"2026-12-24T23:17:22.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:34012bef97b8d00fc8ac7919e6d94752f250da3c1ea0dd1524a02a99ab64231f","timestamp":"2026-12-24T23:17:22.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"tEzXOYDhoUlm7R6SRHB6OcII+AhvJb2Iy39//037665p/JH2OYNFiKGld7UaAFmtZucDo403gsxzZhVy3JiaDg==","produced_by":"einmo 0.1.0 sha256:34012bef97b8d00fc8ac7919e6d94752f250da3c1ea0dd1524a02a99ab64231f","timestamp":"2026-12-24T23:17:22.000000000Z"}

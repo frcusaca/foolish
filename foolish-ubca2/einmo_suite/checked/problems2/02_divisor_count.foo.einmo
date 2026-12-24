@@ -1,0 +1,52 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: problems2/02_divisor_count.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-problems2/foolish-ubca2/einmo_suite
+producer: 6fccd769
+producer-diff: sha256:db47a934f15c23c95f9c0ef4c8afcbfb1d27e2466fd6f65ead6ce4c96bf21b2f
+generated: 2026-12-24T23:17:21.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! How many divisors does n have? Try d = 1, 2, ..., n and count the d that divide n.
+	!! 12 = 1, 2, 3, 4, 6, 12 has six. (Source: classic; Euler 12 counts the same thing.)
+	'mod = <<#-2 - #-2 / #-1 * #-1>>;
+	hit = {key = 'True; value = count + 1; key = 'False; value = count};
+	rows = {
+		key = 'True; value = @hit~key=({{n, d, 'mod}$, 0, 'eq}$)&#1;
+		key = 'False; value = ({nd = d + 1; ncount = @hit~key=({{n, d, 'mod}$, 0, 'eq}$)&#1; d = nd; count = ncount} go)$
+	};
+	go = {r = @rows~key=({d, n, 'gt}$)&#1};
+
+	want_6_for_12 = ({n = 12; d = 1; count = 0} go)$;
+	want_4_for_15 = ({n = 15; d = 1; count = 0} go)$;
+	want_1_for_1 = ({n = 1; d = 1; count = 0} go)$;
+}
+①
+{
+  'mod = <<#-2 - #-2 / #-1 * #-1>>;
+  hit = {
+    key = 'True;
+    value = count + 1;
+    key = 'False;
+    value = count
+  };
+  rows = {
+    key = 'True;
+    value = @hit~key=({{n; d; 'mod}$; 0; 'eq}$)&#1;
+    key = 'False;
+    value =$ {nd = d + 1; ncount = @hit~key=({{n; d; 'mod}$; 0; 'eq}$)&#1; d = nd; count = ncount} go
+  };
+  go = {
+    r = @rows~key=({d; n; 'gt}$)&#1
+  };
+  wantˍ6ˍforˍ12 = 6;
+  wantˍ4ˍforˍ15 = 4;
+  wantˍ1ˍforˍ1 = 1
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:34012bef97b8d00fc8ac7919e6d94752f250da3c1ea0dd1524a02a99ab64231f","timestamp":"2026-12-24T23:17:21.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:34012bef97b8d00fc8ac7919e6d94752f250da3c1ea0dd1524a02a99ab64231f","timestamp":"2026-12-24T23:17:21.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"uvzcBqs4IpwnwMPAeowiL3sQkLChp+MjOBOcfNzI5vVeDTyvBUABGvbr4YLERXpA/hdtb5fp2vZN2YECbibHCw==","produced_by":"einmo 0.1.0 sha256:34012bef97b8d00fc8ac7919e6d94752f250da3c1ea0dd1524a02a99ab64231f","timestamp":"2026-12-24T23:17:21.000000000Z"}
+{"key":"stage:checked","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"2RGQjzYxewiAGACvUrkYLs297QaP8kxjNxpkIZV+baRIh/thcWSNt1cueyQueIxnzfIaf5xXYkL014+imUszBQ==","produced_by":"einmo 0.1.0 sha256:9f69b1a0a22a02c1dcafba897ae44ca3eba502eb81e51636c3ea28ca4138d0c3","timestamp":"2026-12-24T23:17:46.000000000Z"}

@@ -1,0 +1,56 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: problems2/23_look_and_say.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-problems2/foolish-ubca2/einmo_suite
+producer: 6fccd769
+producer-diff: sha256:6edc2f66f6cc535dbf7221df3b30809cbbdefeb3df4026501038fb831885d52a
+generated: 2026-12-24T23:17:23.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! One step of look-and-say: 1211 is "one 1, one 2, two 1s" and reads 111221. Walk the digits from
+	!! the right; a run that ends is written as (count, digit) two places further left than the last.
+	!! The first digit is taken before the loop starts: cur is the digit of the current run, cnt its length.
+	'mod = <<#-2 - #-2 / #-1 * #-1>>;
+	same = {
+		key = 'True; value = ({ncnt = cnt + 1; nn = n / 10; cnt = ncnt; n = nn} go)$;
+		key = 'False; value = ({nacc = acc + (cnt * 10 + cur) * place; nplace = place * 100; ncur = x; nn = n / 10; acc = nacc; place = nplace; cur = ncur; cnt = 1; n = nn} go)$
+	};
+	rows = {
+		key = 'True; value = acc + (cnt * 10 + cur) * place;
+		key = 'False; value = @same~key=({x, cur, 'eq}$)&#1
+	};
+	go = {x = ({n, 10, 'mod}$); r = @rows~key=({n, 0, 'eq}$)&#1};
+
+	want_111221_for_1211 = ({n = 1211 / 10; cur = 1211 - 1211 / 10 * 10; cnt = 1; acc = 0; place = 1} go)$;
+	want_312211_for_111221 = ({n = 111221 / 10; cur = 111221 - 111221 / 10 * 10; cnt = 1; acc = 0; place = 1} go)$;
+	want_11_for_1 = ({n = 0; cur = 1; cnt = 1; acc = 0; place = 1} go)$;
+}
+①
+{
+  'mod = <<#-2 - #-2 / #-1 * #-1>>;
+  same = {
+    key = 'True;
+    value =$ {ncnt = cnt + 1; nn = n / 10; cnt = ncnt; n = nn} go;
+    key = 'False;
+    value =$ {nacc = acc + (cnt * 10 + cur) * place; nplace = place * 100; ncur = x; nn = n / 10; acc = nacc; place = nplace; cur = ncur; cnt = 1; n = nn} go
+  };
+  rows = {
+    key = 'True;
+    value = acc + (cnt * 10 + cur) * place;
+    key = 'False;
+    value = @same~key=({x; cur; 'eq}$)&#1
+  };
+  go = {
+    x =$ {n; 10; 'mod};
+    r = @rows~key=({n; 0; 'eq}$)&#1
+  };
+  wantˍ111221ˍforˍ1211 = 111221;
+  wantˍ312211ˍforˍ111221 = 312211;
+  wantˍ11ˍforˍ1 = 11
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:34012bef97b8d00fc8ac7919e6d94752f250da3c1ea0dd1524a02a99ab64231f","timestamp":"2026-12-24T23:17:23.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:34012bef97b8d00fc8ac7919e6d94752f250da3c1ea0dd1524a02a99ab64231f","timestamp":"2026-12-24T23:17:23.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"ztYli4kiQCZeGOlo9UQKIJOMPZgIyk19szy2IblBXXDmBfiMef54Oj4uvIxAqB2VZVKkDxQk/VdjlDh1G1uSCw==","produced_by":"einmo 0.1.0 sha256:34012bef97b8d00fc8ac7919e6d94752f250da3c1ea0dd1524a02a99ab64231f","timestamp":"2026-12-24T23:17:23.000000000Z"}

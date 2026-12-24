@@ -1,0 +1,68 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: problems2/25_circular_prime.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-problems2/foolish-ubca2/einmo_suite
+producer: 6fccd769
+generated: 2026-12-24T23:17:24.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Euler 35 at two digits: a circular prime stays prime when its digits are rotated. 13 -> 31 and
+	!! 17 -> 71 are circular primes, 19 -> 91 = 7 * 13 is not. Primality is trial division by d = 2, 3, ...
+	!! while d * d <= x. The rotation of a two-digit number ab is ba.
+	'mod = <<#-2 - #-2 / #-1 * #-1>>;
+	div_rows = {
+		key = 'True; value = 'False;
+		key = 'False; value = ({nd = d + 1; d = nd} is_prime)$
+	};
+	prime_rows = {
+		key = 'True; value = 'True;
+		key = 'False; value = @div_rows~key=({{x, d, 'mod}$, 0, 'eq}$)&#1
+	};
+	is_prime = {r = @prime_rows~key=({d * d, x, 'gt}$)&#1};
+	second = {
+		key = 'True; value = ({x = ({n, 10, 'mod}$) * 10 + n / 10; d = 2} is_prime)$;
+		key = 'False; value = 'False
+	};
+	circular = {r = @second~key=(({x = n; d = 2} is_prime)$)&#1};
+
+	want_true_for_13 = ({n = 13} circular)$;
+	want_false_for_19 = ({n = 19} circular)$;
+	want_true_for_17 = ({n = 17} circular)$;
+}
+①
+{
+  'mod = <<#-2 - #-2 / #-1 * #-1>>;
+  divˍrows = {
+    key = 'True;
+    value = 'False;
+    key = 'False;
+    value =$ {nd = d + 1; d = nd} isˍprime
+  };
+  primeˍrows = {
+    key = 'True;
+    value = 'True;
+    key = 'False;
+    value = @divˍrows~key=({{x; d; 'mod}$; 0; 'eq}$)&#1
+  };
+  isˍprime = {
+    r = @primeˍrows~key=({d * d; x; 'gt}$)&#1
+  };
+  second = {
+    key = 'True;
+    value =$ {x = {n; 10; 'mod}$ * 10 + n / 10; d = 2; r = @primeˍrows~key=({4; x; 'gt}$)&#1};
+    key = 'False;
+    value = 'False
+  };
+  circular = {
+    r = @second~key=({x = n; d = 2; r = @primeˍrows~key=({4; x; 'gt}$)&#1}$)&#1
+  };
+  wantˍtrueˍforˍ13 = 'True;
+  wantˍfalseˍforˍ19 = 'False;
+  wantˍtrueˍforˍ17 = 'True
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:34012bef97b8d00fc8ac7919e6d94752f250da3c1ea0dd1524a02a99ab64231f","timestamp":"2026-12-24T23:17:24.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:34012bef97b8d00fc8ac7919e6d94752f250da3c1ea0dd1524a02a99ab64231f","timestamp":"2026-12-24T23:17:24.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"8Wsj9PK4enTJIPI55pjeBEBP2APi1KasaNemJEMAaO+7l2xo72AGsTBM264OrSC+21eHw7JRC+7QFiODFp6IDQ==","produced_by":"einmo 0.1.0 sha256:34012bef97b8d00fc8ac7919e6d94752f250da3c1ea0dd1524a02a99ab64231f","timestamp":"2026-12-24T23:17:24.000000000Z"}

@@ -1,0 +1,71 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: problems2/08_digit_factorials.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-problems2/foolish-ubca2/einmo_suite
+producer: 6fccd769
+producer-diff: sha256:db47a934f15c23c95f9c0ef4c8afcbfb1d27e2466fd6f65ead6ce4c96bf21b2f
+generated: 2026-12-24T23:17:22.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Euler 34: numbers equal to the sum of the factorials of their digits: 145 = 1! + 4! + 5!.
+	!! The factorials of 0..9 are a table read by digit.
+	'mod = <<#-2 - #-2 / #-1 * #-1>>;
+	fact = {
+		key = 0; value = 1; key = 1; value = 1; key = 2; value = 2; key = 3; value = 6; key = 4; value = 24;
+		key = 5; value = 120; key = 6; value = 720; key = 7; value = 5040; key = 8; value = 40320; key = 9; value = 362880
+	};
+	rows = {
+		key = 'True; value = acc;
+		key = 'False; value = ({nacc = acc + @fact~key=({n, 10, 'mod}$)&#1; nn = n / 10; acc = nacc; n = nn} go)$
+	};
+	go = {r = @rows~key=({n, 0, 'eq}$)&#1};
+
+	want_true_for_145 = {({n = 145; acc = 0} go)$, 145, 'eq}$;
+	want_false_for_144 = {({n = 144; acc = 0} go)$, 144, 'eq}$;
+	want_true_for_40585 = {({n = 40585; acc = 0} go)$, 40585, 'eq}$;
+}
+①
+{
+  'mod = <<#-2 - #-2 / #-1 * #-1>>;
+  fact = {
+    key = 0;
+    value = 1;
+    key = 1;
+    value = 1;
+    key = 2;
+    value = 2;
+    key = 3;
+    value = 6;
+    key = 4;
+    value = 24;
+    key = 5;
+    value = 120;
+    key = 6;
+    value = 720;
+    key = 7;
+    value = 5040;
+    key = 8;
+    value = 40320;
+    key = 9;
+    value = 362880
+  };
+  rows = {
+    key = 'True;
+    value = acc;
+    key = 'False;
+    value =$ {nacc = acc + @fact~key=({n; 10; 'mod}$)&#1; nn = n / 10; acc = nacc; n = nn} go
+  };
+  go = {
+    r = @rows~key=({n; 0; 'eq}$)&#1
+  };
+  wantˍtrueˍforˍ145 = 'True;
+  wantˍfalseˍforˍ144 = 'False;
+  wantˍtrueˍforˍ40585 = 'True
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:34012bef97b8d00fc8ac7919e6d94752f250da3c1ea0dd1524a02a99ab64231f","timestamp":"2026-12-24T23:17:22.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:34012bef97b8d00fc8ac7919e6d94752f250da3c1ea0dd1524a02a99ab64231f","timestamp":"2026-12-24T23:17:22.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"Wilo90BO1KFG7FA555pMKa0LI1KaLBzzpMnbF0DYMk9drxTRaePCJHHcAGA6abQZW59m+5lSpoJDVSrVZRjsDQ==","produced_by":"einmo 0.1.0 sha256:34012bef97b8d00fc8ac7919e6d94752f250da3c1ea0dd1524a02a99ab64231f","timestamp":"2026-12-24T23:17:22.000000000Z"}
+{"key":"stage:checked","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"FgisB2x16OzNBwAnJNOW+8nvKjOuCiBxe5WYE8VqAyj92mn/q+LN1eDs7cl3kIROzAJ8i6toNzgCHNUAGT1aBA==","produced_by":"einmo 0.1.0 sha256:9f69b1a0a22a02c1dcafba897ae44ca3eba502eb81e51636c3ea28ca4138d0c3","timestamp":"2026-12-24T23:17:46.000000000Z"}

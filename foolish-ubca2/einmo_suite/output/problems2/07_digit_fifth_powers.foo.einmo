@@ -1,0 +1,44 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: problems2/07_digit_fifth_powers.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-problems2/foolish-ubca2/einmo_suite
+producer: 6fccd769
+producer-diff: sha256:7f738773a6a1b47ac23b8c8f312036d244dd11071aab7680ef90efa9d7da4435
+generated: 2026-12-24T23:17:22.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Euler 30: numbers equal to the sum of the fifth powers of their digits, 4150 = 4**5 + 1**5 + 5**5 + 0**5.
+	!! The loop adds up d ** 5 over the digits d of n; the answer is compared with n.
+	'mod = <<#-2 - #-2 / #-1 * #-1>>;
+	rows = {
+		key = 'True; value = acc;
+		key = 'False; value = ({nacc = acc + ({n, 10, 'mod}$) * ({n, 10, 'mod}$) * ({n, 10, 'mod}$) * ({n, 10, 'mod}$) * ({n, 10, 'mod}$); nn = n / 10; acc = nacc; n = nn} go)$
+	};
+	go = {r = @rows~key=({n, 0, 'eq}$)&#1};
+
+	want_true_for_4150 = {({n = 4150; acc = 0} go)$, 4150, 'eq}$;
+	want_false_for_4152 = {({n = 4152; acc = 0} go)$, 4152, 'eq}$;
+	want_true_for_194979 = {({n = 194979; acc = 0} go)$, 194979, 'eq}$;
+}
+①
+{
+  'mod = <<#-2 - #-2 / #-1 * #-1>>;
+  rows = {
+    key = 'True;
+    value = acc;
+    key = 'False;
+    value =$ {nacc = acc + {n; 10; 'mod}$ * {n; 10; 'mod}$ * {n; 10; 'mod}$ * {n; 10; 'mod}$ * {n; 10; 'mod}$; nn = n / 10; acc = nacc; n = nn} go
+  };
+  go = {
+    r = @rows~key=({n; 0; 'eq}$)&#1
+  };
+  wantˍtrueˍforˍ4150 = 'True;
+  wantˍfalseˍforˍ4152 = 'False;
+  wantˍtrueˍforˍ194979 = 'True
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:34012bef97b8d00fc8ac7919e6d94752f250da3c1ea0dd1524a02a99ab64231f","timestamp":"2026-12-24T23:17:23.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:34012bef97b8d00fc8ac7919e6d94752f250da3c1ea0dd1524a02a99ab64231f","timestamp":"2026-12-24T23:17:23.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"GDByY5rzagR2QC4U44wUgc/UkQuVIzA/d1IfI4RjdMzGHBrY546h2AH7Id8WfOiUVqBC54/RGIL1YHy09CneCg==","produced_by":"einmo 0.1.0 sha256:34012bef97b8d00fc8ac7919e6d94752f250da3c1ea0dd1524a02a99ab64231f","timestamp":"2026-12-24T23:17:23.000000000Z"}

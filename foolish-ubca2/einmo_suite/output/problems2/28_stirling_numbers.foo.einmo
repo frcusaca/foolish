@@ -1,0 +1,60 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: problems2/28_stirling_numbers.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-problems2/foolish-ubca2/einmo_suite
+producer: 6fccd769
+producer-diff: sha256:7f738773a6a1b47ac23b8c8f312036d244dd11071aab7680ef90efa9d7da4435
+generated: 2026-12-24T23:17:23.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Stirling numbers of the second kind S(n, k): ways to split n labelled things into k non-empty groups.
+	!! S(n, k) = k * S(n - 1, k) + S(n - 1, k - 1): the last thing joins one of k groups, or starts a new one.
+	!! S(0, 0) = 1; S(n, 0) = 0 for n > 0 and S(0, k) = 0 for k > 0. S(4, 2) = 7, S(4, 3) = 6.
+	rec = {
+		key = 'True; value = 0;
+		key = 'False; value = k * ({nn = n - 1; n = nn} s)$ + ({nn = n - 1; nk = k - 1; n = nn; k = nk} s)$
+	};
+	empty = {key = 'True; value = 1; key = 'False; value = 0};
+	rows = {
+		key = 'True; value = @empty~key=({k, 0, 'eq}$)&#1;
+		key = 'False; value = @rec~key=({k, 0, 'eq}$)&#1
+	};
+	s = {r = @rows~key=({n, 0, 'eq}$)&#1};
+
+	want_7_for_4_2 = ({n = 4; k = 2} s)$;
+	want_6_for_4_3 = ({n = 4; k = 3} s)$;
+	want_1_for_0_0 = ({n = 0; k = 0} s)$;
+}
+①
+{
+  rec = {
+    key = 'True;
+    value = 0;
+    key = 'False;
+    value = k * ({nn = n - 1; n = nn} s)$ + ({nn = n - 1; nk = k - 1; n = nn; k = nk} s)$
+  };
+  empty = {
+    key = 'True;
+    value = 1;
+    key = 'False;
+    value = 0
+  };
+  rows = {
+    key = 'True;
+    value = @empty~key=({k; 0; 'eq}$)&#1;
+    key = 'False;
+    value = @rec~key=({k; 0; 'eq}$)&#1
+  };
+  s = {
+    r = @rows~key=({n; 0; 'eq}$)&#1
+  };
+  wantˍ7ˍforˍ4ˍ2 = 7;
+  wantˍ6ˍforˍ4ˍ3 = 6;
+  wantˍ1ˍforˍ0ˍ0 = 1
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:34012bef97b8d00fc8ac7919e6d94752f250da3c1ea0dd1524a02a99ab64231f","timestamp":"2026-12-24T23:17:23.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:34012bef97b8d00fc8ac7919e6d94752f250da3c1ea0dd1524a02a99ab64231f","timestamp":"2026-12-24T23:17:23.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"O480vN/OPIab0cTlOD0k5Y75wSxVpn8E9IOMPoPqT/DZYn7WlIDoMMuYpemn65LWJVvGEqKfhaRRn0s5MK8GAQ==","produced_by":"einmo 0.1.0 sha256:34012bef97b8d00fc8ac7919e6d94752f250da3c1ea0dd1524a02a99ab64231f","timestamp":"2026-12-24T23:17:23.000000000Z"}
