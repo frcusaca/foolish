@@ -1,10 +1,11 @@
 //! The search engine: the candidate-navigation and predicate-matching machinery `SearchFir`'s
 //! dispatch (`mod search_dispatch`) drives during a search step.
 
-use super::{Equality, FVMStorage, FirCursor, FirPointer, default_equal};
+use super::{Equality, FVMStorage, FirCursor, FirPointer, FirSpec, default_equal};
 
 use foolish_core::fir::Nyes;
 use regex::Regex;
+use std::borrow::Cow;
 use std::cell::RefCell;
 use std::collections::HashMap;
 
@@ -304,20 +305,29 @@ pub(crate) trait CandidateNavigator {
     fn total(&self) -> usize;
 }
 
-/// Iterates a brane's statements in order, forward or backward.
+/// Iterates a brane's statements in order, forward or backward. A brane or a concatenation helper holds
+/// its statements as one list, which the navigator borrows from the arena; only a concatenation, whose
+/// statements are spread over its helpers, has them gathered into a list of its own.
 #[derive(Debug)]
-pub(crate) struct BraneNavigator {
-    children: Vec<FirPointer>,
+pub(crate) struct BraneNavigator<'s> {
+    children: Cow<'s, [FirPointer]>,
     pos: usize,
     forward: bool,
     done: bool,
 }
 
-impl BraneNavigator {
-    pub(crate) fn new(storage: &FVMStorage, brane: FirPointer, forward: bool) -> Self {
+impl<'s> BraneNavigator<'s> {
+    pub(crate) fn new(storage: &'s FVMStorage, brane: FirPointer, forward: bool) -> Self {
         let cursor = FirCursor::new(brane, storage);
-        let len = cursor.stmt_count().unwrap_or(0);
-        let children: Vec<FirPointer> = (0..len).filter_map(|i| cursor.stmt_at(i)).collect();
+        let children = match storage.get(brane) {
+            // `stmt_count` and `stmt_at` read exactly this list for these two kinds.
+            FirSpec::Brane { .. } | FirSpec::ConcatHelper => Cow::Borrowed(storage.foolish_children(brane)),
+            _ => {
+                let len = cursor.stmt_count().unwrap_or(0);
+                Cow::Owned((0..len).filter_map(|i| cursor.stmt_at(i)).collect())
+            }
+        };
+        let len = children.len();
         let start = if forward || len == 0 { 0 } else { len - 1 };
         Self {
             children,
@@ -343,7 +353,7 @@ impl BraneNavigator {
     }
 }
 
-impl CandidateNavigator for BraneNavigator {
+impl CandidateNavigator for BraneNavigator<'_> {
     fn next_candidate(&mut self) -> Option<(FirPointer, usize)> {
         if self.done || self.pos >= self.children.len() {
             return None;

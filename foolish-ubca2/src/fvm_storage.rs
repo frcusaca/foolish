@@ -776,6 +776,10 @@ impl FirPointer {
     /// naming convention would apply, but `find_stmt_index` is kept to match
     /// this operation's established name elsewhere in the crate.
     pub fn find_stmt_index(self, storage: &FVMStorage, stmt: FirPointer) -> Option<usize> {
+        if matches!(storage.get(self), FirSpec::Brane { .. } | FirSpec::ConcatHelper) {
+            // The statements of these two kinds are exactly their `foolish_children`.
+            return storage.foolish_children(self).iter().position(|&s| s == stmt);
+        }
         let cursor = FirCursor::new(self, storage);
         let count = cursor.stmt_count()?;
         (0..count).find(|&i| cursor.stmt_at(i) == Some(stmt))

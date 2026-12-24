@@ -1334,6 +1334,40 @@ fn brane_navigator_agrees_with_stmt_at_on_every_brane_like_node() {
     );
 }
 
+/// `find_stmt_index` is the first position at which `stmt_at` yields the statement, over every brane-like
+/// node of real programs (branes, concatenations, helpers) and every statement of each; and `None` for a
+/// statement that is not there and for a node that is not brane-like.
+#[test]
+fn find_stmt_index_is_the_first_position_stmt_at_yields_the_statement() {
+    let programs = [
+        "{a = 1; b = 2; c = 3}",
+        "{a = 1; b = 2}{c = 3}{d = 4; e = 5}",
+        "{x = {a = 1; b = 2}{c = 3}; y = x; z = ({p = 1}{q = 2}){r = 3}}",
+    ];
+    let mut found = 0;
+    for src in programs {
+        let (storage, _) = eval_program(src);
+        let all: Vec<FirPointer> = (0..storage.slots.len())
+            .map(|index| FirPointer {
+                arena: storage.arena_id,
+                index: index as u32,
+                generation: 0,
+            })
+            .collect();
+        for &node in &all {
+            let cursor = FirCursor::new(node, &storage);
+            for &probe in &all {
+                let expected = cursor
+                    .stmt_count()
+                    .and_then(|count| (0..count).find(|&i| cursor.stmt_at(i) == Some(probe)));
+                assert_eq!(node.find_stmt_index(&storage, probe), expected, "{src}");
+                found += usize::from(expected.is_some());
+            }
+        }
+    }
+    assert!(found > 0);
+}
+
 /// An empty brane's navigator yields nothing — mirrors `brane_nav_empty_brane_yields_nothing` exactly.
 #[test]
 fn brane_navigator_empty_brane_yields_nothing() {
