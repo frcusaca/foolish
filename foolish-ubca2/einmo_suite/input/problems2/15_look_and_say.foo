@@ -1,0 +1,20 @@
+{
+
+	!! One step of look-and-say: 1211 is "one 1, one 2, two 1s" and reads 111221. Walk the digits from
+	!! the right; a run that ends is written as (count, digit) two places further left than the last.
+	!! The first digit is taken before the loop starts: cur is the digit of the current run, cnt its length.
+	'mod = <<#-2 - #-2 / #-1 * #-1>>;
+	same = {
+		key = 'True; value = ({ncnt = cnt + 1; nn = n / 10; cnt = ncnt; n = nn} go)$;
+		key = 'False; value = ({nacc = acc + (cnt * 10 + cur) * place; nplace = place * 100; ncur = x; nn = n / 10; acc = nacc; place = nplace; cur = ncur; cnt = 1; n = nn} go)$
+	};
+	rows = {
+		key = 'True; value = acc + (cnt * 10 + cur) * place;
+		key = 'False; value = @same~key=({x, cur, 'eq}$)&#1
+	};
+	go = {x = ({n, 10, 'mod}$); r = @rows~key=({n, 0, 'eq}$)&#1};
+
+	want_111221_for_1211 = ({n = 1211 / 10; cur = 1211 - 1211 / 10 * 10; cnt = 1; acc = 0; place = 1} go)$;
+	want_312211_for_111221 = ({n = 111221 / 10; cur = 111221 - 111221 / 10 * 10; cnt = 1; acc = 0; place = 1} go)$;
+	want_11_for_1 = ({n = 0; cur = 1; cnt = 1; acc = 0; place = 1} go)$;
+}

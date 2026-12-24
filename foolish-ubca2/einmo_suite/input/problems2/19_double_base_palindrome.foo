@@ -1,0 +1,21 @@
+{
+
+	!! Euler 36: is n a palindrome both in base 10 and in base 2? Reverse the digits in base b
+	!! (take the last digit, put it at the end of the answer) and compare with n.
+	!! 585 is 1001001001 in binary: both palindromes. 11 is a palindrome in base 10 only (1011 reversed is 1101).
+	'mod = <<#-2 - #-2 / #-1 * #-1>>;
+	rows = {
+		key = 'True; value = acc;
+		key = 'False; value = ({nacc = acc * b + ({n, b, 'mod}$); nn = n / b; acc = nacc; n = nn} reverse)$
+	};
+	reverse = {r = @rows~key=({n, 0, 'eq}$)&#1};
+	in_binary = {
+		key = 'True; value = {({n = m; b = 2; acc = 0} reverse)$, m, 'eq}$;
+		key = 'False; value = 'False
+	};
+	double = {r = @in_binary~key=({({n = m; b = 10; acc = 0} reverse)$, m, 'eq}$)&#1};
+
+	want_true_for_585 = ({m = 585} double)$;
+	want_false_for_11 = ({m = 11} double)$;
+	want_true_for_9 = ({m = 9} double)$;
+}

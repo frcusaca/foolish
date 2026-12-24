@@ -1,0 +1,21 @@
+{
+
+	!! Euler 38 on two given instances: join n, 2n, 3n, ... as digit strings and ask whether the result
+	!! uses each of 1 .. 9 exactly once. Each digit d adds 2 ** d to a mask; nine digits give 1022 = 2 + 4 + ... + 512
+	!! exactly when all nine differ (nine powers of two cannot add up to 1022 any other way).
+	!! 192 * (1, 2, 3) joins 192 384 576. 9327 * (1, 2) joins 9327 18654 and is the famous maximum 932718654.
+	'mod = <<#-2 - #-2 / #-1 * #-1>>;
+	bit = {
+		key = 0; value = 1; key = 1; value = 2; key = 2; value = 4; key = 3; value = 8; key = 4; value = 16;
+		key = 5; value = 32; key = 6; value = 64; key = 7; value = 128; key = 8; value = 256; key = 9; value = 512
+	};
+	rows = {
+		key = 'True; value = mask;
+		key = 'False; value = ({nmask = mask + @bit~key=({n, 10, 'mod}$)&#1; nn = n / 10; mask = nmask; n = nn} digits)$
+	};
+	digits = {r = @rows~key=({n, 0, 'eq}$)&#1};
+
+	want_true_for_192 = {({n = 192 * 1000000 + 384 * 1000 + 576; mask = 0} digits)$, 1022, 'eq}$;
+	want_true_for_9327 = {({n = 9327 * 100000 + 18654; mask = 0} digits)$, 1022, 'eq}$;
+	want_false_for_246 = {({n = 246 * 1000000 + 492 * 1000 + 738; mask = 0} digits)$, 1022, 'eq}$;
+}

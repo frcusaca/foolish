@@ -1,0 +1,5 @@
+{
+	id = {r = n};
+	wrap = {r = ({n = 9 * n} id)$};
+	want_27_wrapped = ({n = 3} wrap)$;
+}

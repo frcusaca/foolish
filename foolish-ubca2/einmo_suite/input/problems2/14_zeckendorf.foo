@@ -1,0 +1,24 @@
+{
+
+	!! Zeckendorf representation: every n is a sum of non-neighbouring Fibonacci numbers, found greedily
+	!! by taking the largest Fibonacci number that still fits. Write the answer as a decimal number of
+	!! 0s and 1s, one digit per Fibonacci number 89, 55, 34, 21, 13, 8, 5, 3, 2, 1.
+	!! 100 = 89 + 8 + 3, so the digits are 1000010100.
+	fibs = {
+		key = 1; value = 1; key = 2; value = 2; key = 3; value = 3; key = 4; value = 5; key = 5; value = 8;
+		key = 6; value = 13; key = 7; value = 21; key = 8; value = 34; key = 9; value = 55; key = 10; value = 89
+	};
+	step = {
+		key = 'True; value = ({nacc = acc * 10; ni = i - 1; acc = nacc; i = ni} go)$;
+		key = 'False; value = ({nn = n - f; nacc = acc * 10 + 1; ni = i - 1; n = nn; acc = nacc; i = ni} go)$
+	};
+	rows = {
+		key = 'True; value = acc;
+		key = 'False; value = @step~key=({f, n, 'gt}$)&#1
+	};
+	go = {f = @fibs~key=(i)&#1; r = @rows~key=({i, 0, 'eq}$)&#1};
+
+	want_1000010100_for_100 = ({n = 100; i = 10; acc = 0} go)$;
+	want_1_for_1 = ({n = 1; i = 2; acc = 0} go)$;
+	want_10101_for_12 = ({n = 12; i = 6; acc = 0} go)$;
+}

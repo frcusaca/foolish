@@ -1,0 +1,21 @@
+{
+
+	!! Euler 52 (one instance): do x and 2x use the same digits? Give every digit a weight 7 ** digit
+	!! and add up the weights of all digits of a number: this "fingerprint" is the same for two numbers
+	!! exactly when they use the same digits the same number of times (no digit occurs 7 times).
+	!! 125874 and 251748 match; the real problem asks for the smallest x where 2x .. 6x all match.
+	'mod = <<#-2 - #-2 / #-1 * #-1>>;
+	weight = {
+		key = 0; value = 1; key = 1; value = 7; key = 2; value = 49; key = 3; value = 343; key = 4; value = 2401;
+		key = 5; value = 16807; key = 6; value = 117649; key = 7; value = 823543; key = 8; value = 5764801;
+		key = 9; value = 40353607
+	};
+	rows = {
+		key = 'True; value = acc;
+		key = 'False; value = ({nacc = acc + @weight~key=({n, 10, 'mod}$)&#1; nn = n / 10; acc = nacc; n = nn} fingerprint)$
+	};
+	fingerprint = {r = @rows~key=({n, 0, 'eq}$)&#1};
+
+	want_true_for_125874 = {({n = 125874; acc = 0} fingerprint)$, ({n = 2 * 125874; acc = 0} fingerprint)$, 'eq}$;
+	want_false_for_125875 = {({n = 125875; acc = 0} fingerprint)$, ({n = 2 * 125875; acc = 0} fingerprint)$, 'eq}$;
+}

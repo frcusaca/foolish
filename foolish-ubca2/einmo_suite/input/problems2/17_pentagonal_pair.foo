@@ -1,0 +1,15 @@
+{
+
+	!! Euler 44's example: P(k) = k (3k - 1) / 2 is 1, 5, 12, 22, 35, 51, 70, 92, ... Is n pentagonal?
+	!! Walk k up until P(k) reaches n. Then P(4) + P(7) = 22 + 70 = 92 = P(8) is pentagonal,
+	!! but P(7) - P(4) = 48 is not, so the pair fails.
+	rows = {
+		key = 'True; value = ({nk = k + 1; k = nk} go)$;
+		key = 'False; value = ({k * (3 * k - 1) / 2, n, 'eq}$)
+	};
+	go = {r = @rows~key=({k * (3 * k - 1) / 2, n, 'lt}$)&#1};
+
+	want_true_for_92 = ({n = 92; k = 1} go)$;
+	want_false_for_48 = ({n = 48; k = 1} go)$;
+	want_true_for_1 = ({n = 1; k = 1} go)$;
+}
