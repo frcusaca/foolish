@@ -89,8 +89,10 @@ treat a recursive call as a regress wherever no join stands between. Not kept; t
 standing statement that F5 loops. Cost of keeping the limit: four programs of the reviewer's fuzz set
 (`fz/p2_255`, `p3_1`, `p3_283`, `p4_189`) settled on 777ab369 only because the exemption carried a result that
 a rescan loops on; they are F5 shapes (`b = {b, 2, 'gt}`, `n = {@n, 'lt}$`) and loop at c77b213b too. Of the
-fuzz set, `p2_115`, `p2_252`, `p4_279`-like F3 shapes and `x252` settle now; twelve of the 27 programs still
-loop on `jia` or here for F5 reasons.
+27 fuzz programs, `p2_115`, `p2_252` and `x252` looped on 777ab369 and settle now; twelve still loop here
+(`p2_229`, `p2_255`, `p2_290`, `p2_57`, `p2_68`, `p3_161`, `p3_1`, `p3_210`, `p3_249`, `p3_283`, `p4_189`,
+`p4_279`), not classified one by one beyond the four above; none settles on `jia` for the same reason, as the
+reduced `p3_1` shows (`jia` has no copy of a brane that holds a mention of itself that it can regress on).
 
 ## Last Updated
 
