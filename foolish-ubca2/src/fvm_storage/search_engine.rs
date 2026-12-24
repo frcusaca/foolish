@@ -5,21 +5,59 @@ use super::{Equality, FVMStorage, FirCursor, FirPointer, default_equal};
 
 use foolish_core::fir::Nyes;
 use regex::Regex;
+use std::cell::RefCell;
+use std::collections::HashMap;
 
-/// Exact match, or a regex match if `pattern` isn't already anchored.
+/// The characters that give a pattern a meaning beyond itself. A pattern holding none of them is a plain
+/// name: as `^name$` it matches exactly the name `name` and nothing else, so it needs no regex at all.
+/// (`#`, `&`, `-` and `~` mean something only inside a bracketed class, and `[` is in this set.)
+const REGEX_METACHARACTERS: &[char] = &[
+    '\\', '.', '+', '*', '?', '(', ')', '|', '[', ']', '{', '}', '^', '$',
+];
+
+/// How many compiled patterns one thread keeps. Past it the cache is emptied; a program asks for a few
+/// dozen distinct patterns, so the bound is only a guard against an unbounded stream of them.
+const PATTERN_CACHE_LIMIT: usize = 512;
+
+thread_local! {
+    /// Compiled patterns by pattern text; `None` records a pattern that is not a valid regex.
+    static PATTERN_CACHE: RefCell<HashMap<String, Option<Regex>>> = RefCell::new(HashMap::new());
+}
+
+/// Whether `pattern` matches `stmt_name` by regex, on the terms of [`matches_pattern`]. The pattern is
+/// compiled once per thread and then looked up.
+fn regex_matches(stmt_name: &str, pattern: &str) -> bool {
+    PATTERN_CACHE.with_borrow_mut(|cache| {
+        if let Some(compiled) = cache.get(pattern) {
+            return compiled.as_ref().is_some_and(|re| re.is_match(stmt_name));
+        }
+        let compiled = if pattern.contains('^') || pattern.contains('$') {
+            Regex::new(pattern)
+        } else {
+            Regex::new(&format!("^{pattern}$"))
+        }
+        .ok();
+        let matched = compiled.as_ref().is_some_and(|re| re.is_match(stmt_name));
+        if cache.len() >= PATTERN_CACHE_LIMIT {
+            cache.clear();
+        }
+        cache.insert(pattern.to_owned(), compiled);
+        matched
+    })
+}
+
+/// Exact match, or a regex match if `pattern` isn't already anchored. A pattern with no regex
+/// metacharacter is a plain name and matches only itself, so the equality test settles it; any other
+/// pattern is matched as a regular expression (`^pattern$`, or `pattern` as written when it holds `^` or
+/// `$`), and a pattern that is not a valid regex matches nothing but an identical name.
 pub(crate) fn matches_pattern(stmt_name: &str, pattern: &str) -> bool {
     if stmt_name == pattern {
         return true;
     }
-    let re = if pattern.contains('^') || pattern.contains('$') {
-        Regex::new(pattern)
-    } else {
-        Regex::new(&format!("^{}$", pattern))
-    };
-    if let Ok(re) = re {
-        return re.is_match(stmt_name);
+    if !pattern.contains(REGEX_METACHARACTERS) {
+        return false;
     }
-    false
+    regex_matches(stmt_name, pattern)
 }
 
 /// Where a Navigator starts scanning from.
@@ -114,10 +152,10 @@ impl SearchPredicate {
                 // pattern naturally won't match a characterized name, and a '-bearing pattern matches
                 // only the identically-characterized name. See Identifier::searchable_name.
                 let name = match FirCursor::new(candidate, storage).as_stmt_identifier() {
-                    Some(id) => id.searchable_name().to_owned(),
+                    Some(id) => id.searchable_name(),
                     None => return MatchOutcome::Reject,
                 };
-                if !matches_pattern(&name, pattern) {
+                if !matches_pattern(name, pattern) {
                     return MatchOutcome::Reject;
                 }
                 check_body_nyes(storage, candidate)
@@ -135,10 +173,10 @@ impl SearchPredicate {
             }
             Self::NameValue { name, value } => {
                 let stmt_name = match FirCursor::new(candidate, storage).as_stmt_identifier() {
-                    Some(id) => id.searchable_name().to_owned(),
+                    Some(id) => id.searchable_name(),
                     None => return MatchOutcome::Reject,
                 };
-                if !matches_pattern(&stmt_name, name) {
+                if !matches_pattern(stmt_name, name) {
                     return MatchOutcome::Reject;
                 }
                 let body = match storage.foolish_children(candidate).first().copied() {
@@ -197,10 +235,10 @@ impl SearchPredicate {
         match self {
             Self::Name { pattern } => {
                 let name = match FirCursor::new(candidate, storage).as_stmt_identifier() {
-                    Some(id) => id.searchable_name().to_owned(),
+                    Some(id) => id.searchable_name(),
                     None => return MatchOutcome::Reject,
                 };
-                if !matches_pattern(&name, pattern) {
+                if !matches_pattern(name, pattern) {
                     return MatchOutcome::Reject;
                 }
                 MatchOutcome::Approve
@@ -380,12 +418,18 @@ mod matches_pattern_tests {
 
     #[track_caller]
     fn yes(name: &str, pattern: &str) {
-        assert!(matches_pattern(name, pattern), "{pattern:?} should match {name:?}");
+        assert!(
+            matches_pattern(name, pattern),
+            "{pattern:?} should match {name:?}"
+        );
     }
 
     #[track_caller]
     fn no(name: &str, pattern: &str) {
-        assert!(!matches_pattern(name, pattern), "{pattern:?} should NOT match {name:?}");
+        assert!(
+            !matches_pattern(name, pattern),
+            "{pattern:?} should NOT match {name:?}"
+        );
     }
 
     #[test]
