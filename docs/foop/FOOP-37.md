@@ -166,6 +166,17 @@ Not members: `a.x`, `a?p`, `a~p`, `a~name=value`, `a#N`, `a^`, `a$` — all `anc
 
 ## §4. SFF `<<…>>` — the quote
 
+> **Clarification (human, 2026-12-24).** The two marks act on different things. **SF affects how a
+> constanic copy treats what an unanchored search brings back** (§5): the copy is verbatim and keeps
+> state. **SFF affects how an unanchored search behaves**: while the search is stepped beneath an SFF it
+> is intercepted at the moment it would scan, and settles ECONSTANIC (§3 lists the searches). It is
+> **not** "every search beneath an SFF is born ECONSTANIC" — that was the pre-FOOP-37 behaviour, and the
+> cause of the defects of §12. **The code does exactly this:** the compiler builds nothing special
+> beneath an SFF (`compiler.rs`, the `Astn::StayFullyFoolish` arm builds an ordinary node over ordinary
+> content), the stepper sets `ArenaScope::under_sff` on descending through it (`step_inner`), and the
+> interception is a single test at the scan in `name_search_step`, `value_search_step` and the
+> unanchored `Index` arm (`search_dispatch.rs`, `fvm_storage.rs`).
+
 **Ruling (human, 2026-12-16), verbatim:** "SFF: The content is stepped as per usual, the search step
 of 'unanchored search for markers' is intercepted and results in ECONSTANIC always (for any stepping
 under a step of SFF step)."
@@ -192,6 +203,11 @@ An SFF node itself settles WOCONSTANIC while its content waits, and CONSTANT whe
 concludes (`<<1 + 2>>`).
 
 ## §5. SF `<…>` — suspension
+
+> Per the human's clarification of 2026-12-24 (§4): **SF is about copies, not about searching.** Nothing
+> beneath an SF is intercepted, and every search scans (item 1); what SF changes is the copy a search
+> takes of what it brings back (item 2). In the code that is `ArenaScope::has_ancestral_sfm`, read by
+> `revive_constanic` as its `sfm` argument, and nothing in the compiler.
 
 **Rulings (human, 2026-12-16):** "under SF, all searches run, just the copy is verbatim"; and "the
 content inside is run, but constanic copy doesn't reset state, so constanic stuff are still constanic."
@@ -653,6 +669,11 @@ FIRs to handle both types", and this has not been ruled on — Q27).
 - *One map for the extent of a copy*, statement → its copy, filled only when the arena holds a
   reference (`FVMStorage::has_references`). No walk precedes a copy and nothing is stored on a brane.
   The rescan test of §19 (c) still walks a carried result; that is the remaining per-copy cost.
+- *One thing that looks like something else.* `reference_of` recognises a search to reference "by what
+  it holds": its first result is the found statement's own body. A search to VALUE that shares a
+  concluded body looks identical. The two are treated alike, which is harmless today (a concluded
+  body has nothing to wait for or to re-find); it also hides the reviewed defect A when the value read
+  is a scalar. Do not rely on the distinction.
 - `has_references` is set by the compiler for `@`, and at run time when a sibling reads an unfilled
   positional parameter (§18a) — so a program with neither takes no new path, and one with a
   positional parameter read by a sibling does, though it writes no `@`.
@@ -762,7 +783,7 @@ What a forward read of an unstepped statement should see is the human's to rule
 ## §19a. Relocating a program that holds references: measured
 
 First measured on the spike under the simple rule; every row re-measured on the work branch under
-§19 and §20, unchanged. `BIG` is
+§19, unchanged (again after the review's repairs, 2026-12-18). `BIG` is
 `big = {a = fancy; prog = {r1 = @a + 1, r2 = @a + 2}; s = prog.r1 + prog.r2}`.
 
 | Works | Program | Result |
@@ -788,7 +809,8 @@ A name bound before a join stays bound (`a = 1; f = {c = @a}; ({a = -1} f)$` giv
 2. A value-less reference landing beside another statement of the same name —
    `prog = {a = not_found; b = {b2 = @a}}; a = 100; moved = prog.b` — **waits**, by every kind of read:
    name, tail, index, contexted index, value search, concatenation, UFM (`foop/37/v03`). It gave `100`
-   under the simple rule, and until 2026-12-18 still gave `100` for every read but the name search.
+   under the simple rule, and until 2026-12-18 still gave `100` for every read except the two that
+   take a statement by name (`prog.b`, `prog~b`).
 3. A by-reference name as a concatenation constituent — `alias = @inc; ({3} alias)$` — **gives `4`**.
 4. **A lookup table written inside the function** still does not terminate without marks: the
    concatenation copies it.
@@ -971,8 +993,11 @@ statements no longer hold on the work branch and are marked.**
   snippet; R7's wording covers only a brane joined behind another. `jia`: NK. Pinned as it stands by
   `awaiting_ruling_an_unresolved_relative_index_read_by_a_sibling_and_from_outside`.
 - [ ] **Q37 — a reference out of a concatenation's constituent waits on a statement the constituent's
-  state-keeping copy never steps again** (§19, the recorded limit). Accept, or should a constituent
-  that holds such a reference be taken by a resetting copy?
+  state-keeping copy never steps again** (§19, the recorded limit). Program, measured 2026-12-24:
+  `held = {a = absent; @b = {b2 = @a}}; absent = 3; v = ({zz = 1} held.b)$; w = held.b; u = <<<held.b>>>`
+  gives `v` waiting, `w.b2 = 3` and `u.b2 = 3`. Accept, or should a constituent that holds such a
+  reference be taken by a resetting copy? Pinned as it stands by
+  `awaiting_ruling_a_reference_out_of_a_constituent_waits_on_a_statement_never_stepped_again`.
 - **Q15 — answered (2026-12-18):** all of them. SF and SFF keep their names and meanings, M3 stands
   (Q4), and UFM is added (Part V). Whether `<inc>` or `@inc` is the *recommended* way to pass a function
   along is a matter for the README, not a change of rule.
@@ -1093,9 +1118,13 @@ the recursive row must survive the call's copy. A UFM removes it before any row 
 
 ## Last Updated
 
-**Date**: 2026-12-18
-**Updated By**: Claude Code / claude-fable-5-2
-**Changes**: After the independent review of the branch: §19 rewritten to the one copy rule now
+**Date**: 2026-12-24
+**Updated By**: Claude Code / claude-sonnet-5-5 (finishing work begun by claude-fable-5-2)
+**Changes**: Added the human's clarification of 2026-12-24 to §4 and §5 (SF is about copies, SFF is
+about how an unanchored search behaves — interception at its scan, not birth as ECONSTANIC) with the
+code that does it; reviewed the text committed unreviewed on 2026-12-18 against measurements (Q37's
+program, §11, §19a re-run); added the Q37 pin and `reference_of`'s note. Before that, on 2026-12-18,
+after the independent review of the branch: §19 rewritten to the one copy rule now
 implemented (a reference keeps its statement when that statement is not part of the copy, looks its
 label up again when it is, and is pointed at the copied statement in a state-keeping copy); §19b added
 (a statement cannot read itself, NK); §20 turned into the record of the three withdrawn mechanisms and

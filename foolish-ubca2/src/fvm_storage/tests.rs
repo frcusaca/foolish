@@ -4925,3 +4925,32 @@ fn awaiting_ruling_an_unresolved_relative_index_read_by_a_sibling_and_from_outsi
     assert_eq!(stmt_int_and_nyes(&storage, program, 3), (Some(9), Nyes::Constant));
     assert_eq!(stmt_int_and_nyes(&storage, program, 4), (Some(9), Nyes::Constant));
 }
+
+/// AWAITING A RULING, pinned as it stands (FOOP-37 Q37, §19 "a limit"): a concatenation's constituent
+/// written as a search is taken under a synthesized SF, which keeps state. A reference in it to a
+/// statement OUTSIDE the constituent that has no value therefore keeps waiting on a statement that this
+/// copy never steps again, although the same read made as a plain read, or through a UFM, finds the
+/// label once `absent` is known. The ruling flips the first assertion.
+#[test]
+fn awaiting_ruling_a_reference_out_of_a_constituent_waits_on_a_statement_never_stepped_again() {
+    let (storage, program) = eval_program(
+        "{held = {a = absent; @b = {b2 = @a}}; absent = 3; v = ({zz = 1} held.b)$; w = held.b; \
+          x = w.b2; u = <<<held.b>>>; y = u.b2;}",
+    );
+    assert_waits(
+        &storage,
+        program,
+        2,
+        "the constituent read through a synthesized SF",
+    );
+    assert_eq!(
+        stmt_int_and_nyes(&storage, program, 4),
+        (Some(3), Nyes::Constant),
+        "the plain read"
+    );
+    assert_eq!(
+        stmt_int_and_nyes(&storage, program, 6),
+        (Some(3), Nyes::Constant),
+        "the UFM read"
+    );
+}

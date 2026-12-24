@@ -427,6 +427,86 @@ withdrawn before anything was committed; the uncommitted rename was discarded.
       (2026-12-18 11:50; everything passes except `einmo_gate_verified`, red for cases awaiting the
       human)
 
+## Phase 5d — the independent review's repairs (2026-12-18)
+
+A reviewer who had not seen the work read the branch at `c77b213b` against FOOP-37 and reported seven
+defects (A–G), stale or contradictory specification text (H), a baseline note (J) and test gaps (K).
+FOOP-37 §20 records the mechanism the review withdrew; §19 and §19b are the rule now implemented.
+Both are the agent's mechanism for the outcome the human ruled (Q27).
+
+- [x] Establish relevant tests: `cargo test -p foolish-ubca2 --lib -- a_concluded_brane a_statement_rooted
+      every_way_of a_state_keeping a_statement_that_reads awaiting_ruling known_defect einmo_gate_checked
+      einmo_corpus_wide`; the cases `foop/37/v01`–`v04` (see `README.md` §"Running specific tests").
+      (2026-12-18, time not recorded)
+- [x] A, B, C — one mechanism, removed: the per-read walk `cannot_be_copied_yet` and the reset of an
+      outside ECONSTANIC reference are gone. A copied reference whose statement was not itself copied
+      keeps it and waits; one whose statement was copied looks its label up again, or in a
+      state-keeping copy is pointed at the copied statement (`FVMStorage::copied_statements`). Commit
+      `d7e0fb0c`. Unit tests: `a_concluded_brane_stays_readable_beside_an_unfilled_positional_parameter`,
+      `a_statement_rooted_copy_of_a_valueless_reference_waits_and_does_not_rebind`,
+      `every_way_of_taking_a_brane_with_a_valueless_outside_reference_waits`,
+      `a_state_keeping_copy_points_its_references_at_the_copied_statements`.
+      (2026-12-18, time not recorded)
+- [x] D, E — a statement cannot read itself: the read settles NK, reason "a statement cannot read
+      itself" (`search_dispatch::settle_a_read_of_itself`, called first by `found_by_reference`). Both
+      aborted the process before; `b = a&#1` did on `jia` too. Unit test
+      `a_statement_that_reads_itself_settles_nk`. Commit `d7e0fb0c`.
+      (2026-12-18, time not recorded)
+- [x] Found a bug during this work, older than FOOP-37 and present on `jia`: a contexted FORWARD name
+      search that reaches a statement not yet stepped panics in the scan's body check
+      (`{a = 0; b = a&~c; c = 2 + 3;}`, "pre-constanic body in search candidate"; with `c = 3` it
+      works). It impacts no einmo case. Pinned by the `should_panic` unit test
+      `known_defect_forward_contexted_name_search_over_an_unstepped_statement_panics`, which must be
+      rewritten to the ruled outcome. All OTHER test and gate requirements remain in force unchanged —
+      only that one program is the accepted exception. What a forward read of an unstepped statement
+      should see is the human's to rule (`docs/todo/async-fvm/design-iteration-1.md`, Q1 and Q6).
+      Continuing now; see the later checkbox.
+      (2026-12-18, time not recorded)
+- [x] F, G and the constituent limit are RULINGS, not repairs, and behaviour is unchanged: FOOP-37 Q35
+      (a callee name in call position is looked up again at each join unless the callee concluded),
+      Q36 (§18a is an exception to M2; a relative index read from outside counts from the reader) and
+      Q37 (a reference out of a concatenation's constituent). Each is pinned as it stands by a unit test
+      named `awaiting_ruling_…`, which the ruling flips. (2026-12-24 11:15)
+- [x] H, J — specification corrections: §2 `u09`, Q1, §18 mechanism block, Part IV status, FIR Impact,
+      Test Plan counts (51 cases), §13, §19, §19a, §20, §21, Q26 dissolved, Q27 restated; B6 in
+      `FOOP-37.moved-baselines.md` now shows both lines that move (`-34` → `-60`, `-54` → `-116`) and
+      that the result would be `-90` with only the second. The comments of `r12` and `r14` claim only
+      what they test; their outputs are unchanged. (2026-12-24 11:15)
+- [x] K — tests the review named as missing: the concluded-brane read, a statement-level read beside a
+      same-named label, every read form of §20's old table, the state-keeping copy, mutual references,
+      the forward read, and the three pins above. (2026-12-24 11:15)
+- [x] Promotion Review Gate — each output read statement by statement against FOOP-37 §19 and §19b.
+  - [x] `foop/37/v01_concluded_brane_stays_readable` — `obj` holds a function whose positional
+        parameter has no argument; `view = {d = obj.data; n = d.v + 1}` concludes `n = 6`. Every read
+        of it is `6` (by name, through a copy, as a call's last statement), and again with the parameter
+        written `@p`. It waited for good before the repair (finding A).
+  - [x] `foop/37/v02_statement_copy_keeps_its_reference` — `waits_t`, `waits_x` print as written, with
+        no NK annotation: the reference keeps `big`'s own `a`, not the `a = 77` beside the read. The
+        `…_again` programs, joined behind `fancy = 10`, give `10` and `11` — `a` re-found in the copy,
+        `77` never taken. `positional` and `positional_at`: `f.r` and `inc$` wait beside `p = 50` and
+        the call with `{7}` gives `8`, not `51`.
+  - [x] `foop/37/v03_every_read_of_a_waiting_reference_waits` — six reads of `prog.b` (name, forward
+        name, tail, index, index from the end, contexted index) all wait, none gives `{b2 = 100}`;
+        after `missing = 3` the same six give `b2 = 3`. `waits_as_a_call` and `waits_in_a_ufm` wait, and
+        the UFM resolves after `absent = 3`. `waits_in_a_ufm` is rendered `<<<(held?b)>>>`: the renderer
+        now parenthesizes a name search under a mark (commit `a200080f`), so the text parses back.
+  - [x] `foop/37/v04_a_statement_cannot_read_itself` — `want_nk = a&#1` lands on its own statement: NK
+        with the reason shown; `want_7 = a&#2` lands on `c`: `7`. `u = x&#2` is the statement two
+        after `x`, which reads `u`: the reader is NK and `u` prints as written, waiting; the ring of
+        two `@` statements settles NK at the second. **A doubt, not blocking:** `u` itself waits and is
+        not NK, because its own search never finds a label; only the statement that closes the loop is.
+        (2026-12-24 11:15)
+- [x] The checked gate passes with the new cases and the two re-promoted `r12`, `r14` (comment edits
+      only); every other checked file was restored from git after `einmo promote` re-stamped all of
+      them. `verified/` is untouched. (2026-12-18, time not recorded)
+- [ ] Fix the forward contexted name search panic found above, or rule on it — before merge — and flip
+      `known_defect_forward_contexted_name_search_over_an_unstepped_statement_panics` to the ruled
+      outcome. Confirm that no einmo case covers it yet: add one when the outcome is ruled.
+- [ ] The human rules on Q35, Q36, Q37 (and confirms Q27, Q29); each `awaiting_ruling_…` test flips.
+- [x] Run all tests — old and new — and make sure they all pass correctly.
+      (2026-12-24 12:00; everything passes except `einmo_gate_verified`, red for cases awaiting the
+      human)
+
 ## Follow-on work
 
 - [ ] **Lookup-table ergonomics** (human, 2026-12-18): "should be easier to construct a table, then
@@ -451,9 +531,9 @@ withdrawn before anything was committed; the uncommitted rename was discarded.
 
 ## Last Updated
 
-**Date**: 2026-12-18
-**Updated By**: Claude Code / claude-fable-5-2
-**Changes**: Added Phase 5c (UFM `<<<…>>>`, FOOP-37 Part V, DRAFT) with its Promotion Review Gate for
-`foop/37/s01`–`s04`, and a "Follow-on work" section holding the lookup-table ergonomics item. Phase 5b
-as before (its documentation box and final full-suite box are still open); Phase 6 (merge) awaits the
-human.
+**Date**: 2026-12-24
+**Updated By**: Claude Code / claude-sonnet-5-5 (finishing work begun by claude-fable-5-2)
+**Changes**: Added Phase 5d, the independent review's repairs: findings A–E repaired, F, G and the
+constituent limit pinned as rulings, the forward-name-search panic recorded with the two-checkbox
+deferral, H/J/K done, and the Promotion Review Gate for `v01`–`v04`. Phases 0–5c as before; Phase 6
+(merge) awaits the human.
