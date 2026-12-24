@@ -1,0 +1,27 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: system/abs_of_negative_zero_positive.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-systemfoo/foolish-ubca2/einmo_suite
+producer: 603d80f2
+producer-diff: sha256:fc332ae4d26b27b480d71d9b59e34abaafbc08eea5f0750f97e4299869913d9d
+generated: 2026-12-24T19:23:39.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! `({v} abs)$` is the absolute value. A call is the argument brane in front of the function brane.
+	want_3 = ({0 - 3} abs)$;
+	want_4 = ({4} abs)$;
+	want_0 = ({0} abs)$;
+}
+①
+{
+  wantˍ3 = 3;
+  wantˍ4 = 4;
+  wantˍ0 = 0
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:bb0e101ae16bd0c61ed639ee3d23e17bb6a7989994296b1d3691abe95151ed57","timestamp":"2026-12-24T19:23:39.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:bb0e101ae16bd0c61ed639ee3d23e17bb6a7989994296b1d3691abe95151ed57","timestamp":"2026-12-24T19:23:39.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"ZHg66DVdgtpAqJaSKRTpMAt1ayTcY02ADvIQhwVc6U3vU2Mtn/RXcHI5PZSkwJt6quo+NdCxZBVirfvN4kiLCQ==","produced_by":"einmo 0.1.0 sha256:bb0e101ae16bd0c61ed639ee3d23e17bb6a7989994296b1d3691abe95151ed57","timestamp":"2026-12-24T19:23:39.000000000Z"}
+{"key":"stage:checked","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"JeGVyjmLVuxBAN+GNHtgKChO+ukZIFEPkN90IOp3Q2VcM6ocHHnyyZnBGJn0McqPm3ortE0sejrXXGKoKOsqCw==","produced_by":"einmo 0.1.0 sha256:2e99fa5caee0cdeae598624bcdb3875b4526f04eba2b961ae6cb78bcd6163ee2","timestamp":"2026-12-24T19:24:51.000000000Z"}

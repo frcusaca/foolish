@@ -1,0 +1,7 @@
+{
+
+	!! `({base, exponent} pow)$` for a non-negative exponent: 2^5 = 32, x^0 = 1.
+	want_32 = ({2, 5} pow)$;
+	want_1 = ({3, 0} pow)$;
+	want_9 = ({3, 2} pow)$;
+}

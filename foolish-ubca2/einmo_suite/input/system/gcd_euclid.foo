@@ -1,0 +1,11 @@
+{
+
+	!! Euclid's algorithm: gcd(48, 18) = 6; coprime gives 1; gcd(7, 0) = 7. The caller's `a` and `b` (the helper's
+	!! own parameter names) are read in the caller's scope.
+	want_6 = ({48, 18} gcd)$;
+	want_1 = ({17, 5} gcd)$;
+	want_7 = ({7, 0} gcd)$;
+	a = 48; b = 18;
+	want_6_named = ({a, b} gcd)$;
+	want_6_swapped = ({b, a} gcd)$;
+}

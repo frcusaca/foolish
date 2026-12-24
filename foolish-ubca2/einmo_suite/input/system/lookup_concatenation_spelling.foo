@@ -1,0 +1,6 @@
+{
+
+	!! The concatenation spelling joins to the same brane as the comma form (the table wrapped, one statement).
+	tbl = {key = 1; value = 10; key = 2; value = 20};
+	want_20 = ({2} {tbl} {'lookup})$;
+}

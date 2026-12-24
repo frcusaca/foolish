@@ -1,0 +1,6 @@
+{
+
+	!! A program that defines its own 'cond collides with system.foo's.
+	'cond = <<#-1>>;
+	a = {{key = 'True; value = 1}, 'cond}$;
+}

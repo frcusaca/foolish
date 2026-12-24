@@ -1,0 +1,11 @@
+{
+
+	!! `'cond` with a recursive default: the quoted value runs only when the `'True` row is reached.
+	down = {
+		r = <<{{
+			key = {n, 0, 'eq}$; value = 0;
+			key = 'True; value = <<({n = n - 1} down)$>>
+		}, 'cond}$>>
+	};
+	want_0_from_2 = ({n = 2} down)$;
+}

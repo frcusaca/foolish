@@ -1,0 +1,7 @@
+{
+
+	!! `({v} abs)$` is the absolute value. A call is the argument brane in front of the function brane.
+	want_3 = ({0 - 3} abs)$;
+	want_4 = ({4} abs)$;
+	want_0 = ({0} abs)$;
+}

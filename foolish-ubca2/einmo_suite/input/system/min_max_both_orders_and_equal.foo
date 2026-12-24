@@ -1,0 +1,10 @@
+{
+
+	!! `({a, b} min)$` and `({a, b} max)$`: the smaller and the larger, in either argument order and when equal.
+	want_3 = ({3, 7} min)$;
+	want_3_swapped = ({7, 3} min)$;
+	want_5 = ({5, 5} min)$;
+	want_7 = ({3, 7} max)$;
+	want_7_swapped = ({7, 3} max)$;
+	want_m2 = ({0 - 2, 0 - 9} max)$;
+}

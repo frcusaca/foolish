@@ -1,0 +1,11 @@
+{
+
+	!! Corners, documented as they are: the quotient truncates toward zero, so a negative dividend gives a
+	!! negative remainder (-7 mod 3 = -1) and a negative divisor leaves the sign of the dividend (7 mod -3 = 1).
+	neg_dividend = {0 - 7, 3, 'mod}$;
+	neg_divisor = {7, 0 - 3, 'mod}$;
+
+	!! A zero divisor settles NK, as `a / 0` does -- but the reason shown is the generic `operator nk`, not
+	!! `DIV-BY-ZERO` (a finding for the owner, pinned as it is).
+	zero_divisor = {5, 0, 'mod}$;
+}

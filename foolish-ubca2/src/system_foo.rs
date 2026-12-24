@@ -175,4 +175,87 @@ mod tests {
              banner, not silently stay pre-constanic; got:\n{rendered}"
         );
     }
+
+    /// Render a program through the arena-native path, exactly as the einmo adapter does.
+    fn render(src: &str) -> String {
+        use crate::sequencer::{SequenceMode, Ubca2Sequencer};
+        let (storage, firs) = crate::UbcaEvaluator.evaluate_arena(src).unwrap();
+        firs.iter()
+            .map(|&f| Ubca2Sequencer::format(&storage, f, SequenceMode::Foolish))
+            .collect::<Vec<_>>()
+            .join("\n")
+    }
+
+    /// The DRAFT lookup-ergonomics names are ordinary statements of `system.foo`: each one must be
+    /// declared there, and none may be a comparison operator (they fall through `comparison_body` to
+    /// ordinary construction, so `ComparisonOp::ALL` must stay the five operators).
+    #[test]
+    fn draft_system_names_are_declared_and_are_not_comparison_operators() {
+        for name in [
+            "'lookup",
+            "'cond",
+            "'mod",
+            "abs =",
+            "min =",
+            "max =",
+            "even =",
+            "odd =",
+            "divides =",
+            "gcd =",
+            "pow =",
+        ] {
+            assert!(SYSTEM_FOO_SRC.contains(name), "system.foo must declare {name}");
+        }
+        for name in ["'lookup", "'cond", "'mod"] {
+            assert!(ComparisonOp::from_searchable_name(name).is_none());
+        }
+    }
+
+    /// `{value, table, 'lookup}$` selects by key; `{table, 'cond}$` takes the first `'True` key; `'mod`
+    /// is a remainder. A miss in `'lookup` is NK (an anchored miss), not a silent value.
+    #[test]
+    fn lookup_cond_and_mod_evaluate() {
+        let out = render(
+            "{tbl = {key = 1; value = 10; key = 2; value = 20}; \
+             hit = {2, tbl, 'lookup}$; miss = {3, tbl, 'lookup}$; \
+             c = {{key = 'False; value = 1; key = 'True; value = 2}, 'cond}$; \
+             m = {17, 5, 'mod}$}",
+        );
+        assert!(out.contains("hit = 20"), "{out}");
+        assert!(out.contains("NK: anchored index found no match"), "{out}");
+        assert!(out.contains("c = 2"), "{out}");
+        assert!(out.contains("m = 2"), "{out}");
+    }
+
+    /// A program defining its own null-characterized `'lookup`/`'cond`/`'mod` collides with
+    /// `system.foo`'s, exactly as it does for `'eq`; a PLAIN name (`max`) is merely shadowed.
+    #[test]
+    fn user_redefinition_of_draft_names() {
+        for name in ["lookup", "cond", "mod"] {
+            let out = render(&format!("{{'{name} = <<#-1>>; a = {{3, 4, '{name}}}$}}"));
+            assert!(out.contains("already defined in context"), "'{name}: {out}");
+        }
+        let out = render("{max = {r = 99}; w = (max)$; m = ({3, 7} min)$}");
+        assert!(out.contains("w = 99") && out.contains("m = 3"), "{out}");
+    }
+
+    /// The function branes: one value each, plus the caller-names-do-not-collide check for `gcd`.
+    #[test]
+    fn draft_function_branes_evaluate() {
+        let out = render(
+            "{a = 48; b = 18; g = ({a, b} gcd)$; p = ({2, 5} pow)$; e = ({4} even)$; \
+             d = ({5, 12} divides)$; x = ({0 - 3} abs)$; lo = ({7, 3} min)$; hi = ({3, 7} max)$}",
+        );
+        for want in [
+            "g = 6",
+            "p = 32",
+            "e = 'True",
+            "d = 'False",
+            "x = 3",
+            "lo = 3",
+            "hi = 7",
+        ] {
+            assert!(out.contains(want), "expected {want} in:\n{out}");
+        }
+    }
 }

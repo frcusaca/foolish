@@ -1,0 +1,35 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: system/divides_true_false_and_caller_names.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-systemfoo/foolish-ubca2/einmo_suite
+producer: 603d80f2
+producer-diff: sha256:b628f09a1953923d4a4d5f7df201aef452d72d6d2dad9cc5108334d7e5259a99
+generated: 2026-12-24T19:23:41.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! `({d, m} divides)$` is 'True when d divides m. The caller's own names `m` and `d` (the helper's inner
+	!! names) are read in the caller's scope: every result below is what the plain arithmetic says.
+	v = 9; m = 3; d = 6;
+	want_true = ({3, 12} divides)$;
+	want_false = ({5, 12} divides)$;
+	want_true_9 = ({m, v} divides)$;
+	want_false_d_m = ({d, m} divides)$;
+	want_true_m_d = ({m, d} divides)$;
+}
+①
+{
+  v = 9;
+  m = 3;
+  d = 6;
+  wantˍtrue = 'True;
+  wantˍfalse = 'False;
+  wantˍtrueˍ9 = 'True;
+  wantˍfalseˍdˍm = 'False;
+  wantˍtrueˍmˍd = 'True
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:bb0e101ae16bd0c61ed639ee3d23e17bb6a7989994296b1d3691abe95151ed57","timestamp":"2026-12-24T19:23:41.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:bb0e101ae16bd0c61ed639ee3d23e17bb6a7989994296b1d3691abe95151ed57","timestamp":"2026-12-24T19:23:41.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"9QoNsX1+Y/ILcRvkVPuMKoVeIDJ5AhmyLLC1Ceee0q/rwCLGmsg8pdHGv0PAxs15kFxgczaDrOEEfhchkaWMBA==","produced_by":"einmo 0.1.0 sha256:bb0e101ae16bd0c61ed639ee3d23e17bb6a7989994296b1d3691abe95151ed57","timestamp":"2026-12-24T19:23:41.000000000Z"}

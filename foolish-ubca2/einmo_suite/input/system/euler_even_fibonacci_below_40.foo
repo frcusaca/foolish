@@ -1,0 +1,14 @@
+{
+
+	!! Euler 2 shrunk to the default limits: the sum of the even Fibonacci numbers below 40 (2 + 8 + 34 = 44).
+	!! Below 100 gives the same 44 but needs more steps than the stepper's default allows.
+	efib = {
+		a = <<#-3>>; b = <<#-3>>; s = <<#-3>>;
+		r = <<{{
+			key = {a, 40, 'ge}$; value = s;
+			key = ({a} even)$; value = <<({b, a + b, s + a} efib)$>>;
+			key = 'True; value = <<({b, a + b, s} efib)$>>
+		}, 'cond}$>>
+	};
+	want_44 = ({1, 2, 0} efib)$;
+}

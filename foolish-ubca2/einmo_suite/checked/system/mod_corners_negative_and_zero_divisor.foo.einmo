@@ -1,0 +1,31 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: system/mod_corners_negative_and_zero_divisor.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-systemfoo/foolish-ubca2/einmo_suite
+producer: 603d80f2
+producer-diff: sha256:b628f09a1953923d4a4d5f7df201aef452d72d6d2dad9cc5108334d7e5259a99
+generated: 2026-12-24T19:23:40.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Corners, documented as they are: the quotient truncates toward zero, so a negative dividend gives a
+	!! negative remainder (-7 mod 3 = -1) and a negative divisor leaves the sign of the dividend (7 mod -3 = 1).
+	neg_dividend = {0 - 7, 3, 'mod}$;
+	neg_divisor = {7, 0 - 3, 'mod}$;
+
+	!! A zero divisor settles NK, as `a / 0` does -- but the reason shown is the generic `operator nk`, not
+	!! `DIV-BY-ZERO` (a finding for the owner, pinned as it is).
+	zero_divisor = {5, 0, 'mod}$;
+}
+①
+{
+  negˍdividend = -1;
+  negˍdivisor = 1;
+  zeroˍdivisor =$ {5; 0; 'mod}  !! NK: operator nk
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:bb0e101ae16bd0c61ed639ee3d23e17bb6a7989994296b1d3691abe95151ed57","timestamp":"2026-12-24T19:23:40.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:bb0e101ae16bd0c61ed639ee3d23e17bb6a7989994296b1d3691abe95151ed57","timestamp":"2026-12-24T19:23:40.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"oXy1WCXqxudnaRn8YKPYceEfGoQ9Lj545FTQ6bGzoY56dYV8K4KLIEcxL+mnq6ulJGoQLrwtHfa2h/fmth0ODQ==","produced_by":"einmo 0.1.0 sha256:bb0e101ae16bd0c61ed639ee3d23e17bb6a7989994296b1d3691abe95151ed57","timestamp":"2026-12-24T19:23:40.000000000Z"}
+{"key":"stage:checked","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"KVHnJjZd0IPCg2+qcZYRn2AGO8T8+xVP1oQgNkIktkHlXpMsIm3JSIeU+vDXPARlNc7y22LAdEL/S69g3CU/Dg==","produced_by":"einmo 0.1.0 sha256:2e99fa5caee0cdeae598624bcdb3875b4526f04eba2b961ae6cb78bcd6163ee2","timestamp":"2026-12-24T19:24:52.000000000Z"}

@@ -1,0 +1,37 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: system/lookup_count_down.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-systemfoo/foolish-ubca2/einmo_suite
+producer: 603d80f2
+producer-diff: sha256:59d08818b344a9c859557ad6f06819fe81756b7f46e8f08803de760d5cff9ca7
+generated: 2026-12-24T19:19:05.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Count-down: the recursive row is quoted, so it runs only when selected.
+	down = {
+		tbl = {key = 'True; value = 0; key = 'False; value = <<({n = n - 1} down)$>>};
+		r = <<{{n, 0, 'eq}$, tbl, 'lookup}$>>
+	};
+	want_0_from_0 = ({n = 0} down)$;
+	want_0_from_2 = ({n = 2} down)$;
+}
+①
+{
+  down = {
+    tbl = {
+      key = 'True;
+      value = 0;
+      key = 'False;
+      value = <<({n = n - 1} down)$>>
+    };
+    r = <<{{n; 0; 'eq}$; tbl; 'lookup}$>>
+  };
+  wantˍ0ˍfromˍ0 = 0;
+  wantˍ0ˍfromˍ2 = 0
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:5fd05b12736943be84284a29142826b8c7e02ae2ee4b062cc45f46ea7f8ae055","timestamp":"2026-12-24T19:19:05.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:5fd05b12736943be84284a29142826b8c7e02ae2ee4b062cc45f46ea7f8ae055","timestamp":"2026-12-24T19:19:05.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"/2sOPSbXhMaFjONKCAiNPpRlHKzvEsbE6V/98L6IgVBz3C7PZHlZ+E8BWadpq3RvvJjxScrE0QVf3JOG283fCQ==","produced_by":"einmo 0.1.0 sha256:5fd05b12736943be84284a29142826b8c7e02ae2ee4b062cc45f46ea7f8ae055","timestamp":"2026-12-24T19:19:05.000000000Z"}

@@ -1,0 +1,8 @@
+{
+
+	!! `{value, table, 'lookup}$` picks the row whose `key` equals the value; a key not in the table is NK.
+	tbl = {key = 1; value = 10; key = 2; value = 20};
+	want_20 = {2, tbl, 'lookup}$;
+	want_10 = {1, tbl, 'lookup}$;
+	want_nk = {3, tbl, 'lookup}$;
+}

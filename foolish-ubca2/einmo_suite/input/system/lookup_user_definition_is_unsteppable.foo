@@ -1,0 +1,6 @@
+{
+
+	!! A program that defines its own 'lookup collides with system.foo's, exactly as a program defining 'eq does.
+	'lookup = <<#-1>>;
+	a = {3, 4, 'lookup}$;
+}

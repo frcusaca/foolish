@@ -1,0 +1,34 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: system/gcd_euclid.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-systemfoo/foolish-ubca2/einmo_suite
+producer: 603d80f2
+producer-diff: sha256:b628f09a1953923d4a4d5f7df201aef452d72d6d2dad9cc5108334d7e5259a99
+generated: 2026-12-24T19:23:42.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Euclid's algorithm: gcd(48, 18) = 6; coprime gives 1; gcd(7, 0) = 7. The caller's `a` and `b` (the helper's
+	!! own parameter names) are read in the caller's scope.
+	want_6 = ({48, 18} gcd)$;
+	want_1 = ({17, 5} gcd)$;
+	want_7 = ({7, 0} gcd)$;
+	a = 48; b = 18;
+	want_6_named = ({a, b} gcd)$;
+	want_6_swapped = ({b, a} gcd)$;
+}
+①
+{
+  wantˍ6 = 6;
+  wantˍ1 = 1;
+  wantˍ7 = 7;
+  a = 48;
+  b = 18;
+  wantˍ6ˍnamed = 6;
+  wantˍ6ˍswapped = 6
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:bb0e101ae16bd0c61ed639ee3d23e17bb6a7989994296b1d3691abe95151ed57","timestamp":"2026-12-24T19:23:42.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:bb0e101ae16bd0c61ed639ee3d23e17bb6a7989994296b1d3691abe95151ed57","timestamp":"2026-12-24T19:23:42.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"1Ti1bD0HuzawV+iJKbQX982I2v/frQut2oZfxGR078W/ItAEhBhw7PQZV5KzZjz8e6wep8bmKAEnhNnt316sCg==","produced_by":"einmo 0.1.0 sha256:bb0e101ae16bd0c61ed639ee3d23e17bb6a7989994296b1d3691abe95151ed57","timestamp":"2026-12-24T19:23:42.000000000Z"}

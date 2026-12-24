@@ -1,0 +1,11 @@
+{
+
+	!! `({d, m} divides)$` is 'True when d divides m. The caller's own names `m` and `d` (the helper's inner
+	!! names) are read in the caller's scope: every result below is what the plain arithmetic says.
+	v = 9; m = 3; d = 6;
+	want_true = ({3, 12} divides)$;
+	want_false = ({5, 12} divides)$;
+	want_true_9 = ({m, v} divides)$;
+	want_false_d_m = ({d, m} divides)$;
+	want_true_m_d = ({m, d} divides)$;
+}

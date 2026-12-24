@@ -1,0 +1,8 @@
+{
+
+	!! `{a, b, 'mod}$` is a modulo b (for non-negative a and positive b): 17 mod 5 = 2.
+	want_2 = {17, 5, 'mod}$;
+	want_0 = {20, 5, 'mod}$;
+	want_3 = {3, 5, 'mod}$;
+	want_0_of_zero = {0, 7, 'mod}$;
+}

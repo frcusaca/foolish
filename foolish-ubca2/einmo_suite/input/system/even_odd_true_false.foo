@@ -1,0 +1,8 @@
+{
+
+	!! `({v} even)$` and `({v} odd)$` give 'True or 'False, ready to be used as a `'cond` key.
+	want_true_even = ({4} even)$;
+	want_false_even = ({7} even)$;
+	want_true_odd = ({7} odd)$;
+	want_false_odd = ({4} odd)$;
+}

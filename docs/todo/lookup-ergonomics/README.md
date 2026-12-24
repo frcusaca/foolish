@@ -9,8 +9,12 @@ Foolish; B: `'cond`; C: the literal concatenation, which does not work; D: const
 recommendation and seven decisions for the human (Q-a to Q-g). [programs/](programs/) holds every
 program it ran, including `pin_tests.foo`.
 
+[system-branes.md](system-branes.md) (2026-12-24) records the DRAFT additions to `system/system.foo` that
+followed (`'lookup`, `'cond`, `'mod`, function branes `abs`, `min`, `max`, `even`, `odd`, `divides`, `gcd`,
+`pow`), their einmo cases, the measured proposals not built, and the decisions H1-H7 for the owner.
+
 ## Last Updated
 
-**Date**: 2026-12-18
-**Updated By**: Claude Code / claude-fable-5-2
-**Changes**: Created, as the index of the study material copied in from session scratch space.
+**Date**: 2026-12-24
+**Updated By**: Claude Code / claude-sonnet-5-5
+**Changes**: Added a pointer to `system-branes.md`.

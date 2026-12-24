@@ -1,0 +1,8 @@
+{
+
+	!! A plain name (unlike a null-characterized one such as 'eq) is simply shadowed: the user's own `max`
+	!! wins, and the system's `min` is still found.
+	max = {r = 99};
+	want_99 = (max)$;
+	want_3 = ({3, 7} min)$;
+}

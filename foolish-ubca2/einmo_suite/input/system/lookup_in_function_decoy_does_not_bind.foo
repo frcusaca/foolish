@@ -1,0 +1,11 @@
+{
+
+	!! The selected row runs where it is read: it sees the caller's `n`, not the decoy `n = 100` beside the table.
+	n = 100;
+	f = {
+		tbl = {key = 'True; value = <<n + 1>>; key = 'False; value = <<n + 2>>};
+		r = <<{{n, 0, 'eq}$, tbl, 'lookup}$>>
+	};
+	want_1 = ({n = 0} f)$;
+	want_5 = ({n = 3} f)$;
+}

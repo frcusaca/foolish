@@ -1,0 +1,6 @@
+{
+
+	!! A program that defines its own 'mod collides with system.foo's.
+	'mod = <<#-1>>;
+	a = {9, 4, 'mod}$;
+}

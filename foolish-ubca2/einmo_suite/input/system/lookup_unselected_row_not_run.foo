@@ -1,0 +1,9 @@
+{
+
+	!! Only the selected row runs: the `'True` lookup never touches `<<boom>>`; the `'False` lookup reads `boom = 1`.
+	boom = 9;
+	tbl = {key = 'True; value = 0; key = 'False; value = <<boom>>};
+	boom = 1;
+	want_0 = {'True, tbl, 'lookup}$;
+	want_1 = {'False, tbl, 'lookup}$;
+}

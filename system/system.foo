@@ -6,4 +6,30 @@
 	'le    = ⬤    !! less-or-equal: <<#-2>> <= <<#-1>>
 	'ge    = ⬤    !! greater-or-equal: <<#-2>> >= <<#-1>>
 	'eq    = ⬤    !! equality: <<#-2>> == <<#-1>>
+	'lookup = <<#-1~key=(#-2)&#1>>    !! DRAFT: {value, table, 'lookup}$ -> the `value` of the first row whose `key` equals value
+	'cond   = <<#-1~key=('True)&#1>>  !! DRAFT: {table, 'cond}$ -> the `value` of the first row whose `key` is 'True
+	'mod    = <<#-2 - #-2 / #-1 * #-1>>  !! DRAFT: {a, b, 'mod}$ -> a mod b (non-negative a, positive b)
+
+	!! DRAFT function branes (lookup-ergonomics Task 2). A call is the argument brane in front of the function
+	!! brane, `({a, b} f)$`; arguments are read positionally, each named once by the function so rows can quote it.
+	abs = {x = <<#-1>>; out = <<{{key = {x, 0, 'lt}$; value = 0 - x; key = 'True; value = x}, 'cond}$>>}
+	min = {a = <<#-2>>; b = <<#-2>>; out = <<{{key = {a, b, 'lt}$; value = a; key = 'True; value = b}, 'cond}$>>}
+	max = {a = <<#-2>>; b = <<#-2>>; out = <<{{key = {a, b, 'gt}$; value = a; key = 'True; value = b}, 'cond}$>>}
+	even = {v = <<#-1>>; out = <<{{v, 2, 'mod}$, 0, 'eq}$>>}
+	odd = {v = <<#-1>>; out = <<{{v, 2, 'mod}$, 1, 'eq}$>>}
+	divides = {d = <<#-2>>; m = <<#-2>>; out = <<{{m, d, 'mod}$, 0, 'eq}$>>}
+	gcd = {
+		a = <<#-2>>; b = <<#-2>>;
+		out = <<{{
+			key = {b, 0, 'eq}$; value = a;
+			key = 'True; value = <<({b, {a, b, 'mod}$} gcd)$>>
+		}, 'cond}$>>
+	}
+	pow = {
+		b = <<#-2>>; e = <<#-2>>;
+		out = <<{{
+			key = {e, 0, 'eq}$; value = 1;
+			key = 'True; value = <<b * ({b, e - 1} pow)$>>
+		}, 'cond}$>>
+	}
 }

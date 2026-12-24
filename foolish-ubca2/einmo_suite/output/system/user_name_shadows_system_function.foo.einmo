@@ -1,0 +1,29 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: system/user_name_shadows_system_function.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-systemfoo/foolish-ubca2/einmo_suite
+producer: 603d80f2
+producer-diff: sha256:b628f09a1953923d4a4d5f7df201aef452d72d6d2dad9cc5108334d7e5259a99
+generated: 2026-12-24T19:23:40.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! A plain name (unlike a null-characterized one such as 'eq) is simply shadowed: the user's own `max`
+	!! wins, and the system's `min` is still found.
+	max = {r = 99};
+	want_99 = (max)$;
+	want_3 = ({3, 7} min)$;
+}
+①
+{
+  max = {
+    r = 99
+  };
+  wantˍ99 = 99;
+  wantˍ3 = 3
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:bb0e101ae16bd0c61ed639ee3d23e17bb6a7989994296b1d3691abe95151ed57","timestamp":"2026-12-24T19:23:40.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:bb0e101ae16bd0c61ed639ee3d23e17bb6a7989994296b1d3691abe95151ed57","timestamp":"2026-12-24T19:23:40.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"4kc4p2p+We1Cit23EFW35C2YxR9CQRypuTankavxSMG7S8L+xvaZ6L9Xe3W1F7C3zewveqUO2Ged33v6z7ueCw==","produced_by":"einmo 0.1.0 sha256:bb0e101ae16bd0c61ed639ee3d23e17bb6a7989994296b1d3691abe95151ed57","timestamp":"2026-12-24T19:23:40.000000000Z"}

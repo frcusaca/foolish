@@ -1,0 +1,7 @@
+{
+
+	!! A scrutinee that is not yet known leaves the lookup waiting; two lookups in one statement both run.
+	tbl = {key = 1; value = 10; key = 2; value = 20};
+	waits = {nowhere, tbl, 'lookup}$;
+	want_30 = {1, tbl, 'lookup}$ + {2, tbl, 'lookup}$;
+}

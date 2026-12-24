@@ -1,0 +1,7 @@
+{
+
+	!! Modulo as the test of divisibility, inside a function reading the caller's names.
+	rem = {r = {n, d, 'mod}$};
+	want_1 = ({n = 10; d = 3} rem)$;
+	want_0 = ({n = 12; d = 4} rem)$;
+}

@@ -1,0 +1,33 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: system/min_max_both_orders_and_equal.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-systemfoo/foolish-ubca2/einmo_suite
+producer: 603d80f2
+producer-diff: sha256:b628f09a1953923d4a4d5f7df201aef452d72d6d2dad9cc5108334d7e5259a99
+generated: 2026-12-24T19:23:41.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! `({a, b} min)$` and `({a, b} max)$`: the smaller and the larger, in either argument order and when equal.
+	want_3 = ({3, 7} min)$;
+	want_3_swapped = ({7, 3} min)$;
+	want_5 = ({5, 5} min)$;
+	want_7 = ({3, 7} max)$;
+	want_7_swapped = ({7, 3} max)$;
+	want_m2 = ({0 - 2, 0 - 9} max)$;
+}
+①
+{
+  wantˍ3 = 3;
+  wantˍ3ˍswapped = 3;
+  wantˍ5 = 5;
+  wantˍ7 = 7;
+  wantˍ7ˍswapped = 7;
+  wantˍm2 = -2
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:bb0e101ae16bd0c61ed639ee3d23e17bb6a7989994296b1d3691abe95151ed57","timestamp":"2026-12-24T19:23:41.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:bb0e101ae16bd0c61ed639ee3d23e17bb6a7989994296b1d3691abe95151ed57","timestamp":"2026-12-24T19:23:41.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"wzXYy+IfjZJg/uZKYWm46aZXmQ8gTZukCwBL2zRxJqJWEttRwf9MqpaewFtkHENKE2q4AfHYTJJ47m0GfrRqDw==","produced_by":"einmo 0.1.0 sha256:bb0e101ae16bd0c61ed639ee3d23e17bb6a7989994296b1d3691abe95151ed57","timestamp":"2026-12-24T19:23:41.000000000Z"}
+{"key":"stage:checked","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"EtlBiq01wlwKyXgRLj11WEkCXoF8Ns08E8w4hLgH+DU/fAVAyjGIeuMhpXHFdn+bBif9Y4pBdl5ItL/b6F46Ag==","produced_by":"einmo 0.1.0 sha256:2e99fa5caee0cdeae598624bcdb3875b4526f04eba2b961ae6cb78bcd6163ee2","timestamp":"2026-12-24T19:24:51.000000000Z"}
