@@ -305,8 +305,13 @@ have come to know. Foolish aims to be built for good, not evil.
   - [A call is a concatenation](#a-call-is-a-concatenation)
   - [The two marks](#the-two-marks)
   - [When a mark comes off](#when-a-mark-comes-off)
+  - [Taking every mark off at the place of use: UFM (DRAFT)](#taking-every-mark-off-at-the-place-of-use-ufm-draft)
+  - [Search to value and search to reference](#search-to-value-and-search-to-reference)
   - [Choosing: a table and a selection](#choosing-a-table-and-a-selection)
   - [Recursion](#recursion)
+  - [What is settled and what is draft](#what-is-settled-and-what-is-draft)
+  - [Limits today](#limits-today)
+  - [Open questions you may hit](#open-questions-you-may-hit)
 - [Names, Searches, and Bounds](docs/vintage_legacy/NAMES_SEARCHES_N_BOUNDS.md) - Comprehensive guide to naming, search system, and detachment
   - [Names and Ordinates](docs/vintage_legacy/NAMES_SEARCHES_N_BOUNDS.md#names-and-ordinates)
   - [Scope and Name Resolution](docs/vintage_legacy/NAMES_SEARCHES_N_BOUNDS.md#scope-and-name-resolution)
@@ -517,6 +522,8 @@ search means "provably not there," and is reserved for specific cases:
   brane) has not missed — its scan never ran — and settles **WOCONSTANIC**, not NK
 - an **unanchored** search (`?name`) that finds nothing settles **ECONSTANIC** instead — it
   may still gain a value later via recoordination
+- an unanchored `#-N` that runs off the front of its brane has missed in the same way and settles
+  **ECONSTANIC**, not NK; it counts again when its brane is joined behind another (FOOP-37 ruling R7)
 - a value search (`=`) whose pattern is itself `???`/NK, or whose anchor is NK, settles NK
 
 Most searches are constanic, not NK — treat an unexplained `NK` on a search as something to
@@ -562,55 +569,67 @@ original name and may be given a null-characterized name for the first time free
 
 ## Calls and Marks
 
-Foolish has no function definitions and no `if`. It has branes, concatenation, searches, and two
-**marks** that say *not here*. Together those give functions, conditionals and recursion.
+Foolish has no function definitions and no `if`. It has branes, concatenation, searches, and **marks** that
+say *not here*. Together those give functions, conditionals and recursion.
 [FOOP-37](docs/foop/FOOP-37.md) is the specification, and its test cases are in
-`foolish-ubca2/einmo_suite/input/foop/37/`. Every program below was run and gives the result its
-comments state.
+`foolish-ubca2/einmo_suite/input/foop/37/`. Every program below was run with `foolish-cli run file.foo` and
+gives the result its comments state. (The printer shows an underscore in a name as `ˍ`, so these examples
+avoid underscores.) Everything below is implemented; what is still **DRAFT** is labelled as such, and the
+last three subsections collect what is settled, what is draft, and where the edges are today.
 
 ### A call is a concatenation
 
-Writing two branes side by side joins them into one. A *function* is a brane that expects
-something in front of it, and a *call* puts the argument there:
+Writing two branes side by side joins them into one. A *function* is a brane that expects something in
+front of it, and a *call* puts the arguments there:
 
 ```foolish
 {
 	inc = {r = <<#-1>> + 1};
-	four = ({3} inc)$;
+	add = {r = <<#-2>> + <<#-1>>};
+	four = ({3} inc)$;               !! 4
+	seven = ({3, 4} add)$;           !! 7
 }
 ```
 
 `<<#-1>>` is a **positional parameter**: "the statement one before me". `{3} inc` is the brane
-`{3; r = 3 + 1}`, and `$` takes its last statement. A parameter can also be **named** — `<<p>>` —
-and then the argument supplies the name: `({p = 3} inc)$`.
+`{3; r = 3 + 1}`, `{3, 4} add` is `{3; 4; r = 3 + 4}`, and `$` takes the last statement. A parameter can
+also be **named**, and then the argument supplies the name:
 
-Statements resolve **inside the joined brane**. In `{a = 1, {a = -1} {b = 2, c = a}}`, `c` is `-1`:
-it finds the `a` it was joined behind, not the one outside.
+```foolish
+{
+	add = {r = <<p>> + <<q>>};
+	seven = ({p = 3, q = 4} add)$;   !! 7
+}
+```
+
+Statements resolve **inside the joined brane**. In `{a = 1, {a = -1} {b = 2, c = a}}`, `c` is `-1`: it
+finds the `a` it was joined behind, not the one outside.
 
 ### The two marks
 
-- **`<<…>>` is a quote.** Like `'stuff'` in a shell, what is inside is carried as written. The
-  content still steps, with one exception: an **unanchored** search beneath it — a bare name, or
-  `#-N` — does not look anything up, and waits. `<<p>>` in the function above does not go looking
-  for a `p` where the function is defined.
-- **`<…>` is shipping in suspension.** The content runs where it is written and every search
-  looks things up; but what a search *brings back* arrives exactly as it was built, with nothing in
-  it restarted. Think of one part made on a mountain top and another on the sea floor, both shipped
-  to the moon: each arrives as constructed, and nothing happens until they are assembled there.
+A mark says that an expression is not to be evaluated where it is written, but where the brane that holds
+it is *used*: joined by a call, or read by a search. Both marks act only on **unanchored** searches: a bare
+name, `?pattern`, and `#-N`. An anchored search (`tbl.x`, `tbl$`, `tbl~key=(c)`) steps normally, and if its
+anchor is a quoted name it simply waits for it.
+
+- **`<<…>>` (SFF) is a quote.** Like `'stuff'` in a shell, what is inside is carried as written. Everything
+  beneath it still steps, but an unanchored search beneath it is not looked up: it settles ECONSTANIC and
+  waits, so `<<p>>` in a function does not go looking for a `p` where the function is defined.
+- **`<…>` (SF) is shipping in suspension.** Picture one component built on top of Everest and another at the
+  bottom of the ocean, two completely different environments, both shipped to the moon: each arrives exactly
+  as it was constructed, and nothing happens until they are assembled there. Beneath an SF everything steps
+  and every search looks things up, but the constanic copy a search takes of what it found is verbatim, with
+  every state kept and every mark in it carried whole; the moon is the joined brane of a concatenation.
   `alias = <inc>` hands the function on intact.
+- **`<<<…>>>` (UFM) undoes both — DRAFT, see below.**
 
-- **`<<<…>>>` undoes both — DRAFT, may still change.** Written where a thing is *used*, it takes a
-  copy with every mark removed at every depth and runs it there. A plain name removes only a quote
-  written directly in the statement it reads; one written inside a brane within it stays (it belongs
-  to that brane). `<<<inner>>>` removes those too. See `docs/foop/FOOP-37.md` Part V.
-
-Only unanchored searches are held back by a quote. An anchored search (`tbl.x`, `tbl$`,
-`tbl~key=(c)`) steps normally, and if its anchor is a quoted name it simply waits for it.
+A plain reference to a function also passes it along: after `alias = inc`, `({3} alias)$` is `4` as well.
+That is not what ruling R2 expected, and the human has not yet said whether it should stay (Q2); writing
+`<inc>` says what is meant and is the safe spelling.
 
 ### When a mark comes off
 
-A quote is removed when the statement it is written in is **used** — joined by a call, or read by
-a search — and is then evaluated *there*:
+A quote is removed when the statement it is written in is **used**, and is then evaluated *there*:
 
 ```foolish
 {
@@ -621,9 +640,8 @@ a search — and is then evaluated *there*:
 }
 ```
 
-A quote written **inside a nested brane** waits for *that* brane to be used. Passing the outer
-brane along does not disturb it. (This rule is implemented and tested but still awaits the
-human's confirmation — FOOP-37 Q4.)
+A quote written **inside a nested brane** waits for *that* brane to be used. Passing the outer brane along
+does not disturb it (the human accepted this rule on 2026-12-18, FOOP-37 Q4):
 
 ```foolish
 {
@@ -635,16 +653,143 @@ human's confirmation — FOOP-37 Q4.)
 }
 ```
 
-A positional parameter that runs off the front of its brane has **missed**: it waits (ECONSTANIC),
-as an unfound name does, and counts again when its brane is joined behind another. So
-`inc = {1} add`, with `add = {r = <<#-2>> + <<#-1>>}`, leaves `#-2` waiting, and `({5} inc)$` is `6`.
+A positional parameter that runs off the front of its brane has **missed**: it waits (ECONSTANIC), as an
+unfound name does, and counts again when its brane is joined behind another. It is not NK (ruling R7).
+So `inc = {1} add`, with `add = {r = <<#-2>> + <<#-1>>}`, leaves `#-2` waiting, and `({5} inc)$` is `6`.
 The one argument is taken by whichever parameter's index reaches it; names say which is meant:
 `inc = {p = 1} add`.
 
+### Taking every mark off at the place of use: UFM (DRAFT)
+
+> **DRAFT.** Implemented, but its names and semantics may still change (FOOP-37 Part V).
+
+SFF belongs to the brane it is written in, so copying that brane does not remove it. **UFM `<<<…>>>`** is
+written where a thing is *used*. It takes a constanic copy of what its content resolved to, with every SF,
+SFF and UFM mark removed at every depth and every state reset, and steps that copy where the UFM stands.
+Side by side, for a plain name and for a UFM (an SFF written directly in the statement read is removed by
+both; one inside a nested brane only by the UFM):
+
+```foolish
+{
+	boom = 9;
+	inner = {v = <<boom>>};
+	plain = inner;
+	unstayed = <<<inner>>>;
+	boom = 1;
+	a = plain.v;        !! 1: the mark stayed, so `v` ran where it was read
+	b = unstayed.v;     !! 9: no mark left, so `v` ran where the UFM stands
+}
+```
+
+Where the UFM is written matters when a function returns a brane of marked members:
+
+```foolish
+{
+	n = 100;
+	f = {out = {a = <<n>>; b = @a * 2}};
+	plain = ({n = 3} f)$;
+	whole = (<<<{n = 3} f>>>)$;
+	pa = plain.a;       !! 100: the call kept the mark, and `n = 3` is out of reach by the time it runs
+	wa = whole.a;       !! 3: the marks came off in the joined brane, where `n = 3` is in reach
+	wb = whole.b;       !! 6
+}
+```
+
+Around the function alone (`({n = 3} <<<f>>>)$`) the marks come off *before* the join, and the result is
+`100`, `200`: not the spelling to use. The one-line contrasts, each a case in
+`foolish-ubca2/einmo_suite/input/foop/37/`:
+
+| Case | Contrast | Result |
+|---|---|---|
+| `s01_unstay_copies_a_brane_without_its_marks` | a plain copy of a brane keeps a nested quote; UFM removes it | `1` against `9` |
+| `s02_unstay_around_a_call` | UFM around the whole call, against around the function alone | `3` against `100` |
+| `s03_unstay_on_a_directly_marked_statement` | a quote written directly in the statement read: plain name and UFM agree | `1` and `1` |
+| `s04_unstay_with_the_other_marks` | beneath an SF a copy keeps state; a UFM inside it resets the copy | `kept` and `rerun` both read `5`; `kept` has not concluded, `rerun` has |
+
+A UFM does not survive a copy: once it has a value, a copy carries the value. Nested marks whose openers
+would touch need a space (`<<< <<q>> >>>`), and four or more `<` in a row is rejected.
+
+### Search to value and search to reference
+
+Every search before FOOP-37 is a **search to value (STV)**: on finding a statement it takes a constanic
+copy of the statement's body, and whatever in that copy is still waiting *runs again where the reader is*.
+That is usually right, and it is the cause of two classic surprises, both silent:
+
+```foolish
+{
+	f = {p = <<q>>; q = 99; r = p};
+	y = ({q = 1} f)$;                                       !! 99, not 1
+	add = {p1 = <<#-2>>, p2 = <<#-2>>; <p1> + <p2>};
+	z = ({3, 4} add)$;                                      !! 6, not 7
+}
+```
+
+After the call `p` is `1`, but `r = p` copies `p`'s waiting `<<q>>` and runs it beside `r`, where the
+nearest `q` is `99`. In the second, both reads were counted again from the sum's line, and the two
+parameters collapsed into one. A **search to reference (STR)** takes no copy: it holds the found statement
+itself, and nothing runs again at the reader. It is written with `@`, in three places:
+
+- **`@x` at the read**: `r = @p` reads `p` itself. `@` is a prefix that binds tight: `@p1 + @p2` marks both
+  reads, `@(p1 + p2)` marks a group.
+- **`a =@ e` for a whole right-hand side**: `sum =@ p1 + p2` is `sum = @(p1 + p2)`. There is **no space**
+  between `=` and `@`, as with `=$` and `=^`; with a space, `sum = @p1 + p2`, only `p1` is marked.
+- **`@name = e` at the definition**: every search that finds `name` reads it by reference, whatever the
+  reader wrote.
+
+```foolish
+{
+	f = {p = <<q>>; q = 99; r = @p};
+	g = {@p = <<q>>; q = 99; r = p};
+	add = {p1 = <<#-2>>, p2 = <<#-2>>; sum =@ p1 + p2};
+	y1 = ({q = 1} f)$;     !! 1
+	y2 = ({q = 1} g)$;     !! 1
+	z = ({3, 4} add)$;     !! 7
+}
+```
+
+A read by reference of a statement that has not concluded *waits*; it never yields a wrong value and never
+NK for want of a label. `@` may stand in front of a mark (`@<<q>>` and `<<@q>>` are the same program), and
+searches beneath an `@` that are anchored (`tbl.x`) still read by value (open question Q13).
+
+With references, positional parameters need no mark at all. The plain, unmarked form works, and so does
+partial application:
+
+```foolish
+{
+	add = {p1 = #-2; p2 = #-2; r = p1 + p2};
+	seven = ({3, 4} add)$;    !! 7
+	one = {1} add;
+	three = ({2} one)$;       !! 3
+}
+```
+
+Here `#-2` runs off the front of `add`, so it misses and waits (ECONSTANIC), and counts again once `add` is
+joined behind the arguments. A sibling that reads a still-unresolved positional parameter reads it by
+reference, so `p1 + p2` sees each parameter at its own line. A reader in a **nested** brane is the
+exception, and takes a copy: with `r = {s = p1 + p2}` the `s` still waits after the call. Write
+`@p1 = #-2; @p2 = #-2` there (case `r10_positional_parameter_nested_reader`).
+
 ### Choosing: a table and a selection
 
-A conditional is a table of rows and a search that selects one. `tbl~key=(c)` finds the statement
-`key = c`; `&#1` steps to the statement after it:
+A conditional is a **lookup table** (also called a pattern matching table) and a search that selects one
+row. A table is a brane of `key`/`value` rows, **`key` first**; `rows~key=(c)` finds the statement
+`key = c`, and `&#1` steps to the statement after it, the `value`. The test `{n, 0, 'eq}$` yields `'True`
+or `'False` (`'lt` is less-than), so the keys are the answers to the question being asked.
+
+The short way keeps the table outside the function and reads it by reference. A call then copies no row,
+and the value search copies out only the selected row, so only that row ever runs:
+
+```foolish
+{
+	rows = {key = 'True; value = 0; key = 'False; value = 7};
+	pick = {r = @rows~key=({n, 0, 'eq}$)&#1};
+	zero = ({n = 0} pick)$;     !! 0
+	seven = ({n = 3} pick)$;    !! 7
+}
+```
+
+The same selection with the table kept inside the function takes a quote, because a call would otherwise
+evaluate the selection where the function is defined:
 
 ```foolish
 {
@@ -657,10 +802,70 @@ A conditional is a table of rows and a search that selects one. `tbl~key=(c)` fi
 }
 ```
 
+Two pitfalls, both silent: rows written `value` first and then `key` select the wrong statement (the table
+`{value = 10; key = 1; value = 20; key = 2}` answers `20` for key `1`), and with a duplicate key `~` takes
+the first row (`{key = 1; value = 10; key = 1; value = 11}` answers `10`).
+
+**Works today as ordinary Foolish, not yet in `system.foo`.** Two one-line snippets, in the shape of the
+comparison idiom `{a, b, 'eq}$`. `'cond` takes a table whose keys are conditions and selects the first row
+whose key is `'True`; `'mod` is the remainder, there being no `%` operator (it is from
+`future_exercise_inputs/project_euler/e1_cond2.foo`; `'cond` is from
+[the lookup-ergonomics study](docs/todo/lookup-ergonomics/proposal.md), option B):
+
+```foolish
+{
+	'cond = <<#-1~key=('True)&#1>>;
+	'mod = <<#-2 - #-2 / #-1 * #-1>>;
+	sign = {
+		r = <<{{
+			key = {n, 0, 'lt}$; value = 0 - 1;
+			key = {n, 0, 'eq}$; value = 0;
+			key = 'True;        value = 1          !! the default
+		}, 'cond}$>>
+	};
+	neg = ({n = 0 - 5} sign)$;       !! -1
+	zero = ({n = 0} sign)$;          !! 0
+	pos = ({n = 9} sign)$;           !! 1
+	rem = {17, 5, 'mod}$;            !! 2
+}
+```
+
+If `system.foo` later defines these names, a program that defines its own would halt, as it does for `'eq`.
+
 ### Recursion
 
-Put the recursive call in a row, and quote it. A quoted row is evaluated only when it is the row
-selected, so at the base case the recursion is never started:
+Put the recursive call in a row. With the table outside the function and read by reference, nothing needs
+a mark: the selection copies out one row, so at the base case the recursion is never started. Counting
+down, the sum of 1..n, and Fibonacci:
+
+```foolish
+{
+	downrows = {
+		key = 'True; value = 0;
+		key = 'False; value = ({n = n - 1} down)$
+	};
+	down = {r = @downrows~key=({n, 0, 'eq}$)&#1};
+	zero = ({n = 5} down)$;      !! 0
+
+	sumrows = {
+		key = 'True; value = 0;
+		key = 'False; value = n + ({n = n - 1} sum)$
+	};
+	sum = {r = @sumrows~key=({n, 0, 'eq}$)&#1};
+	ten = ({n = 4} sum)$;        !! 10
+
+	fibrows = {
+		key = 'True; value = n;
+		key = 'False; value = ({n = n - 1} fib)$ + ({n = n - 2} fib)$
+	};
+	fib = {r = @fibrows~key=({n, 2, 'lt}$)&#1};
+	five = ({n = 5} fib)$;       !! 5
+	eight = ({n = 6} fib)$;      !! 8
+}
+```
+
+(This is case `r16_recursion_without_marks`.) The older way keeps the table inside the function and quotes
+each row and the selection; a quoted row is evaluated only when it is the row selected:
 
 ```foolish
 {
@@ -676,6 +881,52 @@ selected, so at the base case the recursion is never started:
 ```
 
 Foolish does not detect cycles: a recursion with no row that stops it runs until the step limit.
+
+### What is settled and what is draft
+
+- **Settled, ruled by the human:** a call as a concatenation; SFF and SF as described above, including that
+  a quote inside a nested brane waits for that brane (Q4); an unanchored `#-N` that misses is ECONSTANIC
+  (R7); the syntax of `@` (prefix, `=@`, `@name =`); and the outcome for references, that a read stays
+  constanic and is never a wrong value or NK for want of a label.
+- **Implemented and checked by the agent, awaiting the human:** every case under `foop/37/` is in
+  `checked/`, and `einmo_gate_checked` passes; `verified/`, the human's own signature, is still to come, so
+  `einmo_gate_verified` is red for these cases. The copy rule for references and the same-brane rule for
+  positional parameters were the agent's choice (Q27, Q29).
+- **DRAFT:** UFM `<<<…>>>`, in every detail. Not in the language at all yet: `'cond` and `'mod` as system
+  names, and any sugar for writing a lookup table.
+
+### Limits today
+
+- **Loops stop after about 15 iterations.** The stepper has a step limit of 10 000 (the alarm says 9999)
+  and a depth limit of 100: a recursion nests each call inside the last, and the stepper declines to
+  descend past 100 levels. Measured on the programs above: counting down from 16 finishes and from 17
+  reports `ALARM: Iteration exceeded 9999`; Fibonacci with the table by reference reaches `fib(8) = 21` and
+  stops at `fib(9)`; with quoted rows inside the function it stops at `fib(7)`. Project Euler 1 computes
+  `233168` only with both guards raised (FOOP-37 §11: 286 seconds); within the defaults it reaches the
+  bound 10. Raising the guards is not a fix; see
+  [the async FVM study](docs/todo/async-fvm/README.md) for the work this needs.
+- **Positional partial application binds the last parameter first.** With `sub = {p1 = #-2; p2 = #-2;
+  r = p1 - p2}`, `({10, 3} sub)$` is `7`, but applying one argument at a time, `part = {10} sub` and then
+  `({3} part)$`, gives `-7`: the `10` went to `p2`. Named parameters (`inc = {p = 1} add` above) say which
+  is meant.
+- **No modulo operator** and no `if`; use `'mod` and tables as above.
+
+### Open questions you may hit
+
+These are the human's to decide, and are listed in full under *Open Questions* in
+[FOOP-37](docs/foop/FOOP-37.md). The ones a user is likely to meet:
+
+- **Q2** — a plain `alias = inc` passes a function along as well as `<inc>` does. Keep it?
+- **Q13** — an anchored search under `@` reads by value. Intended?
+- **Q27, Q29** — the copy rule for references, and the rule that a same-brane reader of a positional
+  parameter reads by reference, are the agent's design, not yet confirmed.
+- **Q30** — how an unconcluded result that found a brane is printed: as written, or as found so far.
+- **Q31** — whether the lookup table gets an easier trigger (`'lookup`, `'cond`) and sugar for its rows.
+- **Q32, Q33** — whether `(<<<{…} f>>>)$` is the right spelling for a call that runs its nested marked
+  statements with the argument; a call through a UFM that never concludes runs to the step limit.
+- **Q34** — an SF around a concluded brane still renders with its mark (`rerun = <{v = 5}>`).
+- **Q35, Q37** — whether a function name in call position binds where the call is written or where it is
+  used, and a reference out of a concatenation's constituent that keeps waiting.
 
 ---
 
@@ -711,14 +962,13 @@ The following documents in `docs/vintage_legacy/` document the original ubc0 imp
 
 ## Last Updated
 
-**Date**: 2026-12-18
-**Updated By**: Claude Code / claude-fable-5-2
-**Changes**: §"Calls and Marks" gains a DRAFT paragraph on UFM `<<<…>>>` (FOOP-37 Part V). Before that: §"Calls and Marks": a positional parameter that runs off the front of its brane now waits
-(ECONSTANIC) and no longer settles NK — FOOP-37 ruling R7 — so positional partial application works.
-Search to reference (`@`, FOOP-37 Part IV) is implemented but not yet described here. Previous entry
-(2026-12-16): FOOP-37 added §"Calls and Marks" — a call as a concatenation, the two marks `<<…>>`
-(a quote: unanchored searches beneath it wait) and `<…>` (what a search brings back arrives as
-built), when a mark comes off, selection from a table, and recursion — and one line to §"NK from a
-search": a search over an anchor that is itself still waiting settles WOCONSTANIC. The prior entry
-(2026-09-18, claude-sonnet-5) repointed every `foolish-ubca` reference to `foolish-ubca2` for
-FOOP-86 and re-verified §"Running specific tests"; see `git log README.md`.
+**Date**: 2026-12-24
+**Updated By**: Claude Code / claude-sonnet-5-5
+**Changes**: §"Calls and Marks" brought up to the FOOP-37 branch, every example run with `foolish-cli run`:
+named and positional calls; the marks with their pictures (SFF a quote, SF shipping in suspension) and the
+DRAFT UFM `<<<…>>>`; search to value against search to reference (`@x`, `a =@ e`, `@name = e`), the unmarked
+positional form, and `#-N` out of bounds as ECONSTANIC (R7); lookup tables with `@rows`, count-down, sum and
+Fibonacci without marks, and the `'cond` and `'mod` snippets (not yet in `system.foo`); new subsections on
+what is settled and draft, the current limits (step limit 10 000, depth limit 100) and open questions.
+Removed the statement that the nested-brane quote rule awaits confirmation (FOOP-37 Q4 was answered), and
+added the R7 bullet to §"NK from a search". See `git log README.md` for earlier entries.
