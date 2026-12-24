@@ -138,6 +138,38 @@ fn settle_a_read_of_itself(storage: &mut FVMStorage, ptr: FirPointer, stmt: FirP
     true
 }
 
+/// FOOP-37 §19b — whether search `ptr`, which has just found `stmt`, is part of a COPY made for a read of
+/// `stmt`: some search above `ptr`, in the same brane and with nothing but expressions between, found
+/// `stmt` and took the copy that `ptr` is a part of.
+///
+/// Such a `ptr` scans from the reader's position, which is where the read began, so it finds `stmt` again
+/// and copies it again without end (`{ i = i; k = i; }`: `k`'s copy of `i = i` holds a search for `i`).
+/// The statement `stmt` itself looked BEFORE itself, and found nothing there; so does its copy. The
+/// climb stops at a statement or a brane: a search in a nested brane of the copy starts from that brane,
+/// which is how a recursive function reads its own name (the argument differs each time round).
+fn is_a_copy_made_for_a_read_of(storage: &FVMStorage, ptr: FirPointer, stmt: FirPointer) -> bool {
+    let mut node = ptr;
+    loop {
+        let parent = storage.parent(node);
+        if parent == node
+            || matches!(storage.get(parent), FirSpec::Statement { .. })
+            || FirCursor::new(parent, storage).is_brane_like()
+        {
+            return false;
+        }
+        if matches!(
+            storage.get(parent),
+            FirSpec::Search { .. } | FirSpec::Index { .. }
+        ) {
+            let held = FirCursor::new(parent, storage).ubc_children().get(1).copied();
+            if held.and_then(|r| FirCursor::new(r, storage).as_fool_ref_referent()) == Some(stmt) {
+                return true;
+            }
+        }
+        node = parent;
+    }
+}
+
 /// FOOP-37 §18 — search to reference. If search `ptr` reads the found `stmt` by reference, settles it
 /// and returns `true`; otherwise does nothing and returns `false`, and the caller takes its copy.
 ///
@@ -756,6 +788,11 @@ pub(crate) fn name_search_step(
                 storage.with_mut(ptr, |fir| fir.set_nyes(Nyes::Econstanic));
             } else {
                 match ib_search_with_engine(storage, ptr, current_statement) {
+                    // A copy of `stmt`'s own body that finds `stmt` again has looked where `stmt` itself
+                    // looked: before `stmt` there is nothing, so this is an ordinary miss of this brane.
+                    Some((stmt, _nyes)) if is_a_copy_made_for_a_read_of(storage, ptr, stmt) => {
+                        storage.with_mut(ptr, |fir| fir.set_nyes(Nyes::Braning));
+                    }
                     Some((stmt, _nyes)) => {
                         handle_found(storage, ptr, stmt, has_ancestral_sfm);
                         // Do NOT clobber a terminal state `handle_found` already reached. It settles NK
@@ -816,6 +853,10 @@ pub(crate) fn name_search_step(
                 }
             } else {
                 match ab_search_with_engine(storage, ptr, current_brane) {
+                    // As in the IB stage above: a copy made for a read of `stmt` that finds `stmt` again.
+                    Some((stmt, _nyes)) if is_a_copy_made_for_a_read_of(storage, ptr, stmt) => {
+                        storage.with_mut(ptr, |fir| fir.set_nyes(Nyes::Econstanic));
+                    }
                     Some((stmt, _nyes)) => handle_found(storage, ptr, stmt, has_ancestral_sfm),
                     None => storage.with_mut(ptr, |fir| fir.set_nyes(Nyes::Econstanic)),
                 }

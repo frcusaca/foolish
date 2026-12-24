@@ -1,0 +1,26 @@
+{
+
+	!! DEFECT x01 (FOOP-37 §19b, docs/todo/self-mention): a statement whose body mentions its OWN NAME,
+	!! read by a later statement, looped: ALARM Iteration exceeded 9999. The read copies the body of the
+	!! statement it found; the copy's search of the same name scans from the reader's position, finds the
+	!! original statement again, and copies again.
+	!!
+	!! A name search written in a statement looks BEFORE that statement, so it finds nothing above it: the
+	!! self-mention is an ordinary miss (ECONSTANIC), as when nothing reads it. The reader copies a
+	!! statement with no value and waits.
+	!!
+	!! `waits_*` statements wait (they are not numbers); `want_*` statements have values.
+	self_mention = {i = i; waits_on_it = i};
+	self_sum = {a = a + 1; waits_on_the_sum = a};
+	self_and_other = {f = c + f; waits_on_f = f};
+
+	!! A read after other statements, and a read of a read.
+	apart = {i = i; k = 5; waits_apart = i; want_5 = k};
+	chain = {i = i; k = i; waits_chain = k};
+
+	!! A ring: each statement mentions the other.
+	ring = {i = j; j = i; waits_on_the_ring = j};
+
+	!! Found through the enclosing brane, from inside a nested brane.
+	outer = {i = i; inner = {a = {<i> * 5}$; waits_nested = i}};
+}

@@ -2334,8 +2334,9 @@ impl FVMStorage {
             && matches!(spec, FirSpec::Search { .. } | FirSpec::Index { .. })
             && self.reference_of(root).is_none()
             && !self.is_shared_by_a_copy(root)
-            && !self.carried_result_counts_by_position(root)
             && self.carried_result_holds_a_valueless_reference(root)
+            && (!self.carried_result_counts_by_position(root)
+                || self.carried_result_misses_an_explicit_reference(root))
         {
             return self.revive_as_written(root, new_parent, index, true, place);
         }
@@ -2537,6 +2538,35 @@ impl FVMStorage {
                 FirSpec::Brane { .. } | FirSpec::Concatenation { .. } => {}
                 _ => stack.extend(self.foolish_children(node).iter().copied()),
             }
+        }
+        false
+    }
+
+    /// FOOP-37 §19 (c), the limit of the exception: whether the result `search` carries holds a search
+    /// the Foolisher wrote beneath `@` that has found nothing. That is an explicit request to look the
+    /// label up where the copy stands, so the result is scanned again even if it also counts by
+    /// position; the exception is for plain reads, which wait where they are. Without the limit the
+    /// carried result, un-quoted by every copy, takes a further copy of its statement each time round
+    /// (`{ f = {@c, <f>, 'eq}$; h = f; }`).
+    fn carried_result_misses_an_explicit_reference(&self, search: FirPointer) -> bool {
+        let Some(result) = FirCursor::new(search, self).ubc_children().first().copied() else {
+            return false;
+        };
+        let mut stack = vec![result];
+        let mut seen = std::collections::HashSet::new();
+        while let Some(node) = stack.pop() {
+            if !seen.insert(node) {
+                continue;
+            }
+            if matches!(
+                self.get(node),
+                FirSpec::Search { by_ref: true, .. } | FirSpec::Index { by_ref: true, .. }
+            ) && self.get_nyes(node) == Nyes::Econstanic
+            {
+                return true;
+            }
+            stack.extend(self.foolish_children(node).iter().copied());
+            stack.extend(FirCursor::new(node, self).ubc_children().first().copied());
         }
         false
     }

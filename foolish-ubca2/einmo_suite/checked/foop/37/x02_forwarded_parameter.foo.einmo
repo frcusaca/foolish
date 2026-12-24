@@ -1,0 +1,55 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: foop/37/x02_forwarded_parameter.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-selfmention/foolish-ubca2/einmo_suite
+producer: 490ac612
+producer-diff: sha256:da9efbd3de1f26f6916f76df28d27c65c56e9ad452823a8cb36ef799236d3114
+generated: 2026-12-24T23:37:06.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! DEFECT x02 / d1 (FOOP-37 §19b, docs/todo/self-mention): a function that forwards a parameter it
+	!! received from ITS caller, under the same name, into a nested call looped.
+	!! The argument brane's `n = 9 * n` is a self-mention: the `n` on its right looks before that
+	!! statement, finds nothing in the argument, and is looked up outward, where the joined brane
+	!! supplies the caller's `n = 3`. So the nested call gets 9 * 3.
+	id = {r = n};
+	wrap = {r = ({n = 9 * n} id)$};
+	want_27_wrapped = ({n = 3} wrap)$;
+
+	!! The contrast that always worked: the parameter renamed.
+	wrap_renamed = {r = ({m = 9 * n} id_m)$};
+	id_m = {r = m};
+	want_27_renamed = ({n = 3} wrap_renamed)$;
+
+	!! The forwarded parameter and a plain self-recomputation, one level.
+	bump = {r = ({n = n + 1} id)$};
+	want_4_bumped = ({n = 3} bump)$;
+}
+①
+{
+  id = {
+    r = n
+  };
+  wrap = {
+    r =$ {n = 9 * n; r = n}
+  };
+  wantˍ27ˍwrapped = 27;
+  wrapˍrenamed = {
+    r =$ {m = 9 * n} idˍm
+  };
+  idˍm = {
+    r = m
+  };
+  wantˍ27ˍrenamed = 27;
+  bump = {
+    r =$ {n = n + 1; r = n}
+  };
+  wantˍ4ˍbumped = 4
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:0a43bbe50973fc80da2bc09ad56203eab63efbcae30c628447e60ea4254ee318","timestamp":"2026-12-24T23:37:06.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:0a43bbe50973fc80da2bc09ad56203eab63efbcae30c628447e60ea4254ee318","timestamp":"2026-12-24T23:37:06.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"w0rDbfVxgRMEMgK1YCAOdbllDc4NZ3uFuO09LDhOwpeTB0myJfQB7lyGEZZv7PW4s7/jPJYZ6a4CRHw/jOw8Aw==","produced_by":"einmo 0.1.0 sha256:0a43bbe50973fc80da2bc09ad56203eab63efbcae30c628447e60ea4254ee318","timestamp":"2026-12-24T23:37:06.000000000Z"}
+{"key":"stage:checked","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"iqYH+2Hx3/zevfnTZp+js43H3NDsRxth/Sz6iI2ct7BJVfa+lGilY/jY2+OJ1pHseom0b7KAlOFOWoEKZtigCQ==","produced_by":"einmo 0.1.0 sha256:b19d395081d78f9936ca9a7136ed0d689897b085646e52ff787f415a77eef53b","timestamp":"2026-12-24T23:40:03.000000000Z"}
