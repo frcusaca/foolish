@@ -1,0 +1,24 @@
+{
+
+	!! Kaprekar's routine on three digits: arrange the digits largest first and smallest first and subtract.
+	!! Every 3-digit number that is not a repdigit reaches 495 and stays there. 352 -> 532 - 235 = 297 ->
+	!! 972 - 279 = 693 -> 963 - 369 = 594 -> 954 - 459 = 495: four steps.
+	!! With the digits a, b, c: hi = max, lo = min, mid = a + b + c - hi - lo.
+	bigger = {key = 'True; value = x; key = 'False; value = y};
+	smaller = {key = 'True; value = y; key = 'False; value = x};
+	max2 = {r = @bigger~key=({x, y, 'gt}$)&#1};
+	min2 = {r = @smaller~key=({x, y, 'gt}$)&#1};
+	rows = {
+		key = 'True; value = steps;
+		key = 'False; value = ({nn = (100 * hi + 10 * (a + b + c - hi - lo) + lo) - (100 * lo + 10 * (a + b + c - hi - lo) + hi); nsteps = steps + 1; n = nn; steps = nsteps} go)$
+	};
+	go = {
+		a = n / 100; b = n / 10 - n / 100 * 10; c = n - n / 10 * 10;
+		hi = ({x = ({x = a; y = b} max2)$; y = c} max2)$;
+		lo = ({x = ({x = a; y = b} min2)$; y = c} min2)$;
+		r = @rows~key=({n, 495, 'eq}$)&#1
+	};
+
+	want_4_for_352 = ({n = 352; steps = 0} go)$;
+	want_0_for_495 = ({n = 495; steps = 0} go)$;
+}

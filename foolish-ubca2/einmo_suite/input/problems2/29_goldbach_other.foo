@@ -1,0 +1,28 @@
+{
+
+	!! Euler 46: in how many ways is an odd n the sum of a prime and twice a square, n = p + 2 k * k?
+	!! 9 = 7 + 2 * 1 and 15 = 7 + 2 * 4. (Euler asks for the first odd composite with
+	!! no way at all; that is 5777, far beyond reach.) 35 = 33 + 2 (33 is not prime), 27 + 8 (no),
+	!! 17 + 18 (yes), 3 + 32 (yes): two ways; 21 = 19 + 2, 13 + 8, 3 + 18: three. Primality by trial division as in the earlier programs.
+	'mod = <<#-2 - #-2 / #-1 * #-1>>;
+	div_rows = {
+		key = 'True; value = 'False;
+		key = 'False; value = ({nd = d + 1; d = nd} is_prime)$
+	};
+	prime_rows = {
+		key = 'True; value = 'True;
+		key = 'False; value = @div_rows~key=({{x, d, 'mod}$, 0, 'eq}$)&#1
+	};
+	is_prime = {r = @prime_rows~key=({d * d, x, 'gt}$)&#1};
+	small = {key = 'True; value = 'False; key = 'False; value = (({x = n - 2 * k * k; d = 2} is_prime)$)};
+	count_it = {key = 'True; value = count + 1; key = 'False; value = count};
+	rows = {
+		key = 'True; value = count;
+		key = 'False; value = ({nk = k + 1; ncount = @count_it~key=(@small~key=({n - 2 * k * k, 2, 'lt}$)&#1)&#1; k = nk; count = ncount} go)$
+	};
+	go = {r = @rows~key=({2 * k * k, n, 'gt}$)&#1};
+
+	want_2_for_35 = ({n = 35; k = 1; count = 0} go)$;
+	want_3_for_21 = ({n = 21; k = 1; count = 0} go)$;
+	want_1_for_9 = ({n = 9; k = 1; count = 0} go)$;
+}
