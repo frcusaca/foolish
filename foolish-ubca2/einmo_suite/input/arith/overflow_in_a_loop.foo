@@ -1,0 +1,17 @@
+{
+
+	!!! An NK computed by the LAST iteration of a recursive loop settles NK; it neither loops nor changes the loop. !!!
+
+	!! `power` doubles `acc` while `e` counts down to 0. `rows` selects, by `e = 0`, the `'True` row (the answer) or the `'False` row (call again).
+	rows = {key = 'True; value = acc; key = 'False; value = ({nacc = acc * 2; ne = e - 1; acc = nacc; e = ne} power)$};
+	power = {r = @rows~key=({e, 0, 'eq}$)&#1};
+
+	!! 2^62 doubled does not fit i64: the last call's product overflows, so `overflow_in_last_call_is_nk` is NK (integer overflow).
+	overflow_in_last_call_is_nk = ({e = 1; acc = 4611686018427387904} power)$;
+
+	!! 2^62 - 1 doubled is the largest even i64: the identical loop, one below the edge, is a value.
+	just_inside_is_value = ({e = 1; acc = 4611686018427387903} power)$;
+
+	!! The same loop shape, many calls deep, ending in a value: the repair must leave a long loop alone.
+	long_loop_is_value = ({e = 40; acc = 1} power)$;
+}

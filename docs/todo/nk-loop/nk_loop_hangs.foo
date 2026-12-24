@@ -1,0 +1,21 @@
+{
+
+	!! REPAIRED (see README.md in this directory; pinned by the unit test
+	!! `an_nk_computed_by_the_last_iteration_of_a_recursive_loop_settles_nk` and the einmo case arith/overflow_in_a_loop).
+	!! Below is the defect as it was found: DEFECT PIN (found by Euler 16 at its real bound). A recursive loop whose last iteration computes an
+	!! overflowing product never finishes: the program below does not terminate. It is cut off by `--max-steps`
+	!! (still BRANING), but the stepping depth grows without bound (max_path_depth 1440 at 2000 steps) and
+	!! 100000 steps do not finish in 10 seconds, so it is a runaway recursion, not a slow program.
+	!! Euler 16 (p16.foo, e = 70) shows it as exponential growth of the arena once the overflow happens: slots=6516
+	!! at 8000 steps, 1555015 at 10000, 11545585 at 14000 (5 GB peak), against 3 to 6 MB before it.
+	!!
+	!! Expected: `want` is NK (the integer overflow), as it is for `e = 0; acc = 4611686018427387904 * 2`
+	!! and for the same call without the trailing `$` (`want = ({...} power)` reports NK: integer overflow).
+	!! Observed: BRANING at every budget.
+	!! With acc = 4611686018427387903 (no overflow) the same program settles at once: 9223372036854775806.
+
+	rows = {key = 'True; value = acc; key = 'False; value = ({nacc = acc * 2; ne = e - 1; acc = nacc; e = ne} power)$};
+	power = {r = @rows~key=({e, 0, 'eq}$)&#1};
+
+	want = ({e = 1; acc = 4611686018427387904} power)$;
+}
