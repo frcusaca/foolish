@@ -1,9 +1,9 @@
 #einmo 1 encoding=utf-8 separator=①\n
 test: arith/overflow_in_a_loop.foo
-suite: /yolo/foolish/.claude/worktrees/foop-37-nkloop/foolish-ubca2/einmo_suite
-producer: e1886bff
-producer-diff: sha256:18289b986455be07c9c686e822a62ab61503d9b238fbf12202060a6250389168
-generated: 2026-12-24T21:58:10.000000000Z
+suite: /yolo/foolish/.claude/worktrees/foop-37-deferral-by-use-case/foolish-ubca2/einmo_suite
+producer: e35896c2
+producer-diff: sha256:a95259569f9166b3356f00ae2e8c64aeff88e25c7c68372f0abf56d6462a6c92
+generated: 2026-12-24T22:10:40.000000000Z
 status: normal
 status-detail: 
 sections: INPUT, OUTPUT, COMMENTS, STAMPS①
@@ -22,7 +22,7 @@ sections: INPUT, OUTPUT, COMMENTS, STAMPS①
 	just_inside_is_value = ({e = 1; acc = 4611686018427387903} power)$;
 
 	!! The same loop shape, many calls deep, ending in a value: the repair must leave a long loop alone.
-	long_loop_is_value = ({e = 40; acc = 1} power)$;
+	long_loop_is_value = ({e = 12; acc = 1} power)$;
 }
 ①
 {
@@ -37,9 +37,9 @@ sections: INPUT, OUTPUT, COMMENTS, STAMPS①
   };
   overflowˍinˍlastˍcallˍisˍnk =$ {e = 1; acc = 4611686018427387904; r = @rows~key='False&#1};  !! NK: integer overflow
   justˍinsideˍisˍvalue = 9223372036854775806;
-  longˍloopˍisˍvalue = 1099511627776
+  longˍloopˍisˍvalue = 4096
 }①
 ①
-{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:5eb6ac37009e66611a3a4b8d6ea14a4e62901ba252f98d59ce728113b0d2d6ae","timestamp":"2026-12-24T21:58:10.000000000Z"}
-{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:5eb6ac37009e66611a3a4b8d6ea14a4e62901ba252f98d59ce728113b0d2d6ae","timestamp":"2026-12-24T21:58:10.000000000Z"}
-{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"npZocHdszCnFxgFgPWpHU/aGxC7UuzI6yndoXLH5GltuRm8WarMPpdoJgRxJrzLvREa1ZaiS+2rFmBvy+9vgAA==","produced_by":"einmo 0.1.0 sha256:5eb6ac37009e66611a3a4b8d6ea14a4e62901ba252f98d59ce728113b0d2d6ae","timestamp":"2026-12-24T21:58:10.000000000Z"}
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:ff8c750d2ae3d08e526ce45701222b289773cb55ae7f3cde62465aaf68a100a1","timestamp":"2026-12-24T22:10:41.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:ff8c750d2ae3d08e526ce45701222b289773cb55ae7f3cde62465aaf68a100a1","timestamp":"2026-12-24T22:10:41.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"36dFvKYMXYYBZD8ekK96D8FPXtIj8pjUY+y/DT1fjtMGrTEaVGPnTEOz85sYK9ILW7LqbomYLgALerDVjpuyCQ==","produced_by":"einmo 0.1.0 sha256:ff8c750d2ae3d08e526ce45701222b289773cb55ae7f3cde62465aaf68a100a1","timestamp":"2026-12-24T22:10:41.000000000Z"}

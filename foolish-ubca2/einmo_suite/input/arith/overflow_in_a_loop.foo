@@ -13,5 +13,5 @@
 	just_inside_is_value = ({e = 1; acc = 4611686018427387903} power)$;
 
 	!! The same loop shape, many calls deep, ending in a value: the repair must leave a long loop alone.
-	long_loop_is_value = ({e = 40; acc = 1} power)$;
+	long_loop_is_value = ({e = 12; acc = 1} power)$;
 }

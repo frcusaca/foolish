@@ -5255,15 +5255,21 @@ fn an_nk_computed_by_the_last_iteration_of_a_recursive_loop_settles_nk() {
         let mut storage = FVMStorage::new();
         let roots =
             compiler::compose_program_with_system(&mut storage, &program).expect("program compiles");
-        let settled = stepping::step_to_constanic_with_budget(&mut storage, roots[0], 1_000);
+        // A bounded run: step at most 1000 times, stopping as soon as the root is constanic. (The
+        // library driver has a fixed budget of 10 000 steps, which is too many for a runaway arena.)
+        let mut steps = 0;
+        while steps < 1_000 && !storage.get_nyes(roots[0]).is_constanic() {
+            roots[0].step(&mut storage);
+            steps += 1;
+        }
         assert!(
-            settled.is_ok(),
-            "{what}: must settle within 1000 steps, got {settled:?}"
+            storage.get_nyes(roots[0]).is_constanic(),
+            "{what}: must settle within 1000 steps"
         );
         assert!(
-            storage.slot_count() < 1_000,
+            storage.slots.len() < 1_000,
             "{what}: the arena ran away: {} slots",
-            storage.slot_count()
+            storage.slots.len()
         );
         let result = compiler::program_result(&storage, roots[0]).unwrap_or(roots[0]);
         assert_eq!(
