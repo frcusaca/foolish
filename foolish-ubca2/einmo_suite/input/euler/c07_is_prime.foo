@@ -1,0 +1,17 @@
+{
+
+	!! Primality by trial division: n is prime when no d with 2 <= d and d * d <= n divides it.
+	!! `n - n / d * d` is the remainder of n by d (no modulo operator yet).
+	divisor_rows = {
+		key = 'True; value = 'False;
+		key = 'False; value = ({nd = d + 1; d = nd} is_prime)$
+	};
+	rows = {
+		key = 'True; value = 'True;
+		key = 'False; value = @divisor_rows~key=({n - n / d * d, 0, 'eq}$)&#1
+	};
+	is_prime = {r = @rows~key=({d * d, n, 'gt}$)&#1};
+
+	want_true_for_97 = ({n = 97; d = 2} is_prime)$;
+	want_false_for_91 = ({n = 91; d = 2} is_prime)$;
+}

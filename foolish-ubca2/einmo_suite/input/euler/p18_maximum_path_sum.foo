@@ -1,0 +1,30 @@
+{
+
+	!! Euler 18: the largest sum of numbers on a path from the top of a triangle down to its base,
+	!! stepping to one of the two numbers below.
+	!! Triangle here: Euler's own 4-row example, 3 / 7 4 / 2 4 6 / 8 5 9 3, whose best path 3 + 7 + 4 + 9 is 23.
+	!! (The full problem is a 15-row triangle.)
+
+	!! The triangle, cell (row r, column c) keyed by the number 10 * r + c.
+	triangle = {
+		key = 11; value = 3;
+		key = 21; value = 7;  key = 22; value = 4;
+		key = 31; value = 2;  key = 32; value = 4;  key = 33; value = 6;
+		key = 41; value = 8;  key = 42; value = 5;  key = 43; value = 9;  key = 44; value = 3
+	};
+
+	!! The larger of two numbers.
+	larger_rows = {key = 'True; value = x; key = 'False; value = y};
+	larger = {r = @larger_rows~key=({x, y, 'gt}$)&#1};
+
+	!! The best sum from cell (r, c) down: the cell itself plus the larger of the best sums from the
+	!! two cells below it; below the last row there is nothing, so 0.
+	best_rows = {
+		key = 'True; value = 0;
+		key = 'False; value = @triangle~key=(10 * r + c)&#1
+			+ ({x = ({nr = r + 1; r = nr} best)$; y = ({nr = r + 1; nc = c + 1; r = nr; c = nc} best)$} larger)$
+	};
+	best = {r = @best_rows~key=({r, 4, 'gt}$)&#1};
+
+	want_23 = ({r = 1; c = 1} best)$;
+}

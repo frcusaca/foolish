@@ -1,0 +1,41 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: euler/c04_binary_digits.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-euler/foolish-ubca2/einmo_suite
+producer: 56aa40a0
+producer-diff: sha256:0e1a4692d0bced205d307b515deaed52c8e8a764c77204e0a1009060ae51a811
+generated: 2026-12-24T19:35:05.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Binary conversion: write n in base 2, as a number whose decimal digits are the bits: 13 -> 1101.
+	!! `place` is 1, 10, 100, ... and `n - n / 2 * 2` is the lowest bit of n (no modulo operator yet).
+	rows = {
+		key = 'True; value = acc;
+		key = 'False; value = ({nacc = acc + (n - n / 2 * 2) * place; nplace = place * 10; nn = n / 2; acc = nacc; place = nplace; n = nn} binary)$
+	};
+	binary = {r = @rows~key=({n, 0, 'eq}$)&#1};
+
+	want_1101 = ({n = 13; place = 1; acc = 0} binary)$;
+	want_101010 = ({n = 42; place = 1; acc = 0} binary)$;
+}
+①
+{
+  rows = {
+    key = 'True;
+    value = acc;
+    key = 'False;
+    value =$ {nacc = acc + (n - n / 2 * 2) * place; nplace = place * 10; nn = n / 2; acc = nacc; place = nplace; n = nn} binary
+  };
+  binary = {
+    r = @rows~key=({n; 0; 'eq}$)&#1
+  };
+  wantˍ1101 = 1101;
+  wantˍ101010 = 101010
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:553bde3a38ec3a3797c707bc8e6ac796a77ecc152fbaa498b3f096e6e695435b","timestamp":"2026-12-24T19:35:06.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:553bde3a38ec3a3797c707bc8e6ac796a77ecc152fbaa498b3f096e6e695435b","timestamp":"2026-12-24T19:35:06.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"rSeg3jBdbZDu0wDFNWNnbE0SNFAnjfqUt3Zw1JSEdAK4JFMx2PWHfQ5aTDPx1dYLyJ4zjZxXdTdihbXilTKYBw==","produced_by":"einmo 0.1.0 sha256:553bde3a38ec3a3797c707bc8e6ac796a77ecc152fbaa498b3f096e6e695435b","timestamp":"2026-12-24T19:35:06.000000000Z"}
+{"key":"stage:checked","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"YRmVobd4YdMGYBOTCU1t5z0QzGxPdsg3SVG3vasTg+0My++4cU1Y3y0s7XK44qOQ3sVrQ9IKcumik3hMoAFfAQ==","produced_by":"einmo 0.1.0 sha256:2938a51e288a18dcb68fa682d326550eb58075ccf61776853970d78e11bfb739","timestamp":"2026-12-24T19:36:57.000000000Z"}

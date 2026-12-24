@@ -1,0 +1,60 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: euler/p01_multiples_of_3_or_5.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-euler/foolish-ubca2/einmo_suite
+producer: 56aa40a0
+producer-diff: sha256:0e1a4692d0bced205d307b515deaed52c8e8a764c77204e0a1009060ae51a811
+generated: 2026-12-24T19:35:06.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Euler 1: the sum of the natural numbers below a bound that are multiples of 3 or 5.
+	!! Bound here: below 10, so 3 + 5 + 6 + 9 = 23.
+
+	!! `n` is divisible by `d` when `n - n / d * d` is 0 (no modulo operator yet).
+	!! `term` is `n` when 3 or 5 divides it, else 0: the 'False row of `by3` goes on to ask `by5`.
+	by5 = {key = 'True; value = n; key = 'False; value = 0};
+	by3 = {key = 'True; value = n; key = 'False; value = @by5~key=({n - n / 5 * 5, 0, 'eq}$)&#1};
+	term = @by3~key=({n - n / 3 * 3, 0, 'eq}$)&#1;
+
+	!! sum of the terms of n, n-1, ..., 1.
+	sum_rows = {
+		key = 'True; value = 0;
+		key = 'False; value = term + ({n = n - 1} sum)$
+	};
+	sum = {r = @sum_rows~key=({n, 0, 'eq}$)&#1};
+
+	want_23 = ({n = 9} sum)$;
+}
+①
+{
+  by5 = {
+    key = 'True;
+    value = n;
+    key = 'False;
+    value = 0
+  };
+  by3 = {
+    key = 'True;
+    value = n;
+    key = 'False;
+    value = @by5~key=({n - n / 5 * 5; 0; 'eq}$)&#1
+  };
+  term = @by3~key=({n - n / 3 * 3; 0; 'eq}$)&#1;
+  sumˍrows = {
+    key = 'True;
+    value = 0;
+    key = 'False;
+    value = term + ({n = n - 1} sum)$
+  };
+  sum = {
+    r = @sumˍrows~key=({n; 0; 'eq}$)&#1
+  };
+  wantˍ23 = 23
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:553bde3a38ec3a3797c707bc8e6ac796a77ecc152fbaa498b3f096e6e695435b","timestamp":"2026-12-24T19:35:06.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:553bde3a38ec3a3797c707bc8e6ac796a77ecc152fbaa498b3f096e6e695435b","timestamp":"2026-12-24T19:35:06.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"LhvriOlwUIjJedVJsoFaxRtRJ0OKrR9nW9UShcOCgK7uU2oqQzh8BaO6bIkOLzQ4DWlm4dUq5z3wZLy/5vonBQ==","produced_by":"einmo 0.1.0 sha256:553bde3a38ec3a3797c707bc8e6ac796a77ecc152fbaa498b3f096e6e695435b","timestamp":"2026-12-24T19:35:06.000000000Z"}
+{"key":"stage:checked","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"OD5se71P5LJTD53H/vCGe1DCWYTsOTRKBUCCiqutjawD1u/rkN9sL4uvgSHB5zCrXgd/HQUla/s1T2sLj3c5Bw==","produced_by":"einmo 0.1.0 sha256:2938a51e288a18dcb68fa682d326550eb58075ccf61776853970d78e11bfb739","timestamp":"2026-12-24T19:36:58.000000000Z"}

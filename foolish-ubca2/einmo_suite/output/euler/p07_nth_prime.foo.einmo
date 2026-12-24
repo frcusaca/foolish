@@ -1,0 +1,65 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: euler/p07_nth_prime.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-euler/foolish-ubca2/einmo_suite
+producer: 56aa40a0
+producer-diff: sha256:0e1a4692d0bced205d307b515deaed52c8e8a764c77204e0a1009060ae51a811
+generated: 2026-12-24T19:35:06.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Euler 7: the n-th prime.
+	!! Bound here: the 6th prime, 13, the number Euler itself states (the full problem asks for the 10001st).
+
+	!! Trial division on one flat loop over (c, d, k), looking only at odd numbers after 2:
+	!! candidate `c`, trial divisor `d`, primes found so far `k` (2 is counted before the loop starts).
+	!!   d * d > c      -> `c` is prime: count it, and stop if it is the n-th, else try c + 2 from d = 3
+	!!   d divides c    -> `c` is composite: try c + 2 from d = 3
+	!!   otherwise      -> try d + 2
+	!! `c - c / d * d` is the remainder of c by d (no modulo operator yet).
+	next_prime_rows = {
+		key = 'True; value = c;
+		key = 'False; value = ({nc = c + 2; nd = 3; nk = k + 1; c = nc; d = nd; k = nk} go)$
+	};
+	composite_rows = {
+		key = 'True; value = ({nc = c + 2; nd = 3; c = nc; d = nd} go)$;
+		key = 'False; value = ({nd = d + 2; d = nd} go)$
+	};
+	rows = {
+		key = 'True; value = @next_prime_rows~key=({k + 1, n, 'eq}$)&#1;
+		key = 'False; value = @composite_rows~key=({c - c / d * d, 0, 'eq}$)&#1
+	};
+	go = {r = @rows~key=({d * d, c, 'gt}$)&#1};
+
+	want_13 = ({n = 6; c = 3; d = 3; k = 1} go)$;
+}
+①
+{
+  nextˍprimeˍrows = {
+    key = 'True;
+    value = c;
+    key = 'False;
+    value =$ {nc = c + 2; nd = 3; nk = k + 1; c = nc; d = nd; k = nk} go
+  };
+  compositeˍrows = {
+    key = 'True;
+    value =$ {nc = c + 2; nd = 3; c = nc; d = nd} go;
+    key = 'False;
+    value =$ {nd = d + 2; d = nd} go
+  };
+  rows = {
+    key = 'True;
+    value = @nextˍprimeˍrows~key=({k + 1; n; 'eq}$)&#1;
+    key = 'False;
+    value = @compositeˍrows~key=({c - c / d * d; 0; 'eq}$)&#1
+  };
+  go = {
+    r = @rows~key=({d * d; c; 'gt}$)&#1
+  };
+  wantˍ13 = 13
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:553bde3a38ec3a3797c707bc8e6ac796a77ecc152fbaa498b3f096e6e695435b","timestamp":"2026-12-24T19:35:06.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:553bde3a38ec3a3797c707bc8e6ac796a77ecc152fbaa498b3f096e6e695435b","timestamp":"2026-12-24T19:35:06.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"AK9/bihxpj2hrUP9i3pzmZGxP0n6irJqRXRPSueSWBppjabDmxnRLDc88yr4b56WpVqE88n/4dSamHET6nsiAA==","produced_by":"einmo 0.1.0 sha256:553bde3a38ec3a3797c707bc8e6ac796a77ecc152fbaa498b3f096e6e695435b","timestamp":"2026-12-24T19:35:06.000000000Z"}

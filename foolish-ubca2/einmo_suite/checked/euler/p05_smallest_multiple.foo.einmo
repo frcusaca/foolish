@@ -1,0 +1,54 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: euler/p05_smallest_multiple.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-euler/foolish-ubca2/einmo_suite
+producer: 56aa40a0
+producer-diff: sha256:64d23663c405db6beb032d707b1b6b40a14c1c91cdee679b6bcac11316d80bea
+generated: 2026-12-24T19:35:44.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Euler 5: the smallest number divisible by each of 1 .. n.
+	!! Bound here: n = 10, so 2520, the number Euler itself states (the full problem asks for n = 20).
+
+	!! Euclid's gcd: `x - x / y * y` is the remainder of x by y (no modulo operator yet).
+	gcd_rows = {key = 'True; value = x; key = 'False; value = ({nx = y; ny = x - x / y * y; x = nx; y = ny} gcd)$};
+	gcd = {r = @gcd_rows~key=({y, 0, 'eq}$)&#1};
+
+	!! Fold lcm over 1 .. n: lcm(acc, i) = acc / gcd(acc, i) * i.
+	rows = {
+		key = 'True; value = acc;
+		key = 'False; value = ({nacc = acc / ({x = acc; y = i} gcd)$ * i; ni = i + 1; acc = nacc; i = ni} go)$
+	};
+	go = {r = @rows~key=({i, n, 'gt}$)&#1};
+
+	want_2520 = ({n = 10; i = 1; acc = 1} go)$;
+}
+①
+{
+  gcdˍrows = {
+    key = 'True;
+    value = x;
+    key = 'False;
+    value =$ {nx = y; ny = x - x / y * y; x = nx; y = ny} gcd
+  };
+  gcd = {
+    r = @gcdˍrows~key=({y; 0; 'eq}$)&#1
+  };
+  rows = {
+    key = 'True;
+    value = acc;
+    key = 'False;
+    value =$ {nacc = acc / ({x = acc; y = i} gcd)$ * i; ni = i + 1; acc = nacc; i = ni} go
+  };
+  go = {
+    r = @rows~key=({i; n; 'gt}$)&#1
+  };
+  wantˍ2520 = 2520
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:553bde3a38ec3a3797c707bc8e6ac796a77ecc152fbaa498b3f096e6e695435b","timestamp":"2026-12-24T19:35:44.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:553bde3a38ec3a3797c707bc8e6ac796a77ecc152fbaa498b3f096e6e695435b","timestamp":"2026-12-24T19:35:44.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"6rCOLJf3jUvPmcQ2dP3X0rrFWIGeXinXj/WahHdK6NDgdUI3oVkIRpYQCg4QAli15i0VYVYNvJwHuCnEZBzJCA==","produced_by":"einmo 0.1.0 sha256:553bde3a38ec3a3797c707bc8e6ac796a77ecc152fbaa498b3f096e6e695435b","timestamp":"2026-12-24T19:35:44.000000000Z"}
+{"key":"stage:checked","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"FP5Dz2pW+R6GQ1fjqYMNna3ZjWhfvP9eiv/xk/ouVf56u2YM9eSfvdgYI4Q9B5hrxjzwJXae3ia7wzsIO8q2Cg==","produced_by":"einmo 0.1.0 sha256:2938a51e288a18dcb68fa682d326550eb58075ccf61776853970d78e11bfb739","timestamp":"2026-12-24T19:36:58.000000000Z"}

@@ -1,0 +1,52 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: euler/c03_power.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-euler/foolish-ubca2/einmo_suite
+producer: 56aa40a0
+producer-diff: sha256:0e1a4692d0bced205d307b515deaed52c8e8a764c77204e0a1009060ae51a811
+generated: 2026-12-24T19:35:06.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Power: b ** e by repeated squaring: b ** e = (b * b) ** (e / 2), with one extra b when e is odd.
+	!! `e - e / 2 * 2` is 1 when e is odd (no modulo operator yet).
+	odd_rows = {
+		key = 'True; value = ({nacc = acc; nb = b * b; ne = e / 2; acc = nacc; b = nb; e = ne} power)$;
+		key = 'False; value = ({nacc = acc * b; nb = b * b; ne = e / 2; acc = nacc; b = nb; e = ne} power)$
+	};
+	rows = {
+		key = 'True; value = acc;
+		key = 'False; value = @odd_rows~key=({e - e / 2 * 2, 0, 'eq}$)&#1
+	};
+	power = {r = @rows~key=({e, 0, 'eq}$)&#1};
+
+	want_1024 = ({b = 2; e = 10; acc = 1} power)$;
+	want_59049 = ({b = 3; e = 10; acc = 1} power)$;
+	want_1_for_exponent_0 = ({b = 7; e = 0; acc = 1} power)$;
+}
+①
+{
+  oddˍrows = {
+    key = 'True;
+    value =$ {nacc = acc; nb = b * b; ne = e / 2; acc = nacc; b = nb; e = ne} power;
+    key = 'False;
+    value =$ {nacc = acc * b; nb = b * b; ne = e / 2; acc = nacc; b = nb; e = ne} power
+  };
+  rows = {
+    key = 'True;
+    value = acc;
+    key = 'False;
+    value = @oddˍrows~key=({e - e / 2 * 2; 0; 'eq}$)&#1
+  };
+  power = {
+    r = @rows~key=({e; 0; 'eq}$)&#1
+  };
+  wantˍ1024 = 1024;
+  wantˍ59049 = 59049;
+  wantˍ1ˍforˍexponentˍ0 = 1
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:553bde3a38ec3a3797c707bc8e6ac796a77ecc152fbaa498b3f096e6e695435b","timestamp":"2026-12-24T19:35:06.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:553bde3a38ec3a3797c707bc8e6ac796a77ecc152fbaa498b3f096e6e695435b","timestamp":"2026-12-24T19:35:06.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"g7aou5gKenY8vMuuvC3UOIiD6JXJhEMoSzSVnGlc1zREqXduGaDmzOLObikloI+qw0bBvxLwu8XOsFjXX4FgAg==","produced_by":"einmo 0.1.0 sha256:553bde3a38ec3a3797c707bc8e6ac796a77ecc152fbaa498b3f096e6e695435b","timestamp":"2026-12-24T19:35:06.000000000Z"}

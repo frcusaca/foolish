@@ -1,0 +1,18 @@
+{
+
+	!! Power: b ** e by repeated squaring: b ** e = (b * b) ** (e / 2), with one extra b when e is odd.
+	!! `e - e / 2 * 2` is 1 when e is odd (no modulo operator yet).
+	odd_rows = {
+		key = 'True; value = ({nacc = acc; nb = b * b; ne = e / 2; acc = nacc; b = nb; e = ne} power)$;
+		key = 'False; value = ({nacc = acc * b; nb = b * b; ne = e / 2; acc = nacc; b = nb; e = ne} power)$
+	};
+	rows = {
+		key = 'True; value = acc;
+		key = 'False; value = @odd_rows~key=({e - e / 2 * 2, 0, 'eq}$)&#1
+	};
+	power = {r = @rows~key=({e, 0, 'eq}$)&#1};
+
+	want_1024 = ({b = 2; e = 10; acc = 1} power)$;
+	want_59049 = ({b = 3; e = 10; acc = 1} power)$;
+	want_1_for_exponent_0 = ({b = 7; e = 0; acc = 1} power)$;
+}

@@ -1,0 +1,68 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: euler/p10_summation_of_primes.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-euler/foolish-ubca2/einmo_suite
+producer: 56aa40a0
+producer-diff: sha256:0e1a4692d0bced205d307b515deaed52c8e8a764c77204e0a1009060ae51a811
+generated: 2026-12-24T19:35:08.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Euler 10: the sum of the primes below a bound.
+	!! Bound here: 20 (not prime, so "below" and "not above" agree): 2 + 3 + 5 + 7 + 11 + 13 + 17 + 19 = 77.
+	!! (Euler's own bound is two million.)
+
+	!! Trial division on one flat loop over (c, d, t), looking only at odd candidates after 2:
+	!! candidate `c`, trial divisor `d`, running total `t` (it starts at 2).
+	!!   c passes the bound   -> the answer is `t`
+	!!   d * d > c            -> `c` is prime: add it, try c + 2 from d = 3
+	!!   d divides c          -> `c` is composite: try c + 2 from d = 3
+	!!   otherwise            -> try d + 2
+	!! `c - c / d * d` is the remainder of c by d (no modulo operator yet).
+	composite_rows = {
+		key = 'True; value = ({nc = c + 2; nd = 3; c = nc; d = nd} go)$;
+		key = 'False; value = ({nd = d + 2; d = nd} go)$
+	};
+	step_rows = {
+		key = 'True; value = ({nc = c + 2; nd = 3; nt = t + c; c = nc; d = nd; t = nt} go)$;
+		key = 'False; value = @composite_rows~key=({c - c / d * d, 0, 'eq}$)&#1
+	};
+	rows = {
+		key = 'True; value = t;
+		key = 'False; value = @step_rows~key=({d * d, c, 'gt}$)&#1
+	};
+	go = {r = @rows~key=({c, 20, 'gt}$)&#1};
+
+	want_77 = ({c = 3; d = 3; t = 2} go)$;
+}
+①
+{
+  compositeˍrows = {
+    key = 'True;
+    value =$ {nc = c + 2; nd = 3; c = nc; d = nd} go;
+    key = 'False;
+    value =$ {nd = d + 2; d = nd} go
+  };
+  stepˍrows = {
+    key = 'True;
+    value =$ {nc = c + 2; nd = 3; nt = t + c; c = nc; d = nd; t = nt} go;
+    key = 'False;
+    value = @compositeˍrows~key=({c - c / d * d; 0; 'eq}$)&#1
+  };
+  rows = {
+    key = 'True;
+    value = t;
+    key = 'False;
+    value = @stepˍrows~key=({d * d; c; 'gt}$)&#1
+  };
+  go = {
+    r = @rows~key=({c; 20; 'gt}$)&#1
+  };
+  wantˍ77 = 77
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:553bde3a38ec3a3797c707bc8e6ac796a77ecc152fbaa498b3f096e6e695435b","timestamp":"2026-12-24T19:35:08.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:553bde3a38ec3a3797c707bc8e6ac796a77ecc152fbaa498b3f096e6e695435b","timestamp":"2026-12-24T19:35:08.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"Pd5g6QfVQMskLcPjkPd6dVFswakqWi3LDdjysDdowaDRrGyW+/WFbdU0KRvJAuvLnFueavNeUbbl0IpvnyetCg==","produced_by":"einmo 0.1.0 sha256:553bde3a38ec3a3797c707bc8e6ac796a77ecc152fbaa498b3f096e6e695435b","timestamp":"2026-12-24T19:35:08.000000000Z"}
+{"key":"stage:checked","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"MZ3UfCYbTdqlrZJeBYlBxS/McGOaWayo+dDyhNMGJsuuO3LZXTMVB3WJlYofE1IiQmMhrBpVXWw7AOY4gYOjDA==","produced_by":"einmo 0.1.0 sha256:2938a51e288a18dcb68fa682d326550eb58075ccf61776853970d78e11bfb739","timestamp":"2026-12-24T19:36:58.000000000Z"}

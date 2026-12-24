@@ -1,0 +1,58 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: euler/p20_factorial_digit_sum.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-euler/foolish-ubca2/einmo_suite
+producer: 56aa40a0
+producer-diff: sha256:0e1a4692d0bced205d307b515deaed52c8e8a764c77204e0a1009060ae51a811
+generated: 2026-12-24T19:35:06.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Euler 20: the sum of the digits of n!.
+	!! Here n = 10, so 10! = 3628800 and 3 + 6 + 2 + 8 + 8 + 0 + 0 = 27, the number Euler itself states
+	!! (the full problem asks for 100!, which needs numbers far beyond 64 bits).
+
+	!! Factorial: multiply `acc` by `n`, `n - 1`, ... 1.
+	factorial_rows = {
+		key = 'True; value = acc;
+		key = 'False; value = ({nacc = acc * n; nn = n - 1; acc = nacc; n = nn} factorial)$
+	};
+	factorial = {r = @factorial_rows~key=({n, 0, 'eq}$)&#1};
+
+	!! Digit sum: peel the last digit off `n` (`n - n / 10 * 10`, no modulo operator yet).
+	digit_sum_rows = {
+		key = 'True; value = acc;
+		key = 'False; value = ({nacc = acc + n - n / 10 * 10; nn = n / 10; acc = nacc; n = nn} digit_sum)$
+	};
+	digit_sum = {r = @digit_sum_rows~key=({n, 0, 'eq}$)&#1};
+
+	want_27 = ({n = ({n = 10; acc = 1} factorial)$; acc = 0} digit_sum)$;
+}
+①
+{
+  factorialˍrows = {
+    key = 'True;
+    value = acc;
+    key = 'False;
+    value =$ {nacc = acc * n; nn = n - 1; acc = nacc; n = nn} factorial
+  };
+  factorial = {
+    r = @factorialˍrows~key=({n; 0; 'eq}$)&#1
+  };
+  digitˍsumˍrows = {
+    key = 'True;
+    value = acc;
+    key = 'False;
+    value =$ {nacc = acc + n - n / 10 * 10; nn = n / 10; acc = nacc; n = nn} digitˍsum
+  };
+  digitˍsum = {
+    r = @digitˍsumˍrows~key=({n; 0; 'eq}$)&#1
+  };
+  wantˍ27 = 27
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:553bde3a38ec3a3797c707bc8e6ac796a77ecc152fbaa498b3f096e6e695435b","timestamp":"2026-12-24T19:35:06.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:553bde3a38ec3a3797c707bc8e6ac796a77ecc152fbaa498b3f096e6e695435b","timestamp":"2026-12-24T19:35:06.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"4kaKwzL/CYM/WJ6k+RtRdpEXr+06Nst47rue+mRO4HDNeYdQMPgXd9oDSac4uZuSBLaqOnD2AVbCsUSdY9V7Cg==","produced_by":"einmo 0.1.0 sha256:553bde3a38ec3a3797c707bc8e6ac796a77ecc152fbaa498b3f096e6e695435b","timestamp":"2026-12-24T19:35:06.000000000Z"}
+{"key":"stage:checked","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"qim/7mn+TDCLpsg80PupBtYnnqetSaI9CTI97cFzyFJj9v2ICDZEEp3ixA4AIbIncdaF5nQSi20dCqBMQcroCw==","produced_by":"einmo 0.1.0 sha256:2938a51e288a18dcb68fa682d326550eb58075ccf61776853970d78e11bfb739","timestamp":"2026-12-24T19:36:58.000000000Z"}

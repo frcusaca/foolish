@@ -1,0 +1,75 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: euler/p17_number_letter_counts.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-euler/foolish-ubca2/einmo_suite
+producer: 56aa40a0
+producer-diff: sha256:0e1a4692d0bced205d307b515deaed52c8e8a764c77204e0a1009060ae51a811
+generated: 2026-12-24T19:35:05.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Euler 17: the letters used in writing out the numbers 1 .. n in words, without spaces or hyphens.
+	!! Bound here: n = 5, so one two three four five is 3 + 3 + 5 + 4 + 4 = 19, the number Euler itself
+	!! states. (The full problem runs to 1000 and needs the rules for teens, tens, hundreds and "and".)
+
+	!! The letters of each number's name, looked up by the number.
+	letters = {
+		key = 1; value = 3;
+		key = 2; value = 3;
+		key = 3; value = 5;
+		key = 4; value = 4;
+		key = 5; value = 4;
+		key = 6; value = 3;
+		key = 7; value = 5;
+		key = 8; value = 5;
+		key = 9; value = 4
+	};
+
+	!! Add up the letters of n, n - 1, ... 1.
+	rows = {
+		key = 'True; value = acc;
+		key = 'False; value = ({nacc = acc + @letters~key=(n)&#1; nn = n - 1; acc = nacc; n = nn} go)$
+	};
+	go = {r = @rows~key=({n, 0, 'eq}$)&#1};
+
+	want_19 = ({n = 5; acc = 0} go)$;
+}
+①
+{
+  letters = {
+    key = 1;
+    value = 3;
+    key = 2;
+    value = 3;
+    key = 3;
+    value = 5;
+    key = 4;
+    value = 4;
+    key = 5;
+    value = 4;
+    key = 6;
+    value = 3;
+    key = 7;
+    value = 5;
+    key = 8;
+    value = 5;
+    key = 9;
+    value = 4
+  };
+  rows = {
+    key = 'True;
+    value = acc;
+    key = 'False;
+    value =$ {nacc = acc + @letters~key=n&#1; nn = n - 1; acc = nacc; n = nn} go
+  };
+  go = {
+    r = @rows~key=({n; 0; 'eq}$)&#1
+  };
+  wantˍ19 = 19
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:553bde3a38ec3a3797c707bc8e6ac796a77ecc152fbaa498b3f096e6e695435b","timestamp":"2026-12-24T19:35:05.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:553bde3a38ec3a3797c707bc8e6ac796a77ecc152fbaa498b3f096e6e695435b","timestamp":"2026-12-24T19:35:05.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"G9O4D9l7yaxjSKOFEFg591d3XH/u7rfLn/QuQbCvh92FpgpmhJ4SvNdUN30+3Dx+76r9V74JaFuWWHstBs+7BQ==","produced_by":"einmo 0.1.0 sha256:553bde3a38ec3a3797c707bc8e6ac796a77ecc152fbaa498b3f096e6e695435b","timestamp":"2026-12-24T19:35:05.000000000Z"}
+{"key":"stage:checked","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"kgtr+z5fYUTWsgVmSbRczWv7DiUxFvGexMORp3hizOmZk0oPOQP0sD1Fr6oiK/QpoOykkpoA7IDWxDMTg9w5Bg==","produced_by":"einmo 0.1.0 sha256:2938a51e288a18dcb68fa682d326550eb58075ccf61776853970d78e11bfb739","timestamp":"2026-12-24T19:36:58.000000000Z"}

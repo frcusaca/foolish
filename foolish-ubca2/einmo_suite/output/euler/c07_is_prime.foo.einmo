@@ -1,0 +1,50 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: euler/c07_is_prime.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-euler/foolish-ubca2/einmo_suite
+producer: 56aa40a0
+producer-diff: sha256:0e1a4692d0bced205d307b515deaed52c8e8a764c77204e0a1009060ae51a811
+generated: 2026-12-24T19:35:08.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Primality by trial division: n is prime when no d with 2 <= d and d * d <= n divides it.
+	!! `n - n / d * d` is the remainder of n by d (no modulo operator yet).
+	divisor_rows = {
+		key = 'True; value = 'False;
+		key = 'False; value = ({nd = d + 1; d = nd} is_prime)$
+	};
+	rows = {
+		key = 'True; value = 'True;
+		key = 'False; value = @divisor_rows~key=({n - n / d * d, 0, 'eq}$)&#1
+	};
+	is_prime = {r = @rows~key=({d * d, n, 'gt}$)&#1};
+
+	want_true_for_97 = ({n = 97; d = 2} is_prime)$;
+	want_false_for_91 = ({n = 91; d = 2} is_prime)$;
+}
+①
+{
+  divisorˍrows = {
+    key = 'True;
+    value = 'False;
+    key = 'False;
+    value =$ {nd = d + 1; d = nd} isˍprime
+  };
+  rows = {
+    key = 'True;
+    value = 'True;
+    key = 'False;
+    value = @divisorˍrows~key=({n - n / d * d; 0; 'eq}$)&#1
+  };
+  isˍprime = {
+    r = @rows~key=({d * d; n; 'gt}$)&#1
+  };
+  wantˍtrueˍforˍ97 = 'True;
+  wantˍfalseˍforˍ91 = 'False
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:553bde3a38ec3a3797c707bc8e6ac796a77ecc152fbaa498b3f096e6e695435b","timestamp":"2026-12-24T19:35:08.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:553bde3a38ec3a3797c707bc8e6ac796a77ecc152fbaa498b3f096e6e695435b","timestamp":"2026-12-24T19:35:08.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"Back45XF2Q0ygYXbmLiLOkc0WqNiqLhiW+tOUTB0T7UI7bTQcFnZfYl0VqySN3OUqJFlPIY5XDqIZJJHlZZ5Bg==","produced_by":"einmo 0.1.0 sha256:553bde3a38ec3a3797c707bc8e6ac796a77ecc152fbaa498b3f096e6e695435b","timestamp":"2026-12-24T19:35:08.000000000Z"}
