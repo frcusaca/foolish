@@ -36,7 +36,7 @@ between the two. Sources: docs/todo/problems/candidates.md.
 The limit is about 15 loop iterations for flat loops (07, 08, 09, 12 and 17 stop at 15 to 17 iterations),
 and the cost grows with each nested call per iteration (02 is a loop inside a loop; 18 and 20 call a
 helper per step; 21 and 19 are exponential trees). Hanoi (04), which is non-tail recursion, reaches 12
-levels (the same as 02 euler's factorial of 14 at the step alarm).
+levels (euler/c02's factorial reaches 14).
 
 ## Review of the promoted cases (one or two sentences each, per the Promotion Review Gate)
 

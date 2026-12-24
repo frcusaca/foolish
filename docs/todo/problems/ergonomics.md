@@ -24,7 +24,7 @@ Nothing was built.
 
 ## P1 Simultaneous updates
 
-Minimal (04 euler/ and 21 programs here): the Josephus step, `j` and `i` both change and `nj` reads `i`
+Minimal (12, Josephus; 19 other programs here are the same): the step, `j` and `i` both change and `nj` reads `i`
 
 ```foolish
 ({nj = j + k - (j + k) / i * i; ni = i + 1; j = nj; i = ni} go)$
