@@ -82,6 +82,16 @@ brane stands between, and that is how recursion reads itself, so the same rule c
 an infinite structure that never settles (eager unfolding, as written), or a miss because the copy is a
 copy of `f`. The spec does not say; for a human to rule.
 
+Tried and rejected: letting the climb of `is_a_copy_made_for_a_read_of` cross branes. It settles every F5
+program and the F2 programs without the `@` limit, but it moves the existing checked case
+`foop/62/infinite_loop` (`{ f1 = { f1 } stuck = f1; }`, checked as the step-limit alarm), and it would
+treat a recursive call as a regress wherever no join stands between. Not kept; the case is the human's
+standing statement that F5 loops. Cost of keeping the limit: four programs of the reviewer's fuzz set
+(`fz/p2_255`, `p3_1`, `p3_283`, `p4_189`) settled on 777ab369 only because the exemption carried a result that
+a rescan loops on; they are F5 shapes (`b = {b, 2, 'gt}`, `n = {@n, 'lt}$`) and loop at c77b213b too. Of the
+fuzz set, `p2_115`, `p2_252`, `p4_279`-like F3 shapes and `x252` settle now; twelve of the 27 programs still
+loop on `jia` or here for F5 reasons.
+
 ## Last Updated
 
 **Date**: 2026-12-24
