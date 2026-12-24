@@ -656,12 +656,117 @@ pub(super) fn ab_search_by_pattern(
     pattern: &str,
     current_brane: Option<FirPointer>,
 ) -> Option<(FirPointer, Nyes)> {
+    let class = super::stepper::ClimbClass::of(pattern, false);
+    if class == super::stepper::ClimbClass::NullCharacterized
+        && direct_climb_enabled()
+        && let Some(start) = current_brane
+        && let Some(name) = super::search_engine::plain_name(pattern)
+        && let Some(direct) = storage.climb_direct(name, start)
+    {
+        // The shadow check, in debug builds only: the walk must agree with the direct answer, always.
+        #[cfg(debug_assertions)]
+        {
+            let walked = ab_climb(storage, pattern, current_brane, &mut 0);
+            assert_eq!(
+                walked, direct,
+                "direct climb disagrees with the walk for {pattern} from {start:?}"
+            );
+        }
+        super::stepper::bump(&super::stepper::HOT.climb_direct, 1);
+        super::stepper::record_climb(class, 0);
+        return direct;
+    }
+    let mut iterations = 0;
+    let result = ab_climb(storage, pattern, current_brane, &mut iterations);
+    super::stepper::record_climb(
+        super::stepper::ClimbClass::of(pattern, result.is_some()),
+        iterations,
+    );
+    result
+}
+
+/// A measurement-only simulation (`FOOLISH_STATS=memo`) of a memo of ancestral misses: it changes no
+/// result. It records, per (brane, pattern), the longest prefix a scan missed on and the statement count
+/// then, and counts the later scans such a memo would have skipped.
+mod memo_probe {
+    use super::*;
+    use std::cell::RefCell;
+    use std::collections::HashMap;
+    use std::sync::atomic::Ordering::Relaxed;
+
+    thread_local! {
+        static MISSES: RefCell<HashMap<(FirPointer, String), (usize, usize)>> = RefCell::new(HashMap::new());
+    }
+
+    fn on() -> bool {
+        static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+        *ON.get_or_init(|| std::env::var("FOOLISH_STATS").is_ok_and(|v| v == "memo"))
+    }
+
+    /// Counts the level, and the skip a memo would have made. Returns whether the memo covered it.
+    pub(super) fn before_scan(storage: &FVMStorage, brane: FirPointer, pattern: &str, idx: usize) -> bool {
+        if !on() {
+            return false;
+        }
+        let memo = &super::super::stepper::HOT.climb_memo;
+        memo[0].fetch_add(1, Relaxed);
+        let len = FirCursor::new(brane, storage).stmt_count().unwrap_or(0);
+        let hit = MISSES.with_borrow(|m| m.get(&(brane, pattern.to_owned())).copied());
+        let Some((missed_through, len_then)) = hit else {
+            return false;
+        };
+        if idx > missed_through {
+            return false;
+        }
+        memo[1].fetch_add(1, Relaxed);
+        if storage.get_nyes(brane).is_constanic() {
+            memo[2].fetch_add(1, Relaxed);
+        }
+        if len == len_then {
+            memo[3].fetch_add(1, Relaxed);
+        }
+        true
+    }
+
+    /// Records a missed scan of the first `idx` statements.
+    pub(super) fn after_miss(
+        storage: &FVMStorage,
+        brane: FirPointer,
+        pattern: &str,
+        idx: usize,
+        covered: bool,
+    ) {
+        if !on() || covered {
+            return;
+        }
+        let len = FirCursor::new(brane, storage).stmt_count().unwrap_or(0);
+        MISSES.with_borrow_mut(|m| {
+            m.insert((brane, pattern.to_owned()), (idx, len));
+        });
+    }
+}
+
+/// `FOOLISH_CLIMB=reference` turns the direct path off, for measuring before and after.
+fn direct_climb_enabled() -> bool {
+    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *ON.get_or_init(|| !std::env::var("FOOLISH_CLIMB").is_ok_and(|v| v == "reference"))
+}
+
+/// The climb itself; `iterations` counts the branes visited (for [`ab_search_by_pattern`]'s statistics).
+pub(super) fn ab_climb(
+    storage: &FVMStorage,
+    pattern: &str,
+    current_brane: Option<FirPointer>,
+    iterations: &mut u64,
+) -> Option<(FirPointer, Nyes)> {
     let mut current_brane = current_brane?;
     // One predicate for the whole climb: the pattern does not change from one ancestor to the next.
     let predicate = SearchPredicate::Name {
         pattern: pattern.to_string(),
     };
     loop {
+        *iterations += 1;
+        super::stepper::bump(&super::stepper::HOT.climb_branes, 1);
         let stmt = current_brane.get_my_statement(storage);
         if stmt == current_brane {
             return None;
@@ -672,11 +777,13 @@ pub(super) fn ab_search_by_pattern(
         {
             let mut nav = BraneNavigator::new(storage, parent_brane, false);
             nav.set_range(0, idx - 1);
+            let probe = memo_probe::before_scan(storage, parent_brane, pattern, idx);
             if let ScanOutcome::Found(found) =
                 contextful_search_scan_no_body_check(storage, &mut nav, &predicate)
             {
                 return Some((found, storage.get_nyes(found)));
             }
+            memo_probe::after_miss(storage, parent_brane, pattern, idx, probe);
         }
         if parent_brane == current_brane {
             return None;

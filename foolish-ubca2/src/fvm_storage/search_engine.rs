@@ -32,6 +32,7 @@ fn regex_matches(stmt_name: &str, pattern: &str) -> bool {
         if let Some(compiled) = cache.get(pattern) {
             return compiled.as_ref().is_some_and(|re| re.is_match(stmt_name));
         }
+        super::stepper::bump(&super::stepper::HOT.regex_compiles, 1);
         let compiled = if pattern.contains('^') || pattern.contains('$') {
             Regex::new(pattern)
         } else {
@@ -47,11 +48,27 @@ fn regex_matches(stmt_name: &str, pattern: &str) -> bool {
     })
 }
 
+/// The one name `pattern` matches, when it matches exactly one: a pattern with no metacharacter is that
+/// name, and `^name$` over such a name is the same pattern written anchored (the form a written search
+/// is stored in). `None` for anything that is a regular expression in earnest.
+///
+/// Proof that `^name$` matches only `name`: `name` holds none of `\ . + * ? ( ) | [ ] { } ^ $`, so the
+/// regex is a literal; `^` and `$` (no multi-line flag) pin it to the whole haystack.
+pub(crate) fn plain_name(pattern: &str) -> Option<&str> {
+    let name = match pattern.strip_prefix('^').and_then(|rest| rest.strip_suffix('$')) {
+        Some(inner) => inner,
+        None => pattern,
+    };
+    (!name.contains(REGEX_METACHARACTERS)).then_some(name)
+}
+
 /// Exact match, or a regex match if `pattern` isn't already anchored. A pattern with no regex
 /// metacharacter is a plain name and matches only itself, so the equality test settles it; any other
 /// pattern is matched as a regular expression (`^pattern$`, or `pattern` as written when it holds `^` or
 /// `$`), and a pattern that is not a valid regex matches nothing but an identical name.
 pub(crate) fn matches_pattern(stmt_name: &str, pattern: &str) -> bool {
+    use super::stepper::{HOT, bump};
+    bump(&HOT.pattern_matches, 1);
     if stmt_name == pattern {
         return true;
     }
@@ -440,6 +457,37 @@ mod matches_pattern_tests {
             !matches_pattern(name, pattern),
             "{pattern:?} should NOT match {name:?}"
         );
+    }
+
+    #[test]
+    fn plain_name_reads_the_one_name_a_pattern_matches() {
+        use super::plain_name;
+        assert_eq!(plain_name("n"), Some("n"));
+        assert_eq!(plain_name("^n$"), Some("n"));
+        assert_eq!(plain_name("^'True$"), Some("'True"));
+        assert_eq!(plain_name("'eq"), Some("'eq"));
+        assert_eq!(plain_name("^$"), Some(""));
+        assert_eq!(plain_name(""), Some(""));
+        for regex in [
+            "^n", "n$", "^", "$", "^a|b$", "^a.$", "a*", "^(a)$", "[a]", "^a\\$", "a\\b", "^^a$", "^a$$",
+        ] {
+            assert_eq!(plain_name(regex), None, "{regex:?} is a regular expression");
+        }
+        // Wherever it answers, matching is equality with that name (checked against the regex engine).
+        // (A name that is the pattern's own text matches by the equality test first: `matches_pattern("^n$",
+        // "^n$")` is true. No identifier holds `^` or `$`, but the shortcut in `ab_search_by_pattern` guards
+        // it anyway. That name is left out here.)
+        let names = ["n", "'True", "", "nn", "an", "n ", "'eq", "a|b"];
+        for pattern in ["n", "^n$", "^'True$", "'eq", "^$", "", "^nn$"] {
+            let name = plain_name(pattern).expect("plain");
+            for candidate in names {
+                assert_eq!(
+                    matches_pattern(candidate, pattern),
+                    candidate == name,
+                    "{pattern:?} against {candidate:?}"
+                );
+            }
+        }
     }
 
     #[test]
