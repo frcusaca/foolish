@@ -91,8 +91,8 @@ standing statement that F5 loops. Cost of keeping the limit: four programs of th
 a rescan loops on; they are F5 shapes (`b = {b, 2, 'gt}`, `n = {@n, 'lt}$`) and loop at c77b213b too. Of the
 27 fuzz programs, `p2_115`, `p2_252` and `x252` looped on 777ab369 and settle now; twelve still loop here
 (`p2_229`, `p2_255`, `p2_290`, `p2_57`, `p2_68`, `p3_161`, `p3_1`, `p3_210`, `p3_249`, `p3_283`, `p4_189`,
-`p4_279`), not classified one by one beyond the four above; none settles on `jia` for the same reason, as the
-reduced `p3_1` shows (`jia` has no copy of a brane that holds a mention of itself that it can regress on).
+`p4_279`), not classified one by one beyond the four above. Most of them settle on `jia`, which has no references
+(`@`) and no copy rules; ten of the twelve also loop at c77b213b.
 
 ## Last Updated
 
