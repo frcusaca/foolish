@@ -531,6 +531,32 @@ investigate, not the expected shape of a miss. See
 [FOOP-23](docs/foop/FOOP-23.md#specification) for the authoritative, in-force specification
 of search outcomes (the "NK vs ECONSTANIC miss outcomes" rule and the full operator family).
 
+### NK from arithmetic
+
+An operator whose result cannot be an integer settles NK, and the brane keeps stepping; nothing wraps and
+nothing aborts. Foolish integers are `i64`. Division and remainder by zero settle NK with the reason
+"division by zero"; a result outside `i64` (addition, subtraction, multiplication, negation, or
+`i64::MIN / -1`) settles NK with the reason "integer overflow". An integer literal above
+`9223372036854775807` settles NK with the reason "integer literal out of range" (so `i64::MIN` cannot be
+written as a literal). `foolish-cli run` on
+
+```foolish
+{
+	big = 1099511627776;
+	product = big * big;
+	max = 9223372036854775807;
+	sum = max + 1;
+	fine = max - 1 + 1;
+	huge = 9223372036854775808;
+	after = 7;
+}
+```
+
+prints `product`, `sum` and `huge` as NK (`!! NK: integer overflow`, `!! NK: integer overflow`,
+`!! NK: integer literal out of range`), and `fine = 9223372036854775807` and `after = 7` as values. There
+is no arbitrary-precision integer; whether Foolish should have one is an open question
+(`docs/todo/arithmetic/README.md`), so until it is answered `2^40 * 2^40` and any factorial past 20 are NK.
+
 ## Renaming
 
 Foolish permits reusing names with static single assignment semantics. Each reference captures the
@@ -964,11 +990,7 @@ The following documents in `docs/vintage_legacy/` document the original ubc0 imp
 
 **Date**: 2026-12-24
 **Updated By**: Claude Code / claude-sonnet-5-5
-**Changes**: §"Calls and Marks" brought up to the FOOP-37 branch, every example run with `foolish-cli run`:
-named and positional calls; the marks with their pictures (SFF a quote, SF shipping in suspension) and the
-DRAFT UFM `<<<…>>>`; search to value against search to reference (`@x`, `a =@ e`, `@name = e`), the unmarked
-positional form, and `#-N` out of bounds as ECONSTANIC (R7); lookup tables with `@rows`, count-down, sum and
-Fibonacci without marks, and the `'cond` and `'mod` snippets (not yet in `system.foo`); new subsections on
-what is settled and draft, the current limits (step limit 10 000, depth limit 100) and open questions.
-Removed the statement that the nested-brane quote rule awaits confirmation (FOOP-37 Q4 was answered), and
-added the R7 bullet to §"NK from a search". See `git log README.md` for earlier entries.
+**Changes**: Added §"NK from arithmetic" (division by zero, `i64` overflow and out-of-range integer literals
+settle NK; no wrapping, no bignum; example run with `foolish-cli run`). Earlier the same day: §"Calls and
+Marks" brought up to the FOOP-37 branch and the R7 bullet added to §"NK from a search". See `git log
+README.md` for earlier entries.

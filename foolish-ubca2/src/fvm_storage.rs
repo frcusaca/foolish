@@ -1751,7 +1751,7 @@ fn decide_brane_nyes(storage: &FVMStorage, brane: FirPointer, children: &[FirPoi
     decide_nyes_due_to_children(storage, children)
 }
 
-/// NK reason of an operator whose `i64` result is not representable (README §"The Unknown").
+/// NK reason of an operator whose `i64` result is not representable (README §"NK from arithmetic").
 const OVERFLOW: &str = "integer overflow";
 
 /// Resolves an `Operator` node once all its operands are known: an NK

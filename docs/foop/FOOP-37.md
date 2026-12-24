@@ -314,6 +314,12 @@ Part V.
 
 ## §11. Limits
 
+- **Integers are `i64`; there is no wrapping and no bignum** (ruling of 2026-12-24,
+  `docs/todo/arithmetic/README.md`, README §"The Unknown"). A result that does not fit settles the
+  operator NK with the reason "integer overflow", as division by zero settles NK; an integer literal above
+  `9223372036854775807` settles NK with "integer literal out of range". The brane keeps stepping. Programs
+  past the edge — `2^40 * 2^40`, a factorial past 20 — are therefore NK (`arith/overflow`,
+  `arith/overflow_in_a_loop`). Whether Foolish should have arbitrary-precision integers is open.
 - **Positional partial application binds the LAST parameter first.** Under R7 `{1} add` works, and the
   one argument is taken by whichever `#-N` reaches it: for `add = {@p1 = #-2; @p2 = #-2; …}` that is
   `p2` (`foop/37/r17_positional_without_marks`). Named parameters (`u08`) say which is meant.
@@ -1128,16 +1134,10 @@ the recursive row must survive the call's copy. A UFM removes it before any row 
 ## Last Updated
 
 **Date**: 2026-12-24
-**Updated By**: Claude Code / claude-sonnet-5-5 (finishing work begun by claude-fable-5-2)
-**Changes**: §19 (c) gained its exception (a positional read is carried, not scanned again; the nested-call
-defect, `docs/todo/nested-call/README.md`). Earlier the same day: added the human's clarification of 2026-12-24 to §4 and §5 (SF is about copies, SFF is
-about how an unanchored search behaves — interception at its scan, not birth as ECONSTANIC) with the
-code that does it; reviewed the text committed unreviewed on 2026-12-18 against measurements (Q37's
-program, §11, §19a re-run); added the Q37 pin and `reference_of`'s note. Before that, on 2026-12-18,
-after the independent review of the branch: §19 rewritten to the one copy rule now
-implemented (a reference keeps its statement when that statement is not part of the copy, looks its
-label up again when it is, and is pointed at the copied statement in a state-keeping copy); §19b added
-(a statement cannot read itself, NK); §20 turned into the record of the three withdrawn mechanisms and
-the review's findings against the last; §19a re-measured; §18's mechanism block, Part IV's status,
-the FIR Impact, the Test Plan counts, §2's `u09` row, Q1 and §21 brought into line with the code; Q26
-dissolved, Q27 restated, Q35–Q37 opened. Earlier the same day: Part V (UFM, draft).
+**Updated By**: Claude Code / claude-sonnet-5-5
+**Changes**: §11 Limits gained the integer-range ruling (overflow and out-of-range literals settle NK; no
+wrapping, no bignum). Earlier the same day: §19 (c) gained its exception (a positional read is carried, not
+scanned again; the nested-call defect, `docs/todo/nested-call/README.md`); the human's clarification of
+2026-12-24 added to §4 and §5; the text committed unreviewed on 2026-12-18 reviewed against measurements. See
+`git log docs/foop/FOOP-37.md` for the earlier history (the 2026-12-18 rewrite of §19, §19b, §20 and the
+Test Plan counts among it).
