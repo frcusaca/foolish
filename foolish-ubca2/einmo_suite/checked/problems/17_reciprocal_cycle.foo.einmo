@@ -1,0 +1,45 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: problems/17_reciprocal_cycle.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-problems/foolish-ubca2/einmo_suite
+producer: b6c07053
+producer-diff: sha256:7bb9f56eea8f64a31df67b47b689bf544d38b52e5bf11a0d033e559899260f73
+generated: 2026-12-24T19:54:49.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Euler 26 (a few denominators of it): the length of the recurring cycle of 1/d, for d with no factor
+	!! of 2 or 5. Long division keeps a remainder r: r becomes r * 10 mod d, and the cycle is over when r
+	!! is 1 again. 1/7 = 0.(142857) has a cycle of length 6, 1/3 = 0.(3) of length 1.
+	!! `r * 10 - r * 10 / d * d` is r * 10 mod d (no modulo operator yet).
+	rows = {
+		key = 'True; value = len;
+		key = 'False; value = ({nr = r * 10 - r * 10 / d * d; nlen = len + 1; r = nr; len = nlen} go)$
+	};
+	go = {out = @rows~key=({r, 1, 'eq}$)&#1};
+
+	want_6_for_7 = ({d = 7; r = 3; len = 1} go)$;
+	want_1_for_3 = ({d = 3; r = 1; len = 1} go)$;
+	want_6_for_13 = ({d = 13; r = 10; len = 1} go)$;
+}
+①
+{
+  rows = {
+    key = 'True;
+    value = len;
+    key = 'False;
+    value =$ {nr = r * 10 - r * 10 / d * d; nlen = len + 1; r = nr; len = nlen} go
+  };
+  go = {
+    out = @rows~key=({r; 1; 'eq}$)&#1
+  };
+  wantˍ6ˍforˍ7 = 6;
+  wantˍ1ˍforˍ3 = 1;
+  wantˍ6ˍforˍ13 = 6
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:59f00d0d650be2d38724413b9015632ec9a8aa9e99f1fcca255a9a9fb363f220","timestamp":"2026-12-24T19:54:49.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:59f00d0d650be2d38724413b9015632ec9a8aa9e99f1fcca255a9a9fb363f220","timestamp":"2026-12-24T19:54:49.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"scVDmPYYHO2GmXZq9nlReprNTKIW7aDnVDxcUF1ik9HjsKh7JzLpNEAH542ykKGp7IGDsr17zl97e7CH3x7yDg==","produced_by":"einmo 0.1.0 sha256:59f00d0d650be2d38724413b9015632ec9a8aa9e99f1fcca255a9a9fb363f220","timestamp":"2026-12-24T19:54:49.000000000Z"}
+{"key":"stage:checked","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"BAOvwCMT+8iUjwxTRHwxLHnvc3qJ6UPAfJOnm6IFsIfUli9asFfbEqdHuVz62FWxK4JX/Xeb/l2Pmrlouk+ADg==","produced_by":"einmo 0.1.0 sha256:75b9d08355113fe2eb261788c18a9ff23d2e3157c247ec71eb587f558079f746","timestamp":"2026-12-24T19:57:24.000000000Z"}

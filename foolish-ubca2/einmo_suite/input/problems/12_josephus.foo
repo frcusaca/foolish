@@ -1,0 +1,14 @@
+{
+
+	!! Josephus: n people stand in a circle and every k-th is removed. The survivor's place (counting
+	!! from 0) is j(1) = 0, j(i) = (j(i - 1) + k) mod i. With n = 7 and k = 3 the survivor is place 3
+	!! (the fourth person, counting from 1).
+	rows = {
+		key = 'True; value = j;
+		key = 'False; value = ({nj = j + k - (j + k) / i * i; ni = i + 1; j = nj; i = ni} go)$
+	};
+	go = {r = @rows~key=({i, n, 'gt}$)&#1};
+
+	want_3 = ({n = 7; k = 3; i = 2; j = 0} go)$;
+	want_0 = ({n = 1; k = 5; i = 2; j = 0} go)$;
+}

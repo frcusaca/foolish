@@ -1,0 +1,13 @@
+{
+
+	!! Exercism "armstrong numbers", for 3-digit numbers: n is one when the cubes of its digits add up to n.
+	!! 153 = 1 + 125 + 27. `n - n / 10 * 10` is the last digit of n (no modulo operator yet).
+	rows = {
+		key = 'True; value = acc;
+		key = 'False; value = ({nacc = acc + (n - n / 10 * 10) * (n - n / 10 * 10) * (n - n / 10 * 10); nn = n / 10; acc = nacc; n = nn} cubes)$
+	};
+	cubes = {r = @rows~key=({n, 0, 'eq}$)&#1};
+
+	want_true_for_153 = ({({n = 153; acc = 0} cubes)$, 153, 'eq}$);
+	want_false_for_154 = ({({n = 154; acc = 0} cubes)$, 154, 'eq}$);
+}

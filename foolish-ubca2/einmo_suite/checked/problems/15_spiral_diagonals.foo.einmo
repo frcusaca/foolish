@@ -1,0 +1,42 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: problems/15_spiral_diagonals.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-problems/foolish-ubca2/einmo_suite
+producer: b6c07053
+producer-diff: sha256:f802f482a8f4ebcbd99a81e9cb81720badc2f5276a76e59cd2344a8a654395be
+generated: 2026-12-24T19:54:49.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Euler 28: the sum of the numbers on both diagonals of an s by s number spiral (s odd).
+	!! Euler's own 5 by 5 spiral has 101. The ring of side k (k = 3, 5, ..) has corners k*k, k*k - (k - 1),
+	!! k*k - 2 * (k - 1), k*k - 3 * (k - 1), which add up to 4 * k * k - 6 * (k - 1). The centre is 1.
+	rows = {
+		key = 'True; value = sum;
+		key = 'False; value = ({nsum = sum + 4 * k * k - 6 * (k - 1); nk = k + 2; sum = nsum; k = nk} go)$
+	};
+	go = {r = @rows~key=({k, s, 'gt}$)&#1};
+
+	want_101 = ({s = 5; k = 3; sum = 1} go)$;
+	want_537 = ({s = 9; k = 3; sum = 1} go)$;
+}
+①
+{
+  rows = {
+    key = 'True;
+    value = sum;
+    key = 'False;
+    value =$ {nsum = sum + 4 * k * k - 6 * (k - 1); nk = k + 2; sum = nsum; k = nk} go
+  };
+  go = {
+    r = @rows~key=({k; s; 'gt}$)&#1
+  };
+  wantˍ101 = 101;
+  wantˍ537 = 537
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:59f00d0d650be2d38724413b9015632ec9a8aa9e99f1fcca255a9a9fb363f220","timestamp":"2026-12-24T19:54:49.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:59f00d0d650be2d38724413b9015632ec9a8aa9e99f1fcca255a9a9fb363f220","timestamp":"2026-12-24T19:54:49.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"9Ge2qYJrsQGC2xwUMrGFnkcQH6XjzPVxBOG9m+IxZ2/mL8lk9QKlm9g9nbopio2nP4+i0haftgWeuIHNvLf6DQ==","produced_by":"einmo 0.1.0 sha256:59f00d0d650be2d38724413b9015632ec9a8aa9e99f1fcca255a9a9fb363f220","timestamp":"2026-12-24T19:54:49.000000000Z"}
+{"key":"stage:checked","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"y2pjGZGwEzgahLj12yRgRIJqXRl6VfjvBYHo9Z1QP+7YYijJ87PVLgveJtfzPCT+5+tIznV0PcZRGxvmSrdxDw==","produced_by":"einmo 0.1.0 sha256:75b9d08355113fe2eb261788c18a9ff23d2e3157c247ec71eb587f558079f746","timestamp":"2026-12-24T19:57:24.000000000Z"}

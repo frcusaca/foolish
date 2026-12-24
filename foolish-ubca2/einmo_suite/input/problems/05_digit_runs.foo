@@ -1,0 +1,19 @@
+{
+
+	!! Run-length of a list literal, with the list as the digits of a number: how many runs of equal
+	!! neighbouring digits does n have? 1122311 is 11 22 3 11, four runs.
+	!! `n - n / 10 * 10` is the last digit of n (no modulo operator yet). `last` is the digit before it
+	!! (10 at the start, which is no digit).
+	same_rows = {
+		key = 'True; value = ({nn = n / 10; nl = n - n / 10 * 10; n = nn; last = nl} go)$;
+		key = 'False; value = ({nn = n / 10; nl = n - n / 10 * 10; nr = runs + 1; n = nn; last = nl; runs = nr} go)$
+	};
+	rows = {
+		key = 'True; value = runs;
+		key = 'False; value = @same_rows~key=({n - n / 10 * 10, last, 'eq}$)&#1
+	};
+	go = {r = @rows~key=({n, 0, 'eq}$)&#1};
+
+	want_4 = ({n = 1122311; last = 10; runs = 0} go)$;
+	want_1 = ({n = 7777; last = 10; runs = 0} go)$;
+}

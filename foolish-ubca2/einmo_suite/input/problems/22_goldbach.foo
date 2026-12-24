@@ -1,0 +1,26 @@
+{
+
+	!! H-99 problem 40: Goldbach's conjecture says every even number above 2 is the sum of two primes.
+	!! Find the smallest prime p with n - p also prime: 10 = 3 + 7, 12 = 5 + 7.
+	!! Trial division for primality, with `x - x / d * d` the remainder of x by d (no modulo operator yet).
+	div_rows = {
+		key = 'True; value = 'False;
+		key = 'False; value = ({nd = d + 1; d = nd} is_prime)$
+	};
+	prime_rows = {
+		key = 'True; value = 'True;
+		key = 'False; value = @div_rows~key=({x - x / d * d, 0, 'eq}$)&#1
+	};
+	is_prime = {r = @prime_rows~key=({d * d, x, 'gt}$)&#1};
+	both = {
+		key = 'True; value = p;
+		key = 'False; value = ({np = p + 1; p = np} goldbach)$
+	};
+	prime_p = {
+		key = 'True; value = @both~key=(({x = n - p; d = 2} is_prime)$)&#1;
+		key = 'False; value = ({np = p + 1; p = np} goldbach)$
+	};
+	goldbach = {r = @prime_p~key=(({x = p; d = 2} is_prime)$)&#1};
+
+	want_3_for_10 = ({n = 10; p = 2} goldbach)$;
+}

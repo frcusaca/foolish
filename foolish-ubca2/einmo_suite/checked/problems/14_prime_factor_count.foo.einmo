@@ -1,0 +1,62 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: problems/14_prime_factor_count.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-problems/foolish-ubca2/einmo_suite
+producer: b6c07053
+producer-diff: sha256:f802f482a8f4ebcbd99a81e9cb81720badc2f5276a76e59cd2344a8a654395be
+generated: 2026-12-24T19:54:50.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! H-99 problem 36, counted: how many prime factors does n have, repeats counted? 360 = 2 * 2 * 2 * 3 * 3 * 5
+	!! has six. Trial division: try d = 2, 3, ...; when d divides m, take it out and count it; when
+	!! d * d > m, what is left of m is 1 (nothing more) or one last prime (count it).
+	!! `m - m / d * d` is the remainder of m by d (no modulo operator yet).
+	rest = {key = 'True; value = count + 1; key = 'False; value = count};
+	divides = {
+		key = 'True; value = ({nm = m / d; ncount = count + 1; m = nm; count = ncount} go)$;
+		key = 'False; value = ({nd = d + 1; d = nd} go)$
+	};
+	rows = {
+		key = 'True; value = @rest~key=({m, 1, 'gt}$)&#1;
+		key = 'False; value = @divides~key=({m - m / d * d, 0, 'eq}$)&#1
+	};
+	go = {r = @rows~key=({d * d, m, 'gt}$)&#1};
+
+	want_6 = ({m = 360; d = 2; count = 0} go)$;
+	want_1 = ({m = 13; d = 2; count = 0} go)$;
+	want_3 = ({m = 42; d = 2; count = 0} go)$;
+}
+①
+{
+  rest = {
+    key = 'True;
+    value = count + 1;
+    key = 'False;
+    value = count
+  };
+  divides = {
+    key = 'True;
+    value =$ {nm = m / d; ncount = count + 1; m = nm; count = ncount} go;
+    key = 'False;
+    value =$ {nd = d + 1; d = nd} go
+  };
+  rows = {
+    key = 'True;
+    value = @rest~key=({m; 1; 'gt}$)&#1;
+    key = 'False;
+    value = @divides~key=({m - m / d * d; 0; 'eq}$)&#1
+  };
+  go = {
+    r = @rows~key=({d * d; m; 'gt}$)&#1
+  };
+  wantˍ6 = 6;
+  wantˍ1 = 1;
+  wantˍ3 = 3
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:59f00d0d650be2d38724413b9015632ec9a8aa9e99f1fcca255a9a9fb363f220","timestamp":"2026-12-24T19:54:50.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:59f00d0d650be2d38724413b9015632ec9a8aa9e99f1fcca255a9a9fb363f220","timestamp":"2026-12-24T19:54:50.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"AYWGFJTZFOkr0jT0UI2gRc66jFFUmHPXdkqbacYiWmGFbmsulkdbaTZo6+yq56r1HpfdFl5Y80uLFoj6x6i2Ag==","produced_by":"einmo 0.1.0 sha256:59f00d0d650be2d38724413b9015632ec9a8aa9e99f1fcca255a9a9fb363f220","timestamp":"2026-12-24T19:54:50.000000000Z"}
+{"key":"stage:checked","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"6EEhTUENBqj/U0mPKmCcGD/VMvYK0r8cVTBdUsLJmXIo24NZKSlloEbRWoeSbhZpxxvwmOI9kK75hjAsdWJKDQ==","produced_by":"einmo 0.1.0 sha256:75b9d08355113fe2eb261788c18a9ff23d2e3157c247ec71eb587f558079f746","timestamp":"2026-12-24T19:57:24.000000000Z"}

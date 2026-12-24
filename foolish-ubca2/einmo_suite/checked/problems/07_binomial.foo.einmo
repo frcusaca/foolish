@@ -1,0 +1,41 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: problems/07_binomial.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-problems/foolish-ubca2/einmo_suite
+producer: b6c07053
+producer-diff: sha256:7bb9f56eea8f64a31df67b47b689bf544d38b52e5bf11a0d033e559899260f73
+generated: 2026-12-24T19:54:48.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Pascal's triangle entry: C(n, k) = C(n, k - 1) * (n - k + 1) / k, so the entry is built from the
+	!! left end of the row, one step per i = 1 .. k. (Each product is divisible by i, so `/` is exact.)
+	rows = {
+		key = 'True; value = c;
+		key = 'False; value = ({nc = c * (n - i + 1) / i; ni = i + 1; c = nc; i = ni} go)$
+	};
+	go = {r = @rows~key=({i, k, 'gt}$)&#1};
+
+	want_10 = ({n = 5; k = 2; i = 1; c = 1} go)$;
+	want_252 = ({n = 10; k = 5; i = 1; c = 1} go)$;
+}
+①
+{
+  rows = {
+    key = 'True;
+    value = c;
+    key = 'False;
+    value =$ {nc = c * (n - i + 1) / i; ni = i + 1; c = nc; i = ni} go
+  };
+  go = {
+    r = @rows~key=({i; k; 'gt}$)&#1
+  };
+  wantˍ10 = 10;
+  wantˍ252 = 252
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:59f00d0d650be2d38724413b9015632ec9a8aa9e99f1fcca255a9a9fb363f220","timestamp":"2026-12-24T19:54:49.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:59f00d0d650be2d38724413b9015632ec9a8aa9e99f1fcca255a9a9fb363f220","timestamp":"2026-12-24T19:54:49.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"tQ/EtFwB4YdE1GLfmjZSLBnMTc1JDW6ZmJeCWauAnXrDqlPOkWhQWSIy6gIS7Dh4SZd2uQiIXZKuRtjm0y9VBA==","produced_by":"einmo 0.1.0 sha256:59f00d0d650be2d38724413b9015632ec9a8aa9e99f1fcca255a9a9fb363f220","timestamp":"2026-12-24T19:54:49.000000000Z"}
+{"key":"stage:checked","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"chjuMTRkDO09EmL2r0f/F1vQgC0lU1FiQ6G3hTDE2ECZED6lgHTnanKuLfpEL6ICduSdyeZNixcCCNXihC6LCQ==","produced_by":"einmo 0.1.0 sha256:75b9d08355113fe2eb261788c18a9ff23d2e3157c247ec71eb587f558079f746","timestamp":"2026-12-24T19:57:24.000000000Z"}

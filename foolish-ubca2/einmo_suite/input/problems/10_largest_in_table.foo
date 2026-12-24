@@ -1,0 +1,18 @@
+{
+
+	!! The largest item of a list literal. There is no way to ask for "item i" of a brane with a number
+	!! that is computed, so the list is a table of `key` (the position) and `value` rows, and the loop
+	!! walks the positions 1 .. 5.
+	items = {key = 1; value = 31; key = 2; value = 7; key = 3; value = 84; key = 4; value = 19; key = 5; value = 56};
+	take = {
+		key = 'True; value = ({nbest = @items~key=(i)&#1; ni = i + 1; best = nbest; i = ni} go)$;
+		key = 'False; value = ({ni = i + 1; i = ni} go)$
+	};
+	rows = {
+		key = 'True; value = best;
+		key = 'False; value = @take~key=({@items~key=(i)&#1, best, 'gt}$)&#1
+	};
+	go = {r = @rows~key=({i, 5, 'gt}$)&#1};
+
+	want_84 = ({i = 1; best = 0} go)$;
+}

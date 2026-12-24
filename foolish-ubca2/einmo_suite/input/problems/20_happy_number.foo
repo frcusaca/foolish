@@ -1,0 +1,25 @@
+{
+
+	!! Happy numbers (Rosetta, Exercism): replace n by the sum of the squares of its digits, again and
+	!! again. It reaches 1 (happy) or falls into a cycle that always contains 4 (unhappy).
+	!! 7 -> 49 -> 97 -> 130 -> 10 -> 1 is happy; 2 -> 4 is not.
+	!! `n - n / 10 * 10` is the last digit of n (no modulo operator yet).
+	sq_rows = {
+		key = 'True; value = acc;
+		key = 'False; value = ({nacc = acc + (n - n / 10 * 10) * (n - n / 10 * 10); nn = n / 10; acc = nacc; n = nn} squares)$
+	};
+	squares = {r = @sq_rows~key=({n, 0, 'eq}$)&#1};
+	four_rows = {
+		key = 'True; value = 'False;
+		key = 'False; value = ({nn = ({n = n; acc = 0} squares)$; n = nn} happy)$
+	};
+	rows = {
+		key = 'True; value = 'True;
+		key = 'False; value = @four_rows~key=({n, 4, 'eq}$)&#1
+	};
+	happy = {r = @rows~key=({n, 1, 'eq}$)&#1};
+
+	want_true_for_7 = ({n = 7} happy)$;
+	want_false_for_2 = ({n = 2} happy)$;
+	want_true_for_10 = ({n = 10} happy)$;
+}

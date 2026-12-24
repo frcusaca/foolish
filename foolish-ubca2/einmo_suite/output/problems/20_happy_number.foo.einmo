@@ -1,0 +1,67 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: problems/20_happy_number.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-problems/foolish-ubca2/einmo_suite
+producer: b6c07053
+generated: 2026-12-24T19:54:51.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Happy numbers (Rosetta, Exercism): replace n by the sum of the squares of its digits, again and
+	!! again. It reaches 1 (happy) or falls into a cycle that always contains 4 (unhappy).
+	!! 7 -> 49 -> 97 -> 130 -> 10 -> 1 is happy; 2 -> 4 is not.
+	!! `n - n / 10 * 10` is the last digit of n (no modulo operator yet).
+	sq_rows = {
+		key = 'True; value = acc;
+		key = 'False; value = ({nacc = acc + (n - n / 10 * 10) * (n - n / 10 * 10); nn = n / 10; acc = nacc; n = nn} squares)$
+	};
+	squares = {r = @sq_rows~key=({n, 0, 'eq}$)&#1};
+	four_rows = {
+		key = 'True; value = 'False;
+		key = 'False; value = ({nn = ({n = n; acc = 0} squares)$; n = nn} happy)$
+	};
+	rows = {
+		key = 'True; value = 'True;
+		key = 'False; value = @four_rows~key=({n, 4, 'eq}$)&#1
+	};
+	happy = {r = @rows~key=({n, 1, 'eq}$)&#1};
+
+	want_true_for_7 = ({n = 7} happy)$;
+	want_false_for_2 = ({n = 2} happy)$;
+	want_true_for_10 = ({n = 10} happy)$;
+}
+①
+{
+  sqˍrows = {
+    key = 'True;
+    value = acc;
+    key = 'False;
+    value =$ {nacc = acc + (n - n / 10 * 10) * (n - n / 10 * 10); nn = n / 10; acc = nacc; n = nn} squares
+  };
+  squares = {
+    r = @sqˍrows~key=({n; 0; 'eq}$)&#1
+  };
+  fourˍrows = {
+    key = 'True;
+    value = 'False;
+    key = 'False;
+    value =$ {nn =$ {n = n; acc = 0} squares; n = nn} happy
+  };
+  rows = {
+    key = 'True;
+    value = 'True;
+    key = 'False;
+    value = @fourˍrows~key=({n; 4; 'eq}$)&#1
+  };
+  happy = {
+    r = @rows~key=({n; 1; 'eq}$)&#1
+  };
+  wantˍtrueˍforˍ7 = 'True;
+  wantˍfalseˍforˍ2 = 'False;
+  wantˍtrueˍforˍ10 = 'True
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:59f00d0d650be2d38724413b9015632ec9a8aa9e99f1fcca255a9a9fb363f220","timestamp":"2026-12-24T19:54:51.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:59f00d0d650be2d38724413b9015632ec9a8aa9e99f1fcca255a9a9fb363f220","timestamp":"2026-12-24T19:54:51.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"VHLtVtAiiEA6hVuM4ApqQuI+gHY8n2xL2GmZenaq7toDg/Ucr1RY+r9WpX7Nx9l03Rr8iY57eCtQxOX63XdpAg==","produced_by":"einmo 0.1.0 sha256:59f00d0d650be2d38724413b9015632ec9a8aa9e99f1fcca255a9a9fb363f220","timestamp":"2026-12-24T19:54:51.000000000Z"}

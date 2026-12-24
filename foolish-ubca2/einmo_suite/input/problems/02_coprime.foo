@@ -1,0 +1,13 @@
+{
+
+	!! H-99 problem 33: two numbers are coprime when their greatest common divisor is 1.
+	!! gcd by Euclid: gcd(x, y) = gcd(y, x mod y), and gcd(x, 0) = x.
+	gcd_rows = {
+		key = 'True; value = x;
+		key = 'False; value = ({nx = y; ny = x - x / y * y; x = nx; y = ny} gcd)$
+	};
+	gcd = {r = @gcd_rows~key=({y, 0, 'eq}$)&#1};
+
+	want_true_for_35_and_64 = ({({x = 35; y = 64} gcd)$, 1, 'eq}$);
+	want_false_for_36_and_64 = ({({x = 36; y = 64} gcd)$, 1, 'eq}$);
+}
