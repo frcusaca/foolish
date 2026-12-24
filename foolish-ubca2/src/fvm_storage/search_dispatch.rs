@@ -653,6 +653,67 @@ pub(super) fn ab_search_by_pattern(
     result
 }
 
+/// A measurement-only simulation (`FOOLISH_STATS=memo`) of a memo of ancestral misses: it changes no
+/// result. It records, per (brane, pattern), the longest prefix a scan missed on and the statement count
+/// then, and counts the later scans such a memo would have skipped.
+mod memo_probe {
+    use super::*;
+    use std::cell::RefCell;
+    use std::collections::HashMap;
+    use std::sync::atomic::Ordering::Relaxed;
+
+    thread_local! {
+        static MISSES: RefCell<HashMap<(FirPointer, String), (usize, usize)>> = RefCell::new(HashMap::new());
+    }
+
+    fn on() -> bool {
+        static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+        *ON.get_or_init(|| std::env::var("FOOLISH_STATS").is_ok_and(|v| v == "memo"))
+    }
+
+    /// Counts the level, and the skip a memo would have made. Returns whether the memo covered it.
+    pub(super) fn before_scan(storage: &FVMStorage, brane: FirPointer, pattern: &str, idx: usize) -> bool {
+        if !on() {
+            return false;
+        }
+        let memo = &super::super::stepper::HOT.climb_memo;
+        memo[0].fetch_add(1, Relaxed);
+        let len = FirCursor::new(brane, storage).stmt_count().unwrap_or(0);
+        let hit = MISSES.with_borrow(|m| m.get(&(brane, pattern.to_owned())).copied());
+        let Some((missed_through, len_then)) = hit else {
+            return false;
+        };
+        if idx > missed_through {
+            return false;
+        }
+        memo[1].fetch_add(1, Relaxed);
+        if storage.get_nyes(brane).is_constanic() {
+            memo[2].fetch_add(1, Relaxed);
+        }
+        if len == len_then {
+            memo[3].fetch_add(1, Relaxed);
+        }
+        true
+    }
+
+    /// Records a missed scan of the first `idx` statements.
+    pub(super) fn after_miss(
+        storage: &FVMStorage,
+        brane: FirPointer,
+        pattern: &str,
+        idx: usize,
+        covered: bool,
+    ) {
+        if !on() || covered {
+            return;
+        }
+        let len = FirCursor::new(brane, storage).stmt_count().unwrap_or(0);
+        MISSES.with_borrow_mut(|m| {
+            m.insert((brane, pattern.to_owned()), (idx, len));
+        });
+    }
+}
+
 /// `FOOLISH_CLIMB=reference` turns the direct path off, for measuring before and after.
 fn direct_climb_enabled() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
@@ -684,11 +745,13 @@ pub(super) fn ab_climb(
         {
             let mut nav = BraneNavigator::new(storage, parent_brane, false);
             nav.set_range(0, idx - 1);
+            let probe = memo_probe::before_scan(storage, parent_brane, pattern, idx);
             if let ScanOutcome::Found(found) =
                 contextful_search_scan_no_body_check(storage, &mut nav, &predicate)
             {
                 return Some((found, storage.get_nyes(found)));
             }
+            memo_probe::after_miss(storage, parent_brane, pattern, idx, probe);
         }
         if parent_brane == current_brane {
             return None;

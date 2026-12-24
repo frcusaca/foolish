@@ -112,6 +112,16 @@ fn report_stats_if_asked(storage: &FVMStorage) {
         missed.1,
         load(&HOT.climb_direct)
     );
+    if std::env::var("FOOLISH_STATS").is_ok_and(|v| v == "memo") {
+        let m = |i: usize| load(&HOT.climb_memo[i]);
+        eprintln!(
+            "MEMO levels={} would_skip={} of_which_brane_constanic={} of_which_list_unchanged={}",
+            m(0),
+            m(1),
+            m(2),
+            m(3)
+        );
+    }
     for (kind, (acts, nanos)) in storage.act_profile() {
         eprintln!("ACTS {kind} acts={acts} ms={}", nanos / 1_000_000);
     }

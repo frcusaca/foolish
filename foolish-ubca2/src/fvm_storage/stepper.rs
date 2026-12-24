@@ -100,6 +100,10 @@ pub struct HotCounters {
     pub climb_branes: std::sync::atomic::AtomicU64,
     /// Nodes copied (`revive_at` + `revive_as_written` invocations).
     pub copied_nodes: std::sync::atomic::AtomicU64,
+    /// `FOOLISH_STATS=memo` only: what a memo of ancestral misses keyed by (brane, pattern) would have
+    /// done. `[levels scanned, levels the memo would skip, ... of those, brane constanic, ... of those,
+    /// statement list unchanged since the miss]`.
+    pub climb_memo: [std::sync::atomic::AtomicU64; 4],
     /// Climbs answered by the direct path (`climb.rs`) without walking.
     pub climb_direct: std::sync::atomic::AtomicU64,
     /// Climb searches and climb iterations by class (see [`ClimbClass`]): `[searches, iterations]` each.
@@ -138,6 +142,7 @@ pub static HOT: HotCounters = HotCounters {
     regex_nanos: std::sync::atomic::AtomicU64::new(0),
     climb_branes: std::sync::atomic::AtomicU64::new(0),
     copied_nodes: std::sync::atomic::AtomicU64::new(0),
+    climb_memo: [const { std::sync::atomic::AtomicU64::new(0) }; 4],
     climb_direct: std::sync::atomic::AtomicU64::new(0),
     climb_by_class: [const { [const { std::sync::atomic::AtomicU64::new(0) }; 2] }; 3],
 };
