@@ -763,13 +763,29 @@ Results that hold no reference are carried as before, so the comparison idiom (`
 relies on a carried result running again at the reader, is untouched.
 
 **The exception (agent, 2026-12-24; `docs/todo/nested-call/README.md`).** A **positional read is carried,
-never scanned again from where the copy stands.** An unanchored `#-N` — or an unanchored search whose
-carried result is one, as `'gt` finds `#-2 > #-1` — counts from the line it was written on; a rescan from
-the statement that holds the copy counts that statement's neighbours and reads the wrong things. Before
-this, `({n = ({n = a; i = 2; s = 1} d)$; i = 2; s = 1} d)$` compared `i` with `s` and gave `1` for 220
-once a looping brane recoordinated it (`foop/37/w01_call_in_an_argument_in_a_loop`). Spec reading: §7
-says the inner call "arrives in the joined brane as written … and runs there", so its `a` is the
-caller's and the outer comparison reads `i` and `n`; no reading gives `1`.
+never scanned again from where the copy stands.** An unanchored `#-N` counts from the line it was written
+on; a rescan from the statement that holds the copy counts that statement's neighbours and reads the wrong
+things. The exemption is exactly what `carried_result_counts_by_position` tests: an UNANCHORED search (or an
+unanchored `#-N` itself) is exempt from the rescan when the result it carries HOLDS an unanchored `#-N`
+anywhere in its written structure outside nested branes and concatenations. So it covers a bare `#-N`; it
+covers a search whose carried result is one, as `'gt` finds `#-2 > #-1`; and it covers any operator tree
+that holds one, `@a + #-1` among them. Run: with `a = 77` beside it,
+
+```foolish
+{
+	a = 77;
+	big = {a = 14; one = 1; s = @a + #-1};
+	again = big;
+	w = again.s;
+}
+```
+
+gives `s = 15` in both `big` and `again` (and `w = 15`): the `#-1` stays the `one` beside the `14`, and the
+`77` outside is never taken. Before this, `({n = ({n = a; i = 2; s = 1} d)$; i = 2; s = 1} d)$` compared
+`i` with `s` and gave `1` for 220 once a looping brane recoordinated it
+(`foop/37/w01_call_in_an_argument_in_a_loop`). Spec reading: §7 says the inner call "arrives in the joined
+brane as written … and runs there", so its `a` is the caller's and the outer comparison reads `i` and `n`;
+no reading gives `1`.
 
 **A limit, recorded (Q37).** A concatenation's constituent written as a search is taken under a
 synthesized SF (§4), which keeps state. A reference in it to a valueless statement *outside the
@@ -1135,9 +1151,9 @@ the recursive row must survive the call's copy. A UFM removes it before any row 
 
 **Date**: 2026-12-24
 **Updated By**: Claude Code / claude-sonnet-5-5
-**Changes**: §11 Limits gained the integer-range ruling (overflow and out-of-range literals settle NK; no
-wrapping, no bignum). Earlier the same day: §19 (c) gained its exception (a positional read is carried, not
-scanned again; the nested-call defect, `docs/todo/nested-call/README.md`); the human's clarification of
-2026-12-24 added to §4 and §5; the text committed unreviewed on 2026-12-18 reviewed against measurements. See
-`git log docs/foop/FOOP-37.md` for the earlier history (the 2026-12-18 rewrite of §19, §19b, §20 and the
-Test Plan counts among it).
+**Changes**: §19 (c)'s exception prose now says what the code does (any unanchored search whose carried result
+holds an unanchored `#-N` outside nested branes, operator trees such as `@a + #-1` included), with the run
+example. Earlier the same day: §11 Limits gained the integer-range ruling (overflow and out-of-range literals
+settle NK; no wrapping, no bignum); §19 (c) gained its exception (the nested-call defect,
+`docs/todo/nested-call/README.md`); the human's clarification added to §4 and §5. See `git log
+docs/foop/FOOP-37.md` for the earlier history.

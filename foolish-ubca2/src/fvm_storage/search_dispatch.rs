@@ -521,7 +521,7 @@ pub(super) fn populate_concat_helpers(storage: &mut FVMStorage, ptr: FirPointer)
         // FOOP-37 §19: the constituent's statements arrive in the joined brane together, so they are
         // copied as ONE copy: a reference from one of them to another finds the other already copied
         // ("inside the copy") and looks its label up again in the joined brane.
-        storage.copy_scope = Some(resolved);
+        storage.copy_in_progress = true;
         for i in 0..count {
             let Some(stmt) = FirCursor::new(resolved, storage).stmt_at(i) else {
                 continue;
@@ -535,7 +535,7 @@ pub(super) fn populate_concat_helpers(storage: &mut FVMStorage, ptr: FirPointer)
             apply_null_const_rule_to_merged_stmt(storage, clone, &cloned_stmts, helper);
             cloned_stmts.push(clone);
         }
-        storage.copy_scope = None;
+        storage.copy_in_progress = false;
         storage.copied_statements.clear();
     }
 

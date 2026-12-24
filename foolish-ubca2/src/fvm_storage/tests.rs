@@ -5168,6 +5168,19 @@ fn a_state_keeping_copy_points_its_references_at_the_copied_statements() {
     );
 }
 
+/// FOOP-37 §19 (c), the exception, as the prose states it: a positional read held ANYWHERE in the carried
+/// result (here under an operator, `@a + #-1`) is carried, so the copy keeps counting from the line it
+/// was written on. The `a = 77` beside the copy is never taken, and `#-1` stays the `one`.
+#[test]
+fn a_positional_read_under_an_operator_is_carried_with_its_copy() {
+    let (storage, program) =
+        eval_program("{a = 77; big = {a = 14; one = 1; s = @a + #-1}; again = big; w = again.s;}");
+    assert_eq!(
+        stmt_int_and_nyes(&storage, program, 3),
+        (Some(15), Nyes::Constant)
+    );
+}
+
 /// Review findings D and E: a statement cannot read itself. Each of these aborted the process with a
 /// native stack overflow (D and E on this branch; `b = a&#1` on `jia` as well). They settle NK, as an
 /// anchored search that finds nothing does, and the statements around them are unaffected.
