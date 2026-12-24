@@ -1,0 +1,17 @@
+{
+
+	!! Euler 40 (the digit lookup of it): the n-th digit of 123456789101112..., for n from 10 to 189, the
+	!! stretch made of the two-digit numbers 10, 11, 12, ... Position 10 is the first digit of 10.
+	!! No loop: k = n - 10 counts digits into that stretch; two digits per number.
+	!! `v - v / 2 * 2` is the remainder of v by 2, and `x - x / 10 * 10` the last digit of x.
+	pick = {
+		key = 'True; value = num / 10;
+		key = 'False; value = num - num / 10 * 10
+	};
+	digit = {k = n - 10; num = 10 + k / 2; r = @pick~key=({k - k / 2 * 2, 0, 'eq}$)&#1};
+
+	want_1_for_10 = ({n = 10} digit)$;
+	want_0_for_11 = ({n = 11} digit)$;
+	want_2_for_15 = ({n = 15} digit)$;
+	want_5_for_100 = ({n = 100} digit)$;
+}

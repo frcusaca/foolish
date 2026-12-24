@@ -1,0 +1,13 @@
+{
+
+	!! Pascal's triangle entry: C(n, k) = C(n, k - 1) * (n - k + 1) / k, so the entry is built from the
+	!! left end of the row, one step per i = 1 .. k. (Each product is divisible by i, so `/` is exact.)
+	rows = {
+		key = 'True; value = c;
+		key = 'False; value = ({nc = c * (n - i + 1) / i; ni = i + 1; c = nc; i = ni} go)$
+	};
+	go = {r = @rows~key=({i, k, 'gt}$)&#1};
+
+	want_10 = ({n = 5; k = 2; i = 1; c = 1} go)$;
+	want_252 = ({n = 10; k = 5; i = 1; c = 1} go)$;
+}

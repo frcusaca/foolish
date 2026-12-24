@@ -1,0 +1,12 @@
+{
+
+	!! Towers of Hanoi: the fewest moves for n discs is hanoi(n) = 2 * hanoi(n - 1) + 1, and hanoi(0) = 0.
+	rows = {
+		key = 'True; value = 0;
+		key = 'False; value = 2 * ({nn = n - 1; n = nn} hanoi)$ + 1
+	};
+	hanoi = {r = @rows~key=({n, 0, 'eq}$)&#1};
+
+	want_7 = ({n = 3} hanoi)$;
+	want_1023 = ({n = 10} hanoi)$;
+}

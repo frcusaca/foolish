@@ -1,0 +1,21 @@
+{
+
+	!! H-99 problem 36, counted: how many prime factors does n have, repeats counted? 360 = 2 * 2 * 2 * 3 * 3 * 5
+	!! has six. Trial division: try d = 2, 3, ...; when d divides m, take it out and count it; when
+	!! d * d > m, what is left of m is 1 (nothing more) or one last prime (count it).
+	!! `m - m / d * d` is the remainder of m by d (no modulo operator yet).
+	rest = {key = 'True; value = count + 1; key = 'False; value = count};
+	divides = {
+		key = 'True; value = ({nm = m / d; ncount = count + 1; m = nm; count = ncount} go)$;
+		key = 'False; value = ({nd = d + 1; d = nd} go)$
+	};
+	rows = {
+		key = 'True; value = @rest~key=({m, 1, 'gt}$)&#1;
+		key = 'False; value = @divides~key=({m - m / d * d, 0, 'eq}$)&#1
+	};
+	go = {r = @rows~key=({d * d, m, 'gt}$)&#1};
+
+	want_6 = ({m = 360; d = 2; count = 0} go)$;
+	want_1 = ({m = 13; d = 2; count = 0} go)$;
+	want_3 = ({m = 42; d = 2; count = 0} go)$;
+}

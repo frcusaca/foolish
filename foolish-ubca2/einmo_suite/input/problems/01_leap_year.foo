@@ -1,0 +1,15 @@
+{
+
+	!! Exercism "leap": a year is a leap year when 400 divides it, or when 4 divides it and 100 does not.
+	!! No loop, only three questions in a row, each a table. `y - y / 4 * 4` is the remainder of y by 4
+	!! (no modulo operator yet).
+	by4 = {key = 'True; value = 'True; key = 'False; value = 'False};
+	by100 = {key = 'True; value = 'False; key = 'False; value = @by4~key=({y - y / 4 * 4, 0, 'eq}$)&#1};
+	by400 = {key = 'True; value = 'True; key = 'False; value = @by100~key=({y - y / 100 * 100, 0, 'eq}$)&#1};
+	leap = {r = @by400~key=({y - y / 400 * 400, 0, 'eq}$)&#1};
+
+	want_true_for_2000 = ({y = 2000} leap)$;
+	want_false_for_1900 = ({y = 1900} leap)$;
+	want_true_for_2024 = ({y = 2024} leap)$;
+	want_false_for_2023 = ({y = 2023} leap)$;
+}
