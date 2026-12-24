@@ -1,0 +1,29 @@
+{
+
+	!! Euler 10: the sum of the primes below a bound.
+	!! Bound here: 20 (not prime, so "below" and "not above" agree): 2 + 3 + 5 + 7 + 11 + 13 + 17 + 19 = 77.
+	!! (Euler's own bound is two million.)
+
+	!! Trial division on one flat loop over (c, d, t), looking only at odd candidates after 2:
+	!! candidate `c`, trial divisor `d`, running total `t` (it starts at 2).
+	!!   c passes the bound   -> the answer is `t`
+	!!   d * d > c            -> `c` is prime: add it, try c + 2 from d = 3
+	!!   d divides c          -> `c` is composite: try c + 2 from d = 3
+	!!   otherwise            -> try d + 2
+	!! `c - c / d * d` is the remainder of c by d (no modulo operator yet).
+	composite_rows = {
+		key = 'True; value = ({nc = c + 2; nd = 3; c = nc; d = nd} go)$;
+		key = 'False; value = ({nd = d + 2; d = nd} go)$
+	};
+	step_rows = {
+		key = 'True; value = ({nc = c + 2; nd = 3; nt = t + c; c = nc; d = nd; t = nt} go)$;
+		key = 'False; value = @composite_rows~key=({c - c / d * d, 0, 'eq}$)&#1
+	};
+	rows = {
+		key = 'True; value = t;
+		key = 'False; value = @step_rows~key=({d * d, c, 'gt}$)&#1
+	};
+	go = {r = @rows~key=({c, 20, 'gt}$)&#1};
+
+	want_77 = ({c = 3; d = 3; t = 2} go)$;
+}

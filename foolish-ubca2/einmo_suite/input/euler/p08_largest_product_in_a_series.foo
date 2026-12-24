@@ -1,0 +1,20 @@
+{
+
+	!! Euler 8: the greatest product of k adjacent digits of a number.
+	!! Here k = 3 and the number is 7316717653, whose best window is 7, 6, 5: 7 * 6 * 5 = 210.
+	!! (Euler's own is a 1000-digit number with k = 13.)
+
+	!! Peel the digits off the right end of `n` (`n - n / 10 * 10` is the last digit, no modulo
+	!! operator yet). The window is the digit just peeled, `d1`, and the one before it, `d2`.
+	!! `best` is the larger of itself and the window's product.
+	bigger_rows = {key = 'True; value = d * d1 * d2; key = 'False; value = best};
+	bigger = @bigger_rows~key=({d * d1 * d2, best, 'gt}$)&#1;
+	d = n - n / 10 * 10;
+	rows = {
+		key = 'True; value = best;
+		key = 'False; value = ({nn = n / 10; nd2 = d1; nd1 = d; nbest = bigger; n = nn; d2 = nd2; d1 = nd1; best = nbest} go)$
+	};
+	go = {r = @rows~key=({n, 0, 'eq}$)&#1};
+
+	want_210 = ({n = 7316717653; d1 = 0; d2 = 0; best = 0} go)$;
+}

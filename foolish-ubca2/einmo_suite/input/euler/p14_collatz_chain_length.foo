@@ -1,0 +1,20 @@
+{
+
+	!! Euler 14 (one chain of it): the number of terms in the Collatz chain from n down to 1.
+	!! Start here: 13, whose chain 13 40 20 10 5 16 8 4 2 1 has 10 terms, the chain Euler itself states
+	!! (the full problem asks which start below one million has the longest chain).
+
+	!! Even `n` goes to `n / 2`, odd `n` to `3 * n + 1`; `len` counts the terms. `n - n / 2 * 2` is the
+	!! remainder of n by 2 (no modulo operator yet).
+	collatz_rows = {
+		key = 'True; value = ({nn = n / 2; nlen = len + 1; n = nn; len = nlen} go)$;
+		key = 'False; value = ({nn = 3 * n + 1; nlen = len + 1; n = nn; len = nlen} go)$
+	};
+	rows = {
+		key = 'True; value = len;
+		key = 'False; value = @collatz_rows~key=({n - n / 2 * 2, 0, 'eq}$)&#1
+	};
+	go = {r = @rows~key=({n, 1, 'eq}$)&#1};
+
+	want_10 = ({n = 13; len = 1} go)$;
+}

@@ -1,0 +1,20 @@
+{
+
+	!! Euler 1: the sum of the natural numbers below a bound that are multiples of 3 or 5.
+	!! Bound here: below 10, so 3 + 5 + 6 + 9 = 23.
+
+	!! `n` is divisible by `d` when `n - n / d * d` is 0 (no modulo operator yet).
+	!! `term` is `n` when 3 or 5 divides it, else 0: the 'False row of `by3` goes on to ask `by5`.
+	by5 = {key = 'True; value = n; key = 'False; value = 0};
+	by3 = {key = 'True; value = n; key = 'False; value = @by5~key=({n - n / 5 * 5, 0, 'eq}$)&#1};
+	term = @by3~key=({n - n / 3 * 3, 0, 'eq}$)&#1;
+
+	!! sum of the terms of n, n-1, ..., 1.
+	sum_rows = {
+		key = 'True; value = 0;
+		key = 'False; value = term + ({n = n - 1} sum)$
+	};
+	sum = {r = @sum_rows~key=({n, 0, 'eq}$)&#1};
+
+	want_23 = ({n = 9} sum)$;
+}

@@ -1,0 +1,35 @@
+{
+
+	!! Euler 4: the largest palindrome that is a product of two numbers from a range.
+	!! Range here: 10 to 12 (Euler's own is 100 to 999), whose only palindrome product is 11 * 11 = 121.
+
+	!! Reverse the digits of `n`, collecting them in `acc`: 12345 becomes 54321.
+	!! `n - n / 10 * 10` is the last digit of `n` (no modulo operator yet).
+	rev_rows = {
+		key = 'True; value = acc;
+		key = 'False; value = ({nn = n / 10; nacc = acc * 10 + n - n / 10 * 10; n = nn; acc = nacc} rev)$
+	};
+	rev = {r = @rev_rows~key=({n, 0, 'eq}$)&#1};
+
+	!! The product `a * b` is a record when it beats `best` and is a palindrome. The palindrome test
+	!! calls `rev`, so it sits in a row: only the selected row runs.
+	is_palindrome_rows = {key = 'True; value = a * b; key = 'False; value = best};
+	beats_best_rows = {
+		key = 'True; value = @is_palindrome_rows~key=({({n = a * b; acc = 0} rev)$, a * b, 'eq}$)&#1;
+		key = 'False; value = best
+	};
+	record = @beats_best_rows~key=({a * b, best, 'gt}$)&#1;
+
+	!! Visit the pairs (a, b) with a from 12 down and b from a down. Normally b drops by one;
+	!! at the low end of the range, a drops by one and b restarts at the new a.
+	next_a_rows = {key = 'True; value = a - 1; key = 'False; value = a};
+	next_b_rows = {key = 'True; value = a - 1; key = 'False; value = b - 1};
+	at_low_end = {b, 10, 'eq}$;
+	rows = {
+		key = 'True; value = best;
+		key = 'False; value = ({nbest = record; na = @next_a_rows~key=(at_low_end)&#1; nb = @next_b_rows~key=(at_low_end)&#1; best = nbest; a = na; b = nb} go)$
+	};
+	go = {r = @rows~key=({a, 10, 'lt}$)&#1};
+
+	want_121 = ({a = 12; b = 12; best = 0} go)$;
+}

@@ -1,0 +1,18 @@
+{
+
+	!! Euler 5: the smallest number divisible by each of 1 .. n.
+	!! Bound here: n = 10, so 2520, the number Euler itself states (the full problem asks for n = 20).
+
+	!! Euclid's gcd: `x - x / y * y` is the remainder of x by y (no modulo operator yet).
+	gcd_rows = {key = 'True; value = x; key = 'False; value = ({nx = y; ny = x - x / y * y; x = nx; y = ny} gcd)$};
+	gcd = {r = @gcd_rows~key=({y, 0, 'eq}$)&#1};
+
+	!! Fold lcm over 1 .. n: lcm(acc, i) = acc / gcd(acc, i) * i.
+	rows = {
+		key = 'True; value = acc;
+		key = 'False; value = ({nacc = acc / ({x = acc; y = i} gcd)$ * i; ni = i + 1; acc = nacc; i = ni} go)$
+	};
+	go = {r = @rows~key=({i, n, 'gt}$)&#1};
+
+	want_2520 = ({n = 10; i = 1; acc = 1} go)$;
+}

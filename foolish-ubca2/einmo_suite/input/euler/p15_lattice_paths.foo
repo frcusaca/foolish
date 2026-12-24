@@ -1,0 +1,15 @@
+{
+
+	!! Euler 15: the routes through an n by n grid, moving only right and down, corner to corner.
+	!! Grid here: 2 by 2, so 6 routes, the number Euler itself states (the full problem is 20 by 20).
+
+	!! The count is the binomial coefficient C(2n, n), built one factor at a time:
+	!! after step i the product is C(n + i, i), so `acc * (n + i) / i` stays a whole number.
+	rows = {
+		key = 'True; value = acc;
+		key = 'False; value = ({nacc = acc * (n + i) / i; ni = i + 1; acc = nacc; i = ni} go)$
+	};
+	go = {r = @rows~key=({i, n, 'gt}$)&#1};
+
+	want_6 = ({n = 2; i = 1; acc = 1} go)$;
+}

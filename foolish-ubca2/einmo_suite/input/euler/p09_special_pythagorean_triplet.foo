@@ -1,0 +1,17 @@
+{
+
+	!! Euler 9: the product a * b * c of the Pythagorean triplet (a < b < c) with a + b + c = s.
+	!! Sum here: s = 40, the triplet 8, 15, 17, so the product is 2040 (Euler's own sum is 1000).
+
+	!! Eliminating c from a + b + c = s and a * a + b * b = c * c gives b = s * (s - 2a) / (2 * (s - a)),
+	!! so only `a` needs searching: try a = 1, 2, 3, ... until that division is exact.
+	!! A whole number divides another when `x - x / y * y` is 0 (no modulo operator yet).
+	b_of_a = s * (s - 2 * a) / (2 * (s - a));
+	rows = {
+		key = 'True; value = a * b_of_a * (s - a - b_of_a);
+		key = 'False; value = ({na = a + 1; a = na} go)$
+	};
+	go = {r = @rows~key=({s * (s - 2 * a) - s * (s - 2 * a) / (2 * (s - a)) * (2 * (s - a)), 0, 'eq}$)&#1};
+
+	want_2040 = ({s = 40; a = 1} go)$;
+}
