@@ -1,0 +1,18 @@
+{
+
+	!! Euler 33: 49/98 is a curious fraction: cancelling the 9s "wrongly" gives 4/8, which is right.
+	!! For n = ab and d = bc (two digits each, the second digit of n is the first of d) the fraction
+	!! n/d "cancels" to a/c. It is curious when n * c = d * a, which avoids any division.
+	'mod = <<#-2 - #-2 / #-1 * #-1>>;
+	equal = {r = {n * ({d, 10, 'mod}$), d * (n / 10), 'eq}$};
+	curious = {
+		key = 'True; value = ({n, d} equal)$;
+		key = 'False; value = 'False
+	};
+	test = {r = @curious~key=({n - n / 10 * 10, d / 10, 'eq}$)&#1};
+
+	want_true_for_49_98 = ({n = 49; d = 98} test)$;
+	want_true_for_16_64 = ({n = 16; d = 64} test)$;
+	want_false_for_12_24 = ({n = 12; d = 24} test)$;
+	want_false_for_13_52 = ({n = 13; d = 52} test)$;
+}

@@ -1,0 +1,24 @@
+{
+
+	!! Kaprekar numbers: split n squared into a left and a right part (right part non-zero); if the two
+	!! parts add up to n, n is Kaprekar. 45 * 45 = 2025 and 20 + 25 = 45; 297 ** 2 = 88209 and 88 + 209 = 297.
+	!! Try the splits at 10, 100, 1000, ... as long as the left part is not yet 0.
+	'mod = <<#-2 - #-2 / #-1 * #-1>>;
+	nonzero = {
+		key = 'True; value = 'True;
+		key = 'False; value = ({nk = k * 10; k = nk} go)$
+	};
+	hit = {
+		key = 'True; value = @nonzero~key=({{sq, k, 'mod}$, 0, 'gt}$)&#1;
+		key = 'False; value = ({nk = k * 10; k = nk} go)$
+	};
+	rows = {
+		key = 'True; value = 'False;
+		key = 'False; value = @hit~key=({sq / k + ({sq, k, 'mod}$), n, 'eq}$)&#1
+	};
+	go = {r = @rows~key=({sq / k, 0, 'eq}$)&#1};
+
+	want_true_for_45 = ({n = 45; sq = 45 * 45; k = 10} go)$;
+	want_true_for_297 = ({n = 297; sq = 297 * 297; k = 10} go)$;
+	want_false_for_46 = ({n = 46; sq = 46 * 46; k = 10} go)$;
+}

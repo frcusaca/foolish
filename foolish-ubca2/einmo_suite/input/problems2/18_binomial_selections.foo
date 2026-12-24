@@ -1,0 +1,16 @@
+{
+
+	!! Euler 53 at toy size: for a fixed n, how many r in 1..n make "n choose r" exceed a bound?
+	!! C(n, r) = C(n, r - 1) * (n - r + 1) / r stays exact, so one running value is enough.
+	!! C(10, r) is 10 45 120 210 252 210 120 45 10 for r = 1..9, and 1 for r = 10: five exceed 100.
+	big = {key = 'True; value = count + 1; key = 'False; value = count};
+	rows = {
+		key = 'True; value = count;
+		key = 'False; value = ({nc = c * (n - r + 1) / r; ncount = @big~key=({c * (n - r + 1) / r, bound, 'gt}$)&#1; nr = r + 1; c = nc; r = nr; count = ncount} go)$
+	};
+	go = {r = @rows~key=({r, n, 'gt}$)&#1};
+
+	want_5_for_10_over_100 = ({n = 10; bound = 100; c = 1; r = 1; count = 0} go)$;
+	want_0_for_6_over_100 = ({n = 6; bound = 100; c = 1; r = 1; count = 0} go)$;
+	want_4_for_9_over_50 = ({n = 9; bound = 50; c = 1; r = 1; count = 0} go)$;
+}

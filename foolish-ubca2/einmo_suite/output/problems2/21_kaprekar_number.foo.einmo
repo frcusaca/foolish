@@ -1,0 +1,64 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: problems2/21_kaprekar_number.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-problems2/foolish-ubca2/einmo_suite
+producer: 6fccd769
+generated: 2026-12-24T23:17:24.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Kaprekar numbers: split n squared into a left and a right part (right part non-zero); if the two
+	!! parts add up to n, n is Kaprekar. 45 * 45 = 2025 and 20 + 25 = 45; 297 ** 2 = 88209 and 88 + 209 = 297.
+	!! Try the splits at 10, 100, 1000, ... as long as the left part is not yet 0.
+	'mod = <<#-2 - #-2 / #-1 * #-1>>;
+	nonzero = {
+		key = 'True; value = 'True;
+		key = 'False; value = ({nk = k * 10; k = nk} go)$
+	};
+	hit = {
+		key = 'True; value = @nonzero~key=({{sq, k, 'mod}$, 0, 'gt}$)&#1;
+		key = 'False; value = ({nk = k * 10; k = nk} go)$
+	};
+	rows = {
+		key = 'True; value = 'False;
+		key = 'False; value = @hit~key=({sq / k + ({sq, k, 'mod}$), n, 'eq}$)&#1
+	};
+	go = {r = @rows~key=({sq / k, 0, 'eq}$)&#1};
+
+	want_true_for_45 = ({n = 45; sq = 45 * 45; k = 10} go)$;
+	want_true_for_297 = ({n = 297; sq = 297 * 297; k = 10} go)$;
+	want_false_for_46 = ({n = 46; sq = 46 * 46; k = 10} go)$;
+}
+①
+{
+  'mod = <<#-2 - #-2 / #-1 * #-1>>;
+  nonzero = {
+    key = 'True;
+    value = 'True;
+    key = 'False;
+    value =$ {nk = k * 10; k = nk} go
+  };
+  hit = {
+    key = 'True;
+    value = @nonzero~key=({{sq; k; 'mod}$; 0; 'gt}$)&#1;
+    key = 'False;
+    value =$ {nk = k * 10; k = nk} go
+  };
+  rows = {
+    key = 'True;
+    value = 'False;
+    key = 'False;
+    value = @hit~key=({sq / k + {sq; k; 'mod}$; n; 'eq}$)&#1
+  };
+  go = {
+    r = @rows~key=({sq / k; 0; 'eq}$)&#1
+  };
+  wantˍtrueˍforˍ45 = 'True;
+  wantˍtrueˍforˍ297 = 'True;
+  wantˍfalseˍforˍ46 = 'False
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:34012bef97b8d00fc8ac7919e6d94752f250da3c1ea0dd1524a02a99ab64231f","timestamp":"2026-12-24T23:17:24.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:34012bef97b8d00fc8ac7919e6d94752f250da3c1ea0dd1524a02a99ab64231f","timestamp":"2026-12-24T23:17:24.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"y7yKnMN0n9OutXaSf6kIw0BxOtiqtUaABns1QAjBCS2/2fxIEGAl1yL5UOuaHvBnkaAxNvYsLFLf8T/+7bvKBg==","produced_by":"einmo 0.1.0 sha256:34012bef97b8d00fc8ac7919e6d94752f250da3c1ea0dd1524a02a99ab64231f","timestamp":"2026-12-24T23:17:24.000000000Z"}

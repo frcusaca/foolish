@@ -1,0 +1,23 @@
+{
+
+	!! Integer partitions: in how many ways can n be written as a sum of positive integers, order ignored?
+	!! q(n, m) counts those with every part at most m: q(n, m) = q(n, m - 1) [no part m] + q(n - m, m) [one part m].
+	!! q(0, m) = 1; q(n, 0) = 0 for n > 0; q(n < 0, m) = 0. p(4) = q(4, 4) = 5: 4, 31, 22, 211, 1111.
+	use = {
+		key = 'True; value = 0;
+		key = 'False; value = ({nn = n - m; n = nn} q)$ + ({nm = m - 1; m = nm} q)$
+	};
+	zero_m = {
+		key = 'True; value = 0;
+		key = 'False; value = @use~key=({n, 0, 'lt}$)&#1
+	};
+	rows = {
+		key = 'True; value = 1;
+		key = 'False; value = @zero_m~key=({m, 0, 'eq}$)&#1
+	};
+	q = {r = @rows~key=({n, 0, 'eq}$)&#1};
+
+	want_5_for_4 = ({n = 4; m = 4} q)$;
+	want_3_for_3 = ({n = 3; m = 3} q)$;
+	want_1_for_0 = ({n = 0; m = 3} q)$;
+}

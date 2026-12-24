@@ -1,0 +1,80 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: problems2/26_distinct_prime_factors.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-problems2/foolish-ubca2/einmo_suite
+producer: 6fccd769
+generated: 2026-12-24T23:17:24.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Euler 47's building block: how many DIFFERENT primes divide n? 60 = 2 * 2 * 3 * 5 has three, 30 has three,
+	!! 210 = 2 * 3 * 5 * 7 has four. Trial division by d = 2, 3, ...: when d divides m take it out; count it
+	!! only if it differs from the last divisor taken out. What is left of m at the end (when d * d > m) is
+	!! 1 or one more prime, which is new unless it equals the last divisor (16 leaves a 2).
+	'mod = <<#-2 - #-2 / #-1 * #-1>>;
+	fresh = {key = 'True; value = count; key = 'False; value = count + 1};
+	tail = {key = 'True; value = count; key = 'False; value = count + 1};
+	rest = {
+		key = 'True; value = count;
+		key = 'False; value = @tail~key=({m, last, 'eq}$)&#1
+	};
+	divides = {
+		key = 'True; value = ({nm = m / d; ncount = @fresh~key=({d, last, 'eq}$)&#1; nlast = d; m = nm; count = ncount; last = nlast} go)$;
+		key = 'False; value = ({nd = d + 1; d = nd} go)$
+	};
+	rows = {
+		key = 'True; value = @rest~key=({m, 2, 'lt}$)&#1;
+		key = 'False; value = @divides~key=({{m, d, 'mod}$, 0, 'eq}$)&#1
+	};
+	go = {r = @rows~key=({d * d, m, 'gt}$)&#1};
+
+	want_3_for_60 = ({m = 60; d = 2; count = 0; last = 0} go)$;
+	want_4_for_210 = ({m = 210; d = 2; count = 0; last = 0} go)$;
+	want_1_for_16 = ({m = 16; d = 2; count = 0; last = 0} go)$;
+}
+①
+{
+  'mod = <<#-2 - #-2 / #-1 * #-1>>;
+  fresh = {
+    key = 'True;
+    value = count;
+    key = 'False;
+    value = count + 1
+  };
+  tail = {
+    key = 'True;
+    value = count;
+    key = 'False;
+    value = count + 1
+  };
+  rest = {
+    key = 'True;
+    value = count;
+    key = 'False;
+    value = @tail~key=({m; last; 'eq}$)&#1
+  };
+  divides = {
+    key = 'True;
+    value =$ {nm = m / d; ncount = @fresh~key=({d; last; 'eq}$)&#1; nlast = d; m = nm; count = ncount; last = nlast} go;
+    key = 'False;
+    value =$ {nd = d + 1; d = nd} go
+  };
+  rows = {
+    key = 'True;
+    value = @rest~key=({m; 2; 'lt}$)&#1;
+    key = 'False;
+    value = @divides~key=({{m; d; 'mod}$; 0; 'eq}$)&#1
+  };
+  go = {
+    r = @rows~key=({d * d; m; 'gt}$)&#1
+  };
+  wantˍ3ˍforˍ60 = 3;
+  wantˍ4ˍforˍ210 = 4;
+  wantˍ1ˍforˍ16 = 1
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:34012bef97b8d00fc8ac7919e6d94752f250da3c1ea0dd1524a02a99ab64231f","timestamp":"2026-12-24T23:17:24.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:34012bef97b8d00fc8ac7919e6d94752f250da3c1ea0dd1524a02a99ab64231f","timestamp":"2026-12-24T23:17:24.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"EKbC3k60rYX9e6WTjcUlQcroZumDatKnAr98SRkjPq8CSLUax6CZbjXwzFlv2JEMJ+TnAt73t5ILMjozaLwfBg==","produced_by":"einmo 0.1.0 sha256:34012bef97b8d00fc8ac7919e6d94752f250da3c1ea0dd1524a02a99ab64231f","timestamp":"2026-12-24T23:17:24.000000000Z"}
+{"key":"stage:checked","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"fh37qTJDJEyXgDizSxRlE57IAXDqCHfQyvuu+h0FBr+1wv2hRT01/d7I3L5/iCck6r++rTfQHDBQQDNb5WmzBw==","produced_by":"einmo 0.1.0 sha256:9f69b1a0a22a02c1dcafba897ae44ca3eba502eb81e51636c3ea28ca4138d0c3","timestamp":"2026-12-24T23:17:47.000000000Z"}

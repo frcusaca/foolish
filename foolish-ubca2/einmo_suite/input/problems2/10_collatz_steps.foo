@@ -1,0 +1,19 @@
+{
+
+	!! Collatz: halve n if even, otherwise 3n + 1; how many steps until n is 1?
+	!! 6 -> 3 -> 10 -> 5 -> 16 -> 8 -> 4 -> 2 -> 1 is eight steps.
+	'mod = <<#-2 - #-2 / #-1 * #-1>>;
+	next = {
+		key = 'True; value = n / 2;
+		key = 'False; value = 3 * n + 1
+	};
+	rows = {
+		key = 'True; value = steps;
+		key = 'False; value = ({nn = @next~key=({{n, 2, 'mod}$, 0, 'eq}$)&#1; nsteps = steps + 1; n = nn; steps = nsteps} go)$
+	};
+	go = {r = @rows~key=({n, 1, 'eq}$)&#1};
+
+	want_8_for_6 = ({n = 6; steps = 0} go)$;
+	want_0_for_1 = ({n = 1; steps = 0} go)$;
+	want_6_for_10 = ({n = 10; steps = 0} go)$;
+}

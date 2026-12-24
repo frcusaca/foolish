@@ -1,0 +1,25 @@
+{
+
+	!! Euler 35 at two digits: a circular prime stays prime when its digits are rotated. 13 -> 31 and
+	!! 17 -> 71 are circular primes, 19 -> 91 = 7 * 13 is not. Primality is trial division by d = 2, 3, ...
+	!! while d * d <= x. The rotation of a two-digit number ab is ba.
+	'mod = <<#-2 - #-2 / #-1 * #-1>>;
+	div_rows = {
+		key = 'True; value = 'False;
+		key = 'False; value = ({nd = d + 1; d = nd} is_prime)$
+	};
+	prime_rows = {
+		key = 'True; value = 'True;
+		key = 'False; value = @div_rows~key=({{x, d, 'mod}$, 0, 'eq}$)&#1
+	};
+	is_prime = {r = @prime_rows~key=({d * d, x, 'gt}$)&#1};
+	second = {
+		key = 'True; value = ({x = ({n, 10, 'mod}$) * 10 + n / 10; d = 2} is_prime)$;
+		key = 'False; value = 'False
+	};
+	circular = {r = @second~key=(({x = n; d = 2} is_prime)$)&#1};
+
+	want_true_for_13 = ({n = 13} circular)$;
+	want_false_for_19 = ({n = 19} circular)$;
+	want_true_for_17 = ({n = 17} circular)$;
+}

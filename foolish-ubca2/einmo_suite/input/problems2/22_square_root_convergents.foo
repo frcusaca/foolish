@@ -1,0 +1,21 @@
+{
+
+	!! Euler 57 at 8 expansions: the continued fraction of the square root of 2 gives 3/2, 7/5, 17/12, 41/29,
+	!! 99/70, 239/169, 577/408, 1393/985, ... each from the last by (n, d) -> (n + 2d, n + d).
+	!! In how many of the first 8 does the numerator have more digits than the denominator?
+	!! Only the eighth, 1393/985. Counting digits: strip a digit from both until the denominator is used up;
+	!! if anything of the numerator is left it was longer.
+	longer = {key = 'True; value = count + 1; key = 'False; value = count};
+	strip = {
+		key = 'True; value = a;
+		key = 'False; value = ({na = a / 10; nb = b / 10; a = na; b = nb} cut)$
+	};
+	cut = {r = @strip~key=({b, 0, 'eq}$)&#1};
+	rows = {
+		key = 'True; value = count;
+		key = 'False; value = ({nn = n + 2 * d; nd = n + d; ncount = @longer~key=({({a = n; b = d} cut)$, 0, 'gt}$)&#1; i = i + 1; n = nn; d = nd; count = ncount} go)$
+	};
+	go = {r = @rows~key=({i, limit, 'gt}$)&#1};
+
+	want_1_for_8 = ({n = 3; d = 2; i = 1; count = 0; limit = 8} go)$;
+}

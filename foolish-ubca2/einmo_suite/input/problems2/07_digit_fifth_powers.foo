@@ -1,0 +1,15 @@
+{
+
+	!! Euler 30: numbers equal to the sum of the fifth powers of their digits, 4150 = 4**5 + 1**5 + 5**5 + 0**5.
+	!! The loop adds up d ** 5 over the digits d of n; the answer is compared with n.
+	'mod = <<#-2 - #-2 / #-1 * #-1>>;
+	rows = {
+		key = 'True; value = acc;
+		key = 'False; value = ({nacc = acc + ({n, 10, 'mod}$) * ({n, 10, 'mod}$) * ({n, 10, 'mod}$) * ({n, 10, 'mod}$) * ({n, 10, 'mod}$); nn = n / 10; acc = nacc; n = nn} go)$
+	};
+	go = {r = @rows~key=({n, 0, 'eq}$)&#1};
+
+	want_true_for_4150 = {({n = 4150; acc = 0} go)$, 4150, 'eq}$;
+	want_false_for_4152 = {({n = 4152; acc = 0} go)$, 4152, 'eq}$;
+	want_true_for_194979 = {({n = 194979; acc = 0} go)$, 194979, 'eq}$;
+}

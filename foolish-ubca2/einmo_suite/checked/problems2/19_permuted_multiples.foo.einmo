@@ -1,0 +1,72 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: problems2/19_permuted_multiples.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-problems2/foolish-ubca2/einmo_suite
+producer: 6fccd769
+producer-diff: sha256:77cdd6b767c946cff85bc1901d751e890f8edcd554d422a6617ec0c4f0c88da3
+generated: 2026-12-24T23:17:23.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Euler 52 (one instance): do x and 2x use the same digits? Give every digit a weight 7 ** digit
+	!! and add up the weights of all digits of a number: this "fingerprint" is the same for two numbers
+	!! exactly when they use the same digits the same number of times (no digit occurs 7 times).
+	!! 125874 and 251748 match; the real problem asks for the smallest x where 2x .. 6x all match.
+	'mod = <<#-2 - #-2 / #-1 * #-1>>;
+	weight = {
+		key = 0; value = 1; key = 1; value = 7; key = 2; value = 49; key = 3; value = 343; key = 4; value = 2401;
+		key = 5; value = 16807; key = 6; value = 117649; key = 7; value = 823543; key = 8; value = 5764801;
+		key = 9; value = 40353607
+	};
+	rows = {
+		key = 'True; value = acc;
+		key = 'False; value = ({nacc = acc + @weight~key=({n, 10, 'mod}$)&#1; nn = n / 10; acc = nacc; n = nn} fingerprint)$
+	};
+	fingerprint = {r = @rows~key=({n, 0, 'eq}$)&#1};
+
+	want_true_for_125874 = {({n = 125874; acc = 0} fingerprint)$, ({n = 2 * 125874; acc = 0} fingerprint)$, 'eq}$;
+	want_false_for_125875 = {({n = 125875; acc = 0} fingerprint)$, ({n = 2 * 125875; acc = 0} fingerprint)$, 'eq}$;
+}
+①
+{
+  'mod = <<#-2 - #-2 / #-1 * #-1>>;
+  weight = {
+    key = 0;
+    value = 1;
+    key = 1;
+    value = 7;
+    key = 2;
+    value = 49;
+    key = 3;
+    value = 343;
+    key = 4;
+    value = 2401;
+    key = 5;
+    value = 16807;
+    key = 6;
+    value = 117649;
+    key = 7;
+    value = 823543;
+    key = 8;
+    value = 5764801;
+    key = 9;
+    value = 40353607
+  };
+  rows = {
+    key = 'True;
+    value = acc;
+    key = 'False;
+    value =$ {nacc = acc + @weight~key=({n; 10; 'mod}$)&#1; nn = n / 10; acc = nacc; n = nn} fingerprint
+  };
+  fingerprint = {
+    r = @rows~key=({n; 0; 'eq}$)&#1
+  };
+  wantˍtrueˍforˍ125874 = 'True;
+  wantˍfalseˍforˍ125875 = 'False
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:34012bef97b8d00fc8ac7919e6d94752f250da3c1ea0dd1524a02a99ab64231f","timestamp":"2026-12-24T23:17:23.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:34012bef97b8d00fc8ac7919e6d94752f250da3c1ea0dd1524a02a99ab64231f","timestamp":"2026-12-24T23:17:23.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"5xfSVBA+N/YhwkcdSXS/dXmlvyAqmyW0lvcqFefn17NcNrwK/hkMR9T0Bexm/65952Od54RYoBeCqEkaAxTVAg==","produced_by":"einmo 0.1.0 sha256:34012bef97b8d00fc8ac7919e6d94752f250da3c1ea0dd1524a02a99ab64231f","timestamp":"2026-12-24T23:17:23.000000000Z"}
+{"key":"stage:checked","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"hLGcIrKJInwjVQge/09+ip3eN9/1AY7vM2K2l3rgPp+2y3qdVmm6QgW50TvQrXXFnLa7jErMnbnreh4V/9g2Aw==","produced_by":"einmo 0.1.0 sha256:9f69b1a0a22a02c1dcafba897ae44ca3eba502eb81e51636c3ea28ca4138d0c3","timestamp":"2026-12-24T23:17:47.000000000Z"}

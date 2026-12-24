@@ -1,0 +1,104 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: problems2/31_consecutive_distinct_primes.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-problems2/foolish-ubca2/einmo_suite
+producer: 6fccd769
+producer-diff: sha256:77cdd6b767c946cff85bc1901d751e890f8edcd554d422a6617ec0c4f0c88da3
+generated: 2026-12-24T23:17:23.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Euler 47 with tiny parameters: find the first run of `len` consecutive integers that each have exactly
+	!! `want` distinct prime factors (the problem asks for len = 4, want = 4: 134043). Count the distinct
+	!! primes of n by trial division (as in the last program), keep the length of the current run, and stop
+	!! when it reaches len; the answer is the first number of that run.
+	!! Reachable: want = 2, len = 1 gives 6 = 2 * 3; want = 1, len = 2 gives 2, 3. Not reachable at the default
+	!! limits: want = 2, len = 2 (14 and 15) and want = 3, len = 1 (30) both exhaust the step budget.
+	tail = {key = 'True; value = count; key = 'False; value = count + 1};
+	rest = {
+		key = 'True; value = count;
+		key = 'False; value = @tail~key=({m, last, 'eq}$)&#1
+	};
+	fresh = {key = 'True; value = count; key = 'False; value = count + 1};
+	divides = {
+		key = 'True; value = ({nm = m / d; ncount = @fresh~key=({d, last, 'eq}$)&#1; nlast = d; m = nm; count = ncount; last = nlast} omega)$;
+		key = 'False; value = ({nd = d + 1; d = nd} omega)$
+	};
+	omega_rows = {
+		key = 'True; value = @rest~key=({m, 2, 'lt}$)&#1;
+		key = 'False; value = @divides~key=({m - m / d * d, 0, 'eq}$)&#1
+	};
+	omega = {r = @omega_rows~key=({d * d, m, 'gt}$)&#1};
+	run_up = {
+		key = 'True; value = ({nrun = run + 1; nn = n + 1; run = nrun; n = nn} go)$;
+		key = 'False; value = ({nn = n + 1; run = 0; n = nn} go)$
+	};
+	rows = {
+		key = 'True; value = n - len;
+		key = 'False; value = @run_up~key=({({m = n; d = 2; count = 0; last = 0} omega)$, want, 'eq}$)&#1
+	};
+	go = {r = @rows~key=({run, len, 'eq}$)&#1};
+
+	want_6_for_two_primes_run_of_1 = ({n = 2; run = 0; want = 2; len = 1} go)$;
+	want_2_for_one_prime_run_of_2 = ({n = 2; run = 0; want = 1; len = 2} go)$;
+	want_10_for_two_primes_from_7 = ({n = 7; run = 0; want = 2; len = 1} go)$;
+}
+①
+{
+  tail = {
+    key = 'True;
+    value = count;
+    key = 'False;
+    value = count + 1
+  };
+  rest = {
+    key = 'True;
+    value = count;
+    key = 'False;
+    value = @tail~key=({m; last; 'eq}$)&#1
+  };
+  fresh = {
+    key = 'True;
+    value = count;
+    key = 'False;
+    value = count + 1
+  };
+  divides = {
+    key = 'True;
+    value =$ {nm = m / d; ncount = @fresh~key=({d; last; 'eq}$)&#1; nlast = d; m = nm; count = ncount; last = nlast} omega;
+    key = 'False;
+    value =$ {nd = d + 1; d = nd} omega
+  };
+  omegaˍrows = {
+    key = 'True;
+    value = @rest~key=({m; 2; 'lt}$)&#1;
+    key = 'False;
+    value = @divides~key=({m - m / d * d; 0; 'eq}$)&#1
+  };
+  omega = {
+    r = @omegaˍrows~key=({d * d; m; 'gt}$)&#1
+  };
+  runˍup = {
+    key = 'True;
+    value =$ {nrun = run + 1; nn = n + 1; run = nrun; n = nn} go;
+    key = 'False;
+    value =$ {nn = n + 1; run = 0; n = nn} go
+  };
+  rows = {
+    key = 'True;
+    value = n - len;
+    key = 'False;
+    value = @runˍup~key=({{m = n; d = 2; count = 0; last = 0; r = @omegaˍrows~key=({4; m; 'gt}$)&#1}$; want; 'eq}$)&#1
+  };
+  go = {
+    r = @rows~key=({run; len; 'eq}$)&#1
+  };
+  wantˍ6ˍforˍtwoˍprimesˍrunˍofˍ1 = 6;
+  wantˍ2ˍforˍoneˍprimeˍrunˍofˍ2 = 2;
+  wantˍ10ˍforˍtwoˍprimesˍfromˍ7 = 10
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:34012bef97b8d00fc8ac7919e6d94752f250da3c1ea0dd1524a02a99ab64231f","timestamp":"2026-12-24T23:17:23.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:34012bef97b8d00fc8ac7919e6d94752f250da3c1ea0dd1524a02a99ab64231f","timestamp":"2026-12-24T23:17:23.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"cBq33fzFsbMrIXm53YnZ1JvgSh2LY7f+ndvushYypgjpQfxoCWIa7j7hLwQzzT5HLrQjy09Hn5cucrMrWC08AQ==","produced_by":"einmo 0.1.0 sha256:34012bef97b8d00fc8ac7919e6d94752f250da3c1ea0dd1524a02a99ab64231f","timestamp":"2026-12-24T23:17:23.000000000Z"}

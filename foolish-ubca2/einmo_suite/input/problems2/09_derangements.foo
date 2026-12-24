@@ -1,0 +1,13 @@
+{
+
+	!! Derangements D(n): permutations with no fixed point. D(0) = 1, D(1) = 0, D(n) = (n - 1) (D(n-1) + D(n-2)), i is the n being built.
+	!! Walk i from 2 to n holding the last two values: 1, 0, 1, 2, 9, 44, 265.
+	rows = {
+		key = 'True; value = cur;
+		key = 'False; value = ({ni = i + 1; nprev = cur; ncur = (i - 1) * (cur + prev); i = ni; prev = nprev; cur = ncur} go)$
+	};
+	go = {r = @rows~key=({i, n, 'gt}$)&#1};
+
+	want_265_for_6 = ({n = 6; i = 2; prev = 1; cur = 0} go)$;
+	want_9_for_4 = ({n = 4; i = 2; prev = 1; cur = 0} go)$;
+}

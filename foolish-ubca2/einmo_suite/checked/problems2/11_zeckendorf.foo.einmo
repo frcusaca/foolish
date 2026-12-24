@@ -1,0 +1,82 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: problems2/11_zeckendorf.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-problems2/foolish-ubca2/einmo_suite
+producer: 6fccd769
+producer-diff: sha256:db47a934f15c23c95f9c0ef4c8afcbfb1d27e2466fd6f65ead6ce4c96bf21b2f
+generated: 2026-12-24T23:17:22.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Zeckendorf representation: every n is a sum of non-neighbouring Fibonacci numbers, found greedily
+	!! by taking the largest Fibonacci number that still fits. Write the answer as a decimal number of
+	!! 0s and 1s, one digit per Fibonacci number 89, 55, 34, 21, 13, 8, 5, 3, 2, 1.
+	!! 100 = 89 + 8 + 3, so the digits are 1000010100.
+	fibs = {
+		key = 1; value = 1; key = 2; value = 2; key = 3; value = 3; key = 4; value = 5; key = 5; value = 8;
+		key = 6; value = 13; key = 7; value = 21; key = 8; value = 34; key = 9; value = 55; key = 10; value = 89
+	};
+	step = {
+		key = 'True; value = ({nacc = acc * 10; ni = i - 1; acc = nacc; i = ni} go)$;
+		key = 'False; value = ({nn = n - f; nacc = acc * 10 + 1; ni = i - 1; n = nn; acc = nacc; i = ni} go)$
+	};
+	rows = {
+		key = 'True; value = acc;
+		key = 'False; value = @step~key=({f, n, 'gt}$)&#1
+	};
+	go = {f = @fibs~key=(i)&#1; r = @rows~key=({i, 0, 'eq}$)&#1};
+
+	want_1000010100_for_100 = ({n = 100; i = 10; acc = 0} go)$;
+	want_1_for_1 = ({n = 1; i = 2; acc = 0} go)$;
+	want_10101_for_12 = ({n = 12; i = 6; acc = 0} go)$;
+}
+①
+{
+  fibs = {
+    key = 1;
+    value = 1;
+    key = 2;
+    value = 2;
+    key = 3;
+    value = 3;
+    key = 4;
+    value = 5;
+    key = 5;
+    value = 8;
+    key = 6;
+    value = 13;
+    key = 7;
+    value = 21;
+    key = 8;
+    value = 34;
+    key = 9;
+    value = 55;
+    key = 10;
+    value = 89
+  };
+  step = {
+    key = 'True;
+    value =$ {nacc = acc * 10; ni = i - 1; acc = nacc; i = ni} go;
+    key = 'False;
+    value =$ {nn = n - f; nacc = acc * 10 + 1; ni = i - 1; n = nn; acc = nacc; i = ni} go
+  };
+  rows = {
+    key = 'True;
+    value = acc;
+    key = 'False;
+    value = @step~key=({f; n; 'gt}$)&#1
+  };
+  go = {
+    f = @fibs~key=i&#1;
+    r = @rows~key=({i; 0; 'eq}$)&#1
+  };
+  wantˍ1000010100ˍforˍ100 = 1000010100;
+  wantˍ1ˍforˍ1 = 1;
+  wantˍ10101ˍforˍ12 = 10101
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:34012bef97b8d00fc8ac7919e6d94752f250da3c1ea0dd1524a02a99ab64231f","timestamp":"2026-12-24T23:17:22.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:34012bef97b8d00fc8ac7919e6d94752f250da3c1ea0dd1524a02a99ab64231f","timestamp":"2026-12-24T23:17:22.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"eDFQ6+b10HqccOZ/xmaybwrtC3NE/JiaYKMI0MnbqAXP6s4s2zWWVSEAVMlrB8UByqnHYj7oy4qPSLmX8uFoCw==","produced_by":"einmo 0.1.0 sha256:34012bef97b8d00fc8ac7919e6d94752f250da3c1ea0dd1524a02a99ab64231f","timestamp":"2026-12-24T23:17:22.000000000Z"}
+{"key":"stage:checked","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"N30/ghZrcs2y3Hx+SsThl4BBkDQyz3FPN9jTpOEoqSg1UsOlJN7H6xfd+0cSQmhj1rToeGpyyETfoVcGspHdBQ==","produced_by":"einmo 0.1.0 sha256:9f69b1a0a22a02c1dcafba897ae44ca3eba502eb81e51636c3ea28ca4138d0c3","timestamp":"2026-12-24T23:17:46.000000000Z"}

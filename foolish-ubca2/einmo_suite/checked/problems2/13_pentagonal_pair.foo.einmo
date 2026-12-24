@@ -1,0 +1,44 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: problems2/13_pentagonal_pair.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-problems2/foolish-ubca2/einmo_suite
+producer: 6fccd769
+producer-diff: sha256:db47a934f15c23c95f9c0ef4c8afcbfb1d27e2466fd6f65ead6ce4c96bf21b2f
+generated: 2026-12-24T23:17:22.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Euler 44's example: P(k) = k (3k - 1) / 2 is 1, 5, 12, 22, 35, 51, 70, 92, ... Is n pentagonal?
+	!! Walk k up until P(k) reaches n. Then P(4) + P(7) = 22 + 70 = 92 = P(8) is pentagonal,
+	!! but P(7) - P(4) = 48 is not, so the pair fails.
+	rows = {
+		key = 'True; value = ({nk = k + 1; k = nk} go)$;
+		key = 'False; value = ({k * (3 * k - 1) / 2, n, 'eq}$)
+	};
+	go = {r = @rows~key=({k * (3 * k - 1) / 2, n, 'lt}$)&#1};
+
+	want_true_for_92 = ({n = 92; k = 1} go)$;
+	want_false_for_48 = ({n = 48; k = 1} go)$;
+	want_true_for_1 = ({n = 1; k = 1} go)$;
+}
+①
+{
+  rows = {
+    key = 'True;
+    value =$ {nk = k + 1; k = nk} go;
+    key = 'False;
+    value =$ {k * (3 * k - 1) / 2; n; 'eq}
+  };
+  go = {
+    r = @rows~key=({k * (3 * k - 1) / 2; n; 'lt}$)&#1
+  };
+  wantˍtrueˍforˍ92 = 'True;
+  wantˍfalseˍforˍ48 = 'False;
+  wantˍtrueˍforˍ1 = 'True
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:34012bef97b8d00fc8ac7919e6d94752f250da3c1ea0dd1524a02a99ab64231f","timestamp":"2026-12-24T23:17:22.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:34012bef97b8d00fc8ac7919e6d94752f250da3c1ea0dd1524a02a99ab64231f","timestamp":"2026-12-24T23:17:22.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"AsCffhsiKsz2bM2TSiQnIfaCq3iL19RITAFPHriq+UKiZbwrtFICaJubkuDgnAm+0oNXer89FT0ngVj1TiEeBg==","produced_by":"einmo 0.1.0 sha256:34012bef97b8d00fc8ac7919e6d94752f250da3c1ea0dd1524a02a99ab64231f","timestamp":"2026-12-24T23:17:22.000000000Z"}
+{"key":"stage:checked","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"M24+DjUSz1D/WjlB2g7fc8aXMM9COrcP8M+abBLmOn5u3ISjSdxQsbk0lyIeE2B5eaG9jE0UFKTs+WVlBtMJBw==","produced_by":"einmo 0.1.0 sha256:9f69b1a0a22a02c1dcafba897ae44ca3eba502eb81e51636c3ea28ca4138d0c3","timestamp":"2026-12-24T23:17:46.000000000Z"}

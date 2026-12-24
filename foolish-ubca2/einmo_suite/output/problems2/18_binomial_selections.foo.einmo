@@ -1,0 +1,49 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: problems2/18_binomial_selections.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-problems2/foolish-ubca2/einmo_suite
+producer: 6fccd769
+generated: 2026-12-24T23:17:24.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Euler 53 at toy size: for a fixed n, how many r in 1..n make "n choose r" exceed a bound?
+	!! C(n, r) = C(n, r - 1) * (n - r + 1) / r stays exact, so one running value is enough.
+	!! C(10, r) is 10 45 120 210 252 210 120 45 10 for r = 1..9, and 1 for r = 10: five exceed 100.
+	big = {key = 'True; value = count + 1; key = 'False; value = count};
+	rows = {
+		key = 'True; value = count;
+		key = 'False; value = ({nc = c * (n - r + 1) / r; ncount = @big~key=({c * (n - r + 1) / r, bound, 'gt}$)&#1; nr = r + 1; c = nc; r = nr; count = ncount} go)$
+	};
+	go = {r = @rows~key=({r, n, 'gt}$)&#1};
+
+	want_5_for_10_over_100 = ({n = 10; bound = 100; c = 1; r = 1; count = 0} go)$;
+	want_0_for_6_over_100 = ({n = 6; bound = 100; c = 1; r = 1; count = 0} go)$;
+	want_4_for_9_over_50 = ({n = 9; bound = 50; c = 1; r = 1; count = 0} go)$;
+}
+①
+{
+  big = {
+    key = 'True;
+    value = count + 1;
+    key = 'False;
+    value = count
+  };
+  rows = {
+    key = 'True;
+    value = count;
+    key = 'False;
+    value =$ {nc = c * (n - r + 1) / r; ncount = @big~key=({c * (n - r + 1) / r; bound; 'gt}$)&#1; nr = r + 1; c = nc; r = nr; count = ncount} go
+  };
+  go = {
+    r = @rows~key=({r; n; 'gt}$)&#1
+  };
+  wantˍ5ˍforˍ10ˍoverˍ100 = 5;
+  wantˍ0ˍforˍ6ˍoverˍ100 = 0;
+  wantˍ4ˍforˍ9ˍoverˍ50 = 4
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:34012bef97b8d00fc8ac7919e6d94752f250da3c1ea0dd1524a02a99ab64231f","timestamp":"2026-12-24T23:17:24.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:34012bef97b8d00fc8ac7919e6d94752f250da3c1ea0dd1524a02a99ab64231f","timestamp":"2026-12-24T23:17:24.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"GPPKt3jnqfU5YzpvEJOP4qrzGl6CVXjyrDQvuF/EcuNgScT5uHc5oMHfw9WTVAZtC3HYKVmlD7ZaiLUcUP1lDA==","produced_by":"einmo 0.1.0 sha256:34012bef97b8d00fc8ac7919e6d94752f250da3c1ea0dd1524a02a99ab64231f","timestamp":"2026-12-24T23:17:24.000000000Z"}

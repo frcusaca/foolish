@@ -1,0 +1,76 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: problems2/14_mobius.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-problems2/foolish-ubca2/einmo_suite
+producer: 6fccd769
+producer-diff: sha256:db47a934f15c23c95f9c0ef4c8afcbfb1d27e2466fd6f65ead6ce4c96bf21b2f
+generated: 2026-12-24T23:17:22.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! The Moebius function mu(n): 0 if a square greater than 1 divides n, otherwise (-1) to the number of
+	!! prime factors. Trial division: for each d that divides m, take it out; if it divides again, mu is 0.
+	!! mu(30) = -1 (2 * 3 * 5, three primes), mu(12) = 0 (4 divides it), mu(1) = 1.
+	'mod = <<#-2 - #-2 / #-1 * #-1>>;
+	rest = {key = 'True; value = 0 - mu; key = 'False; value = mu};
+	again = {
+		key = 'True; value = 0;
+		key = 'False; value = ({nm = m / d; nmu = 0 - mu; nd = d + 1; m = nm; mu = nmu; d = nd} go)$
+	};
+	divides = {
+		key = 'True; value = @again~key=({{m / d, d, 'mod}$, 0, 'eq}$)&#1;
+		key = 'False; value = ({nd = d + 1; d = nd} go)$
+	};
+	rows = {
+		key = 'True; value = @rest~key=({m, 1, 'gt}$)&#1;
+		key = 'False; value = @divides~key=({{m, d, 'mod}$, 0, 'eq}$)&#1
+	};
+	go = {r = @rows~key=({d * d, m, 'gt}$)&#1};
+
+	want_minus_1_for_30 = ({m = 30; d = 2; mu = 1} go)$;
+	want_0_for_12 = ({m = 12; d = 2; mu = 1} go)$;
+	want_1_for_1 = ({m = 1; d = 2; mu = 1} go)$;
+	want_1_for_6 = ({m = 6; d = 2; mu = 1} go)$;
+	want_minus_1_for_7 = ({m = 7; d = 2; mu = 1} go)$;
+}
+①
+{
+  'mod = <<#-2 - #-2 / #-1 * #-1>>;
+  rest = {
+    key = 'True;
+    value = 0 - mu;
+    key = 'False;
+    value = mu
+  };
+  again = {
+    key = 'True;
+    value = 0;
+    key = 'False;
+    value =$ {nm = m / d; nmu = 0 - mu; nd = d + 1; m = nm; mu = nmu; d = nd} go
+  };
+  divides = {
+    key = 'True;
+    value = @again~key=({{m / d; d; 'mod}$; 0; 'eq}$)&#1;
+    key = 'False;
+    value =$ {nd = d + 1; d = nd} go
+  };
+  rows = {
+    key = 'True;
+    value = @rest~key=({m; 1; 'gt}$)&#1;
+    key = 'False;
+    value = @divides~key=({{m; d; 'mod}$; 0; 'eq}$)&#1
+  };
+  go = {
+    r = @rows~key=({d * d; m; 'gt}$)&#1
+  };
+  wantˍminusˍ1ˍforˍ30 = -1;
+  wantˍ0ˍforˍ12 = 0;
+  wantˍ1ˍforˍ1 = 1;
+  wantˍ1ˍforˍ6 = 1;
+  wantˍminusˍ1ˍforˍ7 = -1
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:34012bef97b8d00fc8ac7919e6d94752f250da3c1ea0dd1524a02a99ab64231f","timestamp":"2026-12-24T23:17:22.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:34012bef97b8d00fc8ac7919e6d94752f250da3c1ea0dd1524a02a99ab64231f","timestamp":"2026-12-24T23:17:22.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"IEvgSBHYZXs/lNu7cYbi9q/Lx905YI8Jiyy1xVvh8lseZ/RLedr8s8ma49H0M739oes44qWZZJEf4t+MtlHxAA==","produced_by":"einmo 0.1.0 sha256:34012bef97b8d00fc8ac7919e6d94752f250da3c1ea0dd1524a02a99ab64231f","timestamp":"2026-12-24T23:17:22.000000000Z"}

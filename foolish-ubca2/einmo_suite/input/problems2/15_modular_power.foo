@@ -1,0 +1,19 @@
+{
+
+	!! b ** e mod m by repeated squaring, reducing after every multiplication so no product passes
+	!! m * m. With m below 3 000 000 000 a product stays inside 64 bits, while 3 ** 40 (1.2e19) alone
+	!! would overflow: the answer is only reachable because of the reductions.
+	!! Binary method: if e is odd multiply the answer by b; square b; halve e.
+	'mod = <<#-2 - #-2 / #-1 * #-1>>;
+	take = {key = 'True; value = ({acc * b, m, 'mod}$); key = 'False; value = acc};
+	rows = {
+		key = 'True; value = acc;
+		key = 'False; value = ({nacc = @take~key=({{e, 2, 'mod}$, 1, 'eq}$)&#1; nb = ({b * b, m, 'mod}$); ne = e / 2; acc = nacc; b = nb; e = ne} go)$
+	};
+	go = {r = @rows~key=({e, 0, 'eq}$)&#1};
+
+	want_3_for_3_to_13_mod_7 = ({b = 3; e = 13; m = 7; acc = 1} go)$;
+	want_1_for_5_to_0_mod_13 = ({b = 5; e = 0; m = 13; acc = 1} go)$;
+	want_953271190_for_3_to_40_mod_1000000007 = ({b = 3; e = 40; m = 1000000007; acc = 1} go)$;
+	want_976371285_for_2_to_100_mod_1000000007 = ({b = 2; e = 100; m = 1000000007; acc = 1} go)$;
+}

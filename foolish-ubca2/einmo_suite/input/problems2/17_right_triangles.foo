@@ -1,0 +1,21 @@
+{
+
+	!! Euler 39: for a perimeter p, how many integer right triangles a <= b < c have a + b + c = p?
+	!! Given a, the other leg is b = p (p - 2a) / (2 (p - a)); it counts when that division is exact.
+	!! p = 30 has (5, 12, 13) only, p = 60 has (10, 24, 26) and (15, 20, 25).
+	'mod = <<#-2 - #-2 / #-1 * #-1>>;
+	ordered = {key = 'True; value = count; key = 'False; value = count + 1};
+	exact = {
+		key = 'True; value = @ordered~key=({p * (p - 2 * a) / (2 * (p - a)), a, 'lt}$)&#1;
+		key = 'False; value = count
+	};
+	rows = {
+		key = 'True; value = count;
+		key = 'False; value = ({na = a + 1; ncount = @exact~key=({{p * (p - 2 * a), 2 * (p - a), 'mod}$, 0, 'eq}$)&#1; a = na; count = ncount} go)$
+	};
+	go = {r = @rows~key=({a * 3, p, 'gt}$)&#1};
+
+	want_1_for_30 = ({p = 30; a = 1; count = 0} go)$;
+	want_1_for_12 = ({p = 12; a = 1; count = 0} go)$;
+	want_0_for_20 = ({p = 20; a = 1; count = 0} go)$;
+}

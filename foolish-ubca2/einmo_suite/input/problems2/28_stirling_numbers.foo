@@ -1,0 +1,20 @@
+{
+
+	!! Stirling numbers of the second kind S(n, k): ways to split n labelled things into k non-empty groups.
+	!! S(n, k) = k * S(n - 1, k) + S(n - 1, k - 1): the last thing joins one of k groups, or starts a new one.
+	!! S(0, 0) = 1; S(n, 0) = 0 for n > 0 and S(0, k) = 0 for k > 0. S(4, 2) = 7, S(4, 3) = 6.
+	rec = {
+		key = 'True; value = 0;
+		key = 'False; value = k * ({nn = n - 1; n = nn} s)$ + ({nn = n - 1; nk = k - 1; n = nn; k = nk} s)$
+	};
+	empty = {key = 'True; value = 1; key = 'False; value = 0};
+	rows = {
+		key = 'True; value = @empty~key=({k, 0, 'eq}$)&#1;
+		key = 'False; value = @rec~key=({k, 0, 'eq}$)&#1
+	};
+	s = {r = @rows~key=({n, 0, 'eq}$)&#1};
+
+	want_7_for_4_2 = ({n = 4; k = 2} s)$;
+	want_6_for_4_3 = ({n = 4; k = 3} s)$;
+	want_1_for_0_0 = ({n = 0; k = 0} s)$;
+}

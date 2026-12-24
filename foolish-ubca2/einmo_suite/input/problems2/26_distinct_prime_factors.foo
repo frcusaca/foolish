@@ -1,0 +1,27 @@
+{
+
+	!! Euler 47's building block: how many DIFFERENT primes divide n? 60 = 2 * 2 * 3 * 5 has three, 30 has three,
+	!! 210 = 2 * 3 * 5 * 7 has four. Trial division by d = 2, 3, ...: when d divides m take it out; count it
+	!! only if it differs from the last divisor taken out. What is left of m at the end (when d * d > m) is
+	!! 1 or one more prime, which is new unless it equals the last divisor (16 leaves a 2).
+	'mod = <<#-2 - #-2 / #-1 * #-1>>;
+	fresh = {key = 'True; value = count; key = 'False; value = count + 1};
+	tail = {key = 'True; value = count; key = 'False; value = count + 1};
+	rest = {
+		key = 'True; value = count;
+		key = 'False; value = @tail~key=({m, last, 'eq}$)&#1
+	};
+	divides = {
+		key = 'True; value = ({nm = m / d; ncount = @fresh~key=({d, last, 'eq}$)&#1; nlast = d; m = nm; count = ncount; last = nlast} go)$;
+		key = 'False; value = ({nd = d + 1; d = nd} go)$
+	};
+	rows = {
+		key = 'True; value = @rest~key=({m, 2, 'lt}$)&#1;
+		key = 'False; value = @divides~key=({{m, d, 'mod}$, 0, 'eq}$)&#1
+	};
+	go = {r = @rows~key=({d * d, m, 'gt}$)&#1};
+
+	want_3_for_60 = ({m = 60; d = 2; count = 0; last = 0} go)$;
+	want_4_for_210 = ({m = 210; d = 2; count = 0; last = 0} go)$;
+	want_1_for_16 = ({m = 16; d = 2; count = 0; last = 0} go)$;
+}

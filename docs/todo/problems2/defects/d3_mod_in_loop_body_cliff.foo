@@ -1,0 +1,27 @@
+{
+
+	!! COST CLIFF d3 (not a wrong value): one step of Kaprekar's routine, with `'mod` used for two digit
+	!! reads in the function body, exhausts the step budget on its own (ALARM: Iteration exceeded 9999).
+	!! The same program with `b = n / 10 - n / 100 * 10; c = n - n / 10 * 10` written out runs the whole
+	!! routine (four steps from 352) inside the budget. Flat loops show no such difference
+	!! (a 16-iteration loop passes with 0, 1 or 4 'mod uses per iteration), so the cost sits in a
+	!! combination: 'mod inside the body of a function called with more calls nested in it (max2, min2).
+	!! expected: 1 (594 -> 954 - 459 = 495 reaches 495 in one step), observed: ALARM.
+	'mod = <<#-2 - #-2 / #-1 * #-1>>;
+	bigger = {key = 'True; value = x; key = 'False; value = y};
+	smaller = {key = 'True; value = y; key = 'False; value = x};
+	max2 = {r = @bigger~key=({x, y, 'gt}$)&#1};
+	min2 = {r = @smaller~key=({x, y, 'gt}$)&#1};
+	rows = {
+		key = 'True; value = steps;
+		key = 'False; value = ({nn = (100 * hi + 10 * (a + b + c - hi - lo) + lo) - (100 * lo + 10 * (a + b + c - hi - lo) + hi); nsteps = steps + 1; n = nn; steps = nsteps} go)$
+	};
+	go = {
+		a = n / 100; b = ({n / 10, 10, 'mod}$); c = ({n, 10, 'mod}$);
+		hi = ({x = ({x = a; y = b} max2)$; y = c} max2)$;
+		lo = ({x = ({x = a; y = b} min2)$; y = c} min2)$;
+		r = @rows~key=({n, 495, 'eq}$)&#1
+	};
+
+	want_1_for_594 = ({n = 594; steps = 0} go)$;
+}

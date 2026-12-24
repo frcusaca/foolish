@@ -1,0 +1,19 @@
+{
+
+	!! DEFECT d1. A function that forwards a parameter it received from ITS caller, under the same name,
+	!! into a nested call never settles: ALARM: Iteration exceeded 9999.
+	!!
+	!! expected: want_27_wrapped is 27 (n = 3 arrives from the caller, the nested call gets n = 9 * 3)
+	!! observed: ALARM: Iteration exceeded 9999, want_27_wrapped stays `{n = 3} wrap` (PREMBRIONIC)
+	!!
+	!! Contrasts that DO work (each checked separately):
+	!!   - the same nested call at the top of the program, with n defined in the program's own brane;
+	!!   - the same nested call inside a function that defines n itself (`wrap = {n = 3; r = ...}`);
+	!!   - the nested call renaming the parameter (`{m = n} id`, or `{m = 9 * n} id` with `id = {r = m}`).
+	!! Only "caller-supplied n, forwarded or recomputed from n under the SAME name n" loops. It is not a
+	!! deep or long computation: there is no loop at all in this program.
+	id = {r = n};
+	wrap = {r = ({n = 9 * n} id)$};
+
+	want_27_wrapped = ({n = 3} wrap)$;
+}

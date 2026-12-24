@@ -1,0 +1,71 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: problems2/20_pandigital_multiples.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-problems2/foolish-ubca2/einmo_suite
+producer: 6fccd769
+generated: 2026-12-24T23:17:24.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Euler 38 on two given instances: join n, 2n, 3n, ... as digit strings and ask whether the result
+	!! uses each of 1 .. 9 exactly once. Each digit d adds 2 ** d to a mask; nine digits give 1022 = 2 + 4 + ... + 512
+	!! exactly when all nine differ (nine powers of two cannot add up to 1022 any other way).
+	!! 192 * (1, 2, 3) joins 192 384 576. 9327 * (1, 2) joins 9327 18654 and is the famous maximum 932718654.
+	'mod = <<#-2 - #-2 / #-1 * #-1>>;
+	bit = {
+		key = 0; value = 1; key = 1; value = 2; key = 2; value = 4; key = 3; value = 8; key = 4; value = 16;
+		key = 5; value = 32; key = 6; value = 64; key = 7; value = 128; key = 8; value = 256; key = 9; value = 512
+	};
+	rows = {
+		key = 'True; value = mask;
+		key = 'False; value = ({nmask = mask + @bit~key=({n, 10, 'mod}$)&#1; nn = n / 10; mask = nmask; n = nn} digits)$
+	};
+	digits = {r = @rows~key=({n, 0, 'eq}$)&#1};
+
+	want_true_for_192 = {({n = 192 * 1000000 + 384 * 1000 + 576; mask = 0} digits)$, 1022, 'eq}$;
+	want_true_for_9327 = {({n = 9327 * 100000 + 18654; mask = 0} digits)$, 1022, 'eq}$;
+	want_false_for_246 = {({n = 246 * 1000000 + 492 * 1000 + 738; mask = 0} digits)$, 1022, 'eq}$;
+}
+①
+{
+  'mod = <<#-2 - #-2 / #-1 * #-1>>;
+  bit = {
+    key = 0;
+    value = 1;
+    key = 1;
+    value = 2;
+    key = 2;
+    value = 4;
+    key = 3;
+    value = 8;
+    key = 4;
+    value = 16;
+    key = 5;
+    value = 32;
+    key = 6;
+    value = 64;
+    key = 7;
+    value = 128;
+    key = 8;
+    value = 256;
+    key = 9;
+    value = 512
+  };
+  rows = {
+    key = 'True;
+    value = mask;
+    key = 'False;
+    value =$ {nmask = mask + @bit~key=({n; 10; 'mod}$)&#1; nn = n / 10; mask = nmask; n = nn} digits
+  };
+  digits = {
+    r = @rows~key=({n; 0; 'eq}$)&#1
+  };
+  wantˍtrueˍforˍ192 = 'True;
+  wantˍtrueˍforˍ9327 = 'True;
+  wantˍfalseˍforˍ246 = 'False
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:34012bef97b8d00fc8ac7919e6d94752f250da3c1ea0dd1524a02a99ab64231f","timestamp":"2026-12-24T23:17:24.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:34012bef97b8d00fc8ac7919e6d94752f250da3c1ea0dd1524a02a99ab64231f","timestamp":"2026-12-24T23:17:24.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"9gOY2HyWHG/khLZDFdQioqabmr2Pi/aEQzBka6PsLeVtrQQ6Eg7eZ7+s7p2cob72jaPJDcfbyjdikK7epJjYBQ==","produced_by":"einmo 0.1.0 sha256:34012bef97b8d00fc8ac7919e6d94752f250da3c1ea0dd1524a02a99ab64231f","timestamp":"2026-12-24T23:17:24.000000000Z"}

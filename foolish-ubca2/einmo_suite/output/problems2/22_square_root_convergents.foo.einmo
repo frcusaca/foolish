@@ -1,0 +1,61 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: problems2/22_square_root_convergents.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-problems2/foolish-ubca2/einmo_suite
+producer: 6fccd769
+generated: 2026-12-24T23:17:24.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Euler 57 at 8 expansions: the continued fraction of the square root of 2 gives 3/2, 7/5, 17/12, 41/29,
+	!! 99/70, 239/169, 577/408, 1393/985, ... each from the last by (n, d) -> (n + 2d, n + d).
+	!! In how many of the first 8 does the numerator have more digits than the denominator?
+	!! Only the eighth, 1393/985. Counting digits: strip a digit from both until the denominator is used up;
+	!! if anything of the numerator is left it was longer.
+	longer = {key = 'True; value = count + 1; key = 'False; value = count};
+	strip = {
+		key = 'True; value = a;
+		key = 'False; value = ({na = a / 10; nb = b / 10; a = na; b = nb} cut)$
+	};
+	cut = {r = @strip~key=({b, 0, 'eq}$)&#1};
+	rows = {
+		key = 'True; value = count;
+		key = 'False; value = ({nn = n + 2 * d; nd = n + d; ncount = @longer~key=({({a = n; b = d} cut)$, 0, 'gt}$)&#1; i = i + 1; n = nn; d = nd; count = ncount} go)$
+	};
+	go = {r = @rows~key=({i, limit, 'gt}$)&#1};
+
+	want_1_for_8 = ({n = 3; d = 2; i = 1; count = 0; limit = 8} go)$;
+}
+①
+{
+  longer = {
+    key = 'True;
+    value = count + 1;
+    key = 'False;
+    value = count
+  };
+  strip = {
+    key = 'True;
+    value = a;
+    key = 'False;
+    value =$ {na = a / 10; nb = b / 10; a = na; b = nb} cut
+  };
+  cut = {
+    r = @strip~key=({b; 0; 'eq}$)&#1
+  };
+  rows = {
+    key = 'True;
+    value = count;
+    key = 'False;
+    value =$ {nn = n + 2 * d; nd = n + d; ncount = @longer~key=({({a = n; b = d} cut)$; 0; 'gt}$)&#1; i = i + 1; n = nn; d = nd; count = ncount} go
+  };
+  go = {
+    r = @rows~key=({i; limit; 'gt}$)&#1
+  };
+  wantˍ1ˍforˍ8 = 1
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:34012bef97b8d00fc8ac7919e6d94752f250da3c1ea0dd1524a02a99ab64231f","timestamp":"2026-12-24T23:17:24.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:34012bef97b8d00fc8ac7919e6d94752f250da3c1ea0dd1524a02a99ab64231f","timestamp":"2026-12-24T23:17:24.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"WxhhLPG+AvwKhI+U1I/OakyzrT5m/Q3NidYzJUpcQZIWp53UuZcWLjHW8tWML+fx0P0FEJ5cNIBl2km6htELDQ==","produced_by":"einmo 0.1.0 sha256:34012bef97b8d00fc8ac7919e6d94752f250da3c1ea0dd1524a02a99ab64231f","timestamp":"2026-12-24T23:17:24.000000000Z"}

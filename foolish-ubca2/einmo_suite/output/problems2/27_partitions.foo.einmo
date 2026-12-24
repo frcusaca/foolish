@@ -1,0 +1,62 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: problems2/27_partitions.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-problems2/foolish-ubca2/einmo_suite
+producer: 6fccd769
+generated: 2026-12-24T23:17:24.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Integer partitions: in how many ways can n be written as a sum of positive integers, order ignored?
+	!! q(n, m) counts those with every part at most m: q(n, m) = q(n, m - 1) [no part m] + q(n - m, m) [one part m].
+	!! q(0, m) = 1; q(n, 0) = 0 for n > 0; q(n < 0, m) = 0. p(4) = q(4, 4) = 5: 4, 31, 22, 211, 1111.
+	use = {
+		key = 'True; value = 0;
+		key = 'False; value = ({nn = n - m; n = nn} q)$ + ({nm = m - 1; m = nm} q)$
+	};
+	zero_m = {
+		key = 'True; value = 0;
+		key = 'False; value = @use~key=({n, 0, 'lt}$)&#1
+	};
+	rows = {
+		key = 'True; value = 1;
+		key = 'False; value = @zero_m~key=({m, 0, 'eq}$)&#1
+	};
+	q = {r = @rows~key=({n, 0, 'eq}$)&#1};
+
+	want_5_for_4 = ({n = 4; m = 4} q)$;
+	want_3_for_3 = ({n = 3; m = 3} q)$;
+	want_1_for_0 = ({n = 0; m = 3} q)$;
+}
+①
+{
+  use = {
+    key = 'True;
+    value = 0;
+    key = 'False;
+    value = ({nn = n - m; n = nn} q)$ + ({nm = m - 1; m = nm} q)$
+  };
+  zeroˍm = {
+    key = 'True;
+    value = 0;
+    key = 'False;
+    value = @use~key=({n; 0; 'lt}$)&#1
+  };
+  rows = {
+    key = 'True;
+    value = 1;
+    key = 'False;
+    value = @zeroˍm~key=({m; 0; 'eq}$)&#1
+  };
+  q = {
+    r = @rows~key=({n; 0; 'eq}$)&#1
+  };
+  wantˍ5ˍforˍ4 = 5;
+  wantˍ3ˍforˍ3 = 3;
+  wantˍ1ˍforˍ0 = 1
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:34012bef97b8d00fc8ac7919e6d94752f250da3c1ea0dd1524a02a99ab64231f","timestamp":"2026-12-24T23:17:24.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:34012bef97b8d00fc8ac7919e6d94752f250da3c1ea0dd1524a02a99ab64231f","timestamp":"2026-12-24T23:17:24.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"Q1mBezu9QFAhGjO4XH/dYR4RPJ2vgOFeVjljkpo04mwRRLJka5yjGm5foM9UI2a36H1Ck/pnhWrY43Ib+gxsCg==","produced_by":"einmo 0.1.0 sha256:34012bef97b8d00fc8ac7919e6d94752f250da3c1ea0dd1524a02a99ab64231f","timestamp":"2026-12-24T23:17:24.000000000Z"}

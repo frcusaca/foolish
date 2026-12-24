@@ -1,0 +1,55 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: problems2/15_modular_power.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-problems2/foolish-ubca2/einmo_suite
+producer: 6fccd769
+producer-diff: sha256:6edc2f66f6cc535dbf7221df3b30809cbbdefeb3df4026501038fb831885d52a
+generated: 2026-12-24T23:17:23.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! b ** e mod m by repeated squaring, reducing after every multiplication so no product passes
+	!! m * m. With m below 3 000 000 000 a product stays inside 64 bits, while 3 ** 40 (1.2e19) alone
+	!! would overflow: the answer is only reachable because of the reductions.
+	!! Binary method: if e is odd multiply the answer by b; square b; halve e.
+	'mod = <<#-2 - #-2 / #-1 * #-1>>;
+	take = {key = 'True; value = ({acc * b, m, 'mod}$); key = 'False; value = acc};
+	rows = {
+		key = 'True; value = acc;
+		key = 'False; value = ({nacc = @take~key=({{e, 2, 'mod}$, 1, 'eq}$)&#1; nb = ({b * b, m, 'mod}$); ne = e / 2; acc = nacc; b = nb; e = ne} go)$
+	};
+	go = {r = @rows~key=({e, 0, 'eq}$)&#1};
+
+	want_3_for_3_to_13_mod_7 = ({b = 3; e = 13; m = 7; acc = 1} go)$;
+	want_1_for_5_to_0_mod_13 = ({b = 5; e = 0; m = 13; acc = 1} go)$;
+	want_953271190_for_3_to_40_mod_1000000007 = ({b = 3; e = 40; m = 1000000007; acc = 1} go)$;
+	want_976371285_for_2_to_100_mod_1000000007 = ({b = 2; e = 100; m = 1000000007; acc = 1} go)$;
+}
+①
+{
+  'mod = <<#-2 - #-2 / #-1 * #-1>>;
+  take = {
+    key = 'True;
+    value =$ {acc * b; m; 'mod};
+    key = 'False;
+    value = acc
+  };
+  rows = {
+    key = 'True;
+    value = acc;
+    key = 'False;
+    value =$ {nacc = @take~key=({{e; 2; 'mod}$; 1; 'eq}$)&#1; nb =$ {b * b; m; 'mod}; ne = e / 2; acc = nacc; b = nb; e = ne} go
+  };
+  go = {
+    r = @rows~key=({e; 0; 'eq}$)&#1
+  };
+  wantˍ3ˍforˍ3ˍtoˍ13ˍmodˍ7 = 3;
+  wantˍ1ˍforˍ5ˍtoˍ0ˍmodˍ13 = 1;
+  wantˍ953271190ˍforˍ3ˍtoˍ40ˍmodˍ1000000007 = 953271190;
+  wantˍ976371285ˍforˍ2ˍtoˍ100ˍmodˍ1000000007 = 976371285
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:34012bef97b8d00fc8ac7919e6d94752f250da3c1ea0dd1524a02a99ab64231f","timestamp":"2026-12-24T23:17:24.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:34012bef97b8d00fc8ac7919e6d94752f250da3c1ea0dd1524a02a99ab64231f","timestamp":"2026-12-24T23:17:24.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"lWfwkv9jXdsIbuebRI4pZPbFFwLLq/xcy08Px6OA6wPEcafXfXMD61fWbG78pFw2I2KMrWE4mNLCbRUvJMRICw==","produced_by":"einmo 0.1.0 sha256:34012bef97b8d00fc8ac7919e6d94752f250da3c1ea0dd1524a02a99ab64231f","timestamp":"2026-12-24T23:17:24.000000000Z"}
