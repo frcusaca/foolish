@@ -1,0 +1,9 @@
+{
+
+	!! CONTRAST for d1: the same wrapper with the nested call's parameter renamed. Settles at once.
+	!! expected 27, observed 27.
+	id = {r = m};
+	wrap = {r = ({m = 9 * n} id)$};
+
+	want_27_wrapped = ({n = 3} wrap)$;
+}
