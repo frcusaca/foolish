@@ -376,3 +376,204 @@ pub(crate) fn contextful_search_scan_no_body_check(
     }
     ScanOutcome::Miss
 }
+
+#[cfg(test)]
+mod matches_pattern_tests {
+    //! Pins the meaning of [`matches_pattern`] so that its implementation (a plain-name fast path and a
+    //! cache of compiled patterns) can change without changing a single result. Every case below passed
+    //! on the implementation that compiled `^pattern$` (or `pattern`, when it holds `^` or `$`) per call.
+    use super::matches_pattern;
+
+    #[track_caller]
+    fn yes(name: &str, pattern: &str) {
+        assert!(matches_pattern(name, pattern), "{pattern:?} should match {name:?}");
+    }
+
+    #[track_caller]
+    fn no(name: &str, pattern: &str) {
+        assert!(!matches_pattern(name, pattern), "{pattern:?} should NOT match {name:?}");
+    }
+
+    #[test]
+    fn plain_name_matches_only_itself() {
+        yes("n", "n");
+        yes("rows", "rows");
+        no("rows", "row");
+        no("row", "rows");
+        no("rows", "ows");
+        no("xrows", "rows");
+        no("a", "b");
+        no("", "a");
+    }
+
+    #[test]
+    fn plain_name_is_case_sensitive_and_spaces_count() {
+        no("Rows", "rows");
+        yes("a b", "a b");
+        no("a  b", "a b");
+    }
+
+    #[test]
+    fn characterized_names_match_only_the_identical_characterization() {
+        yes("'True", "'True");
+        no("True", "'True");
+        no("'True", "True");
+        yes("tag'x", "tag'x");
+        no("tag'y", "tag'x");
+    }
+
+    #[test]
+    fn unicode_names_match_literally() {
+        // The CLI prints `ˍ` (U+02CD) for `_`; a name may contain it, and it is no metacharacter.
+        yes("belowˍ10", "belowˍ10");
+        no("belowˍ10", "below_10");
+        no("below_10", "belowˍ10");
+        yes("日本語", "日本語");
+        no("日本語x", "日本語");
+        yes("Ωmega", "Ωmega");
+        no("ωmega", "Ωmega");
+        yes("כן", "כן");
+    }
+
+    #[test]
+    fn hyphen_hash_ampersand_tilde_are_literal_in_a_name() {
+        yes("a-b", "a-b");
+        no("a-c", "a-b");
+        yes("a#b", "a#b");
+        yes("a&b", "a&b");
+        yes("a~b", "a~b");
+        no("a~~b", "a~b");
+    }
+
+    #[test]
+    fn regex_pattern_is_anchored_at_both_ends() {
+        yes("abc", "a.c");
+        no("abcd", "a.c");
+        no("xabc", "a.c");
+        yes("xxx", "x+");
+        no("xxy", "x+");
+        yes("b", "[abc]");
+        no("d", "[abc]");
+        no("bb", "[abc]");
+        yes("ab", "a(b)");
+        yes("abbb", "ab{3}");
+        no("abb", "ab{3}");
+        yes("a1", r"a\d");
+        no("ab", r"a\d");
+        yes("cat", "cat|dog|bird");
+    }
+
+    #[test]
+    fn alternation_is_anchored_only_at_its_outer_ends() {
+        // The pattern is wrapped as `^a|b$`, not `^(a|b)$`: the first alternative is anchored at the
+        // start only, the second at the end only. A quirk of the present meaning, pinned as it is.
+        yes("a", "a|b");
+        yes("b", "a|b");
+        yes("ab", "a|b");
+        yes("ax", "a|b");
+        yes("xb", "a|b");
+        no("xyz", "a|b");
+        no("xbx", "a|b");
+    }
+
+    #[test]
+    fn metacharacters_are_literal_when_the_name_equals_the_pattern() {
+        // Equality is tried first, so a pattern that is itself a name compares as that name.
+        yes("a.c", "a.c");
+        yes("a+b", "a+b");
+        yes("(", "(");
+        yes("[", "[");
+        yes("a*", "a*");
+        yes("a?", "a?");
+        yes("a|b", "a|b");
+    }
+
+    #[test]
+    fn metacharacters_in_a_pattern_act_as_a_regex_when_the_name_differs() {
+        yes("abc", "a.c");
+        yes("aab", "a+b");
+        no("a+b", "a+b?c");
+        yes("ac", "ab?c");
+        no("a.c", r"a\.d");
+    }
+
+    #[test]
+    fn escaped_metacharacter_matches_the_literal_character_only() {
+        yes("a.c", r"a\.c");
+        no("abc", r"a\.c");
+        yes("a+b", r"a\+b");
+        no("aab", r"a\+b");
+        yes("a$b", r"a\$b");
+        yes("a^b", r"a\^b");
+        yes("a(b", r"a\(b");
+    }
+
+    #[test]
+    fn pattern_holding_caret_or_dollar_is_unanchored() {
+        // With `^` or `$` the pattern is used as written: a substring search, not a whole-name match.
+        yes("abc", "^ab");
+        no("abc", "^bc");
+        yes("abc", "bc$");
+        no("abc", "ab$");
+        yes("abc", "^abc$");
+        no("abcd", "^abc$");
+        yes("abc", "b$|^a");
+        no("xyz", "^a");
+        // No `^`/`$`: the same text without the anchor is anchored both ends.
+        no("abc", "ab");
+        no("abc", "bc");
+    }
+
+    #[test]
+    fn newline_in_a_name_is_not_swallowed_by_dollar() {
+        no("a\n", "a");
+        no("a\n", "a$");
+        yes("a\n", "a\n");
+    }
+
+    #[test]
+    fn empty_pattern_matches_only_the_empty_name() {
+        yes("", "");
+        no("a", "");
+        no(" ", "");
+    }
+
+    #[test]
+    fn invalid_regex_matches_nothing_but_an_identical_name() {
+        no("a", "(");
+        no("(", "(a");
+        no("a", "[");
+        no("ab", "a{2");
+        yes("(", "(");
+        yes("[a", "[a");
+        // Asked again, the verdict is the same.
+        no("a", "(");
+        no("a", "(");
+    }
+
+    #[test]
+    fn repeated_and_interleaved_patterns_keep_their_meaning() {
+        for _ in 0..3 {
+            yes("abc", "a.c");
+            no("abd", "a.d?c");
+            yes("abc", "^ab");
+            no("abc", "ab");
+            no("a", "(");
+            yes("n", "n");
+        }
+    }
+
+    #[test]
+    fn a_great_many_distinct_patterns_each_keep_their_meaning() {
+        // Far more distinct regex patterns than any bounded cache holds; each is asked twice, with the
+        // first-asked patterns long evicted by the time they are asked again.
+        for _ in 0..2 {
+            for i in 0..3000 {
+                let pattern = format!("p{i}.");
+                yes(&format!("p{i}x"), &pattern);
+                no(&format!("p{i}xy"), &pattern);
+                no(&format!("q{i}x"), &pattern);
+            }
+        }
+    }
+}
