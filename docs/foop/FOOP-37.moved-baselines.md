@@ -126,11 +126,28 @@ waiting and renders as the reference `inner`. Inside `inner` itself the second s
 +  oo = -116
 ```
 
-`o = f1 <f2> <<f3>>`, and `f3 = {c = <a + <<b + <x + y + z> >> + <c> >}`. The joined brane's lines are `b
-= -24; a = -53; b = -60; c = …`. In `c`, the quoted `b` is un-quoted at the join. Before, it was un-quoted
-earlier — when `<<f3>>` was resolved, before the join — and found the OUTER `b = 2`: `1 + (2 + -60) + 3 =
--54`. Now it is un-quoted in the joined brane and finds the nearest `b` there, `-60`: `1 + (-60 + -60) + 3
-= -116`.
+`o = f1 <f2> <<f3>>`. **Two** statements of the joined brane change, not one, and both are needed to
+reach `-116` (corrected 2026-12-18 after the independent review; the first write-up named only the
+second). The joined brane's lines, read with `o#0`, `o#1`, `o#2` added to the program:
+
+```diff
+   line 0 (f1's b)   -24      unchanged
+   line 1 (f1's a)   -53      unchanged
+-  line 2 (f2's b)   -34
++  line 2 (f2's b)   -60
+-  line 3 (f3's c)   -54      = oo
++  line 3 (f3's c)   -116     = oo
+```
+
+1. **`f2`'s `b = <<x+z>> + <a + <<b>> + <c> >`.** The `<<b>>` written inside the SF now binds in the
+   joined brane, to line 0 (`-24`): `-40 + (1 + -24 + 3) = -60`. Before, it was un-quoted where `<f2>`
+   was resolved and found the OUTER `b = 2`: `-40 + (1 + 2 + 3) = -34`.
+2. **`f3`'s `c = <a + <<b + <x + y + z> >> + <c> >`.** Its `<<b + …>>` likewise binds in the joined
+   brane and finds the nearest `b` there, which is line 2 — now `-60`:
+   `1 + (-60 + -60) + 3 = -116`. Before: `1 + (2 + -60) + 3 = -54`.
+
+With only the second change (line 2 still `-34`) the result would be `-90`; the signed `-116` rests on
+both.
 
 - [ ] Verify (a signed VALUE changes). By the rule you stated on 2026-12-15 (`{a=1, {a=-1}{b=2, c=a}}`
       gives `c =
@@ -240,8 +257,8 @@ behind `{5}`, `#-2` counts again and finds `5`: 5 + 1.
 
 ## Last Updated
 
-**Date**: 2026-12-17
+**Date**: 2026-12-18
 **Updated By**: Claude Code / claude-fable-5-2
-**Changes**: Added B7–B12: the five `misc/` cases and `foop/37/u09` that move under ruling R7 (an
-out-of-bounds unanchored `#-N` is ECONSTANIC), re-checked and signed `checked` by the agent under R6,
-with old against new and a reason for each. B1–B6 (2026-12-16) unchanged.
+**Changes**: B6 (`misc/concat_sf_f_more`) completed after the independent review: both statements of
+the joined brane that move are shown (`-34` → `-60` and `-54` → `-116`), each with its cause; the earlier
+text gave only the second. B1–B5 and B7–B12 unchanged.

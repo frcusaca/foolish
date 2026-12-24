@@ -107,7 +107,7 @@ build (`cc521b37`): 17 of 31 met.
 | `u06b_plain_reference_positional` | The same function passed along by a plain reference (M3; Q2) | `4` | NK |
 | `u07_alias_named` | A function with a named parameter, passed along | `4` | `4` |
 | `u08_partial_named` | Partial application with names | `6` | `6` |
-| `u09_partial_positional` | Partial application with positional parameters is NK (ruling R1) | NK | NK |
+| `u09_partial_positional` | Partial application with positional parameters (NK under R1; `6` since ruling R7) | `6` | NK |
 | `u10_call_in_call` | A function that calls another function | `5` | `5` |
 | `u10a_calls_per_statement` | Adding 1, 2, 3, 4 with one call per statement | `10` | `10` |
 | `u10b_calls_in_arguments` | The same sum with each call inside the next call's argument | `10` | **NK** |
@@ -335,7 +335,9 @@ Part V.
 
 ## FIR Impact
 
-No new FIR kind and no new NYES. Changed:
+No new NYES. Parts II–III add no FIR kind; Part IV adds a `by_ref` flag to `FirSpec::Search` and
+`FirSpec::Index` and to the statement's `Identifier`; Part V adds the kind `FirSpec::UnstayFoolish`.
+Changed by Parts II–III:
 
 - `ArenaScope` gains `under_sff: bool`.
 - The compiler no longer sets a search's birth NYES and no longer takes an `under_sff` parameter;
@@ -355,9 +357,12 @@ No new FIR kind and no new NYES. Changed:
 
 ## Test Plan
 
-- **Einmo:** the 22 cases of §2, each promoted to `checked` after a statement-by-statement review,
-  and the six pre-existing cases of §13, re-checked. **`einmo_gate_checked` passes.**
-  `einmo_gate_verified` is red for those 28 cases, which await the human's verification — the second
+- **Einmo:** 51 cases under `foop/37/` as of 2026-12-18 — the 22 of §2 (`u*`, `comprehensive`), then
+  `r01`–`r17` (Part IV), `d01`–`d03` and `n01` (defects repaired, a negative example), `s01`–`s04`
+  (Part V) and `v01`–`v04` (the review's findings) — each promoted to `checked` after a
+  statement-by-statement review; and twelve pre-existing cases re-checked (B1–B12 in
+  [FOOP-37.moved-baselines.md](FOOP-37.moved-baselines.md)). **`einmo_gate_checked` passes.**
+  `einmo_gate_verified` is red for all of these, which await the human's verification — the second
   phase (R6). It is not marked ignored.
 - **Tests removed or rewritten**, each because it pinned the rule this FOOP replaces:
   - removed `check_sff_marked_child_accepts_all_econstanic_descendants` and
@@ -437,10 +442,10 @@ Withdrawn: the design is to resolve in the joined brane, and M1/M4 make the inne
 
 ## Open Questions
 
-- [ ] **Q1 — the unmarked positional read (§11).** Your nested-sum example was written `p1+p2`, without
-  a mark, over positional parameters, and that form does not terminate. Is that accepted as bad code
-  (write `<<p1+p2>>`), or should reading a quoted statement by name leave a relative `#-N` counted from
-  the statement it was written in?
+- **Q1 — answered by §18a (2026-12-17), pending Q29:** the unmarked positional read now settles — a
+  sibling reads a statement holding an unresolved `#-N` by reference, so the index stays counted from
+  the statement it was written in. (As first asked: your nested-sum example was written `p1+p2`,
+  without a mark, and that form did not terminate.)
 - [ ] **Q2 — the plain reference now works too** (the same decision as Q4: one code path gives both). Under M3, `alias = inc` keeps `<<#-1>>` quoted, so
   `{3} alias` gives `4` without the SF. R2 said the SF is required "given our current design". Is the
   new behaviour acceptable, or must a plain reference un-quote?
@@ -510,7 +515,8 @@ at a time (`fvm_storage::stepping`) and dumping NYES at each join showed, on `ji
 The human confirmed (2026-12-15) that 1 is intended and that it causes 2; §4 removes 2 by having
 everything step, and §6 removes 3.
 
-**Pre-existing baselines that move.** Six of the suite's 183 cases changed. Under R6 the agent
+**Pre-existing baselines that move.** Six of the suite's 183 cases changed under Parts II–III (six more
+under ruling R7, Part IV; all twelve are in [FOOP-37.moved-baselines.md](FOOP-37.moved-baselines.md)). Under R6 the agent
 re-checked each and signed `checked`; each still has its old `verified/` twin, for the human.
 
 | Case | Change | Reason |
@@ -534,11 +540,14 @@ re-checked each and signed `checked`; each still has its old `verified/` twin, f
 
 # Part IV — Proposed: search to reference (`@`)
 
-> **Status: proposed; §17–§19 implemented on the work branch 2026-12-17 (plan Phase 5b), the open
-> questions of §22 not. Not yet in force.** §19 and §20 describe what is implemented. Opened by the human on 2026-12-16 and shaped over
-> 2026-12-16/17. Nothing in Parts I–III depends on it. A throwaway spike is on branch
-> `claude/foop-37-str-spike-1346c51b`; its measurements are in §19a and §21. The cases
-> `foop/37/r01`–`r10` hold the results no open question touches.
+> **Status: implemented on the work branch (plan Phases 5b and 5d); what the code does is what §17–§20
+> say.** Ruled by the human: the syntax (§17), the two flags (§18), ruling R7, and the OUTCOMES of §19
+> (a read stays constanic, never a wrong value, never NK for want of a label). The mechanism that
+> delivers those outcomes — §18a, §19's copy rule, §7's rescan of a reset anchored search — is the
+> agent's and awaits confirmation (Q27, Q29). Ruling R7 and the baselines it moved are in force with
+> the rest of the branch; there is no separate switch. Opened by the human on 2026-12-16. A throwaway
+> spike is on branch `claude/foop-37-str-spike-1346c51b`; §19a and §21 keep its measurements, marked
+> where the work branch now differs. Cases: `foop/37/r01`–`r17`, `d01`–`d03`, `v01`–`v04`.
 
 ## §15. The problem, in the human's words
 
@@ -629,19 +638,24 @@ counts that brane's lines: that is the relocatable snippet (`snip = <<#-2 + #-1>
 accepts what it found (`search_dispatch::reads_by_reference`); nothing is stored. A first version
 without the same-brane condition broke every comparison and the snippet, and was not kept.
 
-**Mechanism — proposed by the agent 2026-12-17, to meet the human's request for "an efficient design
-for updates to search FIRs to handle both types and support the sealing". Not ruled on, not built.**
+**Mechanism — as built** (the agent's; the human asked for "an efficient design for updates to search
+FIRs to handle both types", and this has not been ruled on — Q27).
 
 - *Two static flags.* One on `Search`/`Index` (written beneath `@`), one on the statement
   (`@name =`). Both come from the source; a copy carries them and maintains nothing.
-- *One decision point.* `search_dispatch::handle_found` already receives the search and the found
-  statement. It shares the body if either flag is set and clones it otherwise. No other search code
-  learns about STR.
-- *The copy* (§19): one classification where a search holding a shared result is copied, against the
-  root of the copy in progress; one test where a search to value is copied. The node already shows
-  that its result is shared: its first child is the found statement's own body.
-- *No stored bit for §20.* A per-brane bit set on the way up was proposed; the implementation walks
-  the brane when a read would copy it, guarded by "does this program use `@` at all".
+- *One decision function, four call sites.* `search_dispatch::found_by_reference` is called wherever a
+  search accepts a found statement: `handle_found` (name and value searches) and the three `Index`
+  arms (unanchored, contexted, anchored). It shares the body if either flag is set, or §18a applies,
+  and otherwise the caller clones. Before either, it refuses a read of itself (§19b).
+- *The copy* (§19): one classification where a search holding a shared result is copied — was the
+  held statement itself copied by this copy? — and one test where a search to value is copied. A
+  search that holds by reference is recognised by what it holds, the found statement's own body.
+- *One map for the extent of a copy*, statement → its copy, filled only when the arena holds a
+  reference (`FVMStorage::has_references`). No walk precedes a copy and nothing is stored on a brane.
+  The rescan test of §19 (c) still walks a carried result; that is the remaining per-copy cost.
+- `has_references` is set by the compiler for `@`, and at run time when a sibling reads an unfilled
+  positional parameter (§18a) — so a program with neither takes no new path, and one with a
+  positional parameter read by a sibling does, though it writes no `@`.
 
 **The life of a search that reads by reference:**
 
@@ -654,58 +668,96 @@ for updates to search FIRs to handle both types and support the sealing". Not ru
 
 ## §19. The copy of a search that read by reference
 
-**Implemented on the work branch 2026-12-17.** An earlier form of this section — "the simple rule":
-a concluded target is carried, anything else looks its label up again, nothing asks inside or outside
-— was withdrawn the same day. It gives a wrong value silently:
+**As implemented on the work branch, 2026-12-18.** The human ruled the outcome — such a read stays
+constanic; it is never a wrong value and never NK for want of a label — and the rule below is the
+agent's way of delivering it (Q27). It replaced two earlier forms, both kept in §20 for the record.
+
+**The rule.** When a search that holds a statement by reference is copied, one question is asked: *was
+that statement itself copied by this copy?*
+
+| The held statement | The copy |
+|---|---|
+| Never found (the search missed) | Reset; it searches in the new place, as any ECONSTANIC search does |
+| Concluded | The search concluded too, and is shared like any concluded node |
+| NK | Carried, as a search to value carries what it found |
+| **Copied by this copy**, no value | A copy that resets **forgets it and looks its label up again** when stepped; a copy that keeps state (beneath an SF) is **pointed at the copy** of the statement |
+| **Not copied by this copy**, no value (ECONSTANIC or WOCONSTANIC) | **Keeps the same statement.** It neither carries a copy of it nor looks the label up again. The copy waits on what the original was bound to |
+
+"Copied by this copy" is exact, not a guess from the parent chain: a copy records each statement it
+copies (`FVMStorage::copied_statements`), and a reader follows what it reads, so a statement that is
+part of the copy is recorded by the time its reader is copied. One copy has one extent: the root
+handed to `revive_constanic`, or, at a concatenation, one constituent's statements together.
+
+The rule does not depend on what the copy is rooted at — a brane, a single statement's body, an
+index's result, a concatenation's constituent, a UFM's content are all the same copy.
+
+**Why this gives the ruled outcome.** A reference that leaves the brane its label lives in cannot look
+the label up from the new place (it would take whatever carries that name there) and has no value to
+carry. Keeping the statement it was bound to is the only thing left, and it is always safe: the copy
+waits exactly as long as the original would.
 
 ```foolish
 big = {a = fancy; prog = {r1 = @a + 1, r2 = @a + 2}; r = {s = prog.r1 + prog.r2}};
 a = 11;
-v = big.r.s;            !! the simple rule gave 25: `@a`, copied out of `big`, found the other `a`
+v = big.r.s;            !! waits. Never 25: the `a = 11` beside the read is not taken
+t = big.prog.r1;        !! waits. Never 12
+fancy = 0 - 1;
+x = big.r.s;            !! 1: read from where `fancy` is known, `big` is evaluated afresh
 ```
 
-The human requires such a read to stay constanic. The rule has three parts.
+**Why a resetting copy maintains no reference structure (human, 2026-12-17): "reference structure is
+preserved by virtue of FIR structure is preserved, as long as constanic reset happens."** A copy
+reproduces the FIR tree shape for shape. A reference to a statement inside the copy is dropped by the
+reset and found again by its label when the copy is stepped; because the shape is the same, the label
+resolves to the corresponding statement *of the copy*. Unit test:
+`references_in_a_copy_point_into_the_copy`.
 
-**(a) A search that holds a statement by reference, when copied.** "Inside" is judged against the root
-of the copy in progress (`FVMStorage::copy_scope`): the root handed to `revive_constanic`, or, at a
-join, the constituent brane, whose statements arrive together.
-
-| The search's target | The copy |
-|---|---|
-| Never found | Reset; searches in the new place (ordinary ECONSTANIC) |
-| Inside what is being copied | Forgotten; the copy looks its label up again when stepped |
-| Outside, and concluded | The search concluded too, and is shared like any concluded node |
-| Outside, and NK | Carried, as a search to value carries what it found |
-| Outside, and WOCONSTANIC | **The copy keeps the pointer.** The target is not in the copy, so there is nothing to find again, and carrying a copy of it would run its waiting parts again in the new place |
-| Outside, and ECONSTANIC | Cannot arise for a copy rooted at a brane (§20). For a copy rooted at a statement body the search is reset; (c) then applies to its reader |
-
-**Why the copy maintains no reference structure for targets inside it (human, 2026-12-17):
-"reference structure is preserved by virtue of FIR structure is preserved, as long as constanic reset
-happens."** A copy reproduces the FIR tree shape for shape. A reference to a statement inside the copy
-is dropped by the reset and found again by its label when the copy is stepped; because the shape is
-the same, the label resolves to the corresponding statement *of the copy*. No map from old statements
-to new ones is built and nothing is re-pointed. Unit test: `references_in_a_copy_point_into_the_copy`.
-
-**A possible optimization, not part of this design:** preserve the structure *while* cloning — map
-each copied statement to its copy and re-point the references — to save the re-searching and
-re-computation a reset causes. It would change no result.
+**A copy that keeps state is the exception, and does maintain it.** Beneath an SF nothing is stepped
+again, so a dropped reference could never find its label. Such a copy points the reference at the copy
+of the statement, using the map above. A function passed along through SF marks therefore keeps
+reading its own parameters (`y = ({3, 4} <add>)$; g = <add>; h = <g>; ({7, 8} <h>)$`), and a reference
+out of an SF copy still names a statement of that copy. Unit test:
+`a_state_keeping_copy_points_its_references_at_the_copied_statements`. (The same re-pointing for
+resetting copies remains a possible optimization; it would change no result.)
 
 **(c) A search to value whose carried result reaches a valueless label by reference.** A search to
 value carries the found statement's body out of its brane. If that body holds a reference without a
-value, the label it names stayed behind. On a resetting copy such a search **discards its result and
-scans again** (`carried_result_holds_a_valueless_reference`), taking its result from where the copy
-now stands:
+value, a resetting copy of the search **discards the result and scans again**
+(`carried_result_holds_a_valueless_reference`), taking its result from where the copy now stands:
 
 ```foolish
-outer = {big = {a = fancy; s = @a}; t = big.s};
-a = 77;  fancy = 10;  again = outer;
-w = again.t;            !! 10: in the copy, `big.s` is searched for afresh; 77 is not consulted
+a = 77;
+outer = {big = {a = fancy; s = @a}; t = big.s};     !! `t` waits, holding `big`'s own `a`
+fancy = 10;  again = outer;
+w = again.t;            !! 10: in the copy, `big.s` is searched for afresh; 77 is never taken
 ```
 
 Results that hold no reference are carried as before, so the comparison idiom (`{n, 0, 'eq}`), which
 relies on a carried result running again at the reader, is untouched.
 
-**SF.** A verbatim copy applies (a) like any other copy. `<@x>` behaves as `@x`.
+**A limit, recorded (Q37).** A concatenation's constituent written as a search is taken under a
+synthesized SF (§4), which keeps state. A reference in it to a valueless statement *outside the
+constituent* therefore keeps waiting on a statement that this state-keeping copy never steps again:
+with `held = {a = absent; @b = {b2 = @a}}`, `({zz = 1} held.b)$` still waits after `absent = 3` is
+defined, where `<<<held.b>>>` and `held.b` read from the same place give `3`.
+
+## §19b. A statement cannot read itself
+
+A contexted or indexed read that looks forward can land on the statement it is written in
+(`b = a&#1`), can be copied into the statement it lands on (`u = x&#2; t = u` — `t`'s copy of `u`'s
+index counts to `t`), or can close a ring of statements that hold each other by reference
+(`@u = x&#2; @t = u`). Each used to abort the process with a native stack overflow (the first on `jia`
+as well; `jia` raised the iteration alarm on the second). The read settles **NK**, reason "a statement
+cannot read itself": the same statement stands in the same place in every copy, so no recoordination
+can give it a value — the standard for NK. An unanchored scan never offers a search its own statement
+and settles as an ordinary miss (`{a = a + 1}`), as before. Decided in
+`search_dispatch::found_by_reference`, before anything is copied or shared. Case
+`foop/37/v04_a_statement_cannot_read_itself`.
+
+Still open, and pinned by a `should_panic` unit test: a contexted forward **name** search that reaches
+a statement not yet stepped (`b = a&~c; c = 2 + 3`) panics in the scan's body check, on `jia` as well.
+What a forward read of an unstepped statement should see is the human's to rule
+(`docs/todo/async-fvm/design-iteration-1.md`, Q1 and Q6).
 
 ## §19a. Relocating a program that holds references: measured
 
@@ -728,16 +780,18 @@ First measured on the spike under the simple rule; every row re-measured on the 
 A name bound before a join stays bound (`a = 1; f = {c = @a}; ({a = -1} f)$` gives `1`, as plain
 `c = a` does); deferred by an SFF or written in a bare constituent it binds in the joined brane (`-1`).
 
-**The same list under the rule now implemented (§19, §20), measured on the work branch:**
+**The same list under the rule now implemented (§19), measured on the work branch 2026-12-18:**
 
 1. A plain read of a statement that holds a value-less reference, then relocated —
    `outer = {big = {a = fancy; s = @a}; t = big.s}; fancy = 10; o2 = outer; w = o2.t` — **gives `10`**
-   (§19 (c)); it waited under the simple rule.
+   (§19 (c)), also with another `a` in reach of where `outer` is written (`foop/37/v02`).
 2. A value-less reference landing beside another statement of the same name —
-   `prog = {a = not_found; b = {b2 = @a}}; a = 100; moved = prog.b` — **waits** (§20); it gave `100`.
-3. A by-reference name as a concatenation constituent — `alias = @inc; ({3} alias)$` — **gives `4`**:
-   the constituent's copy keeps the pointer to the waiting `inc` (§19 (a)).
-4. **A table written inside the function** still does not terminate without marks: the join copies it.
+   `prog = {a = not_found; b = {b2 = @a}}; a = 100; moved = prog.b` — **waits**, by every kind of read:
+   name, tail, index, contexted index, value search, concatenation, UFM (`foop/37/v03`). It gave `100`
+   under the simple rule, and until 2026-12-18 still gave `100` for every read but the name search.
+3. A by-reference name as a concatenation constituent — `alias = @inc; ({3} alias)$` — **gives `4`**.
+4. **A lookup table written inside the function** still does not terminate without marks: the
+   concatenation copies it.
 5. A call written unquoted inside a function — `twice = {@q = <<#-1>>; r = ({({q} inc)$} inc)$}` —
    **gives `6`** (`foop/37/d03_unquoted_call_in_function`). It never concluded before, for two causes
    older than `@`: a copy that reset a concatenation carried the join made where it stood, beside the
@@ -745,14 +799,14 @@ A name bound before a join stays bound (`a = 1; f = {c = @a}; ({a = -1} f)$` giv
    (`p + 1`) outside the joined brane. Now a reset concatenation joins again from its copied
    constituents, and a reset **anchored** search or index scans again once its anchor has settled (§7).
 6. `outer = {BIG; t = big.s}; fancy = 10; o2 = outer; w = o2.t` **gives `23`**
-   (`foop/37/d02_extracted_sum_after_relocation`). Cause, found 2026-12-17: `s = prog.r1 + prog.r2`
-   waits because `prog` cannot be copied yet (§20); `t = big.s` copied that waiting sum out of `big`,
-   and the copy looked `prog` up from `t`, where it is not in reach. Now a read waits, holding nothing,
-   when the body it would copy holds a plain search that is itself waiting to copy (§20).
+   (`foop/37/d02_extracted_sum_after_relocation`): in the copy of `outer` the reset anchored search
+   `big.s` scans again (§7) against the copied `big`.
+7. A sibling's read through a brane that holds an outside reference — `prog = {a = not_found;
+   b = {b2 = @a}; c = b.b2}` — waits in place, on `prog`'s own `a`, and is `3` in a copy of `prog` made
+   where `not_found` is `3`. (Under the withdrawn §20 this was the "coarseness", Q26.)
 
-The switches these were first tried behind were `X_RESCAN` (adopted as §19 (c)) and `X_SF_KEEP` (a
-verbatim copy keeps every pointer; not adopted — §19 (a) keeps a pointer by where the target lies, not
-by the kind of copy).
+Spike switches these were first tried behind: `X_RESCAN` (adopted as §19 (c)) and `X_SF_KEEP` (a
+state-keeping copy keeps every pointer; replaced by re-pointing at the copied statement, §19).
 
 **With M3 switched off** (`X_NO_M3`), the FOOP-37 cases score 24 of 31. Failing: the plain alias
 (`u06b_plain_reference_positional`, NK), `u13_unselected_row_stays` (`want_1_by_name` gives `9`),
@@ -761,40 +815,34 @@ with its table inside the function. Rewritten with the table outside and reached
 sum, fibonacci and Euler below 10 pass with M3 on or off. For passing a function along, with M3 off
 only `alias = <inc>` and `alias = @inc` used as `@alias` work; plain `alias = inc` is NK again (R2).
 
-## §20. A brane that cannot be copied yet
+## §20. Withdrawn: "a brane that cannot be copied yet", and its predecessors
 
-**Implemented on the work branch 2026-12-17** (`FVMStorage::cannot_be_copied_yet`). This is part (b)
-of §19, and what the human first called sealing: "a value that is unready to be referenced STV".
+Three earlier answers to the same question — what happens to a reference whose label has no value when
+the thing holding it is copied elsewhere — are recorded here because each was implemented and measured.
 
-- **When.** A search beneath the brane reads by reference a statement that lies OUTSIDE the brane and
-  is ECONSTANIC. A copy could neither carry that value (there is none) nor find it again from the new
-  place (the search was bound, not missed) — it would bind to whatever carries the same name where
-  the copy lands.
-- **Effect.** A read that would copy the brane **waits** (WOCONSTANIC, holding nothing): an anchored
-  chain through it (`big.r.s`, `prog.b`), a search to value that finds it, an index into it.
-- **Never NK** (human, 2026-12-17: "our definition of moot is wrong … we could still recoordinate
-  `big_program` somewhere"). NK is not run again by a copy; a waiting search is. When the brane AROUND
-  it is copied to a place where the label gets a value, the read runs again and succeeds:
-  `prog = {a = not_found; b = {b2 = @a}}; a = 100; moved = prog.b` waits, and
-  `not_found = 3; again = prog` gives `again.b.b2 = 3`.
-- **A read by reference is allowed**: it takes no copy.
-- **Not affected:** a reference that found nothing; a target inside the brane (`prog` above can be
-  copied — `a` is inside it); an outside target that concluded, is NK, or is WOCONSTANIC (§19).
-- **Computed by a walk** when a read would copy a brane, and only in a program that uses `@`
-  (`FVMStorage::has_references`). Nothing is stored on the brane, so no copy maintains anything.
+1. **"Moot search result" (NK).** A read that would copy such a brane settled NK. Withdrawn by the
+   human (2026-12-17: "our definition of moot is wrong … we could still recoordinate `big_program`
+   somewhere"): NK is not run again by a copy.
+2. **"No sealing" (the simple rule).** Anything without a value looked its label up again in the new
+   place. Withdrawn the same day: `v = big.r.s` beside `a = 11` gave `25`, silently.
+3. **"Cannot be copied yet" (a walk before every copying read).** A read that would copy a brane first
+   walked it for a reference bound to an ECONSTANIC statement outside it, and waited if it found one.
+   On the work branch from 2026-12-17 to 2026-12-18. Withdrawn after the independent review, which
+   found three defects in it:
+   - **A concluded brane became unreadable** with no `@` written. The walk entered a shared, concluded
+     statement of the copy and met a stale carried copy in which a positional parameter was read by
+     reference: `view = {d = obj.data; n = d.v + 1}; y = view.n` waited for good where `jia` gives `6`.
+   - **Only brane-rooted copies were guarded.** A copy rooted at a statement (`t = big.s`, `x = f$`)
+     reset the reference, which then took the neighbouring name: `77`, `78`, `51`.
+   - **Only the name search called the walk.** Tail, index, contexted index, value search,
+     concatenation and UFM copied without it and gave `100`.
 
-**This is coarse.** In `prog = {a = not_found; b = {b2 = @a}; c = b.b2}` the sibling `c` waits although
-`b2` is a perfectly good reference in place: an anchored chain passes through a copy of `b`. Sparing
-it means telling a stepping-stone copy from a delivered one.
+   It was also the per-read cost the human had asked to avoid, and it was coarse (a sibling's
+   `c = b.b2` waited behind it).
 
-The first form of this section settled such a read NK ("moot search result") and was withdrawn; an
-interim form removed the check altogether ("no sealing"), and was withdrawn in turn for the wrong value
-shown in §19.
-
-**A read of a statement that is itself waiting to copy waits too** (2026-12-17). If the body a read
-would copy holds, outside any nested brane, a plain search that found its statement and is waiting
-under this section, the read waits as well, holding nothing. The waiting search knows its label only
-from where it stands; copied elsewhere it would look that label up from the reader's place.
+§19 replaces all three with one rule at the copy itself, which needs no walk and treats every kind of
+read alike. The human's phrase for what §20 was after — "a value that is unready to be referenced
+STV" — is now simply a reference that keeps its statement and waits.
 
 ### `@` together with SFF
 
@@ -810,18 +858,20 @@ Accepted by the human (Q21).
 |---|---|---|---|
 | 1 | A read of a parameter runs the parameter's search again at the reader (§15, `y = 99`) | `r = @p` reads `p` itself | — |
 | 2 | Two positional parameters read in one expression collapse to one (§15, `z = 6`) | `@p1 = <<#-2>>, @p2 = <<#-2>>; p1 + p2`, or `@p1 + @p2` at the read | — |
-| 3 | An unmarked read of a quoted positional parameter does not terminate (§11, Q1) | Written with `@` the read takes no copy, so no chain grows. Written without, it still does not terminate | — |
+| 3 | An unmarked read of a quoted positional parameter does not terminate (§11, Q1) | Written with `@` the read takes no copy, so no chain grows. Written without, it settles too since §18a | `r01`, `r02`, `d01` |
 | 4 | The read must itself be quoted (`<<p1+p2>>`, `u04`) for positional parameters | No quote on the read | — |
 | 5 | Passing a function along needs `<inc>` (R2, Q2) | `alias = @inc` holds `inc` itself. Depends on Q16 once `alias` is inside a called function | — |
 | 6 | A table copied by a call runs its unselected rows (Q4, M3) | Only if the table is reached without a copy: `@tbl`, table outside the function, **and** Q16 is answered "keep the pointer" — a table of quoted rows is waiting, not conclusive | — |
 
 **Measured on the spike (2026-12-17, branch `claude/foop-37-str-spike-1346c51b` @ `7c177ebe`,
-search-time `@`; definition-time `@` in the last-but-one item):**
+search-time `@`; definition-time `@` in the last-but-one item). A historical record: three of its
+statements no longer hold on the work branch and are marked.**
 
 - Row 1: `r = @p` gives `1`. `p = @<<q>>; r = p` still gives `99`.
-- Row 2: `@p1 + @p2` over `<<#-2>>` parameters gives `7`. **`p1 = @<<#-2>>; p1 + p2` gives `6`,
+- Row 2: `@p1 + @p2` over `<<#-2>>` parameters gives `7`. **`p1 = @<<#-2>>; p1 + p2` gave `6`,
   silently** — the agent's reasoning that a search-time `@` on the parameter's own search would be
-  enough was wrong. A mixed read `(@p1) + p2` does not terminate.
+  enough was wrong. A mixed read `(@p1) + p2` did not terminate. *(Work branch since §18a: both give
+  `7`.)*
 - Row 3: the definition terminates whenever every read is `@`. The nested sum of 1, 2, 3, 4 gives `10`.
 - Row 5: an uncalled function and a table of SFF rows both settle WOCONSTANIC, so the seal (keyed on
   ECONSTANIC) never fires on `@inc` or `@tbl`.
@@ -830,7 +880,8 @@ search-time `@`; definition-time `@` in the last-but-one item):**
   and reached as `@tbl~key=(…)&#1`, with M3 on or off. With "carry as STV" the mark-free forms do not
   terminate, and the SFF-row forms need M3.
 - The `prog` example: `a = not_found` → `prog.b`, `.b1`, `.b2` all NK, `prog` usable; `a = 5` →
-  `prog.b.b2 = 5`. No silent rebind in any variant tried.
+  `prog.b.b2 = 5`. No silent rebind in any variant tried. *(Work branch: these wait, they are not NK —
+  §19.)*
 - No pre-existing `checked/` case moved; `foop/37` stays 31 of 31.
 - **Definition-time `@` (spike @ `0bf6e95b`):** `add = {@p1 = <<#-2>>, @p2 = <<#-2>>; p1 + p2}` called
   with `{3, 4}` gives `7`; uncalled, it terminates; `x = add$` waits; the nested sum gives `10`;
@@ -838,7 +889,8 @@ search-time `@`; definition-time `@` in the last-but-one item):**
   flagged statement gives `3`. With out-of-bounds `#-N` switched to ECONSTANIC, `@p1 = #-2` with no
   marks at all gives `7` and `10`. Not measured: the recursion use cases with `@name` parameters.
   One failure, not introduced by `@name`: a call written unquoted inside a function,
-  `twice = {@q = <<#-1>>; r = ({({q} inc)$} inc)$}`, does not terminate at its definition.
+  `twice = {@q = <<#-1>>; r = ({({q} inc)$} inc)$}`, did not terminate at its definition. *(Work
+  branch: `6`, case `d03`.)*
 - A hazard: marking everything beneath `@` breaks comparisons (`'eq` must be read by value); the spike
   marks only an anchored search's anchor, not its value pattern.
 
@@ -856,29 +908,31 @@ search-time `@`; definition-time `@` in the last-but-one item):**
 - **Q12 — answered by §19 (c):** a search to value whose carried result holds a valueless reference
   scans again when copied.
 - [ ] **Q13 — anchored searches beneath `@`** stay STV (proposed, by R3). Is that intended?
-- **Q14, Q24 — answered by §19:** a verbatim copy treats a reference as any other copy does.
-- **Q16 — answered (2026-12-17):** an outside WOCONSTANIC target keeps its pointer (§19 (a)).
+- **Q14, Q24 — as built (§19):** a state-keeping copy points a reference at the copy of the statement
+  it held, or keeps the statement when that was not copied. `<@x>` behaves as `@x`.
+- **Q16 — as built (§19):** a reference to a statement that is not part of the copy and has no value
+  keeps that statement, ECONSTANIC and WOCONSTANIC alike.
 - [ ] **Q17 — a search whose target encloses it.** The scan does not offer a search its own enclosing
   statement, so `x = {… @x …}` is an ordinary miss; implemented as "never shares" should it arise.
   Confirm that recursion is written through a table, not through `@self`.
 - **Q18 — answered (2026-12-17):** definition-time `@name = e` is in (§17, §18).
-- **Q19, Q20 — answered by §20:** a read by reference of such a brane is allowed; the check is a walk,
-  not a stored bit.
+- **Q19, Q20 — closed with §20's withdrawal:** there is no check before a copy, neither a walk nor a
+  stored bit.
 - **Q21 — answered (2026-12-17):** `@<<q>>` is right as it stands ("okay, I understand that's right").
   `@` may stand in front of a mark or a parenthesis and marks every unanchored search inside.
-- **Q22, Q23 — answered (2026-12-17):** neither is accepted as it stood; §19 (c) and §20 replace both.
+- **Q22, Q23 — answered (2026-12-17):** neither is accepted as it stood; §19 replaces both.
 - [ ] **Q30 — how an unconcluded result that FOUND a brane is rendered.** After R7,
   `misc/nested_brane_boundary` and `misc/seek_across_nested_brane_boundary` print `f = #-1` as written
   where they used to print the brane found. Human, 2026-12-17: "that should be a sequencer flag. In the
   round-trip sequencer this makes sense but is inefficient. Let's put a note to think about it more."
   To think about: a sequencer flag choosing between "as written" (round-trips) and "what was found so
   far" (informative). Not designed, not built.
-- [ ] **Q27 — the copy rule of §19 and the wait of §20 are the agent's, not ruled.** The human ruled
-  the *outcome* (2026-12-17: "It should be constanic, if it's NK or something else, then it isn't
-  right"); "wait, keep the pointer, scan again" is how the agent met it. The entries above that read
-  "answered by §19" or "answered (2026-12-17)" for Q12, Q14, Q16, Q19, Q20, Q22–Q24 record the
-  agent's implementation, pending this confirmation. The check of §20 is a walk of the brane on every
-  copying read, which is not the efficient design the human asked for.
+- [ ] **Q27 — the copy rule of §19 is the agent's, not ruled.** The human ruled the *outcome*
+  (2026-12-17: "It should be constanic, if it's NK or something else, then it isn't right"). How it is
+  met — keep the statement when it is not part of the copy, look the label up again when it is, point
+  at the copied statement in a state-keeping copy, scan again for a carried result — is the agent's,
+  and was rebuilt on 2026-12-18 after the independent review (§20). The entries above marked "as
+  built" record that implementation, pending this confirmation.
 - **Q28 — repaired (2026-12-17), pending the human's confirmation of the rule:** §18a. The unmarked
   form gives `3`; regression test `a_sibling_reads_an_unresolved_positional_parameter_by_reference`,
   case `foop/37/d01_unmarked_positional_read`.
@@ -889,7 +943,36 @@ search-time `@`; definition-time `@` in the last-but-one item):**
 - [ ] **Q29 — two rules added while repairing, the human's to confirm:** §18a (same-brane readers of a
   positional parameter read by reference), and §7's "a reset anchored search scans again". The second
   changes what every resetting copy does with an anchored search; no existing checked case moved.
-- [ ] **Q26 — the coarseness of §20**: a sibling's `c = b.b2` waits. Accept, or refine later?
+- **Q26 — dissolved (2026-12-18):** with §20 withdrawn, a sibling's `c = b.b2` waits on the same `a`
+  it would read in place, and is `3` in a copy made where `a` has a value (§19a item 7).
+- [ ] **Q35 — a callee name in call position is looked up again at every concatenation, unless the
+  callee had concluded** (independent review, finding F). Today:
+
+  | Program | `v` |
+  |---|---|
+  | `inc = {r = #-1 + 1}; f = {g = ({q} inc)$}; v = ({inc = {r = #-1 + 100}; q = 3} f)$` | `103` — the caller's `inc` |
+  | the same with `f = {h = inc; g = ({q} h)$}` | `4` — the definition's `inc` |
+  | `k = {r = 5}; f = {g = ({q} k)$}; v = ({k = {r = 100}; q = 3} f)$` | `5` — bound |
+  | the same with `k = {r = zz}` | `100` — rebound |
+
+  M5 says an SF is replaced by what it found, and §19a says a name bound before a concatenation stays
+  bound; but a found SF standing as a concatenation's constituent is reproduced as written (§7, §27.2),
+  so whether the name stays bound depends on whether the callee had concluded and was shared. Either
+  (a) a callee name binds where the call is written (`4`, `4`, `5`, `5`), or (b) it is a free name of
+  the function, looked up where the function is used (`103`, `4`, `100`, `100` — the concluded case
+  changes too). Not a regression: `jia` gives NK or no result on all four. Pinned as it stands by
+  `awaiting_ruling_a_callee_name_in_call_position_is_looked_up_again_at_each_join`.
+- [ ] **Q36 — two consequences of §18a and R7 for a relative index** (finding G; adds to Q29).
+  (1) `{5, c = <<#-1>>; r = c}` leaves `r` waiting: `c` is read by reference by its sibling, so M2 does
+  not un-quote it at `r`. M2 states no exception. Either §18a is an exception to M2 (as built), or
+  `r = c` should give `5`. (2) `a = 1; b = {c = #-1; d = 2}; z = 9; v = b.c; w = b^` gives `v = 9` and
+  `w = 9`: read from outside its brane, the unresolved `#-1` counts from the READER's line, so the
+  head of `b` evaluates to a statement that is not in `b`. §18a sanctions this as the relocatable
+  snippet; R7's wording covers only a brane joined behind another. `jia`: NK. Pinned as it stands by
+  `awaiting_ruling_an_unresolved_relative_index_read_by_a_sibling_and_from_outside`.
+- [ ] **Q37 — a reference out of a concatenation's constituent waits on a statement the constituent's
+  state-keeping copy never steps again** (§19, the recorded limit). Accept, or should a constituent
+  that holds such a reference be taken by a resetting copy?
 - **Q15 — answered (2026-12-18):** all of them. SF and SFF keep their names and meanings, M3 stands
   (Q4), and UFM is added (Part V). Whether `<inc>` or `@inc` is the *recommended* way to pass a function
   along is a matter for the README, not a change of rule.
@@ -1012,9 +1095,10 @@ the recursive row must survive the call's copy. A UFM removes it before any row 
 
 **Date**: 2026-12-18
 **Updated By**: Claude Code / claude-fable-5-2
-**Changes**: Added Part V (DRAFT): UFM `<<<…>>>`, the Unstay Foolishness Mark — the rule, the life of
-the mark, measured contrasts, when to reach for it, and the choices made where FOOP-26 §3 was silent.
-Q4, Q7 and Q15 closed by the human's ruling that all names and meanings are kept and UFM is used "when
-we mean it" (M3 stands); Q31 (lookup-table ergonomics) and Q32–Q34 opened; §9's UFM line updated.
-Parts I–IV are otherwise unchanged (Part IV's last change, 2026-12-17: the three repaired defects,
-§18a, Q25/Q28 closed, Q29 opened).
+**Changes**: After the independent review of the branch: §19 rewritten to the one copy rule now
+implemented (a reference keeps its statement when that statement is not part of the copy, looks its
+label up again when it is, and is pointed at the copied statement in a state-keeping copy); §19b added
+(a statement cannot read itself, NK); §20 turned into the record of the three withdrawn mechanisms and
+the review's findings against the last; §19a re-measured; §18's mechanism block, Part IV's status,
+the FIR Impact, the Test Plan counts, §2's `u09` row, Q1 and §21 brought into line with the code; Q26
+dissolved, Q27 restated, Q35–Q37 opened. Earlier the same day: Part V (UFM, draft).
