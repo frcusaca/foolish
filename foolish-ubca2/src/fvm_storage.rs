@@ -1438,7 +1438,8 @@ fn fir_op_step(ptr: FirPointer, storage: &mut FVMStorage, scope: ArenaScope) {
                             Some((stmt_ref, brane_ref)) => {
                                 match brane_ref.find_stmt_index(storage, stmt_ref) {
                                     Some(idx) => {
-                                        let target = idx as i32 + offset;
+                                        // Saturating: an index literal may be any i32, and an overflowed target must MISS, not panic.
+                                        let target = (idx as i32).saturating_add(offset);
                                         let len =
                                             FirCursor::new(brane_ref, storage).stmt_count().unwrap_or(0)
                                                 as i32;
@@ -1498,7 +1499,8 @@ fn fir_op_step(ptr: FirPointer, storage: &mut FVMStorage, scope: ArenaScope) {
                             let referent = FirCursor::new(frf, storage).as_fool_ref_referent()?;
                             let h_brane = referent.home_brane(storage)?;
                             let p = h_brane.find_stmt_index(storage, referent)?;
-                            let target = p as i32 + offset;
+                            // Saturating: an overflowed target is out of the brane and must MISS, not panic.
+                            let target = (p as i32).saturating_add(offset);
                             let len = FirCursor::new(h_brane, storage).stmt_count().unwrap_or(0) as i32;
                             if target < 0 || target >= len {
                                 return None;

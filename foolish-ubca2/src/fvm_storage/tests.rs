@@ -477,6 +477,54 @@ fn integer_literal_beyond_i64_is_nk_not_wrapped() {
     assert_eq!(FirCursor::new(literal_fir, &storage).as_i64(), Some(i64::MAX));
 }
 
+/// An index literal outside `i32` is refused at parse time (it used to wrap: `#4294967296` found `#0`, and
+/// `#-2147483648` panicked the parser). The error reaches the caller of `compose_program_with_system`.
+#[test]
+fn index_literal_beyond_i32_is_refused_not_wrapped() {
+    for source in [
+        "{ x = {1;2;3}#4294967296; }",
+        "{ x = {1;2;3}#9223372036854775807; }",
+        "{ x = {1;2;3}#99999999999999999999999; }",
+        "{ a = 1; x = a&#4294967297; }",
+        "{ x = {1;2;3}#-2147483649; }",
+    ] {
+        let mut storage = FVMStorage::new();
+        let error = compiler::compose_program_with_system(&mut storage, source)
+            .expect_err(source)
+            .to_string();
+        assert!(error.contains("index literal out of range"), "{source}: {error}");
+    }
+}
+
+/// The extreme in-range indexes (`i32::MAX`, `i32::MIN`) must miss cleanly, not overflow the VM's offset
+/// arithmetic (`position + offset` is computed in i32).
+#[test]
+fn extreme_in_range_indexes_miss_without_overflow() {
+    for source in [
+        "{ x = {1;2;3}#2147483647; }",
+        "{ x = {1;2;3}#-2147483648; }",
+        "{ a = 1; b = 2; x = b&#2147483647; }",
+        "{ a = 1; b = 2; x = b&#-2147483648; }",
+        "{ a = 1; x = #-2147483648; }",
+    ] {
+        let (storage, program) = evaluated(source);
+        let x = *FirCursor::new(program, &storage)
+            .foolish_children()
+            .last()
+            .unwrap();
+        assert!(
+            storage.get_nyes(x).is_constanic(),
+            "{source}: x is {:?}",
+            storage.get_nyes(x)
+        );
+        assert_ne!(
+            storage.get_nyes(x),
+            Nyes::Constant,
+            "{source}: an extreme index cannot hit"
+        );
+    }
+}
+
 /// The motivating program: `2^40 * 2^40` panicked the whole VM. The overflowing statement is NK, the
 /// brane keeps stepping, and the following statement still gets its value.
 #[test]
