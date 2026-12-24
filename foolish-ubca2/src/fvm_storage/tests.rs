@@ -386,6 +386,113 @@ fn operator_division_by_zero_settles_nk() {
     );
 }
 
+/// Settles a lone operator over `operands` (all pre-set CONSTANT) and returns its NYES and NK reason.
+fn settle_operator(op_name: &str, operands: &[i64]) -> (Nyes, Option<String>) {
+    let mut storage = FVMStorage::new();
+    let op = storage.make_root(FirSpec::Operator {
+        op: op_name.to_string(),
+    });
+    for &value in operands {
+        let child = op.create_child(&mut storage, FirSpec::IndepInt { value });
+        storage.with_mut(child, |fir| fir.set_nyes(Nyes::Constant));
+    }
+    for _ in 0..10 {
+        if storage.get_nyes(op).is_constanic() {
+            break;
+        }
+        op.step(&mut storage);
+    }
+    let reason = FirCursor::new(op, &storage)
+        .settled_constanic_result()
+        .and_then(|c| c.as_nk_reason().map(str::to_string));
+    (storage.get_nyes(op), reason)
+}
+
+/// Integer overflow behaves like division by zero: the operator settles NK with a named reason, it never
+/// panics (debug) nor wraps (release). One row per operator and per overflowing edge.
+#[test]
+fn operator_integer_overflow_settles_nk() {
+    let overflow = Some("integer overflow".to_string());
+    let cases: [(&str, &[i64]); 7] = [
+        ("*", &[1 << 40, 1 << 40]),
+        ("+", &[i64::MAX, 1]),
+        ("-", &[i64::MIN, 1]),
+        ("-", &[i64::MIN]),
+        ("/", &[i64::MIN, -1]),
+        ("%", &[i64::MIN, -1]),
+        ("*", &[i64::MIN, -1]),
+    ];
+    for (op, operands) in cases {
+        assert_eq!(
+            settle_operator(op, operands),
+            (Nyes::Nk, overflow.clone()),
+            "{op} over {operands:?} must settle NK 'integer overflow'"
+        );
+    }
+}
+
+/// The boundary just inside the range is still a value: overflow NK must not fire early.
+#[test]
+fn operator_arithmetic_at_the_i64_edge_still_settles_constant() {
+    for (op, operands) in [
+        ("+", vec![i64::MAX - 1, 1]),
+        ("-", vec![i64::MIN + 1, 1]),
+        ("-", vec![i64::MAX]),
+        ("*", vec![1 << 31, 1 << 31]),
+        ("/", vec![i64::MIN, 1]),
+    ] {
+        assert_eq!(
+            settle_operator(op, &operands).0,
+            Nyes::Constant,
+            "{op} over {operands:?}"
+        );
+    }
+}
+
+/// An integer literal above `i64::MAX` is not representable. It used to be cast `as i64` (wrapping to a
+/// negative number; a literal past `u64::MAX` even saturated to `-1`). It now compiles to NK.
+#[test]
+fn integer_literal_beyond_i64_is_nk_not_wrapped() {
+    for literal in [
+        "9223372036854775808",
+        "18446744073709551616",
+        "99999999999999999999999",
+    ] {
+        let (storage, program) = evaluated(&format!("{{a = {literal};}}"));
+        let a = FirCursor::new(program, &storage).foolish_children()[0];
+        assert_eq!(storage.get_nyes(a), Nyes::Nk, "literal {literal}");
+        let literal_fir = FirCursor::new(a, &storage).foolish_children()[0];
+        let reason = FirCursor::new(literal_fir, &storage)
+            .as_nk_reason()
+            .map(str::to_string);
+        assert_eq!(
+            reason.as_deref(),
+            Some("integer literal out of range"),
+            "literal {literal}"
+        );
+    }
+    let (storage, program) = evaluated("{a = 9223372036854775807;}");
+    let a = FirCursor::new(program, &storage).foolish_children()[0];
+    let literal_fir = FirCursor::new(a, &storage).foolish_children()[0];
+    assert_eq!(FirCursor::new(literal_fir, &storage).as_i64(), Some(i64::MAX));
+}
+
+/// The motivating program: `2^40 * 2^40` panicked the whole VM. The overflowing statement is NK, the
+/// brane keeps stepping, and the following statement still gets its value.
+#[test]
+fn overflowing_statement_is_nk_and_brane_keeps_stepping() {
+    use crate::sequencer::{SequenceMode, Ubca2Sequencer};
+    let (storage, firs) = crate::UbcaEvaluator
+        .evaluate_arena("{a = 1099511627776; b = a * a; c = 7;}")
+        .unwrap();
+    let rendered = Ubca2Sequencer::format(&storage, firs[0], SequenceMode::Foolish);
+    assert!(rendered.contains("!! NK: integer overflow"), "got: {rendered}");
+    assert!(
+        rendered.contains("c = 7"),
+        "the brane must keep stepping, got: {rendered}"
+    );
+}
+
 /// An `Operator` with a pre-constanic (not-yet-settled) operand pushes tasks for its inconclusive
 /// operands and moves to `Braning` — mirrors `impl Fir for OperatorFir`'s `Prembrionic`/`Embryonic`
 /// branch exactly (`if !self.operands_all_settled() { push tasks }`).
