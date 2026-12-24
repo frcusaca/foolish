@@ -276,6 +276,8 @@ pub struct FVMStorage {
     cause_log: Vec<FirPointer>,
     /// Counters for the async-FVM study (S0).
     stats: stepper::StepStats,
+    /// `FOOLISH_STATS=acts`: acts and nanoseconds per acting node kind.
+    stats_by_kind: std::collections::BTreeMap<String, (u64, u64)>,
 }
 
 /// How a concatenation was spelled in source. Affects SEQUENCING ONLY — never evaluation (FOOP-65 §5.3).
@@ -431,6 +433,7 @@ impl FVMStorage {
             step_path: stepper::StepPath::default(),
             cause_log: Vec::new(),
             stats: stepper::StepStats::default(),
+            stats_by_kind: std::collections::BTreeMap::new(),
         }
     }
 
@@ -443,6 +446,12 @@ impl FVMStorage {
     #[must_use]
     pub fn slot_count(&self) -> usize {
         self.slots.len()
+    }
+
+    /// Acts and nanoseconds per acting node kind; empty unless `FOOLISH_STATS=acts`.
+    #[must_use]
+    pub fn act_profile(&self) -> &std::collections::BTreeMap<String, (u64, u64)> {
+        &self.stats_by_kind
     }
 
     /// The stepping counters (async-FVM study stage S0).

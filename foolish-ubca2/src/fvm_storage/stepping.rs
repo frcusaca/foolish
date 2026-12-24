@@ -100,6 +100,9 @@ fn report_stats_if_asked(storage: &FVMStorage) {
         load(&HOT.climb_branes),
         load(&HOT.copied_nodes)
     );
+    for (kind, (acts, nanos)) in storage.act_profile() {
+        eprintln!("ACTS {kind} acts={acts} ms={}", nanos / 1_000_000);
+    }
 }
 
 /// The UBCA debugger-breakpoint equivalent — steps until `matcher`

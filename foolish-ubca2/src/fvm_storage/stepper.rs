@@ -350,6 +350,21 @@ fn shadow_check(storage: &mut FVMStorage, root: FirPointer, chosen: Option<Selec
     }
 }
 
+/// `FOOLISH_STATS=acts`: also time every act, grouped by the acting node's kind (study stage S0).
+fn profile_acts_enabled() -> bool {
+    static MODE: OnceLock<bool> = OnceLock::new();
+    *MODE.get_or_init(|| std::env::var("FOOLISH_STATS").is_ok_and(|v| v == "acts"))
+}
+
+/// The kind of the node about to act: the variant name, from its `Debug` text (profiling only).
+fn act_kind(storage: &FVMStorage, node: FirPointer) -> String {
+    let text = format!("{:?}", storage.get(node));
+    text.split(|c: char| !c.is_alphanumeric())
+        .next()
+        .unwrap_or("")
+        .to_owned()
+}
+
 /// One step by the resumable path. See the module doc.
 pub(super) fn step(root: FirPointer, storage: &mut FVMStorage) {
     if use_reference_stepper() {
@@ -380,7 +395,19 @@ pub(super) fn step(root: FirPointer, storage: &mut FVMStorage) {
                 halt_if_unsteppable(selected.node, storage);
             }
             Action::Pop => storage.with_mut(selected.node, |fir| fir.pop_front_task()),
-            Action::Act => fir_op_step(selected.node, storage, selected.scope),
+            Action::Act => {
+                if profile_acts_enabled() {
+                    let kind = act_kind(storage, selected.node);
+                    let started = std::time::Instant::now();
+                    fir_op_step(selected.node, storage, selected.scope);
+                    let nanos = u64::try_from(started.elapsed().as_nanos()).unwrap_or(u64::MAX);
+                    let entry = storage.stats_by_kind.entry(kind).or_insert((0, 0));
+                    entry.0 += 1;
+                    entry.1 += nanos;
+                } else {
+                    fir_op_step(selected.node, storage, selected.scope);
+                }
+            }
         }
     }
     path.epoch = storage.epoch;
