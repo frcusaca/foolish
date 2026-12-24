@@ -1,0 +1,14 @@
+{
+
+	!! Euler 28: the sum of the numbers on both diagonals of an s by s number spiral (s odd).
+	!! Euler's own 5 by 5 spiral has 101. The ring of side k (k = 3, 5, ..) has corners k*k, k*k - (k - 1),
+	!! k*k - 2 * (k - 1), k*k - 3 * (k - 1), which add up to 4 * k * k - 6 * (k - 1). The centre is 1.
+	rows = {
+		key = 'True; value = sum;
+		key = 'False; value = ({nsum = sum + 4 * k * k - 6 * (k - 1); nk = k + 2; sum = nsum; k = nk} go)$
+	};
+	go = {r = @rows~key=({k, s, 'gt}$)&#1};
+
+	want_101 = ({s = 5; k = 3; sum = 1} go)$;
+	want_537 = ({s = 9; k = 3; sum = 1} go)$;
+}

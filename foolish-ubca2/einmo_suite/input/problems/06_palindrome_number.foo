@@ -1,0 +1,13 @@
+{
+
+	!! Rosetta "palindrome detection", on numbers: n is a palindrome when its digits reversed give n.
+	!! `n - n / 10 * 10` is the last digit of n (no modulo operator yet).
+	rows = {
+		key = 'True; value = acc;
+		key = 'False; value = ({nacc = acc * 10 + n - n / 10 * 10; nn = n / 10; acc = nacc; n = nn} reverse)$
+	};
+	reverse = {r = @rows~key=({n, 0, 'eq}$)&#1};
+
+	want_true_for_12321 = ({({n = 12321; acc = 0} reverse)$, 12321, 'eq}$);
+	want_false_for_12345 = ({({n = 12345; acc = 0} reverse)$, 12345, 'eq}$);
+}

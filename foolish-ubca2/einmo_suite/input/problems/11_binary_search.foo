@@ -1,0 +1,24 @@
+{
+
+	!! Binary search over a sorted table of eight items (position, value). Find the position of `want`, or
+	!! 0 when it is not there. Each step looks at the middle of the window [lo, hi] and keeps one half.
+	items = {key = 1; value = 3; key = 2; value = 8; key = 3; value = 13; key = 4; value = 21;
+	         key = 5; value = 34; key = 6; value = 55; key = 7; value = 89; key = 8; value = 144};
+	narrow = {
+		key = 'True; value = ({nhi = mid - 1; hi = nhi} go)$;
+		key = 'False; value = ({nlo = mid + 1; lo = nlo} go)$
+	};
+	compare = {
+		key = 'True; value = mid;
+		key = 'False; value = @narrow~key=({@items~key=(mid)&#1, want, 'gt}$)&#1
+	};
+	rows = {
+		key = 'True; value = 0;
+		key = 'False; value = @compare~key=({@items~key=(mid)&#1, want, 'eq}$)&#1
+	};
+	go = {mid = (lo + hi) / 2; r = @rows~key=({lo, hi, 'gt}$)&#1};
+
+	want_5_for_34 = ({want = 34; lo = 1; hi = 8} go)$;
+	want_8_for_144 = ({want = 144; lo = 1; hi = 8} go)$;
+	want_0_for_10 = ({want = 10; lo = 1; hi = 8} go)$;
+}

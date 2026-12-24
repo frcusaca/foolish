@@ -1,0 +1,18 @@
+{
+
+	!! Integer square root by bisection: the largest r with r * r <= n. The answer is always in
+	!! [lo, hi), and each step halves that window: look at the middle, keep the half that holds the answer.
+	!! Start with lo = 0 and hi = n + 1.
+	halve = {
+		key = 'True; value = ({nhi = mid; hi = nhi} go)$;
+		key = 'False; value = ({nlo = mid; lo = nlo} go)$
+	};
+	rows = {
+		key = 'True; value = @halve~key=({mid * mid, n, 'gt}$)&#1;
+		key = 'False; value = lo
+	};
+	go = {mid = (lo + hi) / 2; r = @rows~key=({hi - lo, 1, 'gt}$)&#1};
+
+	want_12 = ({n = 150; lo = 0; hi = 151} go)$;
+	want_9 = ({n = 81; lo = 0; hi = 82} go)$;
+}

@@ -1,0 +1,84 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: problems/11_binary_search.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-problems/foolish-ubca2/einmo_suite
+producer: b6c07053
+producer-diff: sha256:f802f482a8f4ebcbd99a81e9cb81720badc2f5276a76e59cd2344a8a654395be
+generated: 2026-12-24T19:54:49.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Binary search over a sorted table of eight items (position, value). Find the position of `want`, or
+	!! 0 when it is not there. Each step looks at the middle of the window [lo, hi] and keeps one half.
+	items = {key = 1; value = 3; key = 2; value = 8; key = 3; value = 13; key = 4; value = 21;
+	         key = 5; value = 34; key = 6; value = 55; key = 7; value = 89; key = 8; value = 144};
+	narrow = {
+		key = 'True; value = ({nhi = mid - 1; hi = nhi} go)$;
+		key = 'False; value = ({nlo = mid + 1; lo = nlo} go)$
+	};
+	compare = {
+		key = 'True; value = mid;
+		key = 'False; value = @narrow~key=({@items~key=(mid)&#1, want, 'gt}$)&#1
+	};
+	rows = {
+		key = 'True; value = 0;
+		key = 'False; value = @compare~key=({@items~key=(mid)&#1, want, 'eq}$)&#1
+	};
+	go = {mid = (lo + hi) / 2; r = @rows~key=({lo, hi, 'gt}$)&#1};
+
+	want_5_for_34 = ({want = 34; lo = 1; hi = 8} go)$;
+	want_8_for_144 = ({want = 144; lo = 1; hi = 8} go)$;
+	want_0_for_10 = ({want = 10; lo = 1; hi = 8} go)$;
+}
+①
+{
+  items = {
+    key = 1;
+    value = 3;
+    key = 2;
+    value = 8;
+    key = 3;
+    value = 13;
+    key = 4;
+    value = 21;
+    key = 5;
+    value = 34;
+    key = 6;
+    value = 55;
+    key = 7;
+    value = 89;
+    key = 8;
+    value = 144
+  };
+  narrow = {
+    key = 'True;
+    value =$ {nhi = mid - 1; hi = nhi} go;
+    key = 'False;
+    value =$ {nlo = mid + 1; lo = nlo} go
+  };
+  compare = {
+    key = 'True;
+    value = mid;
+    key = 'False;
+    value = @narrow~key=({@items~key=mid&#1; want; 'gt}$)&#1
+  };
+  rows = {
+    key = 'True;
+    value = 0;
+    key = 'False;
+    value = @compare~key=({@items~key=mid&#1; want; 'eq}$)&#1
+  };
+  go = {
+    mid = (lo + hi) / 2;
+    r = @rows~key=({lo; hi; 'gt}$)&#1
+  };
+  wantˍ5ˍforˍ34 = 5;
+  wantˍ8ˍforˍ144 = 8;
+  wantˍ0ˍforˍ10 = 0
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:59f00d0d650be2d38724413b9015632ec9a8aa9e99f1fcca255a9a9fb363f220","timestamp":"2026-12-24T19:54:50.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:59f00d0d650be2d38724413b9015632ec9a8aa9e99f1fcca255a9a9fb363f220","timestamp":"2026-12-24T19:54:50.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"qC54CgZJnUgMBdfpKPpJ6bTAMXA5tpuvivtSPe5V0Kn7mjSDCsL21CTLBP4ZeF3UZFpMpaETcOLAu4e2CGjiBw==","produced_by":"einmo 0.1.0 sha256:59f00d0d650be2d38724413b9015632ec9a8aa9e99f1fcca255a9a9fb363f220","timestamp":"2026-12-24T19:54:50.000000000Z"}
+{"key":"stage:checked","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"psiTQ1q7pNN+Td3CkkB5mQSE3Edz+hJieWDY3iTi+EK1829Y6A5XcEIbRsKraY53YCtyQQtTKtveFAGqqLUnAw==","produced_by":"einmo 0.1.0 sha256:75b9d08355113fe2eb261788c18a9ff23d2e3157c247ec71eb587f558079f746","timestamp":"2026-12-24T19:57:24.000000000Z"}

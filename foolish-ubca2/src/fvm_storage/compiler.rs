@@ -215,7 +215,17 @@ fn build_fir(storage: &mut FVMStorage, ast: Astn, parent: Option<FirPointer>) ->
         };
     }
     match ast {
-        Astn::IntLit(n) => child_parent!().create_child(storage, FirSpec::IndepInt { value: n as i64 }),
+        // A literal above `i64::MAX` (the lexer saturates one above `u64::MAX` to `u64::MAX`) has no value
+        // to hold; it is NK, never silently wrapped negative.
+        Astn::IntLit(n) => child_parent!().create_child(
+            storage,
+            match i64::try_from(n) {
+                Ok(value) => FirSpec::IndepInt { value },
+                Err(_) => FirSpec::Nk {
+                    reason: "integer literal out of range".to_string(),
+                },
+            },
+        ),
         Astn::UnknownLit => child_parent!().create_child(
             storage,
             FirSpec::Nk {

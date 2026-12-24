@@ -1,0 +1,44 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: arith/overflow.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-overflow/foolish-ubca2/einmo_suite
+producer: 1be14eb5
+producer-diff: sha256:594c21d8182bc83e04875b4c8a17f44ea50937d8f2fe6586feafd633c8f98414
+generated: 2026-12-24T19:45:23.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!!! Integer overflow settles the operator NK (like division by zero); the brane keeps stepping. !!!
+
+	big = 1099511627776;
+	overflow_mul_is_nk = big * big;
+	max = 9223372036854775807;
+	overflow_add_is_nk = max + 1;
+	overflow_sub_is_nk = 0 - max - 2;
+	overflow_neg_is_nk = -(0 - max - 1);
+	just_inside_add_is_value = max - 1 + 1;
+	after_is_still_stepped = 7;
+
+	!! 2^63 does not fit i64: the literal itself is NK.
+	literal_out_of_range_is_nk = 9223372036854775808;
+	literal_far_out_of_range_is_nk = 99999999999999999999999;
+}
+①
+{
+  big = 1099511627776;
+  overflowˍmulˍisˍnk = 1099511627776 * 1099511627776;  !! NK: integer overflow
+  max = 9223372036854775807;
+  overflowˍaddˍisˍnk = 9223372036854775807 + 1;  !! NK: integer overflow
+  overflowˍsubˍisˍnk = -9223372036854775807 - 2;  !! NK: integer overflow
+  overflowˍnegˍisˍnk = -(-9223372036854775808);  !! NK: integer overflow
+  justˍinsideˍaddˍisˍvalue = 9223372036854775807;
+  afterˍisˍstillˍstepped = 7;
+  literalˍoutˍofˍrangeˍisˍnk = ???;  !! NK: integer literal out of range
+  literalˍfarˍoutˍofˍrangeˍisˍnk = ???  !! NK: integer literal out of range
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:f99516ef12ab14565acf203d212be5627895f4f62da4963bc0b17e5b8b24f9b1","timestamp":"2026-12-24T19:45:23.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:f99516ef12ab14565acf203d212be5627895f4f62da4963bc0b17e5b8b24f9b1","timestamp":"2026-12-24T19:45:23.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"61dR9JjYihATtpH69la6Ri7Hdd+z1cXIoEMPaRVO94L71Dis5zHwNu30ncXvhe9IkRlCEGUkS7YTAYhRJtgjDw==","produced_by":"einmo 0.1.0 sha256:f99516ef12ab14565acf203d212be5627895f4f62da4963bc0b17e5b8b24f9b1","timestamp":"2026-12-24T19:45:23.000000000Z"}
+{"key":"stage:checked","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"tGycxwiKFcnSqYzXCJjDHu0l67V7l1J+bEr8ljGrCB9JooLtHl3gr+eWBFi5uyaZn5+UGekdVjFVcvayM6m3Bw==","produced_by":"einmo 0.1.0 sha256:2b928c5ad7cd255932d498d9931223d19ed69908b821632a98e83804656f267c","timestamp":"2026-12-24T19:47:38.000000000Z"}

@@ -1,0 +1,27 @@
+{
+
+	!! H-99 problem 34 (Euler's totient): how many of 1 .. n are coprime to n? Computed from the prime
+	!! factors: start with phi = n, and for each DIFFERENT prime p dividing n, take away phi / p.
+	!! 36 = 2 * 2 * 3 * 3, so phi = 36 - 18 = 18, then 18 - 6 = 12.
+	!! `m - m / d * d` is the remainder of m by d (no modulo operator yet); `seen` is the last prime taken.
+	!! When d * d > m what is left of m is 1 or one prime (taken away unless it is the one just seen).
+	last_rows = {key = 'True; value = phi; key = 'False; value = phi - phi / m};
+	last_new = {key = 'True; value = phi; key = 'False; value = @last_rows~key=({m, 1, 'eq}$)&#1};
+	divides = {
+		key = 'True; value = ({nm = m / d; m = nm} go)$;
+		key = 'False; value = ({nm = m / d; nphi = phi - phi / d; nseen = d; m = nm; phi = nphi; seen = nseen} go)$
+	};
+	step = {
+		key = 'True; value = @divides~key=({d, seen, 'eq}$)&#1;
+		key = 'False; value = ({nd = d + 1; d = nd} go)$
+	};
+	rows = {
+		key = 'True; value = @last_new~key=({m, seen, 'eq}$)&#1;
+		key = 'False; value = @step~key=({m - m / d * d, 0, 'eq}$)&#1
+	};
+	go = {r = @rows~key=({d * d, m, 'gt}$)&#1};
+
+	want_12_for_36 = ({m = 36; phi = 36; d = 2; seen = 0} go)$;
+	want_4_for_10 = ({m = 10; phi = 10; d = 2; seen = 0} go)$;
+	want_6_for_7 = ({m = 7; phi = 7; d = 2; seen = 0} go)$;
+}

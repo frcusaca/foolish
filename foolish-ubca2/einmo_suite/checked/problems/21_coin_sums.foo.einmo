@@ -1,0 +1,69 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: problems/21_coin_sums.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-problems/foolish-ubca2/einmo_suite
+producer: b6c07053
+generated: 2026-12-24T19:54:51.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Euler 31 (smaller coins): in how many ways can an amount be paid with 1, 2 and 5 coins?
+	!! ways(n, c) uses coins numbered 1 .. c with values 1, 2, 5:
+	!!   n = 0 is one way;  n < 0 is none;  no coin left (c = 0) is none;
+	!!   otherwise: pay with coin c once more, ways(n - value(c), c), or never use it, ways(n, c - 1).
+	coins = {key = 1; value = 1; key = 2; value = 2; key = 3; value = 5};
+	nocoin = {
+		key = 'True; value = 0;
+		key = 'False; value = ({nn = n - @coins~key=(c)&#1; n = nn} ways)$ + ({nc = c - 1; c = nc} ways)$
+	};
+	use = {
+		key = 'True; value = 0;
+		key = 'False; value = @nocoin~key=({c, 0, 'eq}$)&#1
+	};
+	rows = {
+		key = 'True; value = 1;
+		key = 'False; value = @use~key=({n, 0, 'lt}$)&#1
+	};
+	ways = {r = @rows~key=({n, 0, 'eq}$)&#1};
+
+	want_4_for_5 = ({n = 5; c = 3} ways)$;
+}
+①
+{
+  coins = {
+    key = 1;
+    value = 1;
+    key = 2;
+    value = 2;
+    key = 3;
+    value = 5
+  };
+  nocoin = {
+    key = 'True;
+    value = 0;
+    key = 'False;
+    value = ({nn = n - @coins~key=c&#1; n = nn} ways)$ + ({nc = c - 1; c = nc} ways)$
+  };
+  use = {
+    key = 'True;
+    value = 0;
+    key = 'False;
+    value = @nocoin~key=({c; 0; 'eq}$)&#1
+  };
+  rows = {
+    key = 'True;
+    value = 1;
+    key = 'False;
+    value = @use~key=({n; 0; 'lt}$)&#1
+  };
+  ways = {
+    r = @rows~key=({n; 0; 'eq}$)&#1
+  };
+  wantˍ4ˍforˍ5 = 4
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:59f00d0d650be2d38724413b9015632ec9a8aa9e99f1fcca255a9a9fb363f220","timestamp":"2026-12-24T19:54:51.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:59f00d0d650be2d38724413b9015632ec9a8aa9e99f1fcca255a9a9fb363f220","timestamp":"2026-12-24T19:54:51.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"rJ8uanbVYnxx4VTjfjWhkqBnRbjLLcL2MGRQAUiM+vkqZ9SS/f0tNCoTsQ+ZsAPv7KEh1ILMqeEICaKGq4wDBQ==","produced_by":"einmo 0.1.0 sha256:59f00d0d650be2d38724413b9015632ec9a8aa9e99f1fcca255a9a9fb363f220","timestamp":"2026-12-24T19:54:51.000000000Z"}
+{"key":"stage:checked","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"bgwOvaMDTmXEooFWNAUCqtJe1EwO+gmwzqcJKWgpXQzsiLl+LDfPdKrvyOKYg6GLzbIU2BXf1KVc/Fbp9TfjBA==","produced_by":"einmo 0.1.0 sha256:75b9d08355113fe2eb261788c18a9ff23d2e3157c247ec71eb587f558079f746","timestamp":"2026-12-24T19:57:25.000000000Z"}

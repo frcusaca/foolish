@@ -1,0 +1,19 @@
+{
+
+	!! Euler 48 (at a small bound): the sum of k ** k for k = 1 .. n. 1 + 4 + 27 + 256 = 288 for n = 4
+	!! (Euler's own example is 1 .. 10 = 10405071317; the full problem asks for the last ten digits of
+	!! 1 .. 1000, which needs numbers beyond 64 bits).
+	!! `power` multiplies acc by b, e times; `sum_to` adds power(k, k) for k = 1 .. n.
+	power_rows = {
+		key = 'True; value = acc;
+		key = 'False; value = ({nacc = acc * b; ne = e - 1; acc = nacc; e = ne} power)$
+	};
+	power = {r = @power_rows~key=({e, 0, 'eq}$)&#1};
+	rows = {
+		key = 'True; value = sum;
+		key = 'False; value = ({nsum = sum + ({b = k; e = k; acc = 1} power)$; nk = k + 1; sum = nsum; k = nk} sum_to)$
+	};
+	sum_to = {r = @rows~key=({k, n, 'gt}$)&#1};
+
+	want_288 = ({n = 4; k = 1; sum = 0} sum_to)$;
+}

@@ -1,0 +1,18 @@
+{
+
+	!! Ackermann's function, the classic that grows faster than any loop could:
+	!!   A(0, n) = n + 1;  A(m, 0) = A(m - 1, 1);  A(m, n) = A(m - 1, A(m, n - 1)).
+	!! Only tiny arguments fit: A(1, 3) = 5 and A(2, 1) = 5.
+	step = {
+		key = 'True; value = ({nm = m - 1; nn = 1; m = nm; n = nn} ack)$;
+		key = 'False; value = ({nm = m - 1; nn = ({nn2 = n - 1; n = nn2} ack)$; m = nm; n = nn} ack)$
+	};
+	rows = {
+		key = 'True; value = n + 1;
+		key = 'False; value = @step~key=({n, 0, 'eq}$)&#1
+	};
+	ack = {r = @rows~key=({m, 0, 'eq}$)&#1};
+
+	want_5_for_1_3 = ({m = 1; n = 3} ack)$;
+	want_5_for_2_1 = ({m = 2; n = 1} ack)$;
+}
