@@ -1,0 +1,17 @@
+{
+
+	!!! Integer overflow settles the operator NK (like division by zero); the brane keeps stepping. !!!
+
+	big = 1099511627776;
+	overflow_mul_is_nk = big * big;
+	max = 9223372036854775807;
+	overflow_add_is_nk = max + 1;
+	overflow_sub_is_nk = 0 - max - 2;
+	overflow_neg_is_nk = -(0 - max - 1);
+	just_inside_add_is_value = max - 1 + 1;
+	after_is_still_stepped = 7;
+
+	!! 2^63 does not fit i64: the literal itself is NK.
+	literal_out_of_range_is_nk = 9223372036854775808;
+	literal_far_out_of_range_is_nk = 99999999999999999999999;
+}

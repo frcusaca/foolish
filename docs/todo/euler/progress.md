@@ -40,7 +40,7 @@ statements has a smaller bound than the same call alone.
 | 25 | first Fibonacci with k digits | 3 digits | index 12 | 4 digits (b < 1000): 17; also b < 2000: 18 | b < 5000 (step alarm) |
 | c01 | gcd | gcd(48, 18), (17, 5), (1071, 462) | 6, 1, 21 | those three together | gcd of consecutive Fibonacci numbers 4181, 2584 (17 iterations): no answer within 60 s |
 | c02 | factorial (non-tail) | 5!, 0! | 120, 1 | 14! = 87178291200 | 15! (step alarm) |
-| c03 | power by squaring | 2 ** 10, 3 ** 10, 7 ** 0 | 1024, 59049, 1 | 2 ** 30 | 2 ** 40: the last squaring overflows i64 and the VM PANICS (`attempt to multiply with overflow`, debug build), see ergonomics E9 |
+| c03 | power by squaring | 2 ** 10, 3 ** 10, 7 ** 0 | 1024, 59049, 1 | 2 ** 30 | 2 ** 40: the last squaring overflows i64: formerly a VM panic, now NK `integer overflow` (docs/todo/arithmetic/README.md), see ergonomics E9 |
 | c04 | binary digits | 13, 42 | 1101, 101010 | 65535 (16 bits) | 1048575 (20 bits, step alarm) |
 | c05 | perfect numbers (linear divisor loop) | 6, 12 | True, False | 6 and 12 together | 28 alone (14 iterations of a costlier loop: step alarm); p21's square-root loop handles 28 |
 | c06 | digit sum | 12345, 0, 999999999 | 15, 0, 81 | 16-digit number | 18-digit number (step alarm) |
@@ -92,5 +92,4 @@ Doubts: none blocking. A caution on the statement names: `want_true_for_97` and 
 
 **Date**: 2026-12-24
 **Updated By**: Claude Code / claude-sonnet-5-5
-**Changes**: First version: 28 Euler and classic programs written at bounds that finish within the default
-stepper limits, measured edges recorded, and the cases promoted to `checked/`.
+**Changes**: Row c03: the `2 ** 40` overflow is now NK, not a VM panic (see docs/todo/arithmetic/README.md).

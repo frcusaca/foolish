@@ -1725,9 +1725,12 @@ fn decide_brane_nyes(storage: &FVMStorage, brane: FirPointer, children: &[FirPoi
     decide_nyes_due_to_children(storage, children)
 }
 
+/// NK reason of an operator whose `i64` result is not representable (README §"The Unknown").
+const OVERFLOW: &str = "integer overflow";
+
 /// Resolves an `Operator` node once all its operands are known: an NK
 /// operand short-circuits to NK, a non-integer operand yields `Woconstanic`
-/// (not yet resolvable), division/modulo by zero produce NK, and otherwise
+/// (not yet resolvable), division/modulo by zero and `i64` overflow produce NK, and otherwise
 /// the arithmetic result becomes a fresh `Constant` `IndepInt` child.
 ///
 /// Building the result node directly under `ptr` needs no separate
@@ -1772,46 +1775,36 @@ fn combine(ptr: FirPointer, storage: &mut FVMStorage) {
         return;
     }
 
-    let result = match op.as_str() {
-        "+" if values.len() == 2 => values[0] + values[1],
-        "-" if values.len() == 2 => values[0] - values[1],
-        "*" if values.len() == 2 => values[0] * values[1],
-        "/" if values.len() == 2 => {
-            if values[1] == 0 {
-                let nk_ptr = storage.make_orphan_child(
-                    ptr,
-                    FirSpec::Nk {
-                        reason: "division by zero".to_string(),
-                    },
-                );
-                let me = storage.get_mut(ptr);
-                me.push_ubc_child(nk_ptr, Nyes::Nk);
-                me.set_nyes(Nyes::Nk);
-                return;
-            }
-            values[0] / values[1]
-        }
-        "%" if values.len() == 2 => {
-            if values[1] == 0 {
-                let nk_ptr = storage.make_orphan_child(
-                    ptr,
-                    FirSpec::Nk {
-                        reason: "division by zero".to_string(),
-                    },
-                );
-                let me = storage.get_mut(ptr);
-                me.push_ubc_child(nk_ptr, Nyes::Nk);
-                me.set_nyes(Nyes::Nk);
-                return;
-            }
-            values[0] % values[1]
-        }
-        "-" if values.len() == 1 => -values[0],
+    // `None` is an arithmetic fault (division by zero, or an `i64` overflow); the operator then settles NK
+    // with the matching reason instead of panicking (debug) or wrapping (release).
+    let outcome: Result<i64, &str> = match (op.as_str(), values.as_slice()) {
+        ("+", &[x, y]) => x.checked_add(y).ok_or(OVERFLOW),
+        ("-", &[x, y]) => x.checked_sub(y).ok_or(OVERFLOW),
+        ("*", &[x, y]) => x.checked_mul(y).ok_or(OVERFLOW),
+        ("/" | "%", &[_, 0]) => Err("division by zero"),
+        ("/", &[x, y]) => x.checked_div(y).ok_or(OVERFLOW),
+        ("%", &[x, y]) => x.checked_rem(y).ok_or(OVERFLOW),
+        ("-", &[x]) => x.checked_neg().ok_or(OVERFLOW),
         _ => {
             // The compiler is the only producer of `Operator` specs and only ever uses known operators, so
             // an unknown one here means the compiler and this dispatch have fallen out of sync — an
             // internal-consistency bug, not a runtime error to propagate.
             unreachable!("combine: unknown operator {op:?} ({} operands)", values.len())
+        }
+    };
+    let result = match outcome {
+        Ok(result) => result,
+        Err(reason) => {
+            let nk_ptr = storage.make_orphan_child(
+                ptr,
+                FirSpec::Nk {
+                    reason: reason.to_string(),
+                },
+            );
+            let me = storage.get_mut(ptr);
+            me.push_ubc_child(nk_ptr, Nyes::Nk);
+            me.set_nyes(Nyes::Nk);
+            return;
         }
     };
 
