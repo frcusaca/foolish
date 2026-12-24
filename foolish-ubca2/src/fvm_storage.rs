@@ -74,6 +74,8 @@ struct Slot {
     /// A shortcut up the parent chain (a "skew-binary jump pointer"): an ancestor chosen so that any
     /// ancestor of a node can be reached in O(log depth) hops. See [`FVMStorage::is_at_or_beneath`].
     jump: FirPointer,
+    /// The ancestral climb's data for this node (`climb.rs`): fixed with `parent` and the kinds above it.
+    climb: climb::ClimbLinks,
     /// Parse-time children — fixed topology, set once at construction.
     foolish_children: Vec<FirPointer>,
     generation: u32,
@@ -284,6 +286,8 @@ pub struct FVMStorage {
     stats: stepper::StepStats,
     /// `FOOLISH_STATS=acts`: acts and nanoseconds per acting node kind.
     stats_by_kind: std::collections::BTreeMap<String, (u64, u64)>,
+    /// Every null-characterized statement name the arena has seen, for the climb's direct path.
+    null_defs: climb::NullDefs,
 }
 
 /// How a concatenation was spelled in source. Affects SEQUENCING ONLY — never evaluation (FOOP-65 §5.3).
@@ -440,6 +444,7 @@ impl FVMStorage {
             cause_log: Vec::new(),
             stats: stepper::StepStats::default(),
             stats_by_kind: std::collections::BTreeMap::new(),
+            null_defs: climb::NullDefs::default(),
         }
     }
 
@@ -574,6 +579,7 @@ impl FVMStorage {
         let ptr = self.allocate(spec, parent);
         self.touch();
         self.slots[parent.index as usize].foolish_children.push(ptr);
+        self.note_listed(parent, ptr);
         ptr
     }
 
@@ -612,6 +618,7 @@ impl FVMStorage {
         self.validate(child);
         self.touch();
         self.slots[parent.index as usize].foolish_children.push(child);
+        self.note_listed(parent, child);
     }
 
     /// Inserts the very first node of a fresh arena, self-parented (its own
@@ -644,6 +651,8 @@ impl FVMStorage {
         };
         let nyes = spec.initial_nyes();
         self.touch();
+        let climb = self.climb_links_for(&spec, ptr, parent);
+        self.null_defs.note_allocated(&spec, ptr);
         let (depth, jump) = if parent == ptr {
             (0, ptr)
         } else {
@@ -669,6 +678,7 @@ impl FVMStorage {
             parent,
             depth,
             jump,
+            climb,
             foolish_children: Vec::new(),
             generation: 0,
         });
@@ -2829,6 +2839,8 @@ pub(crate) fn default_equal(storage: &FVMStorage, a: FirPointer, b: FirPointer) 
 }
 
 pub(crate) mod search_engine;
+
+mod climb;
 
 mod search_dispatch;
 

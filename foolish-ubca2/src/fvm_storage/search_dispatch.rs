@@ -624,6 +624,26 @@ pub(super) fn ab_search_by_pattern(
     pattern: &str,
     current_brane: Option<FirPointer>,
 ) -> Option<(FirPointer, Nyes)> {
+    let class = super::stepper::ClimbClass::of(pattern, false);
+    if class == super::stepper::ClimbClass::NullCharacterized
+        && direct_climb_enabled()
+        && let Some(start) = current_brane
+        && let Some(name) = super::search_engine::plain_name(pattern)
+        && let Some(direct) = storage.climb_direct(name, start)
+    {
+        // The shadow check, in debug builds only: the walk must agree with the direct answer, always.
+        #[cfg(debug_assertions)]
+        {
+            let walked = ab_climb(storage, pattern, current_brane, &mut 0);
+            assert_eq!(
+                walked, direct,
+                "direct climb disagrees with the walk for {pattern} from {start:?}"
+            );
+        }
+        super::stepper::bump(&super::stepper::HOT.climb_direct, 1);
+        super::stepper::record_climb(class, 0);
+        return direct;
+    }
     let mut iterations = 0;
     let result = ab_climb(storage, pattern, current_brane, &mut iterations);
     super::stepper::record_climb(
@@ -633,8 +653,14 @@ pub(super) fn ab_search_by_pattern(
     result
 }
 
+/// `FOOLISH_CLIMB=reference` turns the direct path off, for measuring before and after.
+fn direct_climb_enabled() -> bool {
+    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *ON.get_or_init(|| !std::env::var("FOOLISH_CLIMB").is_ok_and(|v| v == "reference"))
+}
+
 /// The climb itself; `iterations` counts the branes visited (for [`ab_search_by_pattern`]'s statistics).
-fn ab_climb(
+pub(super) fn ab_climb(
     storage: &FVMStorage,
     pattern: &str,
     current_brane: Option<FirPointer>,

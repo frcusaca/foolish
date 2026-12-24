@@ -275,3 +275,97 @@ fn a_climb_from_no_brane_or_from_the_root_finds_nothing() {
     );
     assert_eq!(climb(&storage, "'True", root), None);
 }
+
+// ── The direct path ──────────────────────────────────────────────────────────────────────────────────
+
+/// Programs for the agreement tests: nesting, calls (joined branes), quotes, equal and conflicting
+/// restatements, user null names, shared and copied statements, concatenations.
+const DIRECT_PROGRAMS: &[&str] = &[
+    "{a = {b = {c = 1}}; d = {e = 2}}",
+    "{True = 5; eq = 6; b = {c = True; d = {e = eq}}}",
+    "{f = {r = n + 1}; got = ({n = 4} f)$;}",
+    "{rows = {key = 'True; value = 0; key = 'False; value = ({n = n - 1} down)$}; \
+      down = {r = @rows~key=({n, 0, 'eq}$)&#1}; got = ({n = 3} down)$;}",
+    "{p = {x = <<'True>>; y = <<<{z = <<'False>>}>>>}; q = p;}",
+    "{p = {a = 1}{b = {c = 2}}; q = p.b; r = ({x = 1}{y = {z = 2}})$;}",
+    "{t = {k = 'True; m = @'False}; u = t.k;}",
+    "{inner = {'True = 'True; deeper = {p = 1}}; outer = {q = 2}}",
+    "{inner = {'True = 5; deeper = {p = 1}}; outer = {q = 2}}",
+    "{'K = 3; f = {r = 'K; g = {s = 'K}}; got = ({n = 1} f)$; h = {w = {'K = 3; z = {y = 1}}}}",
+    "{'K = 3; f = {'J = 4; r = {s = 'K; t = 'J}}; got = ({n = 1} f)$; again = f;}",
+    "{a = {'only = 1}; b = {c = {d = 'only}}; e = a; f = {g = e}}",
+];
+
+/// The names asked in the agreement tests, bare and in the stored `^name$` form.
+const ASKED: [&str; 11] = [
+    "'True", "'False", "'lt", "'gt", "'le", "'ge", "'eq", "'K", "'J", "'only", "'nothing",
+];
+
+/// The climb data is `ab_climb`'s own step: from every node, the brane the loop moves to (or its end).
+#[test]
+fn climb_links_are_the_step_the_climb_takes() {
+    let mut nodes = 0;
+    for src in DIRECT_PROGRAMS {
+        let (storage, _) = compose(src);
+        for node in every_node(&storage) {
+            let st = node.get_my_statement(&storage);
+            let expected = if st == node { None } else { st.home_brane(&storage) };
+            assert_eq!(storage.climb_parent(node), expected, "{src}: {node:?}");
+            nodes += 1;
+        }
+    }
+    assert!(nodes > 1000);
+}
+
+/// The direct path answers exactly what the walk answers, from every brane-like node, for every asked
+/// name, in bare and anchored form — wherever it answers at all — and it does answer for the system
+/// names of a program that never redefines them.
+#[test]
+fn the_direct_path_agrees_with_the_walk_everywhere() {
+    let (mut applied, mut declined) = (0, 0);
+    for src in DIRECT_PROGRAMS {
+        let (storage, _) = compose(src);
+        for start in every_brane_like(&storage) {
+            for name in ASKED {
+                let mut steps = 0;
+                let walked = search_dispatch::ab_climb(&storage, name, Some(start), &mut steps);
+                match storage.climb_direct(name, start) {
+                    Some(direct) => {
+                        assert_eq!(direct, walked, "{src}: {name} from {start:?}");
+                        applied += 1;
+                    }
+                    None => declined += 1,
+                }
+                assert_eq!(
+                    climb(&storage, &format!("^{name}$"), start),
+                    walked,
+                    "{src}: ^{name}$ from {start:?}"
+                );
+            }
+        }
+    }
+    assert!(
+        applied > 500 && declined > 5,
+        "applied {applied}, declined {declined}"
+    );
+}
+
+/// The direct path stands down when a name has been written twice (a restatement or a copy), and
+/// answers when it has one statement.
+#[test]
+fn the_direct_path_answers_only_for_a_name_with_one_statement() {
+    let (storage, _) = compose("{inner = {'True = 'True; deeper = {p = 1}}}");
+    let p = statements_named(&storage, "p")[0];
+    let start = home_of(&storage, p);
+    assert_eq!(
+        storage.climb_direct("'True", start),
+        None,
+        "two statements named 'True"
+    );
+    assert!(storage.climb_direct("'False", start).is_some());
+    assert!(
+        storage.climb_direct("'nothing", start).is_some(),
+        "no statement: a sure miss"
+    );
+    assert_eq!(storage.climb_direct("'nothing", start), Some(None));
+}

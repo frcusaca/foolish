@@ -103,8 +103,14 @@ fn report_stats_if_asked(storage: &FVMStorage) {
     let class = |i: usize| (load(&HOT.climb_by_class[i][0]), load(&HOT.climb_by_class[i][1]));
     let (null, found, missed) = (class(0), class(1), class(2));
     eprintln!(
-        "CLIMB null_searches={} null_iters={} found_searches={} found_iters={} miss_searches={} miss_iters={}",
-        null.0, null.1, found.0, found.1, missed.0, missed.1
+        "CLIMB null_searches={} null_iters={} found_searches={} found_iters={} miss_searches={} miss_iters={} direct={}",
+        null.0,
+        null.1,
+        found.0,
+        found.1,
+        missed.0,
+        missed.1,
+        load(&HOT.climb_direct)
     );
     for (kind, (acts, nanos)) in storage.act_profile() {
         eprintln!("ACTS {kind} acts={acts} ms={}", nanos / 1_000_000);
