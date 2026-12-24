@@ -1158,16 +1158,27 @@ impl Parser {
         }
     }
 
+    /// Parses the signed integer after `#` as an `i32` index offset. A literal outside `i32` is a syntax
+    /// error: it is a syntax-level literal and the AST stores `offset: i32`, so it can neither be
+    /// represented nor silently wrapped (it used to wrap, `#4294967296` becoming `#0`).
     fn parse_seek_index(&mut self) -> Result<i32> {
-        let mut neg = 1i32;
-        if self.eat(&Token::Minus) {
-            neg = -1;
-        }
+        let negative = self.eat(&Token::Minus);
         match self.advance() {
             Some(TokenAndLocation {
                 token: Token::Integer(n),
+                line,
+                column,
                 ..
-            }) => Ok(neg * n as i32),
+            }) => {
+                // i64 holds every i32 and its negation, so `i32::MIN` (magnitude 2^31) is representable.
+                let signed = i64::try_from(n).map(|m| if negative { -m } else { m });
+                signed.ok().and_then(|m| i32::try_from(m).ok()).ok_or(ParseError::Syntax {
+                    message: "index literal out of range: an index must fit in 32 bits (-2147483648 to 2147483647)"
+                        .into(),
+                    line,
+                    col: column,
+                })
+            }
             Some(t) => Err(ParseError::UnexpectedToken {
                 expected: "integer",
                 found: format!("{:?}", t.token),
@@ -1401,6 +1412,68 @@ mod tests {
 
     fn parse_single(source: &str) -> Result<Astn> {
         parse(source).map(|branes| branes.into_iter().next().unwrap())
+    }
+
+    // ── Index literals are i32 (`offset: i32`): out of range is a PARSE ERROR ──────────────────────────
+    // An index literal (`#N`, `#-N`, `&#N`, `&#-N`) is stored as `offset: i32`. It used to be cast
+    // `u64 as i32`, so `#4294967296` wrapped to `#0` (a wrong value) and `#-2147483648` overflowed
+    // `neg * n` and panicked the parser.
+
+    fn seek_offset(source: &str) -> i32 {
+        match parse_single(source).unwrap_or_else(|e| panic!("`{source}` should parse: {e}")) {
+            Astn::Brane { statements, .. } => match statements.last().expect("a statement") {
+                Astn::Assignment { expr, .. } => match &**expr {
+                    Astn::Seek { offset, .. } | Astn::UnanchoredSeek { offset } => *offset,
+                    Astn::ContextedSearch { inner } => match &**inner {
+                        Astn::Seek { offset, .. } => *offset,
+                        other => panic!("expected a contexted seek, got {other:?}"),
+                    },
+                    other => panic!("expected a seek, got {other:?}"),
+                },
+                other => panic!("expected an assignment, got {other:?}"),
+            },
+            other => panic!("expected a brane, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn index_literal_boundaries_are_accepted_exactly() {
+        assert_eq!(seek_offset("{ x = {1;2;3}#0; }"), 0);
+        assert_eq!(seek_offset("{ x = {1;2;3}#2147483647; }"), i32::MAX);
+        assert_eq!(seek_offset("{ x = {1;2;3}#-2147483647; }"), i32::MIN + 1);
+        assert_eq!(seek_offset("{ x = {1;2;3}#-2147483648; }"), i32::MIN);
+        assert_eq!(seek_offset("{ a = 1; x = a&#2147483647; }"), i32::MAX);
+        assert_eq!(seek_offset("{ a = 1; x = a&#-2147483648; }"), i32::MIN);
+        assert_eq!(seek_offset("{ a = 1; x = #-2147483648; }"), i32::MIN);
+    }
+
+    #[test]
+    fn index_literal_out_of_i32_range_is_a_parse_error_not_a_wrap_or_panic() {
+        for literal in [
+            "2147483648",
+            "-2147483649",
+            "4294967296",
+            "4294967297",
+            "9223372036854775807",
+            "99999999999999999999999",
+        ] {
+            for template in ["{ x = {1;2;3}#LIT; }", "{ a = 1; x = a&#LIT; }", "{ x = #LIT; }"] {
+                let source = template.replace("LIT", literal);
+                match parse_single(&source) {
+                    // The unanchored form `#N` (positive) is already refused for sign; either refusal is fine.
+                    Err(ParseError::Syntax { message, .. }) => assert!(
+                        message.contains("index literal out of range")
+                            || message.contains("must be negative"),
+                        "`{source}`: unexpected message {message}"
+                    ),
+                    other => panic!("`{source}` must be a syntax error, got {other:?}"),
+                }
+            }
+        }
+        let err = parse_single("{ x = {1;2;3}#4294967296; }")
+            .unwrap_err()
+            .to_string();
+        assert!(err.contains("index literal out of range"), "{err}");
     }
 
     // ── FOOP-75: Assignment Attached Searches ──────────────────────────

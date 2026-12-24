@@ -477,6 +477,54 @@ fn integer_literal_beyond_i64_is_nk_not_wrapped() {
     assert_eq!(FirCursor::new(literal_fir, &storage).as_i64(), Some(i64::MAX));
 }
 
+/// An index literal outside `i32` is refused at parse time (it used to wrap: `#4294967296` found `#0`, and
+/// `#-2147483648` panicked the parser). The error reaches the caller of `compose_program_with_system`.
+#[test]
+fn index_literal_beyond_i32_is_refused_not_wrapped() {
+    for source in [
+        "{ x = {1;2;3}#4294967296; }",
+        "{ x = {1;2;3}#9223372036854775807; }",
+        "{ x = {1;2;3}#99999999999999999999999; }",
+        "{ a = 1; x = a&#4294967297; }",
+        "{ x = {1;2;3}#-2147483649; }",
+    ] {
+        let mut storage = FVMStorage::new();
+        let error = compiler::compose_program_with_system(&mut storage, source)
+            .expect_err(source)
+            .to_string();
+        assert!(error.contains("index literal out of range"), "{source}: {error}");
+    }
+}
+
+/// The extreme in-range indexes (`i32::MAX`, `i32::MIN`) must miss cleanly, not overflow the VM's offset
+/// arithmetic (`position + offset` is computed in i32).
+#[test]
+fn extreme_in_range_indexes_miss_without_overflow() {
+    for source in [
+        "{ x = {1;2;3}#2147483647; }",
+        "{ x = {1;2;3}#-2147483648; }",
+        "{ a = 1; b = 2; x = b&#2147483647; }",
+        "{ a = 1; b = 2; x = b&#-2147483648; }",
+        "{ a = 1; x = #-2147483648; }",
+    ] {
+        let (storage, program) = evaluated(source);
+        let x = *FirCursor::new(program, &storage)
+            .foolish_children()
+            .last()
+            .unwrap();
+        assert!(
+            storage.get_nyes(x).is_constanic(),
+            "{source}: x is {:?}",
+            storage.get_nyes(x)
+        );
+        assert_ne!(
+            storage.get_nyes(x),
+            Nyes::Constant,
+            "{source}: an extreme index cannot hit"
+        );
+    }
+}
+
 /// The motivating program: `2^40 * 2^40` panicked the whole VM. The overflowing statement is NK, the
 /// brane keeps stepping, and the following statement still gets its value.
 #[test]
@@ -5118,6 +5166,36 @@ fn a_state_keeping_copy_points_its_references_at_the_copied_statements() {
         stmt_int_and_nyes(&storage, program, 5),
         (Some(15), Nyes::Constant)
     );
+}
+
+/// FOOP-37 §19 (c), the exception, as the prose states it: a positional read held ANYWHERE in the carried
+/// result (here under an operator, `@a + #-1`) is carried, so the copy keeps counting from the line it
+/// was written on. The `a = 77` beside the copy is never taken, and `#-1` stays the `one`.
+#[test]
+fn a_positional_read_under_an_operator_is_carried_with_its_copy() {
+    let (storage, program) =
+        eval_program("{a = 77; big = {a = 14; one = 1; s = @a + #-1}; again = big; w = again.s;}");
+    assert_eq!(
+        stmt_int_and_nyes(&storage, program, 3),
+        (Some(15), Nyes::Constant)
+    );
+}
+
+/// FOOP-37 §19: `revive_as_written` must record the statements it copies, as `revive_at` does. A quote
+/// (`<<{…}>>`) is removed by a copy by way of `revive_as_written`, and a reader elsewhere in the same copy
+/// (`@q?t` reads the statement `t` INSIDE the quote) must see its target as "copied by this copy": it
+/// forgets and looks its label up again. Without the record it kept the original statement and the call
+/// stayed unsettled. (Found by the review of 2026-12-24: removing the record broke no other test.)
+#[test]
+fn a_statement_copied_out_of_a_quote_is_known_to_the_copy_that_reads_it() {
+    // A reset copy: the call concatenates, the copy of `f` removes the quote around `q`'s content.
+    let (storage, program) =
+        eval_program("{f = {q = <<{k = z; @t = k}>>; r = @q.t}; z = 1; m = ({q = 2} f)$;}");
+    assert_eq!(stmt_int_and_nyes(&storage, program, 2), (Some(1), Nyes::Constant));
+    // A state-keeping copy: `g = <f>` is passed on through an SF, then called.
+    let (storage, program) =
+        eval_program("{f = {@p = <<{k = zz; @t = k}>>; r = @p.t}; g = <f>; zz = 9; h = ({zz = 1} <g>)$;}");
+    assert_eq!(stmt_int_and_nyes(&storage, program, 3), (Some(1), Nyes::Constant));
 }
 
 /// Review findings D and E: a statement cannot read itself. Each of these aborted the process with a

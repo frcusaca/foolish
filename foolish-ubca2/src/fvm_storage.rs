@@ -262,11 +262,11 @@ pub struct FVMStorage {
     /// parameter (§18a). It guards the bookkeeping only such a program needs: the map of copied
     /// statements and the rescan test in `revive_at`. A program with neither takes no new path.
     pub(crate) has_references: bool,
-    /// Whether a constanic copy is in progress, and its root: `revive_constanic` sets it for the
-    /// outermost copy, a join for each constituent, so that nested copies made on the way share one
-    /// extent (and one `copied_statements` map).
-    pub(crate) copy_scope: Option<FirPointer>,
-    /// For the duration of one copy (the same extent as `copy_scope`): each statement copied so far,
+    /// Whether a constanic copy is in progress: `revive_constanic` sets it for the outermost copy, a
+    /// join for each constituent, so that nested copies made on the way share one extent (and one
+    /// `copied_statements` map). Only the flag is read; the root is not kept.
+    pub(crate) copy_in_progress: bool,
+    /// For the duration of one copy (the same extent as `copy_in_progress`): each statement copied so far,
     /// mapped to its copy. A copy that KEEPS state (beneath an SF) is not stepped again, so a reference
     /// in it cannot find its label anew; it is pointed at the copy of the statement it held (FOOP-37
     /// §19). Filled only when the arena holds references.
@@ -420,7 +420,7 @@ impl FVMStorage {
             arena_id: ArenaId::mint(),
             slots: Vec::new(),
             has_references: false,
-            copy_scope: None,
+            copy_in_progress: false,
             copied_statements: std::collections::HashMap::new(),
         }
     }
@@ -1438,7 +1438,8 @@ fn fir_op_step(ptr: FirPointer, storage: &mut FVMStorage, scope: ArenaScope) {
                             Some((stmt_ref, brane_ref)) => {
                                 match brane_ref.find_stmt_index(storage, stmt_ref) {
                                     Some(idx) => {
-                                        let target = idx as i32 + offset;
+                                        // Saturating: an index literal may be any i32, and an overflowed target must MISS, not panic.
+                                        let target = (idx as i32).saturating_add(offset);
                                         let len =
                                             FirCursor::new(brane_ref, storage).stmt_count().unwrap_or(0)
                                                 as i32;
@@ -1498,7 +1499,8 @@ fn fir_op_step(ptr: FirPointer, storage: &mut FVMStorage, scope: ArenaScope) {
                             let referent = FirCursor::new(frf, storage).as_fool_ref_referent()?;
                             let h_brane = referent.home_brane(storage)?;
                             let p = h_brane.find_stmt_index(storage, referent)?;
-                            let target = p as i32 + offset;
+                            // Saturating: an overflowed target is out of the brane and must MISS, not panic.
+                            let target = (p as i32).saturating_add(offset);
                             let len = FirCursor::new(h_brane, storage).stmt_count().unwrap_or(0) as i32;
                             if target < 0 || target >= len {
                                 return None;
@@ -1749,7 +1751,7 @@ fn decide_brane_nyes(storage: &FVMStorage, brane: FirPointer, children: &[FirPoi
     decide_nyes_due_to_children(storage, children)
 }
 
-/// NK reason of an operator whose `i64` result is not representable (README §"The Unknown").
+/// NK reason of an operator whose `i64` result is not representable (README §"NK from arithmetic").
 const OVERFLOW: &str = "integer overflow";
 
 /// Resolves an `Operator` node once all its operands are known: an NK
@@ -2219,9 +2221,9 @@ impl FVMStorage {
         sfm: bool,
         skip_foolish_children: bool,
     ) -> FirPointer {
-        let outermost = self.copy_scope.is_none();
+        let outermost = !self.copy_in_progress;
         if outermost {
-            self.copy_scope = Some(root);
+            self.copy_in_progress = true;
         }
         let copy = self.revive_at(
             root,
@@ -2232,7 +2234,7 @@ impl FVMStorage {
             MarkPlace::default(),
         );
         if outermost {
-            self.copy_scope = None;
+            self.copy_in_progress = false;
             self.copied_statements.clear();
         }
         copy
@@ -2247,9 +2249,9 @@ impl FVMStorage {
     /// it in `ubc_children`.
     pub(crate) fn revive_unstaying(&mut self, root: FirPointer, ufm: FirPointer) -> FirPointer {
         let written = self.foolish_children(ufm).len();
-        let outermost = self.copy_scope.is_none();
+        let outermost = !self.copy_in_progress;
         if outermost {
-            self.copy_scope = Some(root);
+            self.copy_in_progress = true;
         }
         let place = MarkPlace {
             unstaying: true,
@@ -2257,7 +2259,7 @@ impl FVMStorage {
         };
         let copy = self.revive_at(root, ufm, 0, false, false, place);
         if outermost {
-            self.copy_scope = None;
+            self.copy_in_progress = false;
             self.copied_statements.clear();
         }
         let index = self.validate(ufm);

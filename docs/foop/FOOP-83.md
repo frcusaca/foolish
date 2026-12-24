@@ -41,7 +41,7 @@ Everything here follows the **created-table-brane / FVM-shortcut** pattern share
 brane, dispatched by identity, computed natively in `OperatorFir` (`fir_kinds.rs:483`).
 
 - **Exponent** — a `power` (`i'power`) table brane; `a power b` = integer power. Self-contained
-  (pure i64). Overflow / negative exponent → NK or alarm (open).
+  (pure i64). Overflow / negative exponent → NK or alarm (open; overflow of the existing operators is NK since 2026-12-24, see Open Questions).
 - **Comparisons** — `i'lessthan`, `i'greaterthan`, `i'lessorequal`, `i'greaterorequal` table
   branes. `A lessthan B` looks up `i'lessthan~A=…~B=…#1` → the created **`True`**/**`False`**
   (FOOP-73). So comparisons **depend on FOOP-33 + FOOP-73**. FIR impls use snake_case
@@ -96,6 +96,11 @@ sugar in a follow-on once the collision is resolved.
 ## Open Questions
 
 - `power` overflow → NK, wrap, or alarm? Negative exponent → NK (integer result)?
+  **Note (2026-12-24):** overflow is no longer open for the operators that exist: integer overflow of
+  `+ - * / %` and negation now settles NK with the reason "integer overflow" (no wrapping, no bignum), and
+  an integer literal above `i64::MAX` settles NK "integer literal out of range"; see
+  `docs/todo/arithmetic/README.md`. `power` is not implemented yet, so the question stands for its negative
+  exponent only; its overflow should follow the same rule.
 - Exact operator names (`lessthan`/`greaterthan`/`lessorequal`/`greaterorequal`? or `lt`/`gt`/…?).
 - Comparison of mismatched types once FOOP-63 lands — a characterization demand (`i'` operands).
 - (Deferred to the sugar follow-on: the `<`/`>` vs SF-marker disambiguation.)
@@ -136,18 +141,9 @@ sugar in a follow-on once the collision is resolved.
 
 ## Last Updated
 
-**Date**: 2026-07-10
-**Updated By**: Claude Code 2.1.119 (Claude Code); Opus 4.8
-**Changes (Atlas)**: **Typed-out operator names, sugar deferred.** Exponent and comparisons are now
-**created lookup-table branes** (`i'power`, `i'lessthan`, `i'greaterthan`, `i'lessorequal`,
-`i'greaterorequal` — countably infinite, searched `i'lessthan~A=1~B=2#1`) **implemented in Rust**
-(FVM detects the table brane in `OperatorFir` and shortcuts). Named operators (`lessthan`/…, FIR
-impls snake_case) — **no `<`/`>`/`<=`/`>=`/`**` tokens**, which sidesteps the `<`/`>` vs SF-marker
-collision entirely; operator sugar deferred to a follow-on. Unifies with FOOP-73 (booleans) and
-FOOP-63 (arithmetic) — all created-table-brane / FVM-shortcut.
-
-**Date**: 2026-07-09
-**Updated By**: Claude Code 2.1.119 (Claude Code); Opus 4.8
-**Changes**: Renumbered from FOOP-34 to FOOP-83 (impl-order reorg). Dependency retargeted to
-FOOP-73 (boolean operators). Exponent `**` (self-contained) + comparisons `< > <= >=` returning
-True/False; `*`/`%` already done; `<`/`>` SF-marker collision + missing `<=`/`>=` tokens.
+**Date**: 2026-12-24
+**Updated By**: Claude Code / claude-sonnet-5-5
+**Changes**: Added a note to Open Questions (and the exponent bullet) that integer overflow now settles NK
+(`docs/todo/arithmetic/README.md`); nothing else rewritten. Earlier: 2026-07-10 (Opus 4.8) made exponent and
+comparisons created lookup-table branes implemented in Rust, named operators, sugar deferred; 2026-07-09
+renumbered from FOOP-34. Full history in `git log docs/foop/FOOP-83.md`.
