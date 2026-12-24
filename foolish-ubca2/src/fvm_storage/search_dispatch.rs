@@ -625,6 +625,10 @@ pub(super) fn ab_search_by_pattern(
     current_brane: Option<FirPointer>,
 ) -> Option<(FirPointer, Nyes)> {
     let mut current_brane = current_brane?;
+    // One predicate for the whole climb: the pattern does not change from one ancestor to the next.
+    let predicate = SearchPredicate::Name {
+        pattern: pattern.to_string(),
+    };
     loop {
         super::stepper::bump(&super::stepper::HOT.climb_branes, 1);
         let stmt = current_brane.get_my_statement(storage);
@@ -637,9 +641,6 @@ pub(super) fn ab_search_by_pattern(
         {
             let mut nav = BraneNavigator::new(storage, parent_brane, false);
             nav.set_range(0, idx - 1);
-            let predicate = SearchPredicate::Name {
-                pattern: pattern.to_string(),
-            };
             if let ScanOutcome::Found(found) =
                 contextful_search_scan_no_body_check(storage, &mut nav, &predicate)
             {
