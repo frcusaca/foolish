@@ -986,6 +986,13 @@ impl<'a> Renderer<'a> {
         // narrower check would also have been safe, in exchange for never
         // being wrong. `misc/concat_sf_f_more.foo`'s original source uses
         // exactly this separation (`<c> >`) for the same reason.
+        // A content that ends in a name pattern (`h?b`, `h~b`) would take this wrapper's own `>` into the
+        // pattern, so it is parenthesized.
+        let inner = if ends_in_a_name_pattern(&inner) {
+            format!("({inner})")
+        } else {
+            inner
+        };
         let needs_space_after = inner.starts_with('<');
         let needs_space_before = inner.ends_with('>');
         let open = "<".repeat(run);
@@ -1537,6 +1544,14 @@ fn sanitize_reason(reason: &str) -> String {
         .collect::<String>();
     truncated.push('…');
     truncated
+}
+
+/// Whether rendered `text` ENDS in a name pattern: a `?` or `~` search operator followed only by name
+/// characters. Such a pattern runs up to the next delimiter and would swallow a following mark closer.
+fn ends_in_a_name_pattern(text: &str) -> bool {
+    let name_char = |c: char| c.is_alphanumeric() || c == '_' || c == '\u{02CD}';
+    let head = text.trim_end_matches(name_char);
+    head.len() < text.len() && (head.ends_with('?') || head.ends_with('~'))
 }
 
 #[cfg(test)]
@@ -2235,6 +2250,40 @@ mod tests {
             ("r = {3; 4} @add", "r = {3; 4} @add"),
             ("r = @t?k", "r = @t?k"),
             ("r = @t~key=({n; 0; 'eq}$)&#1", "r = @t~key=({n; 0; 'eq}$)&#1"),
+        ] {
+            assert_unevaluated_statement_renders_as(statement, expected);
+        }
+    }
+
+    /// A mark whose content ENDS in a name-pattern search (`h?b`) must parenthesize that content: the
+    /// parser reads the pattern up to the next delimiter and takes the mark's own `>` into it, so
+    /// `<h?b>` does not parse (on `jia` too: `x = <h.b>` rendered `<h?b>`; the sources here are written with the
+    /// parentheses because `h.b` parses to a different tree than the `h?b` it renders as). Found by FOOP-37 case
+    /// `v03_every_read_of_a_waiting_reference_waits` through the corpus-wide round trip.
+    #[test]
+    fn foolish_mark_around_a_name_search_parenthesizes_it() {
+        for (statement, expected) in [
+            ("r = <(h?b)>", "r = <(h?b)>"),
+            ("r = <<(h?b)>>", "r = <<(h?b)>>"),
+            ("r = <<<(h?b)>>>", "r = <<<(h?b)>>>"),
+            ("r = <(a + h?b)>", "r = <(a + h?b)>"),
+            ("r = <(@h?b)>", "r = <(@h?b)>"),
+            ("r = <(h~b)>", "r = <(h~b)>"),
+        ] {
+            assert_unevaluated_statement_renders_as(statement, expected);
+        }
+    }
+
+    /// The same marks around content that does NOT end in a name pattern gain no parentheses, so no
+    /// existing rendering moves.
+    #[test]
+    fn foolish_mark_around_other_content_gains_no_parentheses() {
+        for (statement, expected) in [
+            ("r = <h#1>", "r = <h#1>"),
+            ("r = <<h$>>", "r = <<h$>>"),
+            ("r = <t~key=({n; 0; 'eq}$)&#1>", "r = <t~key=({n; 0; 'eq}$)&#1>"),
+            ("r = <a + b>", "r = <a + b>"),
+            ("r = <<n>>", "r = <<n>>"),
         ] {
             assert_unevaluated_statement_renders_as(statement, expected);
         }
