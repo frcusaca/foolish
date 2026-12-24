@@ -1,0 +1,42 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: euler/c01_gcd.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-euler/foolish-ubca2/einmo_suite
+producer: 56aa40a0
+producer-diff: sha256:0e1a4692d0bced205d307b515deaed52c8e8a764c77204e0a1009060ae51a811
+generated: 2026-12-24T19:35:05.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Greatest common divisor, by Euclid: gcd(x, y) = gcd(y, x mod y), and gcd(x, 0) = x.
+	!! `x - x / y * y` is the remainder of x by y (no modulo operator yet).
+	gcd_rows = {
+		key = 'True; value = x;
+		key = 'False; value = ({nx = y; ny = x - x / y * y; x = nx; y = ny} gcd)$
+	};
+	gcd = {r = @gcd_rows~key=({y, 0, 'eq}$)&#1};
+
+	want_6 = ({x = 48; y = 18} gcd)$;
+	want_1 = ({x = 17; y = 5} gcd)$;
+	want_21 = ({x = 1071; y = 462} gcd)$;
+}
+①
+{
+  gcdˍrows = {
+    key = 'True;
+    value = x;
+    key = 'False;
+    value =$ {nx = y; ny = x - x / y * y; x = nx; y = ny} gcd
+  };
+  gcd = {
+    r = @gcdˍrows~key=({y; 0; 'eq}$)&#1
+  };
+  wantˍ6 = 6;
+  wantˍ1 = 1;
+  wantˍ21 = 21
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:553bde3a38ec3a3797c707bc8e6ac796a77ecc152fbaa498b3f096e6e695435b","timestamp":"2026-12-24T19:35:05.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:553bde3a38ec3a3797c707bc8e6ac796a77ecc152fbaa498b3f096e6e695435b","timestamp":"2026-12-24T19:35:05.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"k11Up2jeDwToWu3E10Jbk3kwjRNKZ6qWpVCVFPdSWknsySmaeDep3LBNPs3vG9w/rRQUHUCZKIXohx01DwouBA==","produced_by":"einmo 0.1.0 sha256:553bde3a38ec3a3797c707bc8e6ac796a77ecc152fbaa498b3f096e6e695435b","timestamp":"2026-12-24T19:35:05.000000000Z"}

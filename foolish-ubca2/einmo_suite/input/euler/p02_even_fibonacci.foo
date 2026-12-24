@@ -1,0 +1,19 @@
+{
+
+	!! Euler 2: the sum of the even Fibonacci numbers not above a bound.
+	!! Bound here: 100, so 2 + 8 + 34 = 44.
+
+	!! Walk the pair (a, b) = (1, 2), (2, 3), (3, 5), ... adding `b` to `acc` when it is even.
+	!! `even_rows` is `b` when 2 divides it, else 0 (no modulo operator yet: `b - b / 2 * 2`).
+	even_rows = {key = 'True; value = b; key = 'False; value = 0};
+	even_term = @even_rows~key=({b - b / 2 * 2, 0, 'eq}$)&#1;
+
+	!! When `b` passes the bound the answer is `acc`; otherwise take one more step.
+	rows = {
+		key = 'True; value = acc;
+		key = 'False; value = ({na = b; nb = a + b; nacc = acc + even_term; a = na; b = nb; acc = nacc} go)$
+	};
+	go = {r = @rows~key=({b, 100, 'gt}$)&#1};
+
+	want_44 = ({a = 1; b = 2; acc = 0} go)$;
+}

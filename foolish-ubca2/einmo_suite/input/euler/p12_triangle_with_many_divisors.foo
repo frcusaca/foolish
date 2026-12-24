@@ -1,0 +1,31 @@
+{
+
+	!! Euler 12: the first triangle number (1, 3, 6, 10, 15, 21, 28, ...) with more than k divisors.
+	!! Here k = 3, so 6 (1 2 3 6). Euler's own example, k = 5 giving 28, runs past the step limit;
+	!! the full problem has k = 500.
+
+	!! One flat loop over (i, t, d, c): triangle `t` is the sum 1 + ... + i, trial divisor `d`,
+	!! and `c` the divisors of `t` found so far. Divisors come in pairs d and t / d, so `d` only
+	!! runs up to the square root of `t`: each divisor found counts 2, except
+	!! the square root itself (d * d == t), which counts 1.
+	!!   d * d > t     -> `t` is done: stop if `c` > k, else go on to the next triangle
+	!!   d divides t   -> count the pair, try d + 1
+	!!   otherwise     -> try d + 1
+	!! `t - t / d * d` is the remainder of t by d (no modulo operator yet).
+	done_rows = {
+		key = 'True; value = t;
+		key = 'False; value = ({ni = i + 1; nt = t + i + 1; nd = 1; nc = 0; i = ni; t = nt; d = nd; c = nc} go)$
+	};
+	pair_rows = {key = 'True; value = 1; key = 'False; value = 2};
+	divides_rows = {
+		key = 'True; value = ({nd = d + 1; nc = c + @pair_rows~key=({d * d, t, 'eq}$)&#1; d = nd; c = nc} go)$;
+		key = 'False; value = ({nd = d + 1; d = nd} go)$
+	};
+	rows = {
+		key = 'True; value = @done_rows~key=({c, 3, 'gt}$)&#1;
+		key = 'False; value = @divides_rows~key=({t - t / d * d, 0, 'eq}$)&#1
+	};
+	go = {r = @rows~key=({d * d, t, 'gt}$)&#1};
+
+	want_6 = ({i = 1; t = 1; d = 1; c = 0} go)$;
+}

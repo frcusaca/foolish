@@ -1,0 +1,15 @@
+{
+
+	!! Euler 25: the index of the first Fibonacci number with a given number of digits.
+	!! Here 3 digits: F(12) = 144 is the first, the index Euler itself states for 3 digits (the full
+	!! problem asks for 1000 digits, which needs numbers far beyond 64 bits).
+
+	!! Walk the pair (a, b) = (F(i-1), F(i)) while b is below 100, the smallest 3-digit number.
+	rows = {
+		key = 'True; value = ({na = b; nb = a + b; ni = i + 1; a = na; b = nb; i = ni} go)$;
+		key = 'False; value = i
+	};
+	go = {r = @rows~key=({b, 100, 'lt}$)&#1};
+
+	want_12 = ({a = 1; b = 1; i = 2} go)$;
+}

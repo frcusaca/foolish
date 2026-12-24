@@ -1,0 +1,27 @@
+{
+
+	!! Euler 7: the n-th prime.
+	!! Bound here: the 6th prime, 13, the number Euler itself states (the full problem asks for the 10001st).
+
+	!! Trial division on one flat loop over (c, d, k), looking only at odd numbers after 2:
+	!! candidate `c`, trial divisor `d`, primes found so far `k` (2 is counted before the loop starts).
+	!!   d * d > c      -> `c` is prime: count it, and stop if it is the n-th, else try c + 2 from d = 3
+	!!   d divides c    -> `c` is composite: try c + 2 from d = 3
+	!!   otherwise      -> try d + 2
+	!! `c - c / d * d` is the remainder of c by d (no modulo operator yet).
+	next_prime_rows = {
+		key = 'True; value = c;
+		key = 'False; value = ({nc = c + 2; nd = 3; nk = k + 1; c = nc; d = nd; k = nk} go)$
+	};
+	composite_rows = {
+		key = 'True; value = ({nc = c + 2; nd = 3; c = nc; d = nd} go)$;
+		key = 'False; value = ({nd = d + 2; d = nd} go)$
+	};
+	rows = {
+		key = 'True; value = @next_prime_rows~key=({k + 1, n, 'eq}$)&#1;
+		key = 'False; value = @composite_rows~key=({c - c / d * d, 0, 'eq}$)&#1
+	};
+	go = {r = @rows~key=({d * d, c, 'gt}$)&#1};
+
+	want_13 = ({n = 6; c = 3; d = 3; k = 1} go)$;
+}

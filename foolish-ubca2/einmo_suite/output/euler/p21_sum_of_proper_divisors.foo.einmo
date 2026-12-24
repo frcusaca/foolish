@@ -1,0 +1,60 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: euler/p21_sum_of_proper_divisors.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-euler/foolish-ubca2/einmo_suite
+producer: 56aa40a0
+producer-diff: sha256:0e1a4692d0bced205d307b515deaed52c8e8a764c77204e0a1009060ae51a811
+generated: 2026-12-24T19:35:09.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Euler 21 (one step of it): d(n), the sum of the proper divisors of n (those below n).
+	!! Here d(220) = 284, and d(284) = 220: Euler's own amicable pair. (The full problem sums every
+	!! amicable number below 10000, which needs d(n) for each of ten thousand n.)
+
+	!! Divisors come in pairs i and n / i, so `i` only runs up to the square root of n. `s` starts at 1
+	!! (the divisor 1; n itself is not proper) and `i` at 2. A divisor i adds i and n / i, or just i
+	!! when i * i == n. `n - n / i * i` is the remainder of n by i (no modulo operator yet).
+	pair_rows = {key = 'True; value = i; key = 'False; value = i + n / i};
+	divides_rows = {
+		key = 'True; value = ({ni = i + 1; ns = s + @pair_rows~key=({i * i, n, 'eq}$)&#1; i = ni; s = ns} d)$;
+		key = 'False; value = ({ni = i + 1; i = ni} d)$
+	};
+	rows = {
+		key = 'True; value = s;
+		key = 'False; value = @divides_rows~key=({n - n / i * i, 0, 'eq}$)&#1
+	};
+	d = {r = @rows~key=({i * i, n, 'gt}$)&#1};
+
+	want_284 = ({n = 220; i = 2; s = 1} d)$;
+}
+①
+{
+  pairˍrows = {
+    key = 'True;
+    value = i;
+    key = 'False;
+    value = i + n / i
+  };
+  dividesˍrows = {
+    key = 'True;
+    value =$ {ni = i + 1; ns = s + @pairˍrows~key=({i * i; n; 'eq}$)&#1; i = ni; s = ns} d;
+    key = 'False;
+    value =$ {ni = i + 1; i = ni} d
+  };
+  rows = {
+    key = 'True;
+    value = s;
+    key = 'False;
+    value = @dividesˍrows~key=({n - n / i * i; 0; 'eq}$)&#1
+  };
+  d = {
+    r = @rows~key=({i * i; n; 'gt}$)&#1
+  };
+  wantˍ284 = 284
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:553bde3a38ec3a3797c707bc8e6ac796a77ecc152fbaa498b3f096e6e695435b","timestamp":"2026-12-24T19:35:09.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:553bde3a38ec3a3797c707bc8e6ac796a77ecc152fbaa498b3f096e6e695435b","timestamp":"2026-12-24T19:35:09.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"UGS9JC0RTJMN2CST4eM4gLkTigt3oeoiIdw3GCmcgh49PAe3qy3bbm5rIXgKQ3nhHldva2WiauGcfRMZv/JRAA==","produced_by":"einmo 0.1.0 sha256:553bde3a38ec3a3797c707bc8e6ac796a77ecc152fbaa498b3f096e6e695435b","timestamp":"2026-12-24T19:35:09.000000000Z"}

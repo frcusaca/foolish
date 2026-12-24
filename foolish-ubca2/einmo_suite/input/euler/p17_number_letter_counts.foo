@@ -1,0 +1,28 @@
+{
+
+	!! Euler 17: the letters used in writing out the numbers 1 .. n in words, without spaces or hyphens.
+	!! Bound here: n = 5, so one two three four five is 3 + 3 + 5 + 4 + 4 = 19, the number Euler itself
+	!! states. (The full problem runs to 1000 and needs the rules for teens, tens, hundreds and "and".)
+
+	!! The letters of each number's name, looked up by the number.
+	letters = {
+		key = 1; value = 3;
+		key = 2; value = 3;
+		key = 3; value = 5;
+		key = 4; value = 4;
+		key = 5; value = 4;
+		key = 6; value = 3;
+		key = 7; value = 5;
+		key = 8; value = 5;
+		key = 9; value = 4
+	};
+
+	!! Add up the letters of n, n - 1, ... 1.
+	rows = {
+		key = 'True; value = acc;
+		key = 'False; value = ({nacc = acc + @letters~key=(n)&#1; nn = n - 1; acc = nacc; n = nn} go)$
+	};
+	go = {r = @rows~key=({n, 0, 'eq}$)&#1};
+
+	want_19 = ({n = 5; acc = 0} go)$;
+}

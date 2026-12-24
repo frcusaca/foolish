@@ -1,0 +1,39 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: euler/c02_factorial.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-euler/foolish-ubca2/einmo_suite
+producer: 56aa40a0
+producer-diff: sha256:0e1a4692d0bced205d307b515deaed52c8e8a764c77204e0a1009060ae51a811
+generated: 2026-12-24T19:35:04.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Factorial: n! = n * (n - 1) * ... * 1, and 0! = 1.
+	factorial_rows = {
+		key = 'True; value = 1;
+		key = 'False; value = n * ({nn = n - 1; n = nn} factorial)$
+	};
+	factorial = {r = @factorial_rows~key=({n, 0, 'eq}$)&#1};
+
+	want_120 = ({n = 5} factorial)$;
+	want_1 = ({n = 0} factorial)$;
+}
+①
+{
+  factorialˍrows = {
+    key = 'True;
+    value = 1;
+    key = 'False;
+    value = n * ({nn = n - 1; n = nn} factorial)$
+  };
+  factorial = {
+    r = @factorialˍrows~key=({n; 0; 'eq}$)&#1
+  };
+  wantˍ120 = 120;
+  wantˍ1 = 1
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:553bde3a38ec3a3797c707bc8e6ac796a77ecc152fbaa498b3f096e6e695435b","timestamp":"2026-12-24T19:35:05.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:553bde3a38ec3a3797c707bc8e6ac796a77ecc152fbaa498b3f096e6e695435b","timestamp":"2026-12-24T19:35:05.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"Psb0OSa7CCnYwBNNV99A8CJGmttTQFnPiI94SHydV/34mk3nRyfvE+jfj2ACyMuSOMWBNMF5JynckdWzmLljCw==","produced_by":"einmo 0.1.0 sha256:553bde3a38ec3a3797c707bc8e6ac796a77ecc152fbaa498b3f096e6e695435b","timestamp":"2026-12-24T19:35:05.000000000Z"}

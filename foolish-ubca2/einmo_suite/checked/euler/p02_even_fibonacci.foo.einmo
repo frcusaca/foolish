@@ -1,0 +1,53 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: euler/p02_even_fibonacci.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-euler/foolish-ubca2/einmo_suite
+producer: 56aa40a0
+producer-diff: sha256:0e1a4692d0bced205d307b515deaed52c8e8a764c77204e0a1009060ae51a811
+generated: 2026-12-24T19:35:07.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Euler 2: the sum of the even Fibonacci numbers not above a bound.
+	!! Bound here: 100, so 2 + 8 + 34 = 44.
+
+	!! Walk the pair (a, b) = (1, 2), (2, 3), (3, 5), ... adding `b` to `acc` when it is even.
+	!! `even_rows` is `b` when 2 divides it, else 0 (no modulo operator yet: `b - b / 2 * 2`).
+	even_rows = {key = 'True; value = b; key = 'False; value = 0};
+	even_term = @even_rows~key=({b - b / 2 * 2, 0, 'eq}$)&#1;
+
+	!! When `b` passes the bound the answer is `acc`; otherwise take one more step.
+	rows = {
+		key = 'True; value = acc;
+		key = 'False; value = ({na = b; nb = a + b; nacc = acc + even_term; a = na; b = nb; acc = nacc} go)$
+	};
+	go = {r = @rows~key=({b, 100, 'gt}$)&#1};
+
+	want_44 = ({a = 1; b = 2; acc = 0} go)$;
+}
+①
+{
+  evenˍrows = {
+    key = 'True;
+    value = b;
+    key = 'False;
+    value = 0
+  };
+  evenˍterm = @evenˍrows~key=({b - b / 2 * 2; 0; 'eq}$)&#1;
+  rows = {
+    key = 'True;
+    value = acc;
+    key = 'False;
+    value =$ {na = b; nb = a + b; nacc = acc + evenˍterm; a = na; b = nb; acc = nacc} go
+  };
+  go = {
+    r = @rows~key=({b; 100; 'gt}$)&#1
+  };
+  wantˍ44 = 44
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:553bde3a38ec3a3797c707bc8e6ac796a77ecc152fbaa498b3f096e6e695435b","timestamp":"2026-12-24T19:35:07.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:553bde3a38ec3a3797c707bc8e6ac796a77ecc152fbaa498b3f096e6e695435b","timestamp":"2026-12-24T19:35:07.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"IZjEge/U5pSTtyWi2YZZe5+RrhYoEbrJpUXAz9k6fbyH4jhvaawgsp4memxNYbk+ReJAYsT3K2WstxdDW+l5DA==","produced_by":"einmo 0.1.0 sha256:553bde3a38ec3a3797c707bc8e6ac796a77ecc152fbaa498b3f096e6e695435b","timestamp":"2026-12-24T19:35:07.000000000Z"}
+{"key":"stage:checked","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"hOo0BN38PkCw8Eg7otLCwEnZoQzmTGAuIeM4mHrpZjO8eZ54qKqiEQgksq+SOl7KVp7RNgL2z8AcjehTVoJwCg==","produced_by":"einmo 0.1.0 sha256:2938a51e288a18dcb68fa682d326550eb58075ccf61776853970d78e11bfb739","timestamp":"2026-12-24T19:36:58.000000000Z"}

@@ -1,0 +1,22 @@
+{
+
+	!! Euler 16: the sum of the digits of 2 ** e.
+	!! Exponent here: 15, so 2 ** 15 = 32768 and 3 + 2 + 7 + 6 + 8 = 26, the number Euler itself states
+	!! (the full problem asks for e = 1000, which needs numbers far beyond 64 bits).
+
+	!! Power: multiply `acc` by 2 once per unit of `e`.
+	power_rows = {
+		key = 'True; value = acc;
+		key = 'False; value = ({nacc = acc * 2; ne = e - 1; acc = nacc; e = ne} power)$
+	};
+	power = {r = @power_rows~key=({e, 0, 'eq}$)&#1};
+
+	!! Digit sum: peel the last digit off `n` (`n - n / 10 * 10`, no modulo operator yet).
+	digit_sum_rows = {
+		key = 'True; value = acc;
+		key = 'False; value = ({nacc = acc + n - n / 10 * 10; nn = n / 10; acc = nacc; n = nn} digit_sum)$
+	};
+	digit_sum = {r = @digit_sum_rows~key=({n, 0, 'eq}$)&#1};
+
+	want_26 = ({n = ({e = 15; acc = 1} power)$; acc = 0} digit_sum)$;
+}

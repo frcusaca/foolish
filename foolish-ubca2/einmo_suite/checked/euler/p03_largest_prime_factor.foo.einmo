@@ -1,0 +1,62 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: euler/p03_largest_prime_factor.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-euler/foolish-ubca2/einmo_suite
+producer: 56aa40a0
+producer-diff: sha256:0e1a4692d0bced205d307b515deaed52c8e8a764c77204e0a1009060ae51a811
+generated: 2026-12-24T19:35:08.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Euler 3: the largest prime factor of a number.
+	!! Number here: 2639 = 7 * 13 * 29 (Euler's own 13195 = 5 * 2639 needs a few more steps than the limit allows).
+
+	!! Divide `m` by the smallest factor `f` while `f` divides `m`; otherwise try `f + 1`.
+	!! `f` divides `m` when `m - m / f * f` is 0 (no modulo operator yet).
+	divide_or_next = {
+		key = 'True; value = ({nm = m / f; m = nm} go)$;
+		key = 'False; value = ({nf = f + 1; f = nf} go)$
+	};
+
+	!! Once `f * f` passes `m`, whatever is left of `m` is prime, and is the largest factor,
+	!! unless `m` was divided all the way to 1, when the answer is the `f` that did it.
+	leftover = {key = 'True; value = f; key = 'False; value = m};
+	rows = {
+		key = 'True; value = @leftover~key=({m, 1, 'eq}$)&#1;
+		key = 'False; value = @divide_or_next~key=({m - m / f * f, 0, 'eq}$)&#1
+	};
+	go = {r = @rows~key=({m, f * f, 'lt}$)&#1};
+
+	want_29 = ({m = 2639; f = 2} go)$;
+}
+①
+{
+  divideˍorˍnext = {
+    key = 'True;
+    value =$ {nm = m / f; m = nm} go;
+    key = 'False;
+    value =$ {nf = f + 1; f = nf} go
+  };
+  leftover = {
+    key = 'True;
+    value = f;
+    key = 'False;
+    value = m
+  };
+  rows = {
+    key = 'True;
+    value = @leftover~key=({m; 1; 'eq}$)&#1;
+    key = 'False;
+    value = @divideˍorˍnext~key=({m - m / f * f; 0; 'eq}$)&#1
+  };
+  go = {
+    r = @rows~key=({m; f * f; 'lt}$)&#1
+  };
+  wantˍ29 = 29
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:553bde3a38ec3a3797c707bc8e6ac796a77ecc152fbaa498b3f096e6e695435b","timestamp":"2026-12-24T19:35:08.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:553bde3a38ec3a3797c707bc8e6ac796a77ecc152fbaa498b3f096e6e695435b","timestamp":"2026-12-24T19:35:08.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"H0PxHrSWl9aFfrqHYvbHUKfY7qyi3cUY4OnVMx7849EsQEgPGaWcbxB37NdVjaANe34w4nBatssNLRB0MMMxBQ==","produced_by":"einmo 0.1.0 sha256:553bde3a38ec3a3797c707bc8e6ac796a77ecc152fbaa498b3f096e6e695435b","timestamp":"2026-12-24T19:35:08.000000000Z"}
+{"key":"stage:checked","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"pmZl/O5HPNCVxTwXBx5byt36qo7wIK8goI1KMDKIv3SX3iNCZptdCu158mJxddhj24uOd6LjGPBkCFRmyMfPDQ==","produced_by":"einmo 0.1.0 sha256:2938a51e288a18dcb68fa682d326550eb58075ccf61776853970d78e11bfb739","timestamp":"2026-12-24T19:36:58.000000000Z"}

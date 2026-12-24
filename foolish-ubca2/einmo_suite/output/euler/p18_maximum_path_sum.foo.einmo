@@ -1,0 +1,87 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: euler/p18_maximum_path_sum.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-euler/foolish-ubca2/einmo_suite
+producer: 56aa40a0
+producer-diff: sha256:0e1a4692d0bced205d307b515deaed52c8e8a764c77204e0a1009060ae51a811
+generated: 2026-12-24T19:35:08.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Euler 18: the largest sum of numbers on a path from the top of a triangle down to its base,
+	!! stepping to one of the two numbers below.
+	!! Triangle here: Euler's own 4-row example, 3 / 7 4 / 2 4 6 / 8 5 9 3, whose best path 3 + 7 + 4 + 9 is 23.
+	!! (The full problem is a 15-row triangle.)
+
+	!! The triangle, cell (row r, column c) keyed by the number 10 * r + c.
+	triangle = {
+		key = 11; value = 3;
+		key = 21; value = 7;  key = 22; value = 4;
+		key = 31; value = 2;  key = 32; value = 4;  key = 33; value = 6;
+		key = 41; value = 8;  key = 42; value = 5;  key = 43; value = 9;  key = 44; value = 3
+	};
+
+	!! The larger of two numbers.
+	larger_rows = {key = 'True; value = x; key = 'False; value = y};
+	larger = {r = @larger_rows~key=({x, y, 'gt}$)&#1};
+
+	!! The best sum from cell (r, c) down: the cell itself plus the larger of the best sums from the
+	!! two cells below it; below the last row there is nothing, so 0.
+	best_rows = {
+		key = 'True; value = 0;
+		key = 'False; value = @triangle~key=(10 * r + c)&#1
+			+ ({x = ({nr = r + 1; r = nr} best)$; y = ({nr = r + 1; nc = c + 1; r = nr; c = nc} best)$} larger)$
+	};
+	best = {r = @best_rows~key=({r, 4, 'gt}$)&#1};
+
+	want_23 = ({r = 1; c = 1} best)$;
+}
+①
+{
+  triangle = {
+    key = 11;
+    value = 3;
+    key = 21;
+    value = 7;
+    key = 22;
+    value = 4;
+    key = 31;
+    value = 2;
+    key = 32;
+    value = 4;
+    key = 33;
+    value = 6;
+    key = 41;
+    value = 8;
+    key = 42;
+    value = 5;
+    key = 43;
+    value = 9;
+    key = 44;
+    value = 3
+  };
+  largerˍrows = {
+    key = 'True;
+    value = x;
+    key = 'False;
+    value = y
+  };
+  larger = {
+    r = @largerˍrows~key=({x; y; 'gt}$)&#1
+  };
+  bestˍrows = {
+    key = 'True;
+    value = 0;
+    key = 'False;
+    value = @triangle~key=10 * r + c&#1 + {x =$ {nr = r + 1; r = nr} best; y =$ {nr = r + 1; nc = c + 1; r = nr; c = nc} best; r = @largerˍrows~key=({x; y; 'gt}$)&#1}$
+  };
+  best = {
+    r = @bestˍrows~key=({r; 4; 'gt}$)&#1
+  };
+  wantˍ23 = 23
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:553bde3a38ec3a3797c707bc8e6ac796a77ecc152fbaa498b3f096e6e695435b","timestamp":"2026-12-24T19:35:09.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:553bde3a38ec3a3797c707bc8e6ac796a77ecc152fbaa498b3f096e6e695435b","timestamp":"2026-12-24T19:35:09.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"+P8XIaH9I9K01dtRCszaTALjqGhtk69+F7XX/2qafLq/sLpS+FjDIjM7HRKzGZATYEB/HYxShKnV/mNUKm3uAQ==","produced_by":"einmo 0.1.0 sha256:553bde3a38ec3a3797c707bc8e6ac796a77ecc152fbaa498b3f096e6e695435b","timestamp":"2026-12-24T19:35:09.000000000Z"}

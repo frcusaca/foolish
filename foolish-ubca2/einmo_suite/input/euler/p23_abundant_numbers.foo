@@ -1,0 +1,25 @@
+{
+
+	!! Euler 23 (the test it is built on): is n abundant, meaning the sum of its proper divisors exceeds n?
+	!! 12 is the smallest abundant number (1 + 2 + 3 + 4 + 6 = 16 > 12). 28 is perfect and 8 is
+	!! deficient. (The full problem sums every number up to 28123 that is not a sum of two abundant
+	!! numbers, which needs d(n) for each of 28123 values of n.)
+
+	!! d(n), the sum of the proper divisors of n, as in p21: `i` runs 2 .. sqrt(n), `s` starts at 1.
+	pair_rows = {key = 'True; value = i; key = 'False; value = i + n / i};
+	divides_rows = {
+		key = 'True; value = ({ni = i + 1; ns = s + @pair_rows~key=({i * i, n, 'eq}$)&#1; i = ni; s = ns} d)$;
+		key = 'False; value = ({ni = i + 1; i = ni} d)$
+	};
+	rows = {
+		key = 'True; value = s;
+		key = 'False; value = @divides_rows~key=({n - n / i * i, 0, 'eq}$)&#1
+	};
+	d = {r = @rows~key=({i * i, n, 'gt}$)&#1};
+
+	is_abundant = {r = {({i = 2; s = 1} d)$, n, 'gt}$};
+
+	want_true_for_12 = ({n = 12} is_abundant)$;
+	want_false_for_28 = ({n = 28} is_abundant)$;
+	want_false_for_8 = ({n = 8} is_abundant)$;
+}

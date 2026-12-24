@@ -1,0 +1,18 @@
+{
+
+	!! Perfect numbers: n is perfect when the sum of its proper divisors is n itself: 6 and 28 are.
+	!! This tries every candidate divisor i = 1 .. n / 2 (slower than p21's square-root loop, simpler to read).
+	rows = {
+		key = 'True; value = ({ni = i + 1; ns = s + i; i = ni; s = ns} d)$;
+		key = 'False; value = ({ni = i + 1; i = ni} d)$
+	};
+	stop_rows = {
+		key = 'True; value = s;
+		key = 'False; value = @rows~key=({n - n / i * i, 0, 'eq}$)&#1
+	};
+	d = {r = @stop_rows~key=({i, n / 2, 'gt}$)&#1};
+	is_perfect = {r = {({i = 1; s = 0} d)$, n, 'eq}$};
+
+	want_true_for_6 = ({n = 6} is_perfect)$;
+	want_false_for_12 = ({n = 12} is_perfect)$;
+}

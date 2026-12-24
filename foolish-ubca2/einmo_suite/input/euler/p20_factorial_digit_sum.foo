@@ -1,0 +1,22 @@
+{
+
+	!! Euler 20: the sum of the digits of n!.
+	!! Here n = 10, so 10! = 3628800 and 3 + 6 + 2 + 8 + 8 + 0 + 0 = 27, the number Euler itself states
+	!! (the full problem asks for 100!, which needs numbers far beyond 64 bits).
+
+	!! Factorial: multiply `acc` by `n`, `n - 1`, ... 1.
+	factorial_rows = {
+		key = 'True; value = acc;
+		key = 'False; value = ({nacc = acc * n; nn = n - 1; acc = nacc; n = nn} factorial)$
+	};
+	factorial = {r = @factorial_rows~key=({n, 0, 'eq}$)&#1};
+
+	!! Digit sum: peel the last digit off `n` (`n - n / 10 * 10`, no modulo operator yet).
+	digit_sum_rows = {
+		key = 'True; value = acc;
+		key = 'False; value = ({nacc = acc + n - n / 10 * 10; nn = n / 10; acc = nacc; n = nn} digit_sum)$
+	};
+	digit_sum = {r = @digit_sum_rows~key=({n, 0, 'eq}$)&#1};
+
+	want_27 = ({n = ({n = 10; acc = 1} factorial)$; acc = 0} digit_sum)$;
+}

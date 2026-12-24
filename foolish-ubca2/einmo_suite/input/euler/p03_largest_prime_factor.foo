@@ -1,0 +1,23 @@
+{
+
+	!! Euler 3: the largest prime factor of a number.
+	!! Number here: 2639 = 7 * 13 * 29 (Euler's own 13195 = 5 * 2639 needs a few more steps than the limit allows).
+
+	!! Divide `m` by the smallest factor `f` while `f` divides `m`; otherwise try `f + 1`.
+	!! `f` divides `m` when `m - m / f * f` is 0 (no modulo operator yet).
+	divide_or_next = {
+		key = 'True; value = ({nm = m / f; m = nm} go)$;
+		key = 'False; value = ({nf = f + 1; f = nf} go)$
+	};
+
+	!! Once `f * f` passes `m`, whatever is left of `m` is prime, and is the largest factor,
+	!! unless `m` was divided all the way to 1, when the answer is the `f` that did it.
+	leftover = {key = 'True; value = f; key = 'False; value = m};
+	rows = {
+		key = 'True; value = @leftover~key=({m, 1, 'eq}$)&#1;
+		key = 'False; value = @divide_or_next~key=({m - m / f * f, 0, 'eq}$)&#1
+	};
+	go = {r = @rows~key=({m, f * f, 'lt}$)&#1};
+
+	want_29 = ({m = 2639; f = 2} go)$;
+}

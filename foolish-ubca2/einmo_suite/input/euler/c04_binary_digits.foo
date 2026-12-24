@@ -1,0 +1,13 @@
+{
+
+	!! Binary conversion: write n in base 2, as a number whose decimal digits are the bits: 13 -> 1101.
+	!! `place` is 1, 10, 100, ... and `n - n / 2 * 2` is the lowest bit of n (no modulo operator yet).
+	rows = {
+		key = 'True; value = acc;
+		key = 'False; value = ({nacc = acc + (n - n / 2 * 2) * place; nplace = place * 10; nn = n / 2; acc = nacc; place = nplace; n = nn} binary)$
+	};
+	binary = {r = @rows~key=({n, 0, 'eq}$)&#1};
+
+	want_1101 = ({n = 13; place = 1; acc = 0} binary)$;
+	want_101010 = ({n = 42; place = 1; acc = 0} binary)$;
+}

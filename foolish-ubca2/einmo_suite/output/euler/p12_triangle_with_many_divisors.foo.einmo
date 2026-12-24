@@ -1,0 +1,75 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: euler/p12_triangle_with_many_divisors.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-euler/foolish-ubca2/einmo_suite
+producer: 56aa40a0
+producer-diff: sha256:0e1a4692d0bced205d307b515deaed52c8e8a764c77204e0a1009060ae51a811
+generated: 2026-12-24T19:35:07.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Euler 12: the first triangle number (1, 3, 6, 10, 15, 21, 28, ...) with more than k divisors.
+	!! Here k = 3, so 6 (1 2 3 6). Euler's own example, k = 5 giving 28, runs past the step limit;
+	!! the full problem has k = 500.
+
+	!! One flat loop over (i, t, d, c): triangle `t` is the sum 1 + ... + i, trial divisor `d`,
+	!! and `c` the divisors of `t` found so far. Divisors come in pairs d and t / d, so `d` only
+	!! runs up to the square root of `t`: each divisor found counts 2, except
+	!! the square root itself (d * d == t), which counts 1.
+	!!   d * d > t     -> `t` is done: stop if `c` > k, else go on to the next triangle
+	!!   d divides t   -> count the pair, try d + 1
+	!!   otherwise     -> try d + 1
+	!! `t - t / d * d` is the remainder of t by d (no modulo operator yet).
+	done_rows = {
+		key = 'True; value = t;
+		key = 'False; value = ({ni = i + 1; nt = t + i + 1; nd = 1; nc = 0; i = ni; t = nt; d = nd; c = nc} go)$
+	};
+	pair_rows = {key = 'True; value = 1; key = 'False; value = 2};
+	divides_rows = {
+		key = 'True; value = ({nd = d + 1; nc = c + @pair_rows~key=({d * d, t, 'eq}$)&#1; d = nd; c = nc} go)$;
+		key = 'False; value = ({nd = d + 1; d = nd} go)$
+	};
+	rows = {
+		key = 'True; value = @done_rows~key=({c, 3, 'gt}$)&#1;
+		key = 'False; value = @divides_rows~key=({t - t / d * d, 0, 'eq}$)&#1
+	};
+	go = {r = @rows~key=({d * d, t, 'gt}$)&#1};
+
+	want_6 = ({i = 1; t = 1; d = 1; c = 0} go)$;
+}
+①
+{
+  doneˍrows = {
+    key = 'True;
+    value = t;
+    key = 'False;
+    value =$ {ni = i + 1; nt = t + i + 1; nd = 1; nc = 0; i = ni; t = nt; d = nd; c = nc} go
+  };
+  pairˍrows = {
+    key = 'True;
+    value = 1;
+    key = 'False;
+    value = 2
+  };
+  dividesˍrows = {
+    key = 'True;
+    value =$ {nd = d + 1; nc = c + @pairˍrows~key=({d * d; t; 'eq}$)&#1; d = nd; c = nc} go;
+    key = 'False;
+    value =$ {nd = d + 1; d = nd} go
+  };
+  rows = {
+    key = 'True;
+    value = @doneˍrows~key=({c; 3; 'gt}$)&#1;
+    key = 'False;
+    value = @dividesˍrows~key=({t - t / d * d; 0; 'eq}$)&#1
+  };
+  go = {
+    r = @rows~key=({d * d; t; 'gt}$)&#1
+  };
+  wantˍ6 = 6
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:553bde3a38ec3a3797c707bc8e6ac796a77ecc152fbaa498b3f096e6e695435b","timestamp":"2026-12-24T19:35:07.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:553bde3a38ec3a3797c707bc8e6ac796a77ecc152fbaa498b3f096e6e695435b","timestamp":"2026-12-24T19:35:07.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"rjaUWuu3TydPZ2oKkAktl0BJM0p1GgLCO2kiABYk3fcgNxutyIVun6D+OcyaKjZq5Rs6JHZe/n9PffuxqpP4DQ==","produced_by":"einmo 0.1.0 sha256:553bde3a38ec3a3797c707bc8e6ac796a77ecc152fbaa498b3f096e6e695435b","timestamp":"2026-12-24T19:35:07.000000000Z"}

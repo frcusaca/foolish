@@ -1,0 +1,42 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: euler/p15_lattice_paths.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-euler/foolish-ubca2/einmo_suite
+producer: 56aa40a0
+producer-diff: sha256:ee746ebbff13658e594cc0630c76ae3f0e925e0b9f6d941a6a56719c5e8e7321
+generated: 2026-12-24T19:35:04.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Euler 15: the routes through an n by n grid, moving only right and down, corner to corner.
+	!! Grid here: 2 by 2, so 6 routes, the number Euler itself states (the full problem is 20 by 20).
+
+	!! The count is the binomial coefficient C(2n, n), built one factor at a time:
+	!! after step i the product is C(n + i, i), so `acc * (n + i) / i` stays a whole number.
+	rows = {
+		key = 'True; value = acc;
+		key = 'False; value = ({nacc = acc * (n + i) / i; ni = i + 1; acc = nacc; i = ni} go)$
+	};
+	go = {r = @rows~key=({i, n, 'gt}$)&#1};
+
+	want_6 = ({n = 2; i = 1; acc = 1} go)$;
+}
+①
+{
+  rows = {
+    key = 'True;
+    value = acc;
+    key = 'False;
+    value =$ {nacc = acc * (n + i) / i; ni = i + 1; acc = nacc; i = ni} go
+  };
+  go = {
+    r = @rows~key=({i; n; 'gt}$)&#1
+  };
+  wantˍ6 = 6
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:553bde3a38ec3a3797c707bc8e6ac796a77ecc152fbaa498b3f096e6e695435b","timestamp":"2026-12-24T19:35:04.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:553bde3a38ec3a3797c707bc8e6ac796a77ecc152fbaa498b3f096e6e695435b","timestamp":"2026-12-24T19:35:04.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"R/KLhCRI0NumeA1Cwc4gV19USfpyUHVxvZ0Ps+MJ6Hi8ZdIGZBypAD15Y0dyEq8gOmWXxoi8KcQvkfOOe/xYBw==","produced_by":"einmo 0.1.0 sha256:553bde3a38ec3a3797c707bc8e6ac796a77ecc152fbaa498b3f096e6e695435b","timestamp":"2026-12-24T19:35:04.000000000Z"}
+{"key":"stage:checked","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"L47CMc53hjpLH4TjIwthV6S1sTWiOmXsvU6KPMg1EvyU4PxU6SnuzpL4QEqzpDLFJaqg5vjux/bcnuTUmnIvDQ==","produced_by":"einmo 0.1.0 sha256:2938a51e288a18dcb68fa682d326550eb58075ccf61776853970d78e11bfb739","timestamp":"2026-12-24T19:36:58.000000000Z"}

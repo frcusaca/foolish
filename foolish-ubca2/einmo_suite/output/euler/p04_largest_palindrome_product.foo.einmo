@@ -1,0 +1,96 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: euler/p04_largest_palindrome_product.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-euler/foolish-ubca2/einmo_suite
+producer: 56aa40a0
+producer-diff: sha256:0e1a4692d0bced205d307b515deaed52c8e8a764c77204e0a1009060ae51a811
+generated: 2026-12-24T19:35:09.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Euler 4: the largest palindrome that is a product of two numbers from a range.
+	!! Range here: 10 to 12 (Euler's own is 100 to 999), whose only palindrome product is 11 * 11 = 121.
+
+	!! Reverse the digits of `n`, collecting them in `acc`: 12345 becomes 54321.
+	!! `n - n / 10 * 10` is the last digit of `n` (no modulo operator yet).
+	rev_rows = {
+		key = 'True; value = acc;
+		key = 'False; value = ({nn = n / 10; nacc = acc * 10 + n - n / 10 * 10; n = nn; acc = nacc} rev)$
+	};
+	rev = {r = @rev_rows~key=({n, 0, 'eq}$)&#1};
+
+	!! The product `a * b` is a record when it beats `best` and is a palindrome. The palindrome test
+	!! calls `rev`, so it sits in a row: only the selected row runs.
+	is_palindrome_rows = {key = 'True; value = a * b; key = 'False; value = best};
+	beats_best_rows = {
+		key = 'True; value = @is_palindrome_rows~key=({({n = a * b; acc = 0} rev)$, a * b, 'eq}$)&#1;
+		key = 'False; value = best
+	};
+	record = @beats_best_rows~key=({a * b, best, 'gt}$)&#1;
+
+	!! Visit the pairs (a, b) with a from 12 down and b from a down. Normally b drops by one;
+	!! at the low end of the range, a drops by one and b restarts at the new a.
+	next_a_rows = {key = 'True; value = a - 1; key = 'False; value = a};
+	next_b_rows = {key = 'True; value = a - 1; key = 'False; value = b - 1};
+	at_low_end = {b, 10, 'eq}$;
+	rows = {
+		key = 'True; value = best;
+		key = 'False; value = ({nbest = record; na = @next_a_rows~key=(at_low_end)&#1; nb = @next_b_rows~key=(at_low_end)&#1; best = nbest; a = na; b = nb} go)$
+	};
+	go = {r = @rows~key=({a, 10, 'lt}$)&#1};
+
+	want_121 = ({a = 12; b = 12; best = 0} go)$;
+}
+①
+{
+  revˍrows = {
+    key = 'True;
+    value = acc;
+    key = 'False;
+    value =$ {nn = n / 10; nacc = acc * 10 + n - n / 10 * 10; n = nn; acc = nacc} rev
+  };
+  rev = {
+    r = @revˍrows~key=({n; 0; 'eq}$)&#1
+  };
+  isˍpalindromeˍrows = {
+    key = 'True;
+    value = a * b;
+    key = 'False;
+    value = best
+  };
+  beatsˍbestˍrows = {
+    key = 'True;
+    value = @isˍpalindromeˍrows~key=({{n = a * b; acc = 0; r = @revˍrows~key=({n; 0; 'eq}$)&#1}$; a * b; 'eq}$)&#1;
+    key = 'False;
+    value = best
+  };
+  record = @beatsˍbestˍrows~key=({a * b; best; 'gt}$)&#1;
+  nextˍaˍrows = {
+    key = 'True;
+    value = a - 1;
+    key = 'False;
+    value = a
+  };
+  nextˍbˍrows = {
+    key = 'True;
+    value = a - 1;
+    key = 'False;
+    value = b - 1
+  };
+  atˍlowˍend =$ {b; 10; 'eq};
+  rows = {
+    key = 'True;
+    value = best;
+    key = 'False;
+    value =$ {nbest = record; na = @nextˍaˍrows~key=atˍlowˍend&#1; nb = @nextˍbˍrows~key=atˍlowˍend&#1; best = nbest; a = na; b = nb} go
+  };
+  go = {
+    r = @rows~key=({a; 10; 'lt}$)&#1
+  };
+  wantˍ121 = 121
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:553bde3a38ec3a3797c707bc8e6ac796a77ecc152fbaa498b3f096e6e695435b","timestamp":"2026-12-24T19:35:09.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:553bde3a38ec3a3797c707bc8e6ac796a77ecc152fbaa498b3f096e6e695435b","timestamp":"2026-12-24T19:35:09.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"X+tpY3xdbsuyD37ZVfaULaqH1fNTvVKeEwOwKudIiG4M73KAmqwTEhPQp5f/B/pAvI7eRnhyxU+GHwCGGPyqAQ==","produced_by":"einmo 0.1.0 sha256:553bde3a38ec3a3797c707bc8e6ac796a77ecc152fbaa498b3f096e6e695435b","timestamp":"2026-12-24T19:35:09.000000000Z"}

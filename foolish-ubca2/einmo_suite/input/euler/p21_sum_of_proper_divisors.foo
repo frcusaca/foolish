@@ -1,0 +1,22 @@
+{
+
+	!! Euler 21 (one step of it): d(n), the sum of the proper divisors of n (those below n).
+	!! Here d(220) = 284, and d(284) = 220: Euler's own amicable pair. (The full problem sums every
+	!! amicable number below 10000, which needs d(n) for each of ten thousand n.)
+
+	!! Divisors come in pairs i and n / i, so `i` only runs up to the square root of n. `s` starts at 1
+	!! (the divisor 1; n itself is not proper) and `i` at 2. A divisor i adds i and n / i, or just i
+	!! when i * i == n. `n - n / i * i` is the remainder of n by i (no modulo operator yet).
+	pair_rows = {key = 'True; value = i; key = 'False; value = i + n / i};
+	divides_rows = {
+		key = 'True; value = ({ni = i + 1; ns = s + @pair_rows~key=({i * i, n, 'eq}$)&#1; i = ni; s = ns} d)$;
+		key = 'False; value = ({ni = i + 1; i = ni} d)$
+	};
+	rows = {
+		key = 'True; value = s;
+		key = 'False; value = @divides_rows~key=({n - n / i * i, 0, 'eq}$)&#1
+	};
+	d = {r = @rows~key=({i * i, n, 'gt}$)&#1};
+
+	want_284 = ({n = 220; i = 2; s = 1} d)$;
+}

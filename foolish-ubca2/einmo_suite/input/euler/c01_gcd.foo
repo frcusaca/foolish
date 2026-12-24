@@ -1,0 +1,14 @@
+{
+
+	!! Greatest common divisor, by Euclid: gcd(x, y) = gcd(y, x mod y), and gcd(x, 0) = x.
+	!! `x - x / y * y` is the remainder of x by y (no modulo operator yet).
+	gcd_rows = {
+		key = 'True; value = x;
+		key = 'False; value = ({nx = y; ny = x - x / y * y; x = nx; y = ny} gcd)$
+	};
+	gcd = {r = @gcd_rows~key=({y, 0, 'eq}$)&#1};
+
+	want_6 = ({x = 48; y = 18} gcd)$;
+	want_1 = ({x = 17; y = 5} gcd)$;
+	want_21 = ({x = 1071; y = 462} gcd)$;
+}

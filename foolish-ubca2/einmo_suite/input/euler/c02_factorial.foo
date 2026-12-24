@@ -1,0 +1,12 @@
+{
+
+	!! Factorial: n! = n * (n - 1) * ... * 1, and 0! = 1.
+	factorial_rows = {
+		key = 'True; value = 1;
+		key = 'False; value = n * ({nn = n - 1; n = nn} factorial)$
+	};
+	factorial = {r = @factorial_rows~key=({n, 0, 'eq}$)&#1};
+
+	want_120 = ({n = 5} factorial)$;
+	want_1 = ({n = 0} factorial)$;
+}

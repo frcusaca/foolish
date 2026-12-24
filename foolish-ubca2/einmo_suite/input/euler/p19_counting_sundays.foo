@@ -1,0 +1,27 @@
+{
+
+	!! Euler 19: how many months start on a Sunday.
+	!! Span here: the twelve months of 1901 (not a leap year), where Sept 1 and Dec 1 are Sundays: 2.
+	!! (The full problem is Jan 1901 to Dec 2000, 1200 months with the leap-year rule.)
+
+	!! Days in each month of 1901 (Jan 1 1901 was a Tuesday).
+	days = {
+		key = 1; value = 31;  key = 2; value = 28;  key = 3; value = 31;  key = 4; value = 30;
+		key = 5; value = 31;  key = 6; value = 30;  key = 7; value = 31;  key = 8; value = 31;
+		key = 9; value = 30;  key = 10; value = 31; key = 11; value = 30;  key = 12; value = 31
+	};
+
+	!! `day` is the weekday of the 1st of month `m`, with Sunday = 0 and Tuesday = 2. The 1st of the next
+	!! month falls `days` later: (day + days) mod 7, written `x - x / 7 * 7` (no modulo operator yet).
+	!! `sundays` counts the months seen so far whose 1st is a Sunday.
+	days_this_month = @days~key=(m)&#1;
+	next_first = day + days_this_month - (day + days_this_month) / 7 * 7;
+	sunday_rows = {key = 'True; value = 1; key = 'False; value = 0};
+	rows = {
+		key = 'True; value = sundays;
+		key = 'False; value = ({nsundays = sundays + @sunday_rows~key=({day, 0, 'eq}$)&#1; nday = next_first; nm = m + 1; sundays = nsundays; day = nday; m = nm} go)$
+	};
+	go = {r = @rows~key=({m, 12, 'gt}$)&#1};
+
+	want_2 = ({m = 1; day = 2; sundays = 0} go)$;
+}

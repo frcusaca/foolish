@@ -1,0 +1,14 @@
+{
+
+	!! Digit sum: peel the last digit off `n` and add it to `acc`.
+	!! `n - n / 10 * 10` is the last digit of n (no modulo operator yet).
+	rows = {
+		key = 'True; value = acc;
+		key = 'False; value = ({nacc = acc + n - n / 10 * 10; nn = n / 10; acc = nacc; n = nn} digit_sum)$
+	};
+	digit_sum = {r = @rows~key=({n, 0, 'eq}$)&#1};
+
+	want_15 = ({n = 12345; acc = 0} digit_sum)$;
+	want_0 = ({n = 0; acc = 0} digit_sum)$;
+	want_81 = ({n = 999999999; acc = 0} digit_sum)$;
+}
