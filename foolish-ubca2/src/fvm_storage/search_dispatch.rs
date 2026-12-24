@@ -157,7 +157,10 @@ fn is_a_copy_made_for_a_read_of(storage: &FVMStorage, ptr: FirPointer, stmt: Fir
         {
             return false;
         }
-        if matches!(storage.get(parent), FirSpec::Search { .. } | FirSpec::Index { .. }) {
+        if matches!(
+            storage.get(parent),
+            FirSpec::Search { .. } | FirSpec::Index { .. }
+        ) {
             let held = FirCursor::new(parent, storage).ubc_children().get(1).copied();
             if held.and_then(|r| FirCursor::new(r, storage).as_fool_ref_referent()) == Some(stmt) {
                 return true;

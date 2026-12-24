@@ -5441,5 +5441,43 @@ fn a_read_of_a_statement_that_mentions_its_own_name_waits() {
 fn a_read_of_a_ring_of_statements_that_mention_each_other_waits() {
     let (storage, result) = settle_within_a_bound("{ i = j; j = i; k = j; }");
     let (_, nyes) = stmt_body_and_nyes(&storage, result, 2);
-    assert!(matches!(nyes, Nyes::Woconstanic | Nyes::Econstanic), "k is {nyes:?}");
+    assert!(
+        matches!(nyes, Nyes::Woconstanic | Nyes::Econstanic),
+        "k is {nyes:?}"
+    );
+}
+
+#[test]
+fn zz_explore() {
+    let program = std::env::var("ZZ").unwrap_or("{ i = i; k = i; }".into());
+    let mut storage = FVMStorage::new();
+    let roots = compiler::compose_program_with_system(&mut storage, &program).expect("compiles");
+    let n: usize = std::env::var("ZN")
+        .ok()
+        .and_then(|s| s.parse().ok())
+        .unwrap_or(40);
+    for s in 0..n {
+        if storage.get_nyes(roots[0]).is_constanic() {
+            break;
+        }
+        roots[0].step(&mut storage);
+        if s % 50 == 0 {
+            eprintln!("step {s}: slots {}", storage.slots.len());
+        }
+    }
+    let mut at = roots[0];
+    for d in 0..40 {
+        let front = storage.with_mut(at, |fir| fir.front_task());
+        let sp = format!("{:?}", storage.get(at));
+        eprintln!(
+            "d{d}: #{} {:?} {}",
+            at.index,
+            storage.get_nyes(at),
+            sp.chars().take(110).collect::<String>()
+        );
+        match front {
+            Some(f) => at = f,
+            None => break,
+        }
+    }
 }
