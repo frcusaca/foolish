@@ -853,6 +853,10 @@ pub(crate) fn name_search_step(
                 }
             } else {
                 match ab_search_with_engine(storage, ptr, current_brane) {
+                    // As in the IB stage above: a copy made for a read of `stmt` that finds `stmt` again.
+                    Some((stmt, _nyes)) if is_a_copy_made_for_a_read_of(storage, ptr, stmt) => {
+                        storage.with_mut(ptr, |fir| fir.set_nyes(Nyes::Econstanic));
+                    }
                     Some((stmt, _nyes)) => handle_found(storage, ptr, stmt, has_ancestral_sfm),
                     None => storage.with_mut(ptr, |fir| fir.set_nyes(Nyes::Econstanic)),
                 }

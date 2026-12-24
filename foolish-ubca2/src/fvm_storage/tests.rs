@@ -5418,6 +5418,8 @@ fn a_read_of_a_statement_that_mentions_its_own_name_waits() {
         ("{ f = c + f; h = f; }", "f = c + f; h = f"),
         ("{ i = i; k = 5; m = i; }", "a read after other statements"),
         ("{ i = i; k = i; m = k; }", "a read of a read"),
+        ("{ i = i; @ { a = {<i> * 5}$; k = i } }", "F4: found through the enclosing brane"),
+        ("{ i = i; { a = {<i> * 5}$; k = i } }", "F4 without the mark"),
     ] {
         let (storage, result) = settle_within_a_bound(program);
         let n = FirCursor::new(result, &storage).foolish_children().len();
@@ -5447,37 +5449,32 @@ fn a_read_of_a_ring_of_statements_that_mention_each_other_waits() {
     );
 }
 
+/// Defect F2: a regression of the positional exception of §19 (c) (commit e89213b6). A carried result
+/// that counts by position is carried, not scanned again, unless it also holds a search the Foolisher
+/// wrote beneath `@` that missed: that is an explicit request to look the label up where the copy
+/// stands. Without the limit each copy of `f` took another copy of `f`, without end.
 #[test]
-fn zz_explore() {
-    let program = std::env::var("ZZ").unwrap_or("{ i = i; k = i; }".into());
-    let mut storage = FVMStorage::new();
-    let roots = compiler::compose_program_with_system(&mut storage, &program).expect("compiles");
-    let n: usize = std::env::var("ZN")
-        .ok()
-        .and_then(|s| s.parse().ok())
-        .unwrap_or(40);
-    for s in 0..n {
-        if storage.get_nyes(roots[0]).is_constanic() {
-            break;
-        }
-        roots[0].step(&mut storage);
-        if s % 50 == 0 {
-            eprintln!("step {s}: slots {}", storage.slots.len());
-        }
-    }
-    let mut at = roots[0];
-    for d in 0..40 {
-        let front = storage.with_mut(at, |fir| fir.front_task());
-        let sp = format!("{:?}", storage.get(at));
-        eprintln!(
-            "d{d}: #{} {:?} {}",
-            at.index,
-            storage.get_nyes(at),
-            sp.chars().take(110).collect::<String>()
+fn a_read_of_a_comparison_that_holds_a_missed_explicit_reference_waits() {
+    for program in [
+        "{ f = {@c, <f>, 'eq}$; h = f; }",
+        "{ f = {@c, f, 'eq}$; h = f; }",
+    ] {
+        let (storage, result) = settle_within_a_bound(program);
+        let (_, nyes) = stmt_body_and_nyes(&storage, result, 1);
+        assert!(
+            matches!(nyes, Nyes::Woconstanic | Nyes::Econstanic),
+            "{program}: h is {nyes:?}"
         );
-        match front {
-            Some(f) => at = f,
-            None => break,
-        }
     }
+}
+
+/// Defect d1 (`docs/todo/self-mention/d1_forwarded_parameter_loops.foo`): a function that forwards a
+/// parameter it received from its caller, under the same name, into a nested call. The argument brane's
+/// `n = 9 * n` is a self-mention: its free `n` is looked up outward and finds the caller's `n = 3`.
+#[test]
+fn a_parameter_forwarded_under_its_own_name_reads_the_callers() {
+    let (storage, result) = settle_within_a_bound(
+        "{ id = {r = n}; wrap = {r = ({n = 9 * n} id)$}; want = ({n = 3} wrap)$; }",
+    );
+    assert_eq!(stmt_int_and_nyes(&storage, result, 2), (Some(27), Nyes::Constant));
 }
