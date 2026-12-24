@@ -1274,6 +1274,172 @@ fn brane_navigator_backward_yields_reverse_order_exactly_once() {
     assert!(nav.next_candidate().is_none());
 }
 
+/// Over every brane-like node of real programs (branes, concatenations and their helpers), the navigator
+/// yields exactly the statements `FirCursor::stmt_at` reports, in order, forward and backward, whole and
+/// clipped by `set_range`. Pins the navigator so that how it holds its statements may change.
+#[test]
+fn brane_navigator_agrees_with_stmt_at_on_every_brane_like_node() {
+    let programs = [
+        "{a = 1; b = 2; c = 3}",
+        "{a = 1; b = 2}{c = 3}{d = 4; e = 5}",
+        "{x = {a = 1; b = 2}{c = 3}; y = x; z = ({p = 1}{q = 2}){r = 3}}",
+        "{f = {n = 1}; g = ({n = 2} f)$; h = {}}",
+    ];
+    let mut checked_concatenations = 0;
+    for src in programs {
+        let (storage, _) = eval_program(src);
+        for index in 0..storage.slots.len() {
+            let node = FirPointer {
+                arena: storage.arena_id,
+                index: index as u32,
+                generation: 0,
+            };
+            let cursor = FirCursor::new(node, &storage);
+            let Some(len) = cursor.stmt_count() else { continue };
+            if matches!(storage.get(node), FirSpec::Concatenation { .. }) {
+                checked_concatenations += 1;
+            }
+            let statements: Vec<FirPointer> = (0..len).filter_map(|i| cursor.stmt_at(i)).collect();
+            let forward_all: Vec<(FirPointer, usize)> = statements.iter().copied().zip(0..).collect();
+            let backward_all: Vec<(FirPointer, usize)> = forward_all.iter().rev().copied().collect();
+
+            for (forward, expected) in [(true, &forward_all), (false, &backward_all)] {
+                let mut nav = BraneNavigator::new(&storage, node, forward);
+                assert_eq!(nav.total(), statements.len(), "{src}: total");
+                let yielded: Vec<_> = std::iter::from_fn(|| nav.next_candidate()).collect();
+                assert_eq!(&yielded, expected, "{src}: forward={forward}");
+
+                for (start, end) in [(0, 0), (0, 1), (1, 2), (1, 99), (2, 1), (99, 100)] {
+                    let mut nav = BraneNavigator::new(&storage, node, forward);
+                    nav.set_range(start, end);
+                    let yielded: Vec<_> = std::iter::from_fn(|| nav.next_candidate()).collect();
+                    // As built: a forward scan honours only `start` and a backward scan only `end`, each
+                    // running on to the far end of the brane. Callers pass the far end themselves.
+                    let clipped: Vec<_> = if start > end || start >= statements.len() {
+                        Vec::new()
+                    } else if forward {
+                        forward_all[start..].to_vec()
+                    } else {
+                        let end = end.min(statements.len() - 1);
+                        forward_all[..=end].iter().rev().copied().collect()
+                    };
+                    assert_eq!(yielded, clipped, "{src}: forward={forward} range {start}..={end}");
+                }
+            }
+        }
+    }
+    assert!(
+        checked_concatenations > 0,
+        "the programs must exercise a concatenation"
+    );
+}
+
+/// `find_stmt_index` is the first position at which `stmt_at` yields the statement, over every brane-like
+/// node of real programs (branes, concatenations, helpers) and every statement of each; and `None` for a
+/// statement that is not there and for a node that is not brane-like.
+#[test]
+fn find_stmt_index_is_the_first_position_stmt_at_yields_the_statement() {
+    let programs = [
+        "{a = 1; b = 2; c = 3}",
+        "{a = 1; b = 2}{c = 3}{d = 4; e = 5}",
+        "{x = {a = 1; b = 2}{c = 3}; y = x; z = ({p = 1}{q = 2}){r = 3}}",
+    ];
+    let mut found = 0;
+    for src in programs {
+        let (storage, _) = eval_program(src);
+        let all: Vec<FirPointer> = (0..storage.slots.len())
+            .map(|index| FirPointer {
+                arena: storage.arena_id,
+                index: index as u32,
+                generation: 0,
+            })
+            .collect();
+        for &node in &all {
+            let cursor = FirCursor::new(node, &storage);
+            for &probe in &all {
+                let expected = cursor
+                    .stmt_count()
+                    .and_then(|count| (0..count).find(|&i| cursor.stmt_at(i) == Some(probe)));
+                assert_eq!(node.find_stmt_index(&storage, probe), expected, "{src}");
+                found += usize::from(expected.is_some());
+            }
+        }
+    }
+    assert!(found > 0);
+}
+
+/// `is_at_or_beneath(node, ancestor)` is "`ancestor` is on `node`'s parent chain, `node` itself included",
+/// for every pair of nodes of real programs and for a hand-built chain far deeper than any of them.
+#[test]
+fn is_at_or_beneath_agrees_with_walking_the_parent_chain() {
+    fn by_walking(storage: &FVMStorage, node: FirPointer, ancestor: FirPointer) -> bool {
+        let mut at = node;
+        loop {
+            if at == ancestor {
+                return true;
+            }
+            let up = storage.parent(at);
+            if up == at {
+                return false;
+            }
+            at = up;
+        }
+    }
+
+    let programs = [
+        "{a = 1}",
+        "{a = 1; b = {c = a; d = {e = c}}; f = ({n = 2} b)$}",
+        "{x = {a = 1; b = 2}{c = 3}; y = x; z = ({p = 1}{q = 2}){r = 3}}",
+    ];
+    let mut pairs = 0;
+    for src in programs {
+        let (storage, _) = eval_program(src);
+        let all: Vec<FirPointer> = (0..storage.slots.len())
+            .map(|index| FirPointer {
+                arena: storage.arena_id,
+                index: index as u32,
+                generation: 0,
+            })
+            .collect();
+        for &node in &all {
+            for &ancestor in &all {
+                assert_eq!(
+                    storage.is_at_or_beneath(node, ancestor),
+                    by_walking(&storage, node, ancestor),
+                    "{src}"
+                );
+                pairs += 1;
+            }
+        }
+    }
+    assert!(pairs > 10_000);
+
+    // A chain of 5000 nested nodes with a side leaf here and there; every sampled pair.
+    let mut storage = FVMStorage::new();
+    let root = storage.make_root(brane_spec());
+    let mut chain = vec![root];
+    let mut sample = vec![];
+    for i in 0..5000 {
+        let parent = chain[i];
+        chain.push(parent.create_child(&mut storage, brane_spec()));
+        if i % 97 == 0 {
+            sample.push(parent.create_child(&mut storage, FirSpec::IndepInt { value: 1 }));
+        }
+    }
+    sample.extend(chain.iter().copied().step_by(37));
+    sample.push(*chain.last().unwrap());
+    for &node in &sample {
+        for &ancestor in &sample {
+            assert_eq!(
+                storage.is_at_or_beneath(node, ancestor),
+                by_walking(&storage, node, ancestor)
+            );
+        }
+    }
+    assert!(storage.is_at_or_beneath(*chain.last().unwrap(), root));
+    assert!(!storage.is_at_or_beneath(root, *chain.last().unwrap()));
+}
+
 /// An empty brane's navigator yields nothing — mirrors `brane_nav_empty_brane_yields_nothing` exactly.
 #[test]
 fn brane_navigator_empty_brane_yields_nothing() {

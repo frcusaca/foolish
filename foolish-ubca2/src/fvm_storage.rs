@@ -68,6 +68,12 @@ pub struct FirPointer {
 struct Slot {
     payload: ProtoBrane,
     parent: FirPointer,
+    /// Number of parent links between this node and the structural root (the root is 0). Fixed with
+    /// `parent`, which is fixed when the slot is made.
+    depth: u32,
+    /// A shortcut up the parent chain (a "skew-binary jump pointer"): an ancestor chosen so that any
+    /// ancestor of a node can be reached in O(log depth) hops. See [`FVMStorage::is_at_or_beneath`].
+    jump: FirPointer,
     /// Parse-time children — fixed topology, set once at construction.
     foolish_children: Vec<FirPointer>,
     generation: u32,
@@ -590,6 +596,18 @@ impl FVMStorage {
             generation: 0,
         };
         let nyes = spec.initial_nyes();
+        let (depth, jump) = if parent == ptr {
+            (0, ptr)
+        } else {
+            let up = &self.slots[parent.index as usize];
+            let first = up.jump;
+            let second = self.slots[first.index as usize].jump;
+            let depth_of = |at: FirPointer| self.slots[at.index as usize].depth;
+            // The new node jumps as far as its parent's jump and that jump's own jump together, when the
+            // two stretches are equally long, and only to its parent otherwise.
+            let equal_stretches = up.depth - depth_of(first) == depth_of(first) - depth_of(second);
+            (up.depth + 1, if equal_stretches { second } else { parent })
+        };
         self.slots.push(Slot {
             payload: ProtoBrane {
                 spec,
@@ -601,6 +619,8 @@ impl FVMStorage {
                 helpers_populated: false,
             },
             parent,
+            depth,
+            jump,
             foolish_children: Vec::new(),
             generation: 0,
         });
@@ -776,6 +796,10 @@ impl FirPointer {
     /// naming convention would apply, but `find_stmt_index` is kept to match
     /// this operation's established name elsewhere in the crate.
     pub fn find_stmt_index(self, storage: &FVMStorage, stmt: FirPointer) -> Option<usize> {
+        if matches!(storage.get(self), FirSpec::Brane { .. } | FirSpec::ConcatHelper) {
+            // The statements of these two kinds are exactly their `foolish_children`.
+            return storage.foolish_children(self).iter().position(|&s| s == stmt);
+        }
         let cursor = FirCursor::new(self, storage);
         let count = cursor.stmt_count()?;
         (0..count).find(|&i| cursor.stmt_at(i) == Some(stmt))
@@ -2514,17 +2538,24 @@ impl FVMStorage {
     }
 
     /// Whether `node` is `ancestor` or lies beneath it by the parent chain.
+    ///
+    /// The parent of a slot never changes, so the ancestor of `node` at the depth of `ancestor` is a fixed
+    /// node and the answer is whether that node is `ancestor`. Each slot's jump pointer reaches it in
+    /// O(log depth) hops instead of one hop per level: take the jump while it does not overshoot that
+    /// depth, the parent link when it would.
     pub(crate) fn is_at_or_beneath(&self, node: FirPointer, ancestor: FirPointer) -> bool {
+        let target_depth = self.slots[self.validate(ancestor)].depth;
         let mut at = node;
         loop {
-            if at == ancestor {
-                return true;
+            let slot = &self.slots[self.validate(at)];
+            if slot.depth <= target_depth {
+                return slot.depth == target_depth && at == ancestor;
             }
-            let up = self.parent(at);
-            if up == at {
-                return false;
-            }
-            at = up;
+            at = if self.slots[slot.jump.index as usize].depth >= target_depth {
+                slot.jump
+            } else {
+                slot.parent
+            };
         }
     }
 

@@ -70,7 +70,13 @@ fn sift_holds_unresolved_relative_index(storage: &FVMStorage, stmt: FirPointer) 
         return false;
     };
     let mut stack = vec![body];
+    // A node a search to reference holds is shared, so one node can be reached along many paths; what the
+    // walk asks of a node does not depend on the path, and each is asked once.
+    let mut seen = std::collections::HashSet::new();
     while let Some(node) = stack.pop() {
+        if !seen.insert(node) {
+            continue;
+        }
         match storage.get(node) {
             FirSpec::Index { anchored: false, .. } => {
                 if FirCursor::new(node, storage).ubc_children().is_empty()
@@ -619,6 +625,10 @@ pub(super) fn ab_search_by_pattern(
     current_brane: Option<FirPointer>,
 ) -> Option<(FirPointer, Nyes)> {
     let mut current_brane = current_brane?;
+    // One predicate for the whole climb: the pattern does not change from one ancestor to the next.
+    let predicate = SearchPredicate::Name {
+        pattern: pattern.to_string(),
+    };
     loop {
         let stmt = current_brane.get_my_statement(storage);
         if stmt == current_brane {
@@ -630,9 +640,6 @@ pub(super) fn ab_search_by_pattern(
         {
             let mut nav = BraneNavigator::new(storage, parent_brane, false);
             nav.set_range(0, idx - 1);
-            let predicate = SearchPredicate::Name {
-                pattern: pattern.to_string(),
-            };
             if let ScanOutcome::Found(found) =
                 contextful_search_scan_no_body_check(storage, &mut nav, &predicate)
             {
@@ -1048,5 +1055,108 @@ pub(crate) fn value_search_step(
             }
         }
         _ => {}
+    }
+}
+
+#[cfg(test)]
+mod sift_tests {
+    //! `sift_holds_unresolved_relative_index` over a body whose nodes are SHARED (a node reachable along
+    //! many paths, as the nodes a search to reference holds are).
+    use super::*;
+    use crate::identifier::Identifier;
+
+    /// A statement whose body is a ladder of `rungs` pairs of operators, every operator holding BOTH
+    /// operators of the next pair as children, so that the body has `2 * rungs + 1` nodes but
+    /// `2^rungs` paths from the top. The ladder ends in `end`.
+    fn ladder_statement(rungs: usize, end: FirSpec) -> (FVMStorage, FirPointer) {
+        let op = || FirSpec::Operator { op: "+".to_owned() };
+        let mut storage = FVMStorage::new();
+        let stmt = storage.make_root(FirSpec::Statement {
+            identifier: Identifier::from_parts(vec![], "a"),
+            line_number: 0,
+        });
+        let top = stmt.create_child(&mut storage, op());
+        let mut level = vec![top];
+        for _ in 0..rungs {
+            let next = vec![
+                storage.make_orphan_child(level[0], op()),
+                storage.make_orphan_child(level[0], op()),
+            ];
+            // `make_orphan_child` records the parent only; the children lists are filled here, each
+            // operator of this level holding both operators of the next.
+            for &node in &level {
+                for &child in &next {
+                    storage.attach_shared_foolish_child(node, child);
+                }
+            }
+            level = next;
+        }
+        let leaf = storage.make_orphan_child(level[0], end);
+        for &node in &level {
+            storage.attach_shared_foolish_child(node, leaf);
+        }
+        (storage, stmt)
+    }
+
+    fn unresolved_relative_index() -> FirSpec {
+        FirSpec::Index {
+            offset: -1,
+            anchored: false,
+            contexted: false,
+            by_ref: false,
+        }
+    }
+
+    #[test]
+    fn a_body_without_an_unresolved_relative_index_holds_none() {
+        let (storage, stmt) = ladder_statement(12, FirSpec::IndepInt { value: 1 });
+        assert!(!sift_holds_unresolved_relative_index(&storage, stmt));
+    }
+
+    #[test]
+    fn an_unresolved_relative_index_at_the_foot_of_shared_nodes_is_found() {
+        let (storage, stmt) = ladder_statement(12, unresolved_relative_index());
+        assert!(sift_holds_unresolved_relative_index(&storage, stmt));
+    }
+
+    #[test]
+    fn an_anchored_index_is_not_a_relative_one() {
+        let anchored = FirSpec::Index {
+            offset: -1,
+            anchored: true,
+            contexted: false,
+            by_ref: false,
+        };
+        let (storage, stmt) = ladder_statement(12, anchored);
+        assert!(!sift_holds_unresolved_relative_index(&storage, stmt));
+    }
+
+    #[test]
+    fn a_nested_brane_is_not_entered() {
+        let brane = || FirSpec::Brane {
+            characterizations: Default::default(),
+        };
+        let (mut storage, stmt) = ladder_statement(2, FirSpec::IndepInt { value: 1 });
+        let top = storage.foolish_children(stmt)[0];
+        // The control: the index held directly by the body is found.
+        top.create_child(&mut storage, unresolved_relative_index());
+        assert!(sift_holds_unresolved_relative_index(&storage, stmt));
+
+        // The same index under a nested brane (which counts its own lines) is not.
+        let (mut storage, stmt) = ladder_statement(2, FirSpec::IndepInt { value: 1 });
+        let top = storage.foolish_children(stmt)[0];
+        let nested = top.create_child(&mut storage, brane());
+        nested.create_child(&mut storage, unresolved_relative_index());
+        assert!(!sift_holds_unresolved_relative_index(&storage, stmt));
+    }
+
+    /// Two hundred rungs are 2^200 paths: a walk that follows every path never returns, a walk that
+    /// visits each node once does so at once.
+    #[test]
+    fn a_deeply_shared_body_is_walked_in_time_proportional_to_its_nodes() {
+        let (storage, stmt) = ladder_statement(200, FirSpec::IndepInt { value: 1 });
+        assert!(!sift_holds_unresolved_relative_index(&storage, stmt));
+        let (storage, stmt) = ladder_statement(200, unresolved_relative_index());
+        assert!(sift_holds_unresolved_relative_index(&storage, stmt));
     }
 }
