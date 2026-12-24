@@ -1,0 +1,19 @@
+{
+
+	!! Euler 34: numbers equal to the sum of the factorials of their digits: 145 = 1! + 4! + 5!.
+	!! The factorials of 0..9 are a table read by digit.
+	'mod = <<#-2 - #-2 / #-1 * #-1>>;
+	fact = {
+		key = 0; value = 1; key = 1; value = 1; key = 2; value = 2; key = 3; value = 6; key = 4; value = 24;
+		key = 5; value = 120; key = 6; value = 720; key = 7; value = 5040; key = 8; value = 40320; key = 9; value = 362880
+	};
+	rows = {
+		key = 'True; value = acc;
+		key = 'False; value = ({nacc = acc + @fact~key=({n, 10, 'mod}$)&#1; nn = n / 10; acc = nacc; n = nn} go)$
+	};
+	go = {r = @rows~key=({n, 0, 'eq}$)&#1};
+
+	want_true_for_145 = {({n = 145; acc = 0} go)$, 145, 'eq}$;
+	want_false_for_144 = {({n = 144; acc = 0} go)$, 144, 'eq}$;
+	want_true_for_40585 = {({n = 40585; acc = 0} go)$, 40585, 'eq}$;
+}

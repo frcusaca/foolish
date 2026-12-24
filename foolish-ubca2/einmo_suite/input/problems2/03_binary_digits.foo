@@ -1,0 +1,16 @@
+{
+
+	!! Write n in base b, as the decimal number whose digits are the base-b digits: 13 in base 2 is
+	!! 1101. Peel the last digit (n mod b), put it at the next decimal place, divide n by b.
+	!! 100 in base 7 is 2 * 49 + 0 * 7 + 2 = 202.
+	'mod = <<#-2 - #-2 / #-1 * #-1>>;
+	rows = {
+		key = 'True; value = acc;
+		key = 'False; value = ({nn = n / b; nacc = acc + ({n, b, 'mod}$) * place; nplace = place * 10; n = nn; acc = nacc; place = nplace} go)$
+	};
+	go = {r = @rows~key=({n, 0, 'eq}$)&#1};
+
+	want_1101_for_13_base_2 = ({n = 13; b = 2; acc = 0; place = 1} go)$;
+	want_202_for_100_base_7 = ({n = 100; b = 7; acc = 0; place = 1} go)$;
+	want_10_for_8_base_8 = ({n = 8; b = 8; acc = 0; place = 1} go)$;
+}

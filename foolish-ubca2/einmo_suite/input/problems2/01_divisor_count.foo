@@ -1,0 +1,16 @@
+{
+
+	!! How many divisors does n have? Try d = 1, 2, ..., n and count the d that divide n.
+	!! 12 = 1, 2, 3, 4, 6, 12 has six. (Source: classic; Euler 12 counts the same thing.)
+	'mod = <<#-2 - #-2 / #-1 * #-1>>;
+	hit = {key = 'True; value = count + 1; key = 'False; value = count};
+	rows = {
+		key = 'True; value = @hit~key=({{n, d, 'mod}$, 0, 'eq}$)&#1;
+		key = 'False; value = ({nd = d + 1; ncount = @hit~key=({{n, d, 'mod}$, 0, 'eq}$)&#1; d = nd; count = ncount} go)$
+	};
+	go = {r = @rows~key=({d, n, 'gt}$)&#1};
+
+	want_6_for_12 = ({n = 12; d = 1; count = 0} go)$;
+	want_4_for_15 = ({n = 15; d = 1; count = 0} go)$;
+	want_1_for_1 = ({n = 1; d = 1; count = 0} go)$;
+}

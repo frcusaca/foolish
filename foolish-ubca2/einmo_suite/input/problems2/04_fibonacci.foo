@@ -1,0 +1,13 @@
+{
+
+	!! Fibonacci by iterating a pair (a, b) = (F(k), F(k+1)): 0 1 1 2 3 5 8 13 21 34 55 89 144.
+	rows = {
+		key = 'True; value = a;
+		key = 'False; value = ({na = b; nb = a + b; nk = k - 1; a = na; b = nb; k = nk} go)$
+	};
+	go = {r = @rows~key=({k, 0, 'eq}$)&#1};
+
+	want_144_for_12 = ({k = 12; a = 0; b = 1} go)$;
+	want_0_for_0 = ({k = 0; a = 0; b = 1} go)$;
+	want_1_for_1 = ({k = 1; a = 0; b = 1} go)$;
+}

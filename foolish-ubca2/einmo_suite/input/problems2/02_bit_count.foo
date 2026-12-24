@@ -1,0 +1,15 @@
+{
+
+	!! Population count: how many 1 bits does n have? Take the last bit (n mod 2), add it, halve n.
+	!! 29 is 11101 in binary: four 1 bits.
+	'mod = <<#-2 - #-2 / #-1 * #-1>>;
+	rows = {
+		key = 'True; value = count;
+		key = 'False; value = ({nn = n / 2; ncount = count + ({n, 2, 'mod}$); n = nn; count = ncount} go)$
+	};
+	go = {r = @rows~key=({n, 0, 'eq}$)&#1};
+
+	want_4_for_29 = ({n = 29; count = 0} go)$;
+	want_0_for_0 = ({n = 0; count = 0} go)$;
+	want_8_for_255 = ({n = 255; count = 0} go)$;
+}

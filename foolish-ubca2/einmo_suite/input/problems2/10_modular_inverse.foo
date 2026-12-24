@@ -1,0 +1,17 @@
+{
+
+	!! The inverse of a modulo m by the extended Euclidean algorithm: keep the remainders (r0, r1) and
+	!! the multipliers (s0, s1) of a, so that r = s * a (mod m) holds for each pair. Start (m, a) and
+	!! (0, 1); when r1 reaches 0, r0 is gcd(a, m) and s0 is the inverse (made non-negative).
+	!! 3 * 5 = 15 = 1 (mod 7); 17 * 2753 = 46801 = 15 * 3120 + 1 (the textbook RSA example).
+	fix = {key = 'True; value = s0 + m; key = 'False; value = s0};
+	rows = {
+		key = 'True; value = @fix~key=({s0, 0, 'lt}$)&#1;
+		key = 'False; value = ({q = r0 / r1; nr = r0 - q * r1; ns = s0 - q * s1; nr0 = r1; ns0 = s1; r0 = nr0; r1 = nr; s0 = ns0; s1 = ns} go)$
+	};
+	go = {r = @rows~key=({r1, 0, 'eq}$)&#1};
+
+	want_5_for_3_mod_7 = ({m = 7; r0 = 7; r1 = 3; s0 = 0; s1 = 1} go)$;
+	want_2753_for_17_mod_3120 = ({m = 3120; r0 = 3120; r1 = 17; s0 = 0; s1 = 1} go)$;
+	want_1_for_1_mod_5 = ({m = 5; r0 = 5; r1 = 1; s0 = 0; s1 = 1} go)$;
+}

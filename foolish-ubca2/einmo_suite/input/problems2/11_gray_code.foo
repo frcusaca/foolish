@@ -1,0 +1,18 @@
+{
+
+	!! The reflected Gray code of n is n xor (n / 2): neighbouring numbers differ in one bit. There is no
+	!! xor, but a bit of the answer is 1 exactly when the two bits (n mod 2) and ((n / 2) mod 2) differ.
+	!! Build the answer bit by bit, place = 1, 2, 4, ... 13 = 1101, 13 / 2 = 110, xor = 1011 = 11.
+	'mod = <<#-2 - #-2 / #-1 * #-1>>;
+	bit = {key = 'True; value = 0; key = 'False; value = place};
+	rows = {
+		key = 'True; value = acc;
+		key = 'False; value = ({nacc = acc + @bit~key=({{n, 2, 'mod}$, {n / 2, 2, 'mod}$, 'eq}$)&#1; nn = n / 2; nplace = place * 2; acc = nacc; n = nn; place = nplace} go)$
+	};
+	go = {r = @rows~key=({n, 0, 'eq}$)&#1};
+
+	want_11_for_13 = ({n = 13; acc = 0; place = 1} go)$;
+	want_0_for_0 = ({n = 0; acc = 0; place = 1} go)$;
+	want_7_for_5 = ({n = 5; acc = 0; place = 1} go)$;
+	want_12_for_8 = ({n = 8; acc = 0; place = 1} go)$;
+}
