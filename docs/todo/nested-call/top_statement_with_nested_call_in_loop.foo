@@ -1,0 +1,40 @@
+{
+
+	!! DEFECT PIN candidate (found by Euler 21 at its real bound). The call d(d(a)), written as
+	!! `({n = ({n = a; i = 2; s = 1} d)$; i = 2; s = 1} d)$`, comes out as 1 (the value `d` returns when its `n`
+	!! is not yet a number) when it sits in a ROW value (`rows_nt`) or in a top-level statement (`db`) that a
+	!! looping brane recoordinates. A single call, d(a) (`b`), is right in the same places, and d(d(220)) is right
+	!! as a plain top-level statement with `a = 220` (not in a loop), and when written inside the loop's own
+	!! statement (p21.foo's `nt`). So a call whose argument is itself a call reads its argument unsettled when
+	!! reached through a recoordinated statement.
+	!!
+	!! At a = 220: b = d(220) = 284 and d(284) = 220.
+	!! Expected: want_b = 284, and want_db, want_nt, want_nt220, want_db220, want_db218 all 220.
+	!! Observed (release build of this tree): want_b = 284 and the other five = 1.
+	!! Not diagnosed further: the measuring task forbids changing Rust source.
+
+	pair_rows = {key = 'True; value = i; key = 'False; value = i + n / i};
+	divides_rows = {
+		key = 'True; value = ({ni = i + 1; ns = s + @pair_rows~key=({i * i, n, 'eq}$)&#1; i = ni; s = ns} d)$;
+		key = 'False; value = ({ni = i + 1; i = ni} d)$
+	};
+	d_rows = {key = 'True; value = s; key = 'False; value = @divides_rows~key=({n - n / i * i, 0, 'eq}$)&#1};
+	d = {r = @d_rows~key=({i * i, n, 'gt}$)&#1};
+
+	b = ({n = a; i = 2; s = 1} d)$;
+	db = ({n = ({n = a; i = 2; s = 1} d)$; i = 2; s = 1} d)$;
+
+	rows_b = {key = 'True; value = b; key = 'False; value = ({na = a + 1; a = na} go_b)$};
+	go_b = {r = @rows_b~key=({a, 220, 'eq}$)&#1};
+	rows_db = {key = 'True; value = db; key = 'False; value = ({na = a + 1; a = na} go_db)$};
+	go_db = {r = @rows_db~key=({a, 220, 'eq}$)&#1};
+	rows_nt = {key = 'True; value = ({n = ({n = a; i = 2; s = 1} d)$; i = 2; s = 1} d)$; key = 'False; value = ({na = a + 1; a = na} go_nt)$};
+	go_nt = {r = @rows_nt~key=({a, 220, 'eq}$)&#1};
+
+	want_b = ({a = 219} go_b)$;
+	want_db = ({a = 219} go_db)$;
+	want_nt = ({a = 219} go_nt)$;
+	want_nt220 = ({a = 220} go_nt)$;
+	want_db220 = ({a = 220} go_db)$;
+	want_db218 = ({a = 218} go_db)$;
+}

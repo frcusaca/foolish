@@ -1,0 +1,89 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: foop/37/w01_call_in_an_argument_in_a_loop.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-nestedcall/foolish-ubca2/einmo_suite
+producer: cfe2f8ae
+producer-diff: sha256:fab52d42e750d56ce781810398d7678604336c02a30244858abd52c32bef71e3
+generated: 2026-12-24T22:45:50.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! DEFECT w01 (found by Project Euler 21): a call whose argument is itself a call, `d(d(a))`,
+	!! written in a row value that a looping brane recoordinates by `a`, gave `want_3_*` as `1` — the
+	!! value `d` returns for an `n` that is not a number — instead of 3.
+	!!
+	!! `d(n)` is `n` when `2 > n` is false and `s` (1) otherwise, so d(d(3)) = 3 and d(d(1)) = 1. (`s` must
+	!! be below `i` for the defect to show: the wrong comparison read `i > s`.)
+	!! The pattern `{i, n, 'gt}` is a brane whose tail `$` extracts. With `n` waiting on the inner call
+	!! the comparison waits in place, and the copy of that tail was scanned again from the statement
+	!! that holds the `$`, whose `#-2` and `#-1` are `i` and `s`. A positional read is carried, and
+	!! counts from where it was written (FOOP-37 §19 (c), the exception).
+	rows = {key = 'True; value = s; key = 'False; value = n};
+	d = {r = @rows~key=({i, n, 'gt}$)&#1};
+
+	!! A single call, in the same places, was always right.
+	rows_b = {key = 'True; value = ({n = a; i = 2; s = 1} d)$; key = 'False; value = ({na = a + 1; a = na} go_b)$};
+	go_b = {r = @rows_b~key=({a, 3, 'eq}$)&#1};
+	want_3_single = ({a = 1} go_b)$;
+
+	!! The nested call, in a row value of the loop.
+	rows_n = {
+		key = 'True; value = ({n = ({n = a; i = 2; s = 1} d)$; i = 2; s = 1} d)$;
+		key = 'False; value = ({na = a + 1; a = na} go_n)$
+	};
+	go_n = {r = @rows_n~key=({a, 3, 'eq}$)&#1};
+	want_3_nested = ({a = 1} go_n)$;
+	want_3_nested_at_the_bound = ({a = 3} go_n)$;
+
+	!! The same call in a top-level statement of a brane the loop recoordinates.
+	holder = {x = ({n = ({n = a; i = 2; s = 1} d)$; i = 2; s = 1} d)$};
+	want_3_holder = ({a = 3} holder)$;
+	want_1_holder_below_two = ({a = 1} holder)$;
+
+	!! No recoordination: d(d(3)), plain.
+	want_3_plain = ({n = ({n = 3; i = 2; s = 1} d)$; i = 2; s = 1} d)$;
+}
+①
+{
+  rows = {
+    key = 'True;
+    value = s;
+    key = 'False;
+    value = n
+  };
+  d = {
+    r = @rows~key=({i; n; 'gt}$)&#1
+  };
+  rowsˍb = {
+    key = 'True;
+    value =$ {n = a; i = 2; s = 1; r = @rows~key=({2; n; 'gt}$)&#1};
+    key = 'False;
+    value =$ {na = a + 1; a = na} goˍb
+  };
+  goˍb = {
+    r = @rowsˍb~key=({a; 3; 'eq}$)&#1
+  };
+  wantˍ3ˍsingle = 3;
+  rowsˍn = {
+    key = 'True;
+    value =$ {n =$ {n = a; i = 2; s = 1; r = @rows~key=({2; n; 'gt}$)&#1}; i = 2; s = 1; r = @rows~key=({2; n; 'gt}$)&#1};
+    key = 'False;
+    value =$ {na = a + 1; a = na} goˍn
+  };
+  goˍn = {
+    r = @rowsˍn~key=({a; 3; 'eq}$)&#1
+  };
+  wantˍ3ˍnested = 3;
+  wantˍ3ˍnestedˍatˍtheˍbound = 3;
+  holder = {
+    x =$ {n =$ {n = a; i = 2; s = 1; r = @rows~key=({2; n; 'gt}$)&#1}; i = 2; s = 1; r = @rows~key=({2; n; 'gt}$)&#1}
+  };
+  wantˍ3ˍholder = 3;
+  wantˍ1ˍholderˍbelowˍtwo = 1;
+  wantˍ3ˍplain = 3
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:46d18135f611be8f42f0f5648f7731083b08dadd5fe96d9eaee96ccaed2955ae","timestamp":"2026-12-24T22:45:50.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:46d18135f611be8f42f0f5648f7731083b08dadd5fe96d9eaee96ccaed2955ae","timestamp":"2026-12-24T22:45:50.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"j/pNV79+7uBvL2j/aOAzhLzLY/mzVKFHj96uySxkNJfsDwjWtmAcpByfLOdFLaBPcC/cJ5LZqzHZHBDnkyJzAg==","produced_by":"einmo 0.1.0 sha256:46d18135f611be8f42f0f5648f7731083b08dadd5fe96d9eaee96ccaed2955ae","timestamp":"2026-12-24T22:45:50.000000000Z"}

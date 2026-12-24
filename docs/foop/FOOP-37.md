@@ -756,6 +756,15 @@ w = again.t;            !! 10: in the copy, `big.s` is searched for afresh; 77 i
 Results that hold no reference are carried as before, so the comparison idiom (`{n, 0, 'eq}`), which
 relies on a carried result running again at the reader, is untouched.
 
+**The exception (agent, 2026-12-24; `docs/todo/nested-call/README.md`).** A **positional read is carried,
+never scanned again from where the copy stands.** An unanchored `#-N` — or an unanchored search whose
+carried result is one, as `'gt` finds `#-2 > #-1` — counts from the line it was written on; a rescan from
+the statement that holds the copy counts that statement's neighbours and reads the wrong things. Before
+this, `({n = ({n = a; i = 2; s = 1} d)$; i = 2; s = 1} d)$` compared `i` with `s` and gave `1` for 220
+once a looping brane recoordinated it (`foop/37/w01_call_in_an_argument_in_a_loop`). Spec reading: §7
+says the inner call "arrives in the joined brane as written … and runs there", so its `a` is the
+caller's and the outer comparison reads `i` and `n`; no reading gives `1`.
+
 **A limit, recorded (Q37).** A concatenation's constituent written as a search is taken under a
 synthesized SF (§4), which keeps state. A reference in it to a valueless statement *outside the
 constituent* therefore keeps waiting on a statement that this state-keeping copy never steps again:
@@ -1120,7 +1129,8 @@ the recursive row must survive the call's copy. A UFM removes it before any row 
 
 **Date**: 2026-12-24
 **Updated By**: Claude Code / claude-sonnet-5-5 (finishing work begun by claude-fable-5-2)
-**Changes**: Added the human's clarification of 2026-12-24 to §4 and §5 (SF is about copies, SFF is
+**Changes**: §19 (c) gained its exception (a positional read is carried, not scanned again; the nested-call
+defect, `docs/todo/nested-call/README.md`). Earlier the same day: added the human's clarification of 2026-12-24 to §4 and §5 (SF is about copies, SFF is
 about how an unanchored search behaves — interception at its scan, not birth as ECONSTANIC) with the
 code that does it; reviewed the text committed unreviewed on 2026-12-18 against measurements (Q37's
 program, §11, §19a re-run); added the Q37 pin and `reference_of`'s note. Before that, on 2026-12-18,

@@ -1,10 +1,11 @@
 {
 
 	!! DEFECT w01 (found by Project Euler 21): a call whose argument is itself a call, `d(d(a))`,
-	!! written in a row value that a looping brane recoordinates by `a`, gave `want_3_*` as `7` — the
+	!! written in a row value that a looping brane recoordinates by `a`, gave `want_3_*` as `1` — the
 	!! value `d` returns for an `n` that is not a number — instead of 3.
 	!!
-	!! `d(n)` is `n` when `2 > n` is false and `s` (7) otherwise, so d(d(3)) = 3 and d(d(1)) = 7.
+	!! `d(n)` is `n` when `2 > n` is false and `s` (1) otherwise, so d(d(3)) = 3 and d(d(1)) = 1. (`s` must
+	!! be below `i` for the defect to show: the wrong comparison read `i > s`.)
 	!! The pattern `{i, n, 'gt}` is a brane whose tail `$` extracts. With `n` waiting on the inner call
 	!! the comparison waits in place, and the copy of that tail was scanned again from the statement
 	!! that holds the `$`, whose `#-2` and `#-1` are `i` and `s`. A positional read is carried, and
@@ -13,13 +14,13 @@
 	d = {r = @rows~key=({i, n, 'gt}$)&#1};
 
 	!! A single call, in the same places, was always right.
-	rows_b = {key = 'True; value = ({n = a; i = 2; s = 7} d)$; key = 'False; value = ({na = a + 1; a = na} go_b)$};
+	rows_b = {key = 'True; value = ({n = a; i = 2; s = 1} d)$; key = 'False; value = ({na = a + 1; a = na} go_b)$};
 	go_b = {r = @rows_b~key=({a, 3, 'eq}$)&#1};
 	want_3_single = ({a = 1} go_b)$;
 
 	!! The nested call, in a row value of the loop.
 	rows_n = {
-		key = 'True; value = ({n = ({n = a; i = 2; s = 7} d)$; i = 2; s = 7} d)$;
+		key = 'True; value = ({n = ({n = a; i = 2; s = 1} d)$; i = 2; s = 1} d)$;
 		key = 'False; value = ({na = a + 1; a = na} go_n)$
 	};
 	go_n = {r = @rows_n~key=({a, 3, 'eq}$)&#1};
@@ -27,10 +28,10 @@
 	want_3_nested_at_the_bound = ({a = 3} go_n)$;
 
 	!! The same call in a top-level statement of a brane the loop recoordinates.
-	holder = {x = ({n = ({n = a; i = 2; s = 7} d)$; i = 2; s = 7} d)$};
+	holder = {x = ({n = ({n = a; i = 2; s = 1} d)$; i = 2; s = 1} d)$};
 	want_3_holder = ({a = 3} holder)$;
-	want_7_holder_below_two = ({a = 1} holder)$;
+	want_1_holder_below_two = ({a = 1} holder)$;
 
 	!! No recoordination: d(d(3)), plain.
-	want_3_plain = ({n = ({n = 3; i = 2; s = 7} d)$; i = 2; s = 7} d)$;
+	want_3_plain = ({n = ({n = 3; i = 2; s = 1} d)$; i = 2; s = 1} d)$;
 }
