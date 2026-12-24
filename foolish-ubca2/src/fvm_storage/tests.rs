@@ -5378,3 +5378,68 @@ fn a_call_whose_argument_waits_on_another_call_waits() {
         assert_eq!(nyes, Nyes::Woconstanic, "{what} waits on `a`");
     }
 }
+
+/// Steps `program` at most 1000 times, stopping as soon as the root is constanic, and returns the arena
+/// with the program's own brane. Fails the test if the program does not settle or the arena runs away.
+fn settle_within_a_bound(program: &str) -> (FVMStorage, FirPointer) {
+    let mut storage = FVMStorage::new();
+    let roots = compiler::compose_program_with_system(&mut storage, program).expect("program compiles");
+    let mut steps = 0;
+    while steps < 1_000 && !storage.get_nyes(roots[0]).is_constanic() {
+        roots[0].step(&mut storage);
+        steps += 1;
+    }
+    assert!(
+        storage.get_nyes(roots[0]).is_constanic(),
+        "{program}: must settle within 1000 steps"
+    );
+    assert!(
+        storage.slots.len() < 1_000,
+        "{program}: the arena ran away: {} slots",
+        storage.slots.len()
+    );
+    let result = compiler::program_result(&storage, roots[0]).unwrap_or(roots[0]);
+    (storage, result)
+}
+
+/// A statement whose body mentions its OWN NAME, read by a later statement (FOOP-37 §19b, the copy
+/// regress). The read copies the body of the statement it found, the copy's search of the same name
+/// scans from the reader's position and finds the original statement again, and copies again, without
+/// end. A name search in the copy that finds the statement being copied is an ordinary miss: a
+/// statement cannot see itself (it looks BEFORE that statement). `i = i` settles ECONSTANIC, as it does
+/// when nothing reads it; the reader `k = i` copies a statement that has no value and waits.
+///
+/// Defect family F3 (old on `jia`): `{ i = i; k = i; }`, `{ a = a + 1; b = a; }`, `{ f = c + f; h = f; }`.
+#[test]
+fn a_read_of_a_statement_that_mentions_its_own_name_waits() {
+    for (program, what) in [
+        ("{ i = i; k = i; }", "i = i; k = i"),
+        ("{ a = a + 1; b = a; }", "a = a + 1; b = a"),
+        ("{ f = c + f; h = f; }", "f = c + f; h = f"),
+        ("{ i = i; k = 5; m = i; }", "a read after other statements"),
+        ("{ i = i; k = i; m = k; }", "a read of a read"),
+    ] {
+        let (storage, result) = settle_within_a_bound(program);
+        let n = FirCursor::new(result, &storage).foolish_children().len();
+        let (_, first) = stmt_body_and_nyes(&storage, result, 0);
+        assert!(
+            matches!(first, Nyes::Econstanic | Nyes::Woconstanic),
+            "{what}: the self-mention misses (waits on its own miss), as it does unread; got {first:?}"
+        );
+        for index in 1..n {
+            let (_, nyes) = stmt_body_and_nyes(&storage, result, index);
+            assert!(
+                matches!(nyes, Nyes::Woconstanic | Nyes::Independent | Nyes::Econstanic),
+                "{what}: statement {index} is {nyes:?}; it must wait, not run"
+            );
+        }
+    }
+}
+
+/// Two statements that mention each other, read by a third: the regress goes round the ring.
+#[test]
+fn a_read_of_a_ring_of_statements_that_mention_each_other_waits() {
+    let (storage, result) = settle_within_a_bound("{ i = j; j = i; k = j; }");
+    let (_, nyes) = stmt_body_and_nyes(&storage, result, 2);
+    assert!(matches!(nyes, Nyes::Woconstanic | Nyes::Econstanic), "k is {nyes:?}");
+}
