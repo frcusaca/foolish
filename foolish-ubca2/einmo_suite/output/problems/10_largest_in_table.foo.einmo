@@ -1,0 +1,62 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: problems/10_largest_in_table.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-problems/foolish-ubca2/einmo_suite
+producer: b6c07053
+producer-diff: sha256:f802f482a8f4ebcbd99a81e9cb81720badc2f5276a76e59cd2344a8a654395be
+generated: 2026-12-24T19:54:50.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! The largest item of a list literal. There is no way to ask for "item i" of a brane with a number
+	!! that is computed, so the list is a table of `key` (the position) and `value` rows, and the loop
+	!! walks the positions 1 .. 5.
+	items = {key = 1; value = 31; key = 2; value = 7; key = 3; value = 84; key = 4; value = 19; key = 5; value = 56};
+	take = {
+		key = 'True; value = ({nbest = @items~key=(i)&#1; ni = i + 1; best = nbest; i = ni} go)$;
+		key = 'False; value = ({ni = i + 1; i = ni} go)$
+	};
+	rows = {
+		key = 'True; value = best;
+		key = 'False; value = @take~key=({@items~key=(i)&#1, best, 'gt}$)&#1
+	};
+	go = {r = @rows~key=({i, 5, 'gt}$)&#1};
+
+	want_84 = ({i = 1; best = 0} go)$;
+}
+①
+{
+  items = {
+    key = 1;
+    value = 31;
+    key = 2;
+    value = 7;
+    key = 3;
+    value = 84;
+    key = 4;
+    value = 19;
+    key = 5;
+    value = 56
+  };
+  take = {
+    key = 'True;
+    value =$ {nbest = @items~key=i&#1; ni = i + 1; best = nbest; i = ni} go;
+    key = 'False;
+    value =$ {ni = i + 1; i = ni} go
+  };
+  rows = {
+    key = 'True;
+    value = best;
+    key = 'False;
+    value = @take~key=({@items~key=i&#1; best; 'gt}$)&#1
+  };
+  go = {
+    r = @rows~key=({i; 5; 'gt}$)&#1
+  };
+  wantˍ84 = 84
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:59f00d0d650be2d38724413b9015632ec9a8aa9e99f1fcca255a9a9fb363f220","timestamp":"2026-12-24T19:54:50.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:59f00d0d650be2d38724413b9015632ec9a8aa9e99f1fcca255a9a9fb363f220","timestamp":"2026-12-24T19:54:50.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"H92KoLO3MKPBtcyij24uiK9rBANYz0MSDUZ3bvt+WrqyXYQUi69WMBp8+pNYIp58DZOQGW5aFVjtwU/BBzg3Dw==","produced_by":"einmo 0.1.0 sha256:59f00d0d650be2d38724413b9015632ec9a8aa9e99f1fcca255a9a9fb363f220","timestamp":"2026-12-24T19:54:50.000000000Z"}

@@ -1,0 +1,41 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: problems/13_armstrong_number.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-problems/foolish-ubca2/einmo_suite
+producer: b6c07053
+producer-diff: sha256:7bb9f56eea8f64a31df67b47b689bf544d38b52e5bf11a0d033e559899260f73
+generated: 2026-12-24T19:54:48.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Exercism "armstrong numbers", for 3-digit numbers: n is one when the cubes of its digits add up to n.
+	!! 153 = 1 + 125 + 27. `n - n / 10 * 10` is the last digit of n (no modulo operator yet).
+	rows = {
+		key = 'True; value = acc;
+		key = 'False; value = ({nacc = acc + (n - n / 10 * 10) * (n - n / 10 * 10) * (n - n / 10 * 10); nn = n / 10; acc = nacc; n = nn} cubes)$
+	};
+	cubes = {r = @rows~key=({n, 0, 'eq}$)&#1};
+
+	want_true_for_153 = ({({n = 153; acc = 0} cubes)$, 153, 'eq}$);
+	want_false_for_154 = ({({n = 154; acc = 0} cubes)$, 154, 'eq}$);
+}
+①
+{
+  rows = {
+    key = 'True;
+    value = acc;
+    key = 'False;
+    value =$ {nacc = acc + (n - n / 10 * 10) * (n - n / 10 * 10) * (n - n / 10 * 10); nn = n / 10; acc = nacc; n = nn} cubes
+  };
+  cubes = {
+    r = @rows~key=({n; 0; 'eq}$)&#1
+  };
+  wantˍtrueˍforˍ153 = 'True;
+  wantˍfalseˍforˍ154 = 'False
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:59f00d0d650be2d38724413b9015632ec9a8aa9e99f1fcca255a9a9fb363f220","timestamp":"2026-12-24T19:54:48.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:59f00d0d650be2d38724413b9015632ec9a8aa9e99f1fcca255a9a9fb363f220","timestamp":"2026-12-24T19:54:48.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"6FmrfTEK3BVbKhnZ1B/gM8U3u97VP+POd8dvv/Xaux/G4su0HzDPAMpydu78sjnoAgV9nto+KwDqkCMqMGbhAw==","produced_by":"einmo 0.1.0 sha256:59f00d0d650be2d38724413b9015632ec9a8aa9e99f1fcca255a9a9fb363f220","timestamp":"2026-12-24T19:54:48.000000000Z"}
+{"key":"stage:checked","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"W0aKaBkzuyh6NbRN5xoxCqD6l+98dhSer7Kf5tskty2W46B0IKKU9ea/hbymAymxYKFcj33vzWjLP6MY25/gBg==","produced_by":"einmo 0.1.0 sha256:75b9d08355113fe2eb261788c18a9ff23d2e3157c247ec71eb587f558079f746","timestamp":"2026-12-24T19:57:24.000000000Z"}
