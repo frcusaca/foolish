@@ -1368,6 +1368,78 @@ fn find_stmt_index_is_the_first_position_stmt_at_yields_the_statement() {
     assert!(found > 0);
 }
 
+/// `is_at_or_beneath(node, ancestor)` is "`ancestor` is on `node`'s parent chain, `node` itself included",
+/// for every pair of nodes of real programs and for a hand-built chain far deeper than any of them.
+#[test]
+fn is_at_or_beneath_agrees_with_walking_the_parent_chain() {
+    fn by_walking(storage: &FVMStorage, node: FirPointer, ancestor: FirPointer) -> bool {
+        let mut at = node;
+        loop {
+            if at == ancestor {
+                return true;
+            }
+            let up = storage.parent(at);
+            if up == at {
+                return false;
+            }
+            at = up;
+        }
+    }
+
+    let programs = [
+        "{a = 1}",
+        "{a = 1; b = {c = a; d = {e = c}}; f = ({n = 2} b)$}",
+        "{x = {a = 1; b = 2}{c = 3}; y = x; z = ({p = 1}{q = 2}){r = 3}}",
+    ];
+    let mut pairs = 0;
+    for src in programs {
+        let (storage, _) = eval_program(src);
+        let all: Vec<FirPointer> = (0..storage.slots.len())
+            .map(|index| FirPointer {
+                arena: storage.arena_id,
+                index: index as u32,
+                generation: 0,
+            })
+            .collect();
+        for &node in &all {
+            for &ancestor in &all {
+                assert_eq!(
+                    storage.is_at_or_beneath(node, ancestor),
+                    by_walking(&storage, node, ancestor),
+                    "{src}"
+                );
+                pairs += 1;
+            }
+        }
+    }
+    assert!(pairs > 10_000);
+
+    // A chain of 5000 nested nodes with a side leaf here and there; every sampled pair.
+    let mut storage = FVMStorage::new();
+    let root = storage.make_root(brane_spec());
+    let mut chain = vec![root];
+    let mut sample = vec![];
+    for i in 0..5000 {
+        let parent = chain[i];
+        chain.push(parent.create_child(&mut storage, brane_spec()));
+        if i % 97 == 0 {
+            sample.push(parent.create_child(&mut storage, FirSpec::IndepInt { value: 1 }));
+        }
+    }
+    sample.extend(chain.iter().copied().step_by(37));
+    sample.push(*chain.last().unwrap());
+    for &node in &sample {
+        for &ancestor in &sample {
+            assert_eq!(
+                storage.is_at_or_beneath(node, ancestor),
+                by_walking(&storage, node, ancestor)
+            );
+        }
+    }
+    assert!(storage.is_at_or_beneath(*chain.last().unwrap(), root));
+    assert!(!storage.is_at_or_beneath(root, *chain.last().unwrap()));
+}
+
 /// An empty brane's navigator yields nothing — mirrors `brane_nav_empty_brane_yields_nothing` exactly.
 #[test]
 fn brane_navigator_empty_brane_yields_nothing() {
