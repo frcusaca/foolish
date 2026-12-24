@@ -265,6 +265,17 @@ pub struct FVMStorage {
     /// in it cannot find its label anew; it is pointed at the copy of the statement it held (FOOP-37
     /// §19). Filled only when the arena holds references.
     pub(crate) copied_statements: std::collections::HashMap<FirPointer, FirPointer>,
+    /// Bumped by every write that reaches a slot (`touch`). The resumable stepper compares it with the
+    /// value its stored path left behind: a difference means someone else mutated the arena, and the path
+    /// is rebuilt rather than trusted (`stepper.rs`, module doc point 3).
+    epoch: u64,
+    /// The resumable stepper's stored path (async-FVM study S1).
+    step_path: stepper::StepPath,
+    /// Branes that were given an unsteppable cause since the stepper last looked (`set_unsteppable_cause`
+    /// is the single writer). Lets the path notice a halt appearing on an ancestor without re-walking.
+    cause_log: Vec<FirPointer>,
+    /// Counters for the async-FVM study (S0).
+    stats: stepper::StepStats,
 }
 
 /// How a concatenation was spelled in source. Affects SEQUENCING ONLY — never evaluation (FOOP-65 §5.3).
@@ -416,7 +427,28 @@ impl FVMStorage {
             has_references: false,
             copy_scope: None,
             copied_statements: std::collections::HashMap::new(),
+            epoch: 0,
+            step_path: stepper::StepPath::default(),
+            cause_log: Vec::new(),
+            stats: stepper::StepStats::default(),
         }
+    }
+
+    /// Records that a slot is about to be written, invalidating any stored stepping path.
+    fn touch(&mut self) {
+        self.epoch = self.epoch.wrapping_add(1);
+    }
+
+    /// How many slots the arena holds. Nothing is ever freed, so this is also the number allocated.
+    #[must_use]
+    pub fn slot_count(&self) -> usize {
+        self.slots.len()
+    }
+
+    /// The stepping counters (async-FVM study stage S0).
+    #[must_use]
+    pub fn step_stats(&self) -> stepper::StepStats {
+        self.stats
     }
 
     /// Validates `ptr` against this arena and its slot's current generation,
@@ -474,6 +506,8 @@ impl FVMStorage {
     /// Records the halt (FOOP-86 §6.3). First-writer-wins — see `ProtoBrane::set_unsteppable_cause`.
     pub(crate) fn set_unsteppable_cause(&mut self, ptr: FirPointer, cause: FirPointer) {
         let index = self.validate(ptr);
+        self.touch();
+        self.cause_log.push(ptr);
         self.slots[index].payload.set_unsteppable_cause(cause);
     }
 
@@ -484,6 +518,7 @@ impl FVMStorage {
     /// type, never exposed outside it.
     pub(crate) fn with_mut<R>(&mut self, ptr: FirPointer, f: impl FnOnce(&mut ProtoBrane) -> R) -> R {
         let index = self.validate(ptr);
+        self.touch();
         f(&mut self.slots[index].payload)
     }
 
@@ -492,6 +527,7 @@ impl FVMStorage {
     /// borrow rather than a closure; the choice between the two is style, not capability.
     pub(crate) fn get_mut(&mut self, ptr: FirPointer) -> &mut ProtoBrane {
         let index = self.validate(ptr);
+        self.touch();
         &mut self.slots[index].payload
     }
 
@@ -521,6 +557,7 @@ impl FVMStorage {
     pub fn make_my_child(&mut self, parent: FirPointer, spec: FirSpec) -> FirPointer {
         self.validate(parent);
         let ptr = self.allocate(spec, parent);
+        self.touch();
         self.slots[parent.index as usize].foolish_children.push(ptr);
         ptr
     }
@@ -558,6 +595,7 @@ impl FVMStorage {
     pub(crate) fn attach_shared_foolish_child(&mut self, parent: FirPointer, child: FirPointer) {
         self.validate(parent);
         self.validate(child);
+        self.touch();
         self.slots[parent.index as usize].foolish_children.push(child);
     }
 
@@ -590,6 +628,7 @@ impl FVMStorage {
             generation: 0,
         };
         let nyes = spec.initial_nyes();
+        self.touch();
         self.slots.push(Slot {
             payload: ProtoBrane {
                 spec,
@@ -729,10 +768,23 @@ impl FirPointer {
                 || !FirCursor::new(resolved, storage).is_brane_like())
     }
 
-    /// Performs ONE stepping action: if the front task is already constanic, pop it; otherwise recurse into
+    /// Performs ONE stepping action: if the front task is already constanic, pop it; otherwise descend into
     /// it. Once there is no front task left, calls this node's own `fir_op_step`.
+    ///
+    /// Resumes from the path the previous step left (`stepper.rs`) instead of re-descending from `self`, and
+    /// has no depth cap beyond a runaway guard. In a debug build each step is checked against
+    /// [`Self::step_reference`]. `FOOLISH_STEPPER=reference` makes this call the reference instead.
     pub fn step(self, storage: &mut FVMStorage) -> FirPointer {
-        step_inner(self, storage, ArenaScope::default(), 0)
+        stepper::step(self, storage);
+        self
+    }
+
+    /// The original stepper: re-descends from `self` on every step, and does nothing at depth
+    /// `FOOLISH_MAX_DEPTH` (default 100) or more. Kept as the definition the resumable stepper must equal
+    /// and as the "before" of the async-FVM measurements.
+    pub fn step_reference(self, storage: &mut FVMStorage) -> FirPointer {
+        stepper::step_reference(self, storage);
+        self
     }
 
     /// The display name a `Creation` reports when read from `viewed_from`,
@@ -871,7 +923,9 @@ pub(crate) fn search_name_finds_this_creation(
     false
 }
 
-/// Guard against runaway recursion on pathologically deep trees.
+/// Guard against runaway recursion on pathologically deep trees: the reference stepper's depth cap, and the
+/// bound on `search_name_finds_this_creation`'s climb. The resumable stepper does NOT use it
+/// (`stepper::MAX_PATH_DEPTH`).
 const MAX_DEPTH: usize = 100;
 
 /// Carries `step`'s scope down the tree: `current_statement`/`current_brane` (the IB/AB search anchors),
@@ -886,7 +940,7 @@ const MAX_DEPTH: usize = 100;
 /// - `under_sff` — set on descending through a `StayFullyFoolish`. Everything beneath still steps; an
 ///   UNANCHORED search (`Search`/`Index` with `anchored: false`) is intercepted at the moment it would
 ///   scan and settles `Econstanic` instead.
-#[derive(Debug, Clone, Copy, Default)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 struct ArenaScope {
     current_statement: Option<FirPointer>,
     current_brane: Option<FirPointer>,
@@ -897,9 +951,13 @@ struct ArenaScope {
     under_ufm: bool,
 }
 
-/// Recursion companion for [`FirPointer::step`], carrying the depth counter.
+/// The original root descent: the recursion behind [`FirPointer::step_reference`], carrying the depth counter.
+/// Unchanged in behaviour from before the resumable stepper; the child scope now comes from the shared
+/// `stepper::child_scope`, and the cap from `stepper::reference_depth_cap()` (`MAX_DEPTH` by default).
 fn step_inner(ptr: FirPointer, storage: &mut FVMStorage, scope: ArenaScope, depth: usize) -> FirPointer {
-    if depth > MAX_DEPTH {
+    storage.stats.descent_visits += 1;
+    storage.stats.max_path_depth = storage.stats.max_path_depth.max(depth);
+    if depth > stepper::reference_depth_cap() {
         return ptr;
     }
     // FOOP-86 §6.3 — THE HALT, checked BEFORE draining the next task. A statement that became unsteppable
@@ -916,30 +974,7 @@ fn step_inner(ptr: FirPointer, storage: &mut FVMStorage, scope: ArenaScope, dept
             if storage.get_nyes(front_ptr).is_constanic() {
                 storage.with_mut(ptr, |fir| fir.pop_front_task());
             } else {
-                // Set has_ancestral_sfm when `ptr` is StayFoolish; set current_statement when `ptr` (the
-                // node ABOUT TO RECURSE INTO ITS CHILD) is a Statement; set current_brane when `ptr` is
-                // brane-like. All three are set on `ptr`'s own scope before recursing into `front_ptr`.
-                let mut child_scope = scope;
-                // A UFM steps its written content under the scope it was itself given; only the copy it
-                // made is stepped under `under_ufm`, where an enclosing SF no longer keeps state.
-                if matches!(storage.get(ptr), FirSpec::UnstayFoolish)
-                    && storage.foolish_children(ptr).first() != Some(&front_ptr)
-                {
-                    child_scope.under_ufm = true;
-                    child_scope.has_ancestral_sfm = false;
-                }
-                if matches!(storage.get(ptr), FirSpec::StayFoolish) && !child_scope.under_ufm {
-                    child_scope.has_ancestral_sfm = true;
-                }
-                if matches!(storage.get(ptr), FirSpec::StayFullyFoolish) {
-                    child_scope.under_sff = true;
-                }
-                if matches!(storage.get(ptr), FirSpec::Statement { .. }) {
-                    child_scope.current_statement = Some(ptr);
-                }
-                if FirCursor::new(ptr, storage).is_brane_like() {
-                    child_scope.current_brane = Some(ptr);
-                }
+                let child_scope = stepper::child_scope(storage, ptr, front_ptr, scope);
                 step_inner(front_ptr, storage, child_scope, depth + 1);
             }
             ptr
@@ -2244,6 +2279,7 @@ impl FVMStorage {
             self.copied_statements.clear();
         }
         let index = self.validate(ufm);
+        self.touch();
         self.slots[index].foolish_children.truncate(written);
         copy
     }
@@ -2259,6 +2295,7 @@ impl FVMStorage {
         skip_foolish_children: bool,
         place: MarkPlace,
     ) -> FirPointer {
+        stepper::bump(&stepper::HOT.copied_nodes, 1);
         let spec = self.get(root).clone();
         match spec {
             FirSpec::StayFoolish => {
@@ -2457,6 +2494,7 @@ impl FVMStorage {
             // off before recording it correctly below.
             let cloned = self.revive_at(ubc, new_ptr, 0, sfm, false, child_place.as_result());
             let index_in_slots = self.validate(new_ptr);
+            self.touch();
             let fc = &mut self.slots[index_in_slots].foolish_children;
             if fc.last() == Some(&cloned) {
                 fc.pop();
@@ -2604,6 +2642,7 @@ impl FVMStorage {
         unquote: bool,
         place: MarkPlace,
     ) -> FirPointer {
+        stepper::bump(&stepper::HOT.copied_nodes, 1);
         let spec = self.get(root).clone();
         let content = self.foolish_children(root).first().copied();
         // A BRANE standing as a concatenation's constituent always waits for the join, so the quote
@@ -2760,13 +2799,19 @@ mod search_dispatch;
 
 pub mod stepping;
 
+pub mod stepper;
+
 mod compiler;
 
 /// Minimal re-export surface for `UbcaEvaluator::evaluate` — `compiler` stays a private
 /// module, while `stepping` is `pub` as the project's debugging API; only the exact functions
 /// `evaluate`'s body needs are re-exported here, not the modules' full surface.
 pub(crate) use compiler::{compose_program_with_system, program_result};
+#[cfg(test)]
 pub(crate) use stepping::step_to_constanic;
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod stepper_tests;

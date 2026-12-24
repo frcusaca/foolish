@@ -620,6 +620,7 @@ pub(super) fn ab_search_by_pattern(
 ) -> Option<(FirPointer, Nyes)> {
     let mut current_brane = current_brane?;
     loop {
+        super::stepper::bump(&super::stepper::HOT.climb_branes, 1);
         let stmt = current_brane.get_my_statement(storage);
         if stmt == current_brane {
             return None;

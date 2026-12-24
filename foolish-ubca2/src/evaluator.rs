@@ -13,6 +13,16 @@ impl UbcaEvaluator {
     /// conversion to `foolish_core::Fir` intentionally omits some source-form
     /// metadata, including search direction and contexting.
     pub fn evaluate_arena(&self, source: &str) -> Result<(FVMStorage, Vec<FirPointer>), String> {
+        self.evaluate_arena_with_budget(source, crate::fvm_storage::stepping::default_step_budget())
+    }
+
+    /// [`Self::evaluate_arena`] with an explicit step budget (`foolish run --max-steps N`). The budget is
+    /// printed in the banner of a program that exhausts it, so a non-default value changes that output.
+    pub fn evaluate_arena_with_budget(
+        &self,
+        source: &str,
+        max_steps: usize,
+    ) -> Result<(FVMStorage, Vec<FirPointer>), String> {
         let mut storage = FVMStorage::new();
 
         let composed_roots = crate::fvm_storage::compose_program_with_system(&mut storage, source)
@@ -20,7 +30,12 @@ impl UbcaEvaluator {
 
         let mut results = Vec::with_capacity(composed_roots.len());
         for composed_root in composed_roots {
-            let failure = crate::fvm_storage::step_to_constanic(&mut storage, composed_root).err();
+            let failure = crate::fvm_storage::stepping::step_to_constanic_with_budget(
+                &mut storage,
+                composed_root,
+                max_steps,
+            )
+            .err();
             let program_fir =
                 crate::fvm_storage::program_result(&storage, composed_root).unwrap_or(composed_root);
 

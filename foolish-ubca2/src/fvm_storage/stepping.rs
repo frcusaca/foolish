@@ -17,26 +17,89 @@
 //!
 //! Why this is its own file despite its size: FOOP-96 §2 (the human's ruling, 2026-09-25).
 
+use super::stepper::HOT;
 use super::{FVMStorage, FirCursor, FirPointer};
 
-/// Steps `ptr` up to `MAX_STEPS` times, returning `Ok(())` once constanic, or an error naming the
-/// iteration count if the step budget is exhausted first. Caps total top-level iterations — distinct
-/// from `step_inner`'s `MAX_DEPTH`, which caps recursion depth within a single iteration.
-const MAX_STEPS: usize = 10_000;
+/// The default step budget: what `FOOLISH_MAX_STEPS` and `--max-steps` override. It is also printed in the
+/// banner of a program that exhausts it (`within the limit of 9999 steps`), so changing the DEFAULT moves
+/// checked einmo cases and sequencer tests — raise the budget per run instead, and expect the banner to show
+/// the raised number.
+pub const DEFAULT_MAX_STEPS: usize = 10_000;
 
+/// Budget for `step_until*` (the debugger): not configurable, deliberately.
+const MAX_STEPS: usize = DEFAULT_MAX_STEPS;
+
+/// The step budget `step_to_constanic` uses: `FOOLISH_MAX_STEPS` when set to a number, else
+/// [`DEFAULT_MAX_STEPS`]. An unparsable value is reported on stderr and ignored, never silently honoured.
+#[must_use]
+pub fn default_step_budget() -> usize {
+    match std::env::var("FOOLISH_MAX_STEPS") {
+        Ok(text) => text.trim().parse().unwrap_or_else(|_| {
+            eprintln!("FOOLISH_MAX_STEPS={text:?} is not a number; using {DEFAULT_MAX_STEPS}");
+            DEFAULT_MAX_STEPS
+        }),
+        Err(_) => DEFAULT_MAX_STEPS,
+    }
+}
+
+/// Steps `ptr` up to [`default_step_budget`] times; see [`step_to_constanic_with_budget`].
 pub fn step_to_constanic(storage: &mut FVMStorage, ptr: FirPointer) -> Result<(), String> {
+    step_to_constanic_with_budget(storage, ptr, default_step_budget())
+}
+
+/// Steps `ptr` up to `budget` times, returning `Ok(())` once constanic, or an error naming the iteration
+/// count (`budget - 1`) if the budget is exhausted first. Caps total top-level iterations. With
+/// `FOOLISH_STATS` set, the stepping counters are reported on stderr when the loop ends.
+pub fn step_to_constanic_with_budget(
+    storage: &mut FVMStorage,
+    ptr: FirPointer,
+    budget: usize,
+) -> Result<(), String> {
     let mut last_step = 0;
-    for step in 0..MAX_STEPS {
+    let mut outcome = None;
+    for step in 0..budget {
         ptr.step(storage);
         last_step = step;
         if storage.get_nyes(ptr).is_constanic() {
-            return Ok(());
+            outcome = Some(Ok(()));
+            break;
         }
+    }
+    report_stats_if_asked(storage);
+    if let Some(done) = outcome {
+        return done;
     }
     if !storage.get_nyes(ptr).is_constanic() {
         return Err(format!("Iteration exceeded {last_step}"));
     }
     Ok(())
+}
+
+/// `FOOLISH_STATS=1`: one `STATS` line on stderr per stepping loop (async-FVM study S0).
+fn report_stats_if_asked(storage: &FVMStorage) {
+    if std::env::var_os("FOOLISH_STATS").is_none() {
+        return;
+    }
+    let s = storage.step_stats();
+    let load = |counter: &std::sync::atomic::AtomicU64| counter.load(std::sync::atomic::Ordering::Relaxed);
+    eprintln!(
+        "STATS steps={} slots={} max_path_depth={} descent_visits={} path_pushes={} rebuilds={} \
+         shadow_compared={} shadow_skipped={} pattern_matches={} regex_compiles={} regex_ms={} \
+         climb_branes={} copied_nodes={}",
+        s.steps,
+        storage.slot_count(),
+        s.max_path_depth,
+        s.descent_visits,
+        s.path_pushes,
+        s.rebuilds,
+        s.shadow_compared,
+        s.shadow_skipped,
+        load(&HOT.pattern_matches),
+        load(&HOT.regex_compiles),
+        load(&HOT.regex_nanos) / 1_000_000,
+        load(&HOT.climb_branes),
+        load(&HOT.copied_nodes)
+    );
 }
 
 /// The UBCA debugger-breakpoint equivalent — steps until `matcher`

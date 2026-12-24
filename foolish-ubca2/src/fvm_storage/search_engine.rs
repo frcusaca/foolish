@@ -8,18 +8,24 @@ use regex::Regex;
 
 /// Exact match, or a regex match if `pattern` isn't already anchored.
 pub(crate) fn matches_pattern(stmt_name: &str, pattern: &str) -> bool {
+    use super::stepper::{HOT, bump};
+    bump(&HOT.pattern_matches, 1);
     if stmt_name == pattern {
         return true;
     }
+    let started = std::time::Instant::now();
     let re = if pattern.contains('^') || pattern.contains('$') {
         Regex::new(pattern)
     } else {
         Regex::new(&format!("^{}$", pattern))
     };
-    if let Ok(re) = re {
-        return re.is_match(stmt_name);
-    }
-    false
+    let matched = re.is_ok_and(|re| re.is_match(stmt_name));
+    bump(&HOT.regex_compiles, 1);
+    bump(
+        &HOT.regex_nanos,
+        u64::try_from(started.elapsed().as_nanos()).unwrap_or(u64::MAX),
+    );
+    matched
 }
 
 /// Where a Navigator starts scanning from.
