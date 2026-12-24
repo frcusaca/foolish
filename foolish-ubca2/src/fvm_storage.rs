@@ -2683,11 +2683,13 @@ impl FVMStorage {
     }
 
     /// Whether a copy hands back `node` itself rather than rebuilding it: `FoolRef` and `Creation`
-    /// always, and any conclusive node that is not a brane.
+    /// always, and any node that will not change wherever it stands (conclusive, or NK) that is not a
+    /// brane. An NK is terminal, so a copy of it is NK and nothing more: rebuilding it would carry the
+    /// pending parts of what it was found through, and re-run them (`docs/todo/nk-loop`).
     fn is_shared_by_a_copy(&self, node: FirPointer) -> bool {
         let spec = self.get(node);
         matches!(spec, FirSpec::FoolRef { .. } | FirSpec::Creation)
-            || (self.get_nyes(node).is_conclusive() && !matches!(spec, FirSpec::Brane { .. }))
+            || (self.get_nyes(node).is_constantew() && !matches!(spec, FirSpec::Brane { .. }))
     }
 }
 

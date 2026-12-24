@@ -5227,3 +5227,90 @@ fn awaiting_ruling_a_reference_out_of_a_constituent_waits_on_a_statement_never_s
         "the UFM read"
     );
 }
+
+/// The overflow, the division by zero and the anchored miss all reach the same defect, in a recursive loop
+/// (`docs/todo/nk-loop`): the call that computes the NK is read through `$` and was never finished, because
+/// the copy `$` takes of an NK result was REBUILT, carrying the pending parts of what the NK was found
+/// through, and those ran again in a place where they never settle, forever.
+const NK_IN_A_LOOP: &str = "{rows = {key = 'True; value = acc; key = 'False; value = ({nacc = ACC_STEP; ne = e - 1; \
+    acc = nacc; e = ne} power)$}; power = {r = @rows~key=({e, 0, 'eq}$)&#1}; \
+    want = ({e = 1; acc = START} power)$;}";
+
+/// The loop settles NK in a few hundred steps and a few hundred slots; before the repair it ran to the
+/// budget with slots growing with every step. The bounds are loose (about 2x the measured 473 steps and 291
+/// slots) so that they catch a runaway, not a change of cost.
+#[test]
+fn an_nk_computed_by_the_last_iteration_of_a_recursive_loop_settles_nk() {
+    for (what, step, start, nk_reason) in [
+        ("overflow", "acc * 2", "4611686018427387904", "integer overflow"),
+        ("division by zero", "acc / 0", "5", "division by zero"),
+        (
+            "failed anchored search",
+            "acc",
+            "{z = 1}?q",
+            "anchored search found no match",
+        ),
+    ] {
+        let program = NK_IN_A_LOOP.replace("ACC_STEP", step).replace("START", start);
+        let mut storage = FVMStorage::new();
+        let roots =
+            compiler::compose_program_with_system(&mut storage, &program).expect("program compiles");
+        let settled = stepping::step_to_constanic_with_budget(&mut storage, roots[0], 1_000);
+        assert!(
+            settled.is_ok(),
+            "{what}: must settle within 1000 steps, got {settled:?}"
+        );
+        assert!(
+            storage.slot_count() < 1_000,
+            "{what}: the arena ran away: {} slots",
+            storage.slot_count()
+        );
+        let result = compiler::program_result(&storage, roots[0]).unwrap_or(roots[0]);
+        assert_eq!(
+            stmt_body_and_nyes(&storage, result, 2).1,
+            Nyes::Nk,
+            "{what}: `want` is NK"
+        );
+        let rendered = crate::sequencer::Ubca2Sequencer::format(
+            &storage,
+            result,
+            crate::sequencer::SequenceMode::Foolish,
+        );
+        assert!(rendered.contains(nk_reason), "{what}: got {rendered}");
+    }
+}
+
+/// The same loop with a start that does not overflow still settles to its value: the repair must not touch
+/// a loop whose last iteration is not an NK.
+#[test]
+fn the_same_loop_without_an_nk_still_settles_to_its_value() {
+    let program = NK_IN_A_LOOP
+        .replace("ACC_STEP", "acc * 2")
+        .replace("START", "4611686018427387903");
+    let (storage, result) = eval_program(&program);
+    assert_eq!(
+        stmt_int_and_nyes(&storage, result, 2),
+        (Some(9_223_372_036_854_775_806), Nyes::Constant)
+    );
+}
+
+/// A copy takes an NK node as it is: NK is terminal and constantew, so it is shared like a conclusive node
+/// (FOOP-37 §7). A BRANE is the exception: a copy of an NK brane still copies its statements.
+#[test]
+fn a_copy_of_an_nk_node_is_the_node_itself() {
+    let (mut storage, program) = eval_program("{a = {z = 1}?q; b = 1 / 0; c = {x = 1 / 0};}");
+    for index in [0, 1] {
+        let (body, nyes) = stmt_body_and_nyes(&storage, program, index);
+        assert_eq!(nyes, Nyes::Nk, "statement {index}");
+        let copy = storage.revive_constanic(body, program, 9, false, false);
+        assert_eq!(copy, body, "statement {index}: the copy of an NK node is shared");
+    }
+    let (brane, nyes) = stmt_body_and_nyes(&storage, program, 2);
+    assert_ne!(
+        nyes,
+        Nyes::Nk,
+        "an NK-valued statement does not make its brane NK"
+    );
+    let copy = storage.revive_constanic(brane, program, 9, false, false);
+    assert_ne!(copy, brane, "a brane is always rebuilt");
+}
