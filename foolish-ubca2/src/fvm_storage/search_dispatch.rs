@@ -624,12 +624,29 @@ pub(super) fn ab_search_by_pattern(
     pattern: &str,
     current_brane: Option<FirPointer>,
 ) -> Option<(FirPointer, Nyes)> {
+    let mut iterations = 0;
+    let result = ab_climb(storage, pattern, current_brane, &mut iterations);
+    super::stepper::record_climb(
+        super::stepper::ClimbClass::of(pattern, result.is_some()),
+        iterations,
+    );
+    result
+}
+
+/// The climb itself; `iterations` counts the branes visited (for [`ab_search_by_pattern`]'s statistics).
+fn ab_climb(
+    storage: &FVMStorage,
+    pattern: &str,
+    current_brane: Option<FirPointer>,
+    iterations: &mut u64,
+) -> Option<(FirPointer, Nyes)> {
     let mut current_brane = current_brane?;
     // One predicate for the whole climb: the pattern does not change from one ancestor to the next.
     let predicate = SearchPredicate::Name {
         pattern: pattern.to_string(),
     };
     loop {
+        *iterations += 1;
         super::stepper::bump(&super::stepper::HOT.climb_branes, 1);
         let stmt = current_brane.get_my_statement(storage);
         if stmt == current_brane {

@@ -100,6 +100,33 @@ pub struct HotCounters {
     pub climb_branes: std::sync::atomic::AtomicU64,
     /// Nodes copied (`revive_at` + `revive_as_written` invocations).
     pub copied_nodes: std::sync::atomic::AtomicU64,
+    /// Climb searches and climb iterations by class (see [`ClimbClass`]): `[searches, iterations]` each.
+    pub climb_by_class: [[std::sync::atomic::AtomicU64; 2]; 3],
+}
+
+/// What an ancestral climb was looking for, and how it ended (climb-cost study).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum ClimbClass {
+    /// The name is null-characterized (begins with an apostrophe: `'True`, `'eq`, ...).
+    NullCharacterized,
+    /// Any other name, found in some ancestor.
+    FoundInAncestor,
+    /// Any other name, found nowhere (the search settles ECONSTANIC).
+    Missed,
+}
+
+impl ClimbClass {
+    /// The class of a climb for `pattern` that ended in `found` (or a miss).
+    pub(crate) fn of(pattern: &str, found: bool) -> Self {
+        let name = super::search_engine::plain_name(pattern).unwrap_or(pattern);
+        if name.starts_with('\'') {
+            Self::NullCharacterized
+        } else if found {
+            Self::FoundInAncestor
+        } else {
+            Self::Missed
+        }
+    }
 }
 
 /// The process-wide [`HotCounters`].
@@ -109,7 +136,15 @@ pub static HOT: HotCounters = HotCounters {
     regex_nanos: std::sync::atomic::AtomicU64::new(0),
     climb_branes: std::sync::atomic::AtomicU64::new(0),
     copied_nodes: std::sync::atomic::AtomicU64::new(0),
+    climb_by_class: [const { [const { std::sync::atomic::AtomicU64::new(0) }; 2] }; 3],
 };
+
+/// Records one finished climb of `iterations` branes in its class.
+pub(crate) fn record_climb(class: ClimbClass, iterations: u64) {
+    let [searches, iters] = &HOT.climb_by_class[class as usize];
+    bump(searches, 1);
+    bump(iters, iterations);
+}
 
 /// Adds `by` to a hot counter.
 pub(crate) fn bump(counter: &std::sync::atomic::AtomicU64, by: u64) {
