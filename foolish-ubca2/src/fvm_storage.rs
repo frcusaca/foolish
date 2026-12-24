@@ -2850,3 +2850,6 @@ mod tests;
 
 #[cfg(test)]
 mod stepper_tests;
+
+#[cfg(test)]
+mod climb_tests;
