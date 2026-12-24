@@ -2332,6 +2332,7 @@ impl FVMStorage {
             && matches!(spec, FirSpec::Search { .. } | FirSpec::Index { .. })
             && self.reference_of(root).is_none()
             && !self.is_shared_by_a_copy(root)
+            && !self.carried_result_counts_by_position(root)
             && self.carried_result_holds_a_valueless_reference(root)
         {
             return self.revive_as_written(root, new_parent, index, true, place);
@@ -2504,6 +2505,38 @@ impl FVMStorage {
     #[cfg(test)]
     pub(crate) fn held_by_reference(&self, node: FirPointer) -> Option<FirPointer> {
         self.reference_of(node).map(|(held, _)| held)
+    }
+
+    /// FOOP-37 §19 (c), the exception: whether `search` is an unanchored search whose carried result
+    /// reads its operands BY POSITION — the written structure of what it found holds an unanchored `#-N`.
+    /// That is what a system comparison or operator is (`'gt` finds `#-2 > #-1`), and `{i, n, 'gt}$`
+    /// extracts its tail.
+    ///
+    /// The `#-N` counts from the statement the search was written in, and the carried result holds the
+    /// operands as they were found THERE. Scanning again from where a copy of the tail now stands (the
+    /// `$` that extracted it, in the statement that holds that `$`) counts that statement's neighbours
+    /// instead, and compares the wrong things. Such a result is carried, as the one that holds no
+    /// reference is; the operands it carries that wait are copied, and scan again, one by one.
+    fn carried_result_counts_by_position(&self, search: FirPointer) -> bool {
+        match self.get(search) {
+            FirSpec::Search { anchored: false, .. } => {}
+            // An unanchored `#-N` itself: its position is where it was written.
+            FirSpec::Index { anchored: false, .. } => return true,
+            _ => return false,
+        }
+        let Some(result) = FirCursor::new(search, self).ubc_children().first().copied() else {
+            return false;
+        };
+        let mut stack = vec![result];
+        while let Some(node) = stack.pop() {
+            match self.get(node) {
+                FirSpec::Index { anchored: false, .. } => return true,
+                // A nested brane counts its own lines; a concatenation is a brane in the making.
+                FirSpec::Brane { .. } | FirSpec::Concatenation { .. } => {}
+                _ => stack.extend(self.foolish_children(node).iter().copied()),
+            }
+        }
+        false
     }
 
     /// FOOP-37 §19: whether the result a search to value carries reaches, by reference, a label that

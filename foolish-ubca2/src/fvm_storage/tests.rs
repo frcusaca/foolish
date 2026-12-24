@@ -5320,3 +5320,61 @@ fn a_copy_of_an_nk_node_is_the_node_itself() {
     let copy = storage.revive_constanic(brane, program, 9, false, false);
     assert_ne!(copy, brane, "a brane is always rebuilt");
 }
+
+/// FOOP-37 §7, §19 (c) — a call whose argument is a statement that holds another call, reached through
+/// a recoordinated brane. SILENT WRONG VALUE before: `1`, the row `d` takes when its `n` is not a number.
+///
+/// The pattern `{i, n, 'gt}` is a brane whose tail is extracted by `$`. With `n` waiting on the inner call,
+/// the comparison waits in place, and the copy of that tail carries a waiting result that reaches
+/// `@rows` — a statement with no value yet. Rule (c) discarded the result and scanned `'gt` again from
+/// where the copy stands, the statement `r` of the joined brane, whose `#-2` and `#-1` are `i` and `s`:
+/// `2 > 1`, the row `s`, `1`, concluded. A positional read counts from where it was written; it is
+/// carried, never counted again from elsewhere.
+const NESTED_CALL_PRELUDE: &str = "rows = {key = 'True; value = s; key = 'False; value = n}; \
+     d = {r = @rows~key=({i, n, 'gt}$)&#1}; ";
+
+#[test]
+fn a_call_in_an_argument_of_a_recoordinated_call_reads_its_argument_there() {
+    let program = format!(
+        "{{{NESTED_CALL_PRELUDE}\
+         holder = {{x = ({{n = ({{n = a; i = 2; s = 1}} d)$; i = 2; s = 1}} d)$}}; \
+         y = ({{a = 220}} holder)$; \
+         t = ({{n = a; i = 2; s = 1}} d)$; \
+         h2 = {{x = ({{n = t; i = 2; s = 1}} d)$}}; \
+         y2 = ({{a = 220}} h2)$; \
+         plain = ({{n = ({{n = 220; i = 2; s = 1}} d)$; i = 2; s = 1}} d)$;}}"
+    );
+    let (storage, program) = eval_program(&program);
+    assert_eq!(
+        stmt_int_and_nyes(&storage, program, 3),
+        (Some(220), Nyes::Constant),
+        "y: d(d(a)) with a = 220 supplied by the join"
+    );
+    assert_eq!(
+        stmt_int_and_nyes(&storage, program, 6),
+        (Some(220), Nyes::Constant),
+        "y2: the inner call named in its own statement"
+    );
+    assert_eq!(
+        stmt_int_and_nyes(&storage, program, 7),
+        (Some(220), Nyes::Constant),
+        "plain: d(d(220)), no recoordination"
+    );
+}
+
+/// The same call with nothing yet supplying `a` waits; it is not `1`.
+#[test]
+fn a_call_whose_argument_waits_on_another_call_waits() {
+    let program = format!(
+        "{{{NESTED_CALL_PRELUDE}\
+         t = ({{n = a; i = 2; s = 1}} d)$; \
+         viat = ({{n = t; i = 2; s = 1}} d)$; \
+         nest = ({{n = ({{n = a; i = 2; s = 1}} d)$; i = 2; s = 1}} d)$;}}"
+    );
+    let (storage, program) = eval_program(&program);
+    for (index, what) in [(2, "t"), (3, "viat"), (4, "nest")] {
+        let (value, nyes) = stmt_int_and_nyes(&storage, program, index);
+        assert_eq!(value, None, "{what} has no number yet");
+        assert_eq!(nyes, Nyes::Woconstanic, "{what} waits on `a`");
+    }
+}
