@@ -1,0 +1,78 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: foop/37/x01_self_mention_waits.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-selfmention/foolish-ubca2/einmo_suite
+producer: 490ac612
+producer-diff: sha256:89f409356d1110b3576b0938a47c20c3b2bee14c6b9414685a8caf3d3b2f1778
+generated: 2026-12-24T23:39:06.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! DEFECT x01 (FOOP-37 §19b, docs/todo/self-mention): a statement whose body mentions its OWN NAME,
+	!! read by a later statement, looped: ALARM Iteration exceeded 9999. The read copies the body of the
+	!! statement it found; the copy's search of the same name scans from the reader's position, finds the
+	!! original statement again, and copies again.
+	!!
+	!! A name search written in a statement looks BEFORE that statement, so it finds nothing above it: the
+	!! self-mention is an ordinary miss (ECONSTANIC), as when nothing reads it. The reader copies a
+	!! statement with no value and waits.
+	!!
+	!! `waits_*` statements wait (they are not numbers); `want_*` statements have values.
+	self_mention = {i = i; waits_on_it = i};
+	self_sum = {a = a + 1; waits_on_the_sum = a};
+	self_and_other = {f = c + f; waits_on_f = f};
+
+	!! A read after other statements, and a read of a read.
+	apart = {i = i; k = 5; waits_apart = i; want_5 = k};
+	chain = {i = i; k = i; waits_chain = k};
+
+	!! A ring: each statement mentions the other.
+	ring = {i = j; j = i; waits_on_the_ring = j};
+
+	!! Found through the enclosing brane, from inside a nested brane.
+	outer = {i = i; inner = {a = {<i> * 5}$; waits_nested = i}};
+}
+①
+{
+  selfˍmention = {
+    i = i;
+    waitsˍonˍit = i
+  };
+  selfˍsum = {
+    a = a + 1;
+    waitsˍonˍtheˍsum = a
+  };
+  selfˍandˍother = {
+    f = c + f;
+    waitsˍonˍf = f
+  };
+  apart = {
+    i = i;
+    k = 5;
+    waitsˍapart = i;
+    wantˍ5 = 5
+  };
+  chain = {
+    i = i;
+    k = i;
+    waitsˍchain = k
+  };
+  ring = {
+    i = j;
+    j = i;
+    waitsˍonˍtheˍring = j
+  };
+  outer = {
+    i = i;
+    inner = {
+      a =$ {<i> * 5};
+      waitsˍnested = i
+    }
+  }
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:38fef81202b21cd000bd9f7cb33e8cb4ac12c52bc77bf6aaa0e9e8fac296558f","timestamp":"2026-12-24T23:39:06.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:38fef81202b21cd000bd9f7cb33e8cb4ac12c52bc77bf6aaa0e9e8fac296558f","timestamp":"2026-12-24T23:39:06.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"R9ZdAUlXWmkD7pF9KCZeJzvCis60KpUCiJv2K+iZnvCR4d9tXAe0J/R8HBkyLy5jdXxiX9HuGYUwD+Re9eKgBA==","produced_by":"einmo 0.1.0 sha256:38fef81202b21cd000bd9f7cb33e8cb4ac12c52bc77bf6aaa0e9e8fac296558f","timestamp":"2026-12-24T23:39:06.000000000Z"}
+{"key":"stage:checked","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"1QykTomU8x8eLv49kSZz+z/Y81TDmsHFNr1Fkzf1PVa2T+gvJBHsa7o5fCLtotF5feKwN9AEyBUon8RgeF12DA==","produced_by":"einmo 0.1.0 sha256:b19d395081d78f9936ca9a7136ed0d689897b085646e52ff787f415a77eef53b","timestamp":"2026-12-24T23:40:03.000000000Z"}

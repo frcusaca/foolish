@@ -784,6 +784,12 @@ and settles as an ordinary miss (`{a = a + 1}`), as before. Decided in
 `search_dispatch::found_by_reference`, before anything is copied or shared. Case
 `foop/37/v04_a_statement_cannot_read_itself`.
 
+**A copy of a statement that mentions its own name (agent, 2026-12-24; `docs/todo/self-mention/README.md`).**
+The unanchored miss applies to a COPY as well: `{ i = i; k = i; }` looped, because the copy of `i = i`'s body
+that `k` takes scans from `k`, finds `i = i` again and copies again. A search that finds the statement a
+search above it (in the same brane, nothing but expressions between) has just read is a miss: IB, then AB,
+then ECONSTANIC; the reader waits. Cases `foop/37/x01_self_mention_waits`, `x02_forwarded_parameter`.
+
 Still open, and pinned by a `should_panic` unit test: a contexted forward **name** search that reaches
 a statement not yet stepped (`b = a&~c; c = 2 + 3`) panics in the scan's body check, on `jia` as well.
 What a forward read of an unstepped statement should see is the human's to rule
@@ -1066,7 +1072,7 @@ All on the work branch; cases in `foolish-ubca2/einmo_suite/input/foop/37/`.
 | `({3} inc)$` and `({3} <<<inc>>>)$`, parameters in SFF | `4` and `4` | `s03` |
 | `< <<<inner>>> >` where `inner = {v = late}` and `late` is defined after it | the copy is `{v = 5}`; `<inner>` alone stays unresolved | `s04` |
 | `t = << <<<s>>> + b >>; want_3 = t` | `t` waits; read, it is `3` | `s04` |
-| a function with its lookup table inside and the recursive row in `<<…>>`, called as `({n = 2} <<<down>>>)$` | does not conclude | unit test only |
+| a function with its lookup table inside and the recursive row in `<<…>>`, called as `({n = 2} <<<down>>>)$` | `0`, as the plain call (it ran to the step limit before §19b's copy rule; was Q33) | unit test only |
 
 **Where the UFM is written matters** (row 4 against row 5). Around the function alone, the marks come
 off before the concatenation is made, so a marked statement runs where the UFM stands, out of reach of
@@ -1111,8 +1117,8 @@ the recursive row must survive the call's copy. A UFM removes it before any row 
 
 - [ ] **Q32 — is `(<<<{…} f>>>)$` an acceptable spelling** for "call, and run the nested marked
   statements with the argument"? `({…} <<<f>>>)$` reads more naturally and does not do that (§25).
-- [ ] **Q33 — the call through a UFM that does not conclude** (§25, last row) settles nothing: it runs
-  to the step limit. Not investigated beyond pinning it.
+- [ ] **Q33 — the call through a UFM that does not conclude** (§25, last row) ran to the step limit. It was
+  the self-mention regress (`{n = n - 1}` reads its own name); repaired with §19b's copy rule, 2026-12-24.
 - [ ] **Q34 — an SF around a concluded brane renders with its mark** (`rerun = <{v = 5}>` in `s04`).
   Older than this Part; noticed here.
 
@@ -1129,7 +1135,7 @@ the recursive row must survive the call's copy. A UFM removes it before any row 
 
 **Date**: 2026-12-24
 **Updated By**: Claude Code / claude-sonnet-5-5 (finishing work begun by claude-fable-5-2)
-**Changes**: §19 (c) gained its exception (a positional read is carried, not scanned again; the nested-call
+**Changes**: §19b gained the note on a copy of a statement that mentions its own name (self-mention, `docs/todo/self-mention/README.md`); Q33 resolved (to be confirmed); table row of §25 updated. Earlier: §19 (c) gained its exception (a positional read is carried, not scanned again; the nested-call
 defect, `docs/todo/nested-call/README.md`). Earlier the same day: added the human's clarification of 2026-12-24 to §4 and §5 (SF is about copies, SFF is
 about how an unanchored search behaves — interception at its scan, not birth as ECONSTANIC) with the
 code that does it; reviewed the text committed unreviewed on 2026-12-18 against measurements (Q37's

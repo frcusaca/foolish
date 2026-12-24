@@ -4993,27 +4993,27 @@ fn unstay_foolish_is_a_concatenation_constituent() {
     assert_eq!(stmt_int_and_nyes(&storage, program, 2), (Some(4), Nyes::Constant));
 }
 
-/// What the mark costs. A function that keeps its lookup table inside it relies on the SFF around the
-/// recursive row surviving the call's copy (FOOP-37 M3; `foop/37/u14_count_down`). Called through a UFM
-/// the row is unmarked before any row is selected, and the call does not conclude.
+/// A function that keeps its lookup table inside it relies on the SFF around the recursive row surviving
+/// the call's copy (FOOP-37 M3; `foop/37/u14_count_down`). Called through a UFM the row is unmarked before
+/// any row is selected. This call used to run to the step limit (FOOP-37 Q33): its argument brane
+/// `{n = n - 1}` mentions its own name, which is defect family F3 of `docs/todo/self-mention`. It now
+/// gives what the plain call gives.
 #[test]
-fn unstay_foolish_on_a_function_with_a_marked_recursive_row_does_not_conclude() {
+fn unstay_foolish_on_a_function_with_a_marked_recursive_row_gives_what_the_plain_call_gives() {
     let source = |call: &str| {
         format!(
             "{{down = {{tbl = {{key = 'True; value = 0; key = 'False; value = <<({{n = n - 1}} down)$>>}}; \
              r = <<tbl~key=({{n, 0, 'eq}}$)&#1>>}}; x = {call};}}"
         )
     };
-    let (storage, program) = eval_program(&source("({n = 2} down)$"));
-    assert_eq!(stmt_int_and_nyes(&storage, program, 1), (Some(0), Nyes::Constant));
-
-    let (storage, program) = eval_program(&source("({n = 2} <<<down>>>)$"));
-    let (value, nyes) = stmt_int_and_nyes(&storage, program, 1);
-    assert_eq!(value, None);
-    assert!(
-        !nyes.is_conclusive(),
-        "the call through a UFM does not conclude, got {nyes:?}"
-    );
+    for call in ["({n = 2} down)$", "({n = 2} <<<down>>>)$"] {
+        let (storage, program) = eval_program(&source(call));
+        assert_eq!(
+            stmt_int_and_nyes(&storage, program, 1),
+            (Some(0), Nyes::Constant),
+            "{call}"
+        );
+    }
 }
 
 /// Statement `index`'s value is no integer and its state is not conclusive: it waits.
@@ -5418,7 +5418,10 @@ fn a_read_of_a_statement_that_mentions_its_own_name_waits() {
         ("{ f = c + f; h = f; }", "f = c + f; h = f"),
         ("{ i = i; k = 5; m = i; }", "a read after other statements"),
         ("{ i = i; k = i; m = k; }", "a read of a read"),
-        ("{ i = i; @ { a = {<i> * 5}$; k = i } }", "F4: found through the enclosing brane"),
+        (
+            "{ i = i; @ { a = {<i> * 5}$; k = i } }",
+            "F4: found through the enclosing brane",
+        ),
         ("{ i = i; { a = {<i> * 5}$; k = i } }", "F4 without the mark"),
     ] {
         let (storage, result) = settle_within_a_bound(program);
@@ -5455,10 +5458,7 @@ fn a_read_of_a_ring_of_statements_that_mention_each_other_waits() {
 /// stands. Without the limit each copy of `f` took another copy of `f`, without end.
 #[test]
 fn a_read_of_a_comparison_that_holds_a_missed_explicit_reference_waits() {
-    for program in [
-        "{ f = {@c, <f>, 'eq}$; h = f; }",
-        "{ f = {@c, f, 'eq}$; h = f; }",
-    ] {
+    for program in ["{ f = {@c, <f>, 'eq}$; h = f; }", "{ f = {@c, f, 'eq}$; h = f; }"] {
         let (storage, result) = settle_within_a_bound(program);
         let (_, nyes) = stmt_body_and_nyes(&storage, result, 1);
         assert!(
@@ -5473,8 +5473,7 @@ fn a_read_of_a_comparison_that_holds_a_missed_explicit_reference_waits() {
 /// `n = 9 * n` is a self-mention: its free `n` is looked up outward and finds the caller's `n = 3`.
 #[test]
 fn a_parameter_forwarded_under_its_own_name_reads_the_callers() {
-    let (storage, result) = settle_within_a_bound(
-        "{ id = {r = n}; wrap = {r = ({n = 9 * n} id)$}; want = ({n = 3} wrap)$; }",
-    );
+    let (storage, result) =
+        settle_within_a_bound("{ id = {r = n}; wrap = {r = ({n = 9 * n} id)$}; want = ({n = 3} wrap)$; }");
     assert_eq!(stmt_int_and_nyes(&storage, result, 2), (Some(27), Nyes::Constant));
 }
