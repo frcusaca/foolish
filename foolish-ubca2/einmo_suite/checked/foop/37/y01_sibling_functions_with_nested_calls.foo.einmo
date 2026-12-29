@@ -1,0 +1,58 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: foop/37/y01_sibling_functions_with_nested_calls.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-sibling/foolish-ubca2/einmo_suite
+producer: bc9fdbc5
+producer-diff: sha256:12e624cac69564bff4e979741ecf8952db9d16935c0ad9e6c2cfd82aba16a7ef
+generated: 2026-12-29T23:51:30.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! y01 (problems3 defect d1, docs/todo/sibling/README.md). Two sibling functions, `f` and `g`, with
+	!! identical bodies: each holds a call inside the argument of a call (`min2` of `min2`), reading the free
+	!! names l, w, h. Calling either gives min(min(l, w), h) = min(min(2, 3), 4) = 2.
+	!!
+	!! The names are defined BEFORE the functions. When they are defined after, or not at all, each body waits
+	!! where it stands and costs about 5 200 steps (it doubles with every level of nesting), so two siblings
+	!! pass the default limit of 9 999 steps: a cost, not a hang (the pinned program is d1_*.foo).
+	'cond = <<#-1~key=('True)&#1>>;
+	min2 = {r = <<{{key = {a, b, 'lt}$; value = a; key = 'True; value = b}, 'cond}$>>};
+	l = 2; w = 3; h = 4;
+	f = {r = ({a = ({a = l; b = w} min2)$; b = h} min2)$};
+	g = {r = ({a = ({a = l; b = w} min2)$; b = h} min2)$};
+
+	want_2 = ({z = 0} f)$;
+	want_2_via_g = ({z = 0} g)$;
+
+	!! The names given by the call instead: the argument brane supplies them, one function.
+	k = {r = ({a = ({a = p; b = q} min2)$; b = s} min2)$};
+	want_1_free_names = ({p = 5; q = 1; s = 3} k)$;
+}
+①
+{
+  'cond = <<#-1~key='True&#1>>;
+  min2 = {
+    r = <<{{key =$ {a; b; 'lt}; value = a; key = 'True; value = b}; 'cond}$>>
+  };
+  l = 2;
+  w = 3;
+  h = 4;
+  f = {
+    r = 2
+  };
+  g = {
+    r = 2
+  };
+  wantˍ2 = 2;
+  wantˍ2ˍviaˍg = 2;
+  k = {
+    r =$ {a =$ {a = p; b = q; r =$ {{key =$ {a; b; 'lt}; value = a; key = 'True; value = b}; 'cond}}; b = s; r =$ {{key =$ {a; b; 'lt}; value = a; key = 'True; value = b}; 'cond}}
+  };
+  wantˍ1ˍfreeˍnames = 1
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:7bb5156791d5d73107511498f6dd4e030e59d88c881f2d2df9fc4e8da213f93b","timestamp":"2026-12-29T23:51:30.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:7bb5156791d5d73107511498f6dd4e030e59d88c881f2d2df9fc4e8da213f93b","timestamp":"2026-12-29T23:51:30.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"P2Cadf5r46Op+gAXybQ/PAvBs1wxTsOO4joh8Rjr0YU+MTes2CxIdpX1E8VUiQjP+Gd+VWUQ62085Rd0DnOwDQ==","produced_by":"einmo 0.1.0 sha256:7bb5156791d5d73107511498f6dd4e030e59d88c881f2d2df9fc4e8da213f93b","timestamp":"2026-12-29T23:51:30.000000000Z"}
+{"key":"stage:checked","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"fnto6dzJ1wO+0m/HSzYtKPzKkSIWmzZjzY9GdKBAn9vY1Px/0U3aaA5ASd979+lPH+bu8Y4/5R4UEnhUmnzyCQ==","produced_by":"einmo 0.1.0 sha256:be9b4dcaed28e8342da56c5b9d71b3e26db80fd9265b0ef57a9fdc58976732ae","timestamp":"2026-12-29T23:55:59.000000000Z"}

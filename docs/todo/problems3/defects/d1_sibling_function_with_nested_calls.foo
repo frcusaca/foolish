@@ -12,6 +12,8 @@
 	!!   - the same two functions when `min2` is plain arithmetic (`{r = a + b}`) instead of a `'cond` table;
 	!!   - `f` with nested calls but alone in the program.
 	!! `g` is never called. Found writing problems3/08 (paper and ribbon for one present).
+	!! NOTE (docs/todo/sibling/README.md): this is a COST, not a hang. Each sibling costs about 5 200 steps while
+	!! its names are undefined, and two pass the 9 999 limit; calling `f` is beside the point. Defined first: y01.
 	'cond = <<#-1~key=('True)&#1>>;
 	min2 = {r = <<{{key = {a, b, 'lt}$; value = a; key = 'True; value = b}, 'cond}$>>};
 	f = {r = ({a = ({a = l; b = w} min2)$; b = h} min2)$};

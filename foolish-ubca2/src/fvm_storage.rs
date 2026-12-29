@@ -2437,10 +2437,16 @@ impl FVMStorage {
             self.copied_statements.insert(root, new_ptr);
         }
 
+        // What each written child became, so that a result which is ALSO a written child (a search keeps
+        // the copy it took in both lists) is copied once and stays one node in the copy, as it is in the
+        // original. Copied twice, each copy of a waiting search doubled what it held, and a call nested
+        // in a call over a name not yet defined cost twice as much with every level.
+        let mut copied_children: Vec<(FirPointer, FirPointer)> = Vec::new();
         if !skip_foolish_children {
             let children: Vec<FirPointer> = self.foolish_children(root).to_vec();
             for (i, child) in children.into_iter().enumerate() {
-                self.revive_at(child, new_ptr, i, sfm, false, child_place);
+                let copy = self.revive_at(child, new_ptr, i, sfm, false, child_place);
+                copied_children.push((child, copy));
             }
         }
         // A concatenation that a copy has RESET joins again when it is stepped, from its copied
@@ -2472,6 +2478,11 @@ impl FVMStorage {
             self.slots[index_in_slots].payload.ubc_children().to_vec()
         };
         for ubc in ubc_children {
+            if let Some(&(_, copy)) = copied_children.iter().find(|(written, _)| *written == ubc) {
+                let copy_nyes = self.get_nyes(copy);
+                self.with_mut(new_ptr, |fir| fir.push_ubc_child(copy, copy_nyes));
+                continue;
+            }
             // `create_child`'s parent construction path always appends the new pointer to `new_parent`'s
             // `foolish_children` — correct for rebuilding parse-time topology, but a UBC-CHILD clone
             // belongs ONLY in `ubc_children`, never `foolish_children`. Pop the wrongly-appended entry back

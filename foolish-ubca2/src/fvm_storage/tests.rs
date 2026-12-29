@@ -5610,6 +5610,112 @@ fn a_comparison_that_reads_a_call_with_a_missed_table_search_is_carried_not_resc
     );
 }
 
+/// Steps `program` at most `limit` times; returns the storage, the program root and the step count.
+fn step_bounded(program: &str, limit: usize) -> (FVMStorage, FirPointer, usize) {
+    let mut storage = FVMStorage::new();
+    let roots = compiler::compose_program_with_system(&mut storage, program).expect("program compiles");
+    let mut steps = 0;
+    while steps < limit && !storage.get_nyes(roots[0]).is_constanic() {
+        roots[0].step(&mut storage);
+        steps += 1;
+    }
+    (storage, roots[0], steps)
+}
+
+/// The head of the call-over-free-names programs: `'cond` and a two-way `min2` (docs/todo/sibling/README.md).
+const MIN2_HEAD: &str = "'cond = <<#-1~key=('True)&#1>>; \
+    min2 = {r = <<{{key = {a, b, 'lt}$; value = a; key = 'True; value = b}, 'cond}$>>}; ";
+
+/// Defect d1 (problems3; `docs/todo/sibling/README.md`), the memory half: a function whose body holds a call
+/// inside the argument of a call, over a name that is not defined yet (`w`, `h`), is stepped where it
+/// stands and waits. Every copy of a waiting search copied its result TWICE, because the search holds the
+/// result in both its written and its result children, and each of those copies held two again: the arena
+/// doubled with every level of nesting (27 252 slots for this program, 2 million for one level deeper).
+/// A result that is also a written child is one node in the copy, as it is in the original (5 630 slots).
+#[test]
+fn a_waiting_search_is_copied_with_its_result_once() {
+    let program = format!(
+        "{{ {MIN2_HEAD} f = {{r = ({{a = ({{a = 1; b = w}} min2)$; b = h}} min2)$}}; \
+         want_1 = ({{w = 3; h = 2}} f)$; }}"
+    );
+    let (storage, root, steps) = step_bounded(&program, 9_000);
+    assert!(
+        storage.get_nyes(root).is_constanic(),
+        "must settle within the default limit ({steps} steps)"
+    );
+    assert!(
+        storage.slots.len() < 12_000,
+        "arena ran away: {} slots after {steps} steps",
+        storage.slots.len()
+    );
+    let result = compiler::program_result(&storage, root).unwrap_or(root);
+    assert_eq!(
+        stmt_int_and_nyes(&storage, result, 3),
+        (Some(1), Nyes::Constant),
+        "want_1 = min(min(1, 3), 2)"
+    );
+}
+
+/// Defect d1 (problems3), the sibling half. Two sibling functions with the same nested calls, over names
+/// that are defined BEFORE them, settle at once and give the value through either; the pinned program
+/// (`docs/todo/problems3/defects/d1_*.foo`) has the names undefined, where each sibling costs about 5 200
+/// steps whatever the other does (the cost doubles with each level of nesting while an argument waits),
+/// so two of them pass the default limit of 9 999. See `docs/todo/sibling/README.md`.
+#[test]
+fn sibling_functions_with_nested_calls_settle_when_their_names_are_defined() {
+    let program = format!(
+        "{{ {MIN2_HEAD} l = 2; w = 3; h = 4; \
+         f = {{r = ({{a = ({{a = l; b = w}} min2)$; b = h}} min2)$}}; \
+         g = {{r = ({{a = ({{a = l; b = w}} min2)$; b = h}} min2)$}}; \
+         want_2 = ({{z = 0}} f)$; want_2_again = ({{z = 0}} g)$; }}"
+    );
+    let (storage, root, steps) = step_bounded(&program, 3_000);
+    assert!(
+        storage.get_nyes(root).is_constanic(),
+        "must settle within 3000 steps ({steps} steps, {} slots)",
+        storage.slots.len()
+    );
+    let result = compiler::program_result(&storage, root).unwrap_or(root);
+    assert_eq!(
+        stmt_int_and_nyes(&storage, result, 7),
+        (Some(2), Nyes::Constant),
+        "want_2"
+    );
+    assert_eq!(
+        stmt_int_and_nyes(&storage, result, 8),
+        (Some(2), Nyes::Constant),
+        "want_2_again"
+    );
+}
+
+/// Defect d2 (problems3), PINNED, NOT a ruling: `@` over a group that holds `'cond` makes the search for
+/// `'cond` a read BY REFERENCE (FOOP-37 §18 item 1: the flag is set on every unanchored search beneath an
+/// `@`, at any depth). `'cond`'s body counts `#-1` from its own line, so the shared body never relocates to
+/// the call, and the read waits for good (§19: a copy keeps the statement it was bound to). The quoted
+/// spelling `<<...>>` reads by copy and gives 10. See `docs/todo/sibling/README.md` for the open question
+/// (should a by-reference read of a positional snippet be NK, as §19b does for a read of itself?).
+#[test]
+fn an_at_over_a_relocatable_snippet_reads_it_by_reference_and_waits() {
+    let head = "'cond = <<#-1~key=('True)&#1>>; ";
+    let rows = "{{key = {x, 1, 'le}$; value = 10; key = 'True; value = 0}, 'cond}$";
+    let at = format!("{{ {head} f = {{r = @{rows}}}; want_10 = ({{x = 1}} f)$; }}");
+    let quoted = format!("{{ {head} f = {{r = <<{rows}>>}}; want_10 = ({{x = 1}} f)$; }}");
+    let (storage, root, _) = step_bounded(&at, 2_000);
+    let result = compiler::program_result(&storage, root).unwrap_or(root);
+    let (_, nyes) = stmt_body_and_nyes(&storage, result, 2);
+    assert!(
+        !nyes.is_conclusive(),
+        "the by-reference read waits instead of giving a value (today: {nyes:?})"
+    );
+    let (storage, root, _) = step_bounded(&quoted, 2_000);
+    let result = compiler::program_result(&storage, root).unwrap_or(root);
+    assert_eq!(
+        stmt_int_and_nyes(&storage, result, 2),
+        (Some(10), Nyes::Constant),
+        "the quoted spelling reads `'cond` by copy"
+    );
+}
+
 // ---------------------------------------------------------------------------------------------------
 // AWAITING A RULING: order dependence (docs/todo/async-fvm/order-dependence.md, FOOP-37 Open Question
 // "Dependency readiness and forward reads"). The owner ruled on 2026-12-29 (design-iteration-1.md Q1) that
