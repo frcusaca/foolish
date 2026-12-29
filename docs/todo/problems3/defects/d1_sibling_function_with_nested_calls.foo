@@ -1,0 +1,21 @@
+{
+
+	!! DEFECT d1 (problems3). Two sibling functions that each contain a nested call of a `'cond` function, both
+	!! reading the same free names (l, w, h): calling ONE of them never settles: ALARM: Iteration exceeded 9999.
+	!!
+	!! expected: want_2 is 2 (min of min(l, w) and h, with l = 2, w = 3, h = 4)
+	!! observed: ALARM: Iteration exceeded 9999, want_2 stays `{l = 2; w = 3; h = 4} f` (PREMBRIONIC)
+	!!
+	!! Contrasts that DO work (each run separately):
+	!!   - `g` removed;  or `g = {r = 0}`;  or `g` with one level of call only;
+	!!   - `g` with literal arguments (`{a = 1; b = 2}`) instead of the free names l, w, h;
+	!!   - the same two functions when `min2` is plain arithmetic (`{r = a + b}`) instead of a `'cond` table;
+	!!   - `f` with nested calls but alone in the program.
+	!! `g` is never called. Found writing problems3/08 (paper and ribbon for one present).
+	'cond = <<#-1~key=('True)&#1>>;
+	min2 = {r = <<{{key = {a, b, 'lt}$; value = a; key = 'True; value = b}, 'cond}$>>};
+	f = {r = ({a = ({a = l; b = w} min2)$; b = h} min2)$};
+	g = {r = ({a = ({a = l; b = w} min2)$; b = h} min2)$};
+
+	want_2 = ({l = 2; w = 3; h = 4} f)$;
+}

@@ -1,0 +1,17 @@
+{
+
+	!! Rosetta "Sylvester's sequence": 2, 3, 7, 43, 1807, 3263443, 10650056950807 ...
+	!! Each term is the product of all the terms before it, plus 1; equivalently s(n+1) = s(n) * s(n) - s(n) + 1.
+	!! The seventh term still fits 64 bits, and the eighth does not.
+	rows = {
+		key = 'True; value = s;
+		key = 'False; value = ({ns = s * s - s + 1; nk = k - 1; s = ns; k = nk} go)$
+	};
+	go = {r = @rows~key=({k, 0, 'eq}$)&#1};
+
+	want_2_for_0 = ({s = 2; k = 0} go)$;
+	want_7_for_2 = ({s = 2; k = 2} go)$;
+	want_1807_for_4 = ({s = 2; k = 4} go)$;
+	want_3263443_for_5 = ({s = 2; k = 5} go)$;
+	want_10650056950807_for_6 = ({s = 2; k = 6} go)$;
+}

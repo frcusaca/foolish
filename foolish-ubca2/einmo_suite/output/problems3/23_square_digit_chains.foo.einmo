@@ -1,0 +1,56 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: problems3/23_square_digit_chains.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-problems3/foolish-ubca2/einmo_suite
+producer: 718dff1c
+producer-diff: sha256:6f74860de38e2c7811ed56a753038ab74737bcab42e65fac73c791dc09f41cb2
+generated: 2026-12-29T22:08:49.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Project Euler 92 on single starts: replace a number by the sum of the squares of its digits, again and again.
+	!! Every start ends at 1 (and stays there) or at 89 (and loops). 44 -> 32 -> 13 -> 10 -> 1.
+	!! 85 -> 89 at once. 99 -> 162 -> 41 -> 17 -> 50 -> 25 -> 29 -> 85 -> 89.
+	!! Numbers below 1000 have three digits (the sum of squares of three digits is at most 243, so every
+	!! number met stays below 1000), so the three digits are taken apart in one line.
+	'mod = <<#-2 - #-2 / #-1 * #-1>>;
+	end89 = {key = 'True; value = 89; key = 'False; value = ({nn = {n, 10, 'mod}$ * {n, 10, 'mod}$ + {n / 10, 10, 'mod}$ * {n / 10, 10, 'mod}$ + n / 100 * (n / 100); n = nn} go)$};
+	rows = {
+		key = 'True; value = 1;
+		key = 'False; value = @end89~key=({n, 89, 'eq}$)&#1
+	};
+	go = {r = @rows~key=({n, 1, 'eq}$)&#1};
+
+	want_1_end_of_44 = ({n = 44} go)$;
+	want_89_end_of_85 = ({n = 85} go)$;
+	want_89_end_of_99 = ({n = 99} go)$;
+	want_1_end_of_7 = ({n = 7} go)$;
+}
+①
+{
+  'mod = <<#-2 - #-2 / #-1 * #-1>>;
+  end89 = {
+    key = 'True;
+    value = 89;
+    key = 'False;
+    value =$ {nn = {n; 10; 'mod}$ * {n; 10; 'mod}$ + {n / 10; 10; 'mod}$ * {n / 10; 10; 'mod}$ + n / 100 * (n / 100); n = nn} go
+  };
+  rows = {
+    key = 'True;
+    value = 1;
+    key = 'False;
+    value = @end89~key=({n; 89; 'eq}$)&#1
+  };
+  go = {
+    r = @rows~key=({n; 1; 'eq}$)&#1
+  };
+  wantˍ1ˍendˍofˍ44 = 1;
+  wantˍ89ˍendˍofˍ85 = 89;
+  wantˍ89ˍendˍofˍ99 = 89;
+  wantˍ1ˍendˍofˍ7 = 1
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:50aa914e7c4f8a48778135f503f825c5733c951c3a5f98c130dddf78e71601e2","timestamp":"2026-12-29T22:08:49.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:50aa914e7c4f8a48778135f503f825c5733c951c3a5f98c130dddf78e71601e2","timestamp":"2026-12-29T22:08:49.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"ztU73v+LVH/BGbvyHVAhMKpc9JfnDWCM3gSdRYmn2TBrmeNLU9ni4YIhN+wzHndTIpNcVQcfB63c7QdvLZrBCA==","produced_by":"einmo 0.1.0 sha256:50aa914e7c4f8a48778135f503f825c5733c951c3a5f98c130dddf78e71601e2","timestamp":"2026-12-29T22:08:49.000000000Z"}

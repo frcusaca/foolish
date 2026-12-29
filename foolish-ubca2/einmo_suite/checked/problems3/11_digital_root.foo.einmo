@@ -1,0 +1,76 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: problems3/11_digital_root.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-problems3/foolish-ubca2/einmo_suite
+producer: 718dff1c
+producer-diff: sha256:3d266e1616aacf36a1a01dcef90f2918dd7c4954077bf7e4af56e1beec2949de
+generated: 2026-12-29T22:08:47.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Rosetta "Digital root": add up the digits of n, then the digits of that sum, and so on until one digit is
+	!! left. That digit is the root and the number of additions is the (additive) persistence.
+	!! 627615 -> 27 -> 9: persistence 2, root 9.    39 -> 12 -> 3: persistence 2, root 3.
+	'mod = <<#-2 - #-2 / #-1 * #-1>>;
+	dsum_rows = {
+		key = 'True; value = acc;
+		key = 'False; value = ({nacc = acc + {n, 10, 'mod}$; nn = n / 10; acc = nacc; n = nn} dsum)$
+	};
+	dsum = {r = @dsum_rows~key=({n, 0, 'eq}$)&#1};
+	root_rows = {
+		key = 'True; value = n;
+		key = 'False; value = ({nn = ({n = n; acc = 0} dsum)$; nsteps = steps + 1; n = nn; steps = nsteps} root)$
+	};
+	root = {r = @root_rows~key=({n, 10, 'lt}$)&#1};
+	steps_rows = {
+		key = 'True; value = steps;
+		key = 'False; value = ({nn = ({n = n; acc = 0} dsum)$; nsteps = steps + 1; n = nn; steps = nsteps} persistence)$
+	};
+	persistence = {r = @steps_rows~key=({n, 10, 'lt}$)&#1};
+
+	want_3_root_of_39 = ({n = 39; steps = 0} root)$;
+	want_2_persistence_of_39 = ({n = 39; steps = 0} persistence)$;
+	want_9_root_of_627615 = ({n = 627615; steps = 0} root)$;
+	want_2_persistence_of_627615 = ({n = 627615; steps = 0} persistence)$;
+}
+①
+{
+  'mod = <<#-2 - #-2 / #-1 * #-1>>;
+  dsumˍrows = {
+    key = 'True;
+    value = acc;
+    key = 'False;
+    value =$ {nacc = acc + {n; 10; 'mod}$; nn = n / 10; acc = nacc; n = nn} dsum
+  };
+  dsum = {
+    r = @dsumˍrows~key=({n; 0; 'eq}$)&#1
+  };
+  rootˍrows = {
+    key = 'True;
+    value = n;
+    key = 'False;
+    value =$ {nn =$ {n = n; acc = 0} dsum; nsteps = steps + 1; n = nn; steps = nsteps} root
+  };
+  root = {
+    r = @rootˍrows~key=({n; 10; 'lt}$)&#1
+  };
+  stepsˍrows = {
+    key = 'True;
+    value = steps;
+    key = 'False;
+    value =$ {nn =$ {n = n; acc = 0} dsum; nsteps = steps + 1; n = nn; steps = nsteps} persistence
+  };
+  persistence = {
+    r = @stepsˍrows~key=({n; 10; 'lt}$)&#1
+  };
+  wantˍ3ˍrootˍofˍ39 = 3;
+  wantˍ2ˍpersistenceˍofˍ39 = 2;
+  wantˍ9ˍrootˍofˍ627615 = 9;
+  wantˍ2ˍpersistenceˍofˍ627615 = 2
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:50aa914e7c4f8a48778135f503f825c5733c951c3a5f98c130dddf78e71601e2","timestamp":"2026-12-29T22:08:47.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:50aa914e7c4f8a48778135f503f825c5733c951c3a5f98c130dddf78e71601e2","timestamp":"2026-12-29T22:08:47.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"c4Dggcc1mlFdD8vV4GNBZU3d/b28PWbY2C1rJ+AzyrRded15yIyT8iRMmLoU24I7L2mFJ2261jAn4SE1OxqXCg==","produced_by":"einmo 0.1.0 sha256:50aa914e7c4f8a48778135f503f825c5733c951c3a5f98c130dddf78e71601e2","timestamp":"2026-12-29T22:08:47.000000000Z"}
+{"key":"stage:checked","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"K57rMxoZrIdyctdb37zZAluqfKLZKRvKKte3rUD1wfgTPoBXb/WFWEOfqOeFZ7EjlEBWpSctUBBda0dEoPpyCw==","produced_by":"einmo 0.1.0 sha256:168588fa461604ac9b4d56e28cc3bd87773fd193c5c265c3c124e8543e3948d3","timestamp":"2026-12-29T22:10:43.000000000Z"}

@@ -1,0 +1,18 @@
+{
+
+	!! Rosetta "Sierpinski triangle" by Pascal's triangle: colour the odd entries of Pascal's triangle and the
+	!! picture is the Sierpinski triangle. How many entries of row n are odd? Walk along the row with the running
+	!! binomial c = C(n, k), next C(n, k + 1) = c * (n - k) / (k + 1), and count the odd ones.
+	!! Row 10 is 1 10 45 120 210 252 210 120 45 10 1: four odd entries (1, 45, 45, 1).
+	'mod = <<#-2 - #-2 / #-1 * #-1>>;
+	one_if_odd = {key = 'True; value = 1; key = 'False; value = 0};
+	rows = {
+		key = 'True; value = acc;
+		key = 'False; value = ({nacc = acc + @one_if_odd~key=({{c, 2, 'mod}$, 1, 'eq}$)&#1; nc = c * (n - k) / (k + 1); nk = k + 1; acc = nacc; c = nc; k = nk} go)$
+	};
+	go = {r = @rows~key=({k, n, 'gt}$)&#1};
+
+	want_1_for_row_0 = ({n = 0; k = 0; c = 1; acc = 0} go)$;
+	want_4_for_row_5 = ({n = 5; k = 0; c = 1; acc = 0} go)$;
+	want_4_for_row_10 = ({n = 10; k = 0; c = 1; acc = 0} go)$;
+}

@@ -1,0 +1,48 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: problems3/13_sylvester.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-problems3/foolish-ubca2/einmo_suite
+producer: 718dff1c
+producer-diff: sha256:afa7b3eca916b578f2cbedca24420759b08d03ca40e68460c8af25a2c58559df
+generated: 2026-12-29T22:08:46.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Rosetta "Sylvester's sequence": 2, 3, 7, 43, 1807, 3263443, 10650056950807 ...
+	!! Each term is the product of all the terms before it, plus 1; equivalently s(n+1) = s(n) * s(n) - s(n) + 1.
+	!! The seventh term still fits 64 bits, and the eighth does not.
+	rows = {
+		key = 'True; value = s;
+		key = 'False; value = ({ns = s * s - s + 1; nk = k - 1; s = ns; k = nk} go)$
+	};
+	go = {r = @rows~key=({k, 0, 'eq}$)&#1};
+
+	want_2_for_0 = ({s = 2; k = 0} go)$;
+	want_7_for_2 = ({s = 2; k = 2} go)$;
+	want_1807_for_4 = ({s = 2; k = 4} go)$;
+	want_3263443_for_5 = ({s = 2; k = 5} go)$;
+	want_10650056950807_for_6 = ({s = 2; k = 6} go)$;
+}
+①
+{
+  rows = {
+    key = 'True;
+    value = s;
+    key = 'False;
+    value =$ {ns = s * s - s + 1; nk = k - 1; s = ns; k = nk} go
+  };
+  go = {
+    r = @rows~key=({k; 0; 'eq}$)&#1
+  };
+  wantˍ2ˍforˍ0 = 2;
+  wantˍ7ˍforˍ2 = 7;
+  wantˍ1807ˍforˍ4 = 1807;
+  wantˍ3263443ˍforˍ5 = 3263443;
+  wantˍ10650056950807ˍforˍ6 = 10650056950807
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:50aa914e7c4f8a48778135f503f825c5733c951c3a5f98c130dddf78e71601e2","timestamp":"2026-12-29T22:08:46.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:50aa914e7c4f8a48778135f503f825c5733c951c3a5f98c130dddf78e71601e2","timestamp":"2026-12-29T22:08:46.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"Y3nvSUoVs4NTyLrlUPWTJHYGt68lOaaHbeiTMiw3PZJ+64wiKl1DGXmGNY8+xuOsFrxLtVfj9bv84GZKkO1oBw==","produced_by":"einmo 0.1.0 sha256:50aa914e7c4f8a48778135f503f825c5733c951c3a5f98c130dddf78e71601e2","timestamp":"2026-12-29T22:08:46.000000000Z"}
+{"key":"stage:checked","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"3H6cd1r1sGIybegrsUiul+jhvCTkodY31pEveuB2z2bRz2ZRpDgy19qDSGWtpJ/Mfy+gXzMNaGsbaLRQNrsiCA==","produced_by":"einmo 0.1.0 sha256:168588fa461604ac9b4d56e28cc3bd87773fd193c5c265c3c124e8543e3948d3","timestamp":"2026-12-29T22:10:43.000000000Z"}

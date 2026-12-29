@@ -1,0 +1,20 @@
+{
+
+	!! Project Euler 73 with a small bound: how many fractions n/d lie strictly between 1/3 and 1/2 when d is
+	!! at most `limit`? Rosetta "Farey sequence" gives a way to list them in order without ever testing a fraction:
+	!! if a/b and c/d are neighbours, the next one is (k c - a) / (k d - b) with k = (limit + b) / d.
+	!! Start at 1/3, whose neighbour is c/d with c = (limit + 1) / 3 and d = 3c - 1, and count until 1/2 appears.
+	!! With limit 8 the three are 3/8, 2/5, 3/7 (the puzzle says three).
+	rows = {
+		key = 'True; value = count;
+		key = 'False; value = ({na = c; nb = d; nc = (limit + b) / d * c - a; nd = (limit + b) / d * d - b; ncount = count + 1; a = na; b = nb; c = nc; d = nd; count = ncount} go)$
+	};
+	go = {r = @rows~key=({2 * c, d, 'eq}$)&#1};
+	start = {r = ({a = 1; b = 3; c = (limit + 1) / 3; d = 3 * ((limit + 1) / 3) - 1; count = 0} go)$};
+
+	want_0_for_3 = ({limit = 3} start)$;
+	want_1_for_5 = ({limit = 5} start)$;
+	want_3_for_8 = ({limit = 8} start)$;
+	want_4_for_10 = ({limit = 10} start)$;
+	want_7_for_12 = ({limit = 12} start)$;
+}

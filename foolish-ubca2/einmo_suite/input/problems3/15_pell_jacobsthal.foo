@@ -1,0 +1,21 @@
+{
+
+	!! Two second-order recurrences from Rosetta, same shape as Fibonacci with different weights:
+	!! Pell numbers: p(n) = 2 p(n-1) + p(n-2), from 0, 1: 0 1 2 5 12 29 70 169 408 ...
+	!! Jacobsthal numbers: j(n) = j(n-1) + 2 j(n-2), from 0, 1: 0 1 1 3 5 11 21 43 85 171 ...
+	prows = {
+		key = 'True; value = a;
+		key = 'False; value = ({na = b; nb = 2 * b + a; nk = k - 1; a = na; b = nb; k = nk} pell)$
+	};
+	pell = {r = @prows~key=({k, 0, 'eq}$)&#1};
+	jrows = {
+		key = 'True; value = a;
+		key = 'False; value = ({na = b; nb = b + 2 * a; nk = k - 1; a = na; b = nb; k = nk} jacobsthal)$
+	};
+	jacobsthal = {r = @jrows~key=({k, 0, 'eq}$)&#1};
+
+	want_12_pell_4 = ({a = 0; b = 1; k = 4} pell)$;
+	want_169_pell_7 = ({a = 0; b = 1; k = 7} pell)$;
+	want_5_jacobsthal_4 = ({a = 0; b = 1; k = 4} jacobsthal)$;
+	want_171_jacobsthal_9 = ({a = 0; b = 1; k = 9} jacobsthal)$;
+}

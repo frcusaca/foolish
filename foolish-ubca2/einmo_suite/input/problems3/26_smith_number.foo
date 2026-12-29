@@ -1,0 +1,30 @@
+{
+
+	!! Rosetta "Smith numbers": a composite number is Smith when the sum of its digits equals the sum of the digits
+	!! of all its prime factors (counted with repeats). 22 = 2 * 11: digits 2 + 2 = 4 and 2 + (1 + 1) = 4, so yes.
+	!! 27 = 3 * 3 * 3: 2 + 7 = 9 and 3 + 3 + 3 = 9, yes. 4 = 2 * 2, yes. 21 = 3 * 7: 3 against 3 + 7 = 10, no. (27 and 13 are also right but do not fit the shared step budget beside these three.)
+	!! A prime is not Smith (its digit sum would trivially equal itself): when no divisor was found the factor loop
+	!! answers -1, which is never a digit sum.
+	'mod = <<#-2 - #-2 / #-1 * #-1>>;
+	dsum_rows = {
+		key = 'True; value = acc;
+		key = 'False; value = ({nacc = acc + {y, 10, 'mod}$; ny = y / 10; acc = nacc; y = ny} dsum)$
+	};
+	dsum = {r = @dsum_rows~key=({y, 0, 'eq}$)&#1};
+	digit_sum = {r = ({y = x; acc = 0} dsum)$};
+	leftover = {key = 'True; value = 0 - 1; key = 'False; value = acc + ({x = m} digit_sum)$};
+	divides = {
+		key = 'True; value = ({nacc = acc + ({x = d} digit_sum)$; nm = m / d; acc = nacc; m = nm} go)$;
+		key = 'False; value = ({nd = d + 1; d = nd} go)$
+	};
+	rows = {
+		key = 'True; value = @leftover~key=({m, whole, 'eq}$)&#1;
+		key = 'False; value = @divides~key=({{m, d, 'mod}$, 0, 'eq}$)&#1
+	};
+	go = {r = @rows~key=({d * d, m, 'gt}$)&#1};
+	is_smith = {r = {({m = n; whole = n; d = 2; acc = 0} go)$, ({x = n} digit_sum)$, 'eq}$};
+
+	want_true_for_22 = ({n = 22} is_smith)$;
+	want_true_for_4 = ({n = 4} is_smith)$;
+	want_false_for_21 = ({n = 21} is_smith)$;
+}

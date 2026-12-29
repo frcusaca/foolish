@@ -1,0 +1,46 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: problems3/31_motzkin_numbers.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-problems3/foolish-ubca2/einmo_suite
+producer: 8a64ebed
+producer-diff: sha256:a305d10b7703e25fbcc7056df1c933604f0bb98160dfb77643588fdd957ec7c7
+generated: 2026-12-29T22:16:06.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Rosetta "Motzkin numbers": 1, 1, 2, 4, 9, 21, 51, 127, 323, 835, 2188 ... (the ways to draw non-crossing
+	!! chords between n points on a line). Each is made from the two before it:
+	!!     (n + 2) M(n) = (2n + 1) M(n - 1) + (3n - 3) M(n - 2)
+	!! and the division by n + 2 always comes out exact. Keep (a, b) = (M(n - 2), M(n - 1)) and the index i = n.
+	rows = {
+		key = 'True; value = b;
+		key = 'False; value = ({na = b; nb = ((2 * i + 1) * b + (3 * i - 3) * a) / (i + 2); ni = i + 1; a = na; b = nb; i = ni} go)$
+	};
+	go = {r = @rows~key=({i, n + 1, 'eq}$)&#1};
+
+	want_1_for_1 = ({a = 1; b = 1; i = 2; n = 1} go)$;
+	want_4_for_3 = ({a = 1; b = 1; i = 2; n = 3} go)$;
+	want_21_for_5 = ({a = 1; b = 1; i = 2; n = 5} go)$;
+	want_127_for_7 = ({a = 1; b = 1; i = 2; n = 7} go)$;
+}
+①
+{
+  rows = {
+    key = 'True;
+    value = b;
+    key = 'False;
+    value =$ {na = b; nb = ((2 * i + 1) * b + (3 * i - 3) * a) / (i + 2); ni = i + 1; a = na; b = nb; i = ni} go
+  };
+  go = {
+    r = @rows~key=({i; n + 1; 'eq}$)&#1
+  };
+  wantˍ1ˍforˍ1 = 1;
+  wantˍ4ˍforˍ3 = 4;
+  wantˍ21ˍforˍ5 = 21;
+  wantˍ127ˍforˍ7 = 127
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:50aa914e7c4f8a48778135f503f825c5733c951c3a5f98c130dddf78e71601e2","timestamp":"2026-12-29T22:16:06.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:50aa914e7c4f8a48778135f503f825c5733c951c3a5f98c130dddf78e71601e2","timestamp":"2026-12-29T22:16:06.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"WrroDBXfYXLRAqEElAEKkuwuKhpEtDwPuDPDuyHUts0eqkYiBBkPOFg4DYm0lC+Kea/0YJWSpCaahRxukP1QAw==","produced_by":"einmo 0.1.0 sha256:50aa914e7c4f8a48778135f503f825c5733c951c3a5f98c130dddf78e71601e2","timestamp":"2026-12-29T22:16:06.000000000Z"}

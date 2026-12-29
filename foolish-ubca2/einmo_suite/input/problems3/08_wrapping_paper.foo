@@ -1,0 +1,24 @@
+{
+
+	!! Advent of Code 2015 day 2: a present is l by w by h. The paper is the surface area, 2lw + 2wh + 2hl,
+	!! plus the area of its smallest side. The ribbon is the smallest perimeter of a face plus the volume.
+	!! The puzzle's examples: 2x3x4 needs 58 of paper and 34 of ribbon, 1x1x10 needs 43 and 14.
+	!! `min3` is called once in each function: two calls of a two-way minimum in each function stop the
+	!! program (docs/todo/problems3/defects/d1), so the three-way minimum is one function with its own two steps.
+	'cond = <<#-1~key=('True)&#1>>;
+	min3 = {
+		lo = <<{{key = {a, b, 'lt}$; value = a; key = 'True; value = b}, 'cond}$>>;
+		r = <<{{key = {lo, c, 'lt}$; value = lo; key = 'True; value = c}, 'cond}$>>
+	};
+	paper = {
+		r = 2 * l * w + 2 * w * h + 2 * h * l + ({a = l * w; b = w * h; c = h * l} min3)$
+	};
+	ribbon = {
+		r = 2 * ({a = l + w; b = w + h; c = h + l} min3)$ + l * w * h
+	};
+
+	want_58_paper_2_3_4 = ({l = 2; w = 3; h = 4} paper)$;
+	want_43_paper_1_1_10 = ({l = 1; w = 1; h = 10} paper)$;
+	want_34_ribbon_2_3_4 = ({l = 2; w = 3; h = 4} ribbon)$;
+	want_14_ribbon_1_1_10 = ({l = 1; w = 1; h = 10} ribbon)$;
+}

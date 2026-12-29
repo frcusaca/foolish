@@ -1,0 +1,22 @@
+{
+
+	!! CSES "Coin Piles": two piles of a and b coins. One move takes 1 coin from one pile and 2 from the other.
+	!! Can both piles be emptied? Yes exactly when 3 divides a + b and neither pile is more than twice the other.
+	!! (a, b) = (2, 1) takes 2 from the first and 1 from the second: yes. (2, 2) can not: 4 is not a multiple of 3.
+	'mod = <<#-2 - #-2 / #-1 * #-1>>;
+	'cond = <<#-1~key=('True)&#1>>;
+	can = {
+		r = <<{{
+			key = {{a + b, 3, 'mod}$, 0, 'gt}$; value = 'False;
+			key = {a, 2 * b, 'gt}$; value = 'False;
+			key = {b, 2 * a, 'gt}$; value = 'False;
+			key = 'True; value = 'True
+		}, 'cond}$>>
+	};
+
+	want_true_for_2_1 = ({a = 2; b = 1} can)$;
+	want_false_for_2_2 = ({a = 2; b = 2} can)$;
+	want_true_for_3_3 = ({a = 3; b = 3} can)$;
+	want_false_for_1_5 = ({a = 1; b = 5} can)$;
+	want_true_for_0_0 = ({a = 0; b = 0} can)$;
+}

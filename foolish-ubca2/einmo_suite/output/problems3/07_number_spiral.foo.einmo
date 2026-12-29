@@ -1,0 +1,55 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: problems3/07_number_spiral.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-problems3/foolish-ubca2/einmo_suite
+producer: 718dff1c
+producer-diff: sha256:3b096e7f6bf467b1a6c7c291373e5f535f8abfe5e7d9f45bdf569fb65d2e3fdb
+generated: 2026-12-29T22:08:48.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! CSES "Number Spiral": the grid is filled along bent lines, each bend one square larger:
+	!!     1  2  9 10 25
+	!!     4  3  8 11 24
+	!!     5  6  7 12 23
+	!!    16 15 14 13 22
+	!!    17 18 19 20 21
+	!! What is in row y, column x? Let m be the larger of x and y: the bend is the m-th, it ends at m * m.
+	!! For odd m swap the roles of x and y (the odd bends run the other way); then, writing (u, v) for the
+	!! swapped pair, the value is m * m - v + 1 when u = m, and (m - 1) * (m - 1) + u otherwise.
+	'cond = <<#-1~key=('True)&#1>>;
+	'mod = <<#-2 - #-2 / #-1 * #-1>>;
+	cell = {
+		m = <<{{key = {x, y, 'gt}$; value = x; key = 'True; value = y}, 'cond}$>>;
+		u = <<{{key = {{m, 2, 'mod}$, 0, 'eq}$; value = y; key = 'True; value = x}, 'cond}$>>;
+		v = <<{{key = {{m, 2, 'mod}$, 0, 'eq}$; value = x; key = 'True; value = y}, 'cond}$>>;
+		r = <<{{key = {u, m, 'eq}$; value = m * m - v + 1; key = 'True; value = (m - 1) * (m - 1) + u}, 'cond}$>>
+	};
+
+	want_1_for_1_1 = ({y = 1; x = 1} cell)$;
+	want_8_for_2_3 = ({y = 2; x = 3} cell)$;
+	want_15_for_4_2 = ({y = 4; x = 2} cell)$;
+	want_25_for_1_5 = ({y = 1; x = 5} cell)$;
+	want_22_for_4_5 = ({y = 4; x = 5} cell)$;
+}
+①
+{
+  'cond = <<#-1~key='True&#1>>;
+  'mod = <<#-2 - #-2 / #-1 * #-1>>;
+  cell = {
+    m = <<{{key =$ {x; y; 'gt}; value = x; key = 'True; value = y}; 'cond}$>>;
+    u = <<{{key =$ {{m; 2; 'mod}$; 0; 'eq}; value = y; key = 'True; value = x}; 'cond}$>>;
+    v = <<{{key =$ {{m; 2; 'mod}$; 0; 'eq}; value = x; key = 'True; value = y}; 'cond}$>>;
+    r = <<{{key =$ {u; m; 'eq}; value = m * m - v + 1; key = 'True; value = (m - 1) * (m - 1) + u}; 'cond}$>>
+  };
+  wantˍ1ˍforˍ1ˍ1 = 1;
+  wantˍ8ˍforˍ2ˍ3 = 8;
+  wantˍ15ˍforˍ4ˍ2 = 15;
+  wantˍ25ˍforˍ1ˍ5 = 25;
+  wantˍ22ˍforˍ4ˍ5 = 22
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:50aa914e7c4f8a48778135f503f825c5733c951c3a5f98c130dddf78e71601e2","timestamp":"2026-12-29T22:08:48.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:50aa914e7c4f8a48778135f503f825c5733c951c3a5f98c130dddf78e71601e2","timestamp":"2026-12-29T22:08:48.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"4OHwLAsBAn1NmGCNZJBMiMEgXBblteAdnzkII/aGPI1BNyESv4/vCo5fy5IvD29dYIX4Mxcpw5Bw4yrK6pLiAw==","produced_by":"einmo 0.1.0 sha256:50aa914e7c4f8a48778135f503f825c5733c951c3a5f98c130dddf78e71601e2","timestamp":"2026-12-29T22:08:48.000000000Z"}

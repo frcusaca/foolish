@@ -1,0 +1,17 @@
+{
+
+	!! Rosetta "Motzkin numbers": 1, 1, 2, 4, 9, 21, 51, 127, 323, 835, 2188 ... (the ways to draw non-crossing
+	!! chords between n points on a line). Each is made from the two before it:
+	!!     (n + 2) M(n) = (2n + 1) M(n - 1) + (3n - 3) M(n - 2)
+	!! and the division by n + 2 always comes out exact. Keep (a, b) = (M(n - 2), M(n - 1)) and the index i = n.
+	rows = {
+		key = 'True; value = b;
+		key = 'False; value = ({na = b; nb = ((2 * i + 1) * b + (3 * i - 3) * a) / (i + 2); ni = i + 1; a = na; b = nb; i = ni} go)$
+	};
+	go = {r = @rows~key=({i, n + 1, 'eq}$)&#1};
+
+	want_1_for_1 = ({a = 1; b = 1; i = 2; n = 1} go)$;
+	want_4_for_3 = ({a = 1; b = 1; i = 2; n = 3} go)$;
+	want_21_for_5 = ({a = 1; b = 1; i = 2; n = 5} go)$;
+	want_127_for_7 = ({a = 1; b = 1; i = 2; n = 7} go)$;
+}

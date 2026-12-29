@@ -1,0 +1,18 @@
+{
+
+	!! Project Euler 71 with a small bound: list the fractions n/d with d up to a limit, in order of size. Which
+	!! fraction sits just to the left of 3/7? (The answer asked for is its numerator.)
+	!! For each d the largest n with n/d below 3/7 is (3d - 1) / 7, rounded down; keep the best so far.
+	!! n/d beats bn/bd exactly when n * bd > bn * d. With d up to 8 the neighbour is 2/5 (the puzzle says so).
+	better = {key = 'True; value = (3 * d - 1) / 7; key = 'False; value = bn};
+	better_d = {key = 'True; value = d; key = 'False; value = bd};
+	rows = {
+		key = 'True; value = bn;
+		key = 'False; value = ({nbn = @better~key=({(3 * d - 1) / 7 * bd, bn * d, 'gt}$)&#1; nbd = @better_d~key=({(3 * d - 1) / 7 * bd, bn * d, 'gt}$)&#1; nd = d + 1; bn = nbn; bd = nbd; d = nd} go)$
+	};
+	go = {r = @rows~key=({d, limit, 'gt}$)&#1};
+
+	want_1_for_3 = ({limit = 3; d = 2; bn = 0; bd = 1} go)$;
+	want_2_for_8 = ({limit = 8; d = 2; bn = 0; bd = 1} go)$;
+	want_5_for_12 = ({limit = 12; d = 2; bn = 0; bd = 1} go)$;
+}

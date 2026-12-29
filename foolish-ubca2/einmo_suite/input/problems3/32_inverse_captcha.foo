@@ -1,0 +1,22 @@
+{
+
+	!! Advent of Code 2017 day 1: add up every digit that equals the digit after it, where the digit after the last
+	!! one is the first (the list is a circle). 1122 gives 1 + 2 = 3, 1111 gives 4, 1234 gives 0, 91212129 gives 9
+	!! (the last 9 meets the first 9). The puzzle input is a string of digits; here it is a number, which is
+	!! fine as long as it does not begin with 0. Peel digits from the right, remember the one just peeled
+	!! (`prev`, the digit to its right); at the end `prev` is the first digit, and it is compared with the last.
+	'mod = <<#-2 - #-2 / #-1 * #-1>>;
+	same = {key = 'True; value = acc + d; key = 'False; value = acc};
+	wrap = {key = 'True; value = acc + prev; key = 'False; value = acc};
+	rows = {
+		key = 'True; value = @wrap~key=({prev, last, 'eq}$)&#1;
+		key = 'False; value = ({nacc = @same~key=({d, prev, 'eq}$)&#1; nprev = d; nm = m / 10; acc = nacc; prev = nprev; m = nm} go)$
+	};
+	go = {d = {m, 10, 'mod}$; r = @rows~key=({m, 0, 'eq}$)&#1};
+	captcha = {r = ({m = n; prev = 0 - 1; acc = 0; last = {n, 10, 'mod}$} go)$};
+
+	want_3_for_1122 = ({n = 1122} captcha)$;
+	want_4_for_1111 = ({n = 1111} captcha)$;
+	want_0_for_1234 = ({n = 1234} captcha)$;
+	want_9_for_91212129 = ({n = 91212129} captcha)$;
+}

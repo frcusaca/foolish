@@ -1,0 +1,81 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: problems3/17_abundant_deficient_perfect.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-problems3/foolish-ubca2/einmo_suite
+producer: 718dff1c
+producer-diff: sha256:3b096e7f6bf467b1a6c7c291373e5f535f8abfe5e7d9f45bdf569fb65d2e3fdb
+generated: 2026-12-29T22:08:48.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Rosetta "Abundant, deficient and perfect number classifications": compare the sum s of the proper divisors
+	!! of n (the divisors below n) with n itself: s < n is deficient (0), s = n is perfect (1), s > n abundant (2).
+	!! Divisors come in pairs d and n / d, so only d with d * d <= n are tried; 1 is always a divisor.
+	!! 6 = 1 + 2 + 3 and 28 are perfect, 8 is deficient (7), 12 is abundant (16), 18 abundant (21).
+	'mod = <<#-2 - #-2 / #-1 * #-1>>;
+	'cond = <<#-1~key=('True)&#1>>;
+	pair = {
+		key = 'True; value = d;
+		key = 'False; value = d + n / d
+	};
+	hit = {
+		key = 'True; value = ({nacc = acc + @pair~key=({d * d, n, 'eq}$)&#1; nd = d + 1; acc = nacc; d = nd} go)$;
+		key = 'False; value = ({nd = d + 1; d = nd} go)$
+	};
+	rows = {
+		key = 'True; value = acc;
+		key = 'False; value = @hit~key=({{n, d, 'mod}$, 0, 'eq}$)&#1
+	};
+	go = {r = @rows~key=({d * d, n, 'gt}$)&#1};
+	class = {
+		s = ({n = n; d = 2; acc = 1} go)$;
+		r = <<{{key = {s, n, 'lt}$; value = 0; key = {s, n, 'eq}$; value = 1; key = 'True; value = 2}, 'cond}$>>
+	};
+
+	want_1_perfect_6 = ({n = 6} class)$;
+	want_0_deficient_8 = ({n = 8} class)$;
+	want_2_abundant_12 = ({n = 12} class)$;
+	want_2_abundant_18 = ({n = 18} class)$;
+	want_1_perfect_28 = ({n = 28} class)$;
+}
+①
+{
+  'mod = <<#-2 - #-2 / #-1 * #-1>>;
+  'cond = <<#-1~key='True&#1>>;
+  pair = {
+    key = 'True;
+    value = d;
+    key = 'False;
+    value = d + n / d
+  };
+  hit = {
+    key = 'True;
+    value =$ {nacc = acc + @pair~key=({d * d; n; 'eq}$)&#1; nd = d + 1; acc = nacc; d = nd} go;
+    key = 'False;
+    value =$ {nd = d + 1; d = nd} go
+  };
+  rows = {
+    key = 'True;
+    value = acc;
+    key = 'False;
+    value = @hit~key=({{n; d; 'mod}$; 0; 'eq}$)&#1
+  };
+  go = {
+    r = @rows~key=({d * d; n; 'gt}$)&#1
+  };
+  class = {
+    s =$ {n = n; d = 2; acc = 1; r = @rows~key=({4; n; 'gt}$)&#1};
+    r = <<{{key =$ {s; n; 'lt}; value = 0; key =$ {s; n; 'eq}; value = 1; key = 'True; value = 2}; 'cond}$>>
+  };
+  wantˍ1ˍperfectˍ6 = 1;
+  wantˍ0ˍdeficientˍ8 = 0;
+  wantˍ2ˍabundantˍ12 = 2;
+  wantˍ2ˍabundantˍ18 = 2;
+  wantˍ1ˍperfectˍ28 = 1
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:50aa914e7c4f8a48778135f503f825c5733c951c3a5f98c130dddf78e71601e2","timestamp":"2026-12-29T22:08:48.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:50aa914e7c4f8a48778135f503f825c5733c951c3a5f98c130dddf78e71601e2","timestamp":"2026-12-29T22:08:48.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"WBY7gZEeyutqPqSA/0+v62pzrEaHTCjfSlWHy0ptnKc9sDZSZjyzvwZzdAgNd4PBeiK3fZPB42bbbnmzHK1JAA==","produced_by":"einmo 0.1.0 sha256:50aa914e7c4f8a48778135f503f825c5733c951c3a5f98c130dddf78e71601e2","timestamp":"2026-12-29T22:08:48.000000000Z"}
+{"key":"stage:checked","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"ciKxKRej5M8TDW7EiQdlY1Cr2abRIGpcB296j2yM6U4fjFHRKcI03o8U4CNwAZklrEEgelfXxJFvUKwd/E2ACg==","produced_by":"einmo 0.1.0 sha256:168588fa461604ac9b4d56e28cc3bd87773fd193c5c265c3c124e8543e3948d3","timestamp":"2026-12-29T22:10:44.000000000Z"}

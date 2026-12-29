@@ -1,0 +1,59 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: problems3/21_ordered_fractions.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-problems3/foolish-ubca2/einmo_suite
+producer: 718dff1c
+producer-diff: sha256:6f74860de38e2c7811ed56a753038ab74737bcab42e65fac73c791dc09f41cb2
+generated: 2026-12-29T22:08:49.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Project Euler 71 with a small bound: list the fractions n/d with d up to a limit, in order of size. Which
+	!! fraction sits just to the left of 3/7? (The answer asked for is its numerator.)
+	!! For each d the largest n with n/d below 3/7 is (3d - 1) / 7, rounded down; keep the best so far.
+	!! n/d beats bn/bd exactly when n * bd > bn * d. With d up to 8 the neighbour is 2/5 (the puzzle says so).
+	better = {key = 'True; value = (3 * d - 1) / 7; key = 'False; value = bn};
+	better_d = {key = 'True; value = d; key = 'False; value = bd};
+	rows = {
+		key = 'True; value = bn;
+		key = 'False; value = ({nbn = @better~key=({(3 * d - 1) / 7 * bd, bn * d, 'gt}$)&#1; nbd = @better_d~key=({(3 * d - 1) / 7 * bd, bn * d, 'gt}$)&#1; nd = d + 1; bn = nbn; bd = nbd; d = nd} go)$
+	};
+	go = {r = @rows~key=({d, limit, 'gt}$)&#1};
+
+	want_1_for_3 = ({limit = 3; d = 2; bn = 0; bd = 1} go)$;
+	want_2_for_8 = ({limit = 8; d = 2; bn = 0; bd = 1} go)$;
+	want_5_for_12 = ({limit = 12; d = 2; bn = 0; bd = 1} go)$;
+}
+①
+{
+  better = {
+    key = 'True;
+    value = (3 * d - 1) / 7;
+    key = 'False;
+    value = bn
+  };
+  betterˍd = {
+    key = 'True;
+    value = d;
+    key = 'False;
+    value = bd
+  };
+  rows = {
+    key = 'True;
+    value = bn;
+    key = 'False;
+    value =$ {nbn = @better~key=({(3 * d - 1) / 7 * bd; bn * d; 'gt}$)&#1; nbd = @betterˍd~key=({(3 * d - 1) / 7 * bd; bn * d; 'gt}$)&#1; nd = d + 1; bn = nbn; bd = nbd; d = nd} go
+  };
+  go = {
+    r = @rows~key=({d; limit; 'gt}$)&#1
+  };
+  wantˍ1ˍforˍ3 = 1;
+  wantˍ2ˍforˍ8 = 2;
+  wantˍ5ˍforˍ12 = 5
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:50aa914e7c4f8a48778135f503f825c5733c951c3a5f98c130dddf78e71601e2","timestamp":"2026-12-29T22:08:49.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:50aa914e7c4f8a48778135f503f825c5733c951c3a5f98c130dddf78e71601e2","timestamp":"2026-12-29T22:08:49.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"hknBvE4BbL2sgX9eP6AIbZQXKEyNiX0Gz1d7CsrF6127+X2kYqSYFVihJLJXY56Ft4cRQnAKEl9vWorDK8yQBw==","produced_by":"einmo 0.1.0 sha256:50aa914e7c4f8a48778135f503f825c5733c951c3a5f98c130dddf78e71601e2","timestamp":"2026-12-29T22:08:49.000000000Z"}
+{"key":"stage:checked","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"SOkCaFlRgLvj5ruo+r+UzD0sRP4YFKSqqzbO2c/L3M+OHaOBtzvtYYF8NHqAs82QJni9Aby3yVHnyKCH6x1RCw==","produced_by":"einmo 0.1.0 sha256:168588fa461604ac9b4d56e28cc3bd87773fd193c5c265c3c124e8543e3948d3","timestamp":"2026-12-29T22:10:44.000000000Z"}

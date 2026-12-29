@@ -1,0 +1,15 @@
+{
+
+	!! Advent of Code 2019 day 1, part two: the fuel itself has mass and needs fuel (m / 3 - 2 again), and that
+	!! fuel needs more, until the extra amount is zero or less. Mass 1969 needs 654 + 216 + 70 + 21 + 5 = 966;
+	!! mass 100756 needs 50346; mass 14 needs just 2.
+	rows = {
+		key = 'True; value = acc;
+		key = 'False; value = ({nacc = acc + m / 3 - 2; nm = m / 3 - 2; acc = nacc; m = nm} go)$
+	};
+	go = {r = @rows~key=({m / 3 - 2, 0, 'le}$)&#1};
+
+	want_2_for_14 = ({m = 14; acc = 0} go)$;
+	want_966_for_1969 = ({m = 1969; acc = 0} go)$;
+	want_50346_for_100756 = ({m = 100756; acc = 0} go)$;
+}

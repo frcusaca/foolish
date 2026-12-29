@@ -1,0 +1,27 @@
+{
+
+	!! Rosetta "Digital root": add up the digits of n, then the digits of that sum, and so on until one digit is
+	!! left. That digit is the root and the number of additions is the (additive) persistence.
+	!! 627615 -> 27 -> 9: persistence 2, root 9.    39 -> 12 -> 3: persistence 2, root 3.
+	'mod = <<#-2 - #-2 / #-1 * #-1>>;
+	dsum_rows = {
+		key = 'True; value = acc;
+		key = 'False; value = ({nacc = acc + {n, 10, 'mod}$; nn = n / 10; acc = nacc; n = nn} dsum)$
+	};
+	dsum = {r = @dsum_rows~key=({n, 0, 'eq}$)&#1};
+	root_rows = {
+		key = 'True; value = n;
+		key = 'False; value = ({nn = ({n = n; acc = 0} dsum)$; nsteps = steps + 1; n = nn; steps = nsteps} root)$
+	};
+	root = {r = @root_rows~key=({n, 10, 'lt}$)&#1};
+	steps_rows = {
+		key = 'True; value = steps;
+		key = 'False; value = ({nn = ({n = n; acc = 0} dsum)$; nsteps = steps + 1; n = nn; steps = nsteps} persistence)$
+	};
+	persistence = {r = @steps_rows~key=({n, 10, 'lt}$)&#1};
+
+	want_3_root_of_39 = ({n = 39; steps = 0} root)$;
+	want_2_persistence_of_39 = ({n = 39; steps = 0} persistence)$;
+	want_9_root_of_627615 = ({n = 627615; steps = 0} root)$;
+	want_2_persistence_of_627615 = ({n = 627615; steps = 0} persistence)$;
+}

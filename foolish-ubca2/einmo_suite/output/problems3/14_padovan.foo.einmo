@@ -1,0 +1,45 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: problems3/14_padovan.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-problems3/foolish-ubca2/einmo_suite
+producer: 718dff1c
+producer-diff: sha256:afa7b3eca916b578f2cbedca24420759b08d03ca40e68460c8af25a2c58559df
+generated: 2026-12-29T22:08:46.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Rosetta "Padovan sequence": 1, 1, 1, 2, 2, 3, 4, 5, 7, 9, 12, 16, 21, 28, 37 ... where each term is the
+	!! one two places back plus the one three places back. Keep a window of three terms (a, b, c); one step
+	!! slides it to (b, c, a + b).
+	rows = {
+		key = 'True; value = a;
+		key = 'False; value = ({na = b; nb = c; nc = a + b; nk = k - 1; a = na; b = nb; c = nc; k = nk} go)$
+	};
+	go = {r = @rows~key=({k, 0, 'eq}$)&#1};
+
+	want_1_for_0 = ({a = 1; b = 1; c = 1; k = 0} go)$;
+	want_2_for_3 = ({a = 1; b = 1; c = 1; k = 3} go)$;
+	want_7_for_8 = ({a = 1; b = 1; c = 1; k = 8} go)$;
+	want_16_for_11 = ({a = 1; b = 1; c = 1; k = 11} go)$;
+}
+①
+{
+  rows = {
+    key = 'True;
+    value = a;
+    key = 'False;
+    value =$ {na = b; nb = c; nc = a + b; nk = k - 1; a = na; b = nb; c = nc; k = nk} go
+  };
+  go = {
+    r = @rows~key=({k; 0; 'eq}$)&#1
+  };
+  wantˍ1ˍforˍ0 = 1;
+  wantˍ2ˍforˍ3 = 2;
+  wantˍ7ˍforˍ8 = 7;
+  wantˍ16ˍforˍ11 = 16
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:50aa914e7c4f8a48778135f503f825c5733c951c3a5f98c130dddf78e71601e2","timestamp":"2026-12-29T22:08:46.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:50aa914e7c4f8a48778135f503f825c5733c951c3a5f98c130dddf78e71601e2","timestamp":"2026-12-29T22:08:46.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"lRxAY77PF71K0g38UAUjuCg0C4pXTRI3DDaX2oXOjnUWWVxbtfjn+VNHkirHeTrfHiu1PnXn5ElGbWWlTPcJBA==","produced_by":"einmo 0.1.0 sha256:50aa914e7c4f8a48778135f503f825c5733c951c3a5f98c130dddf78e71601e2","timestamp":"2026-12-29T22:08:46.000000000Z"}

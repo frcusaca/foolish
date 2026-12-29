@@ -1,0 +1,19 @@
+{
+
+	!! Is n a triangular number, 1, 3, 6, 10, 15, 21 ... ? Take away 1, then 2, then 3 ... until nothing is left
+	!! (n was triangular: 21 = 1 + 2 + 3 + 4 + 5 + 6) or the count goes below zero (it was not: 22 skips over).
+	below = {
+		key = 'True; value = 'False;
+		key = 'False; value = ({nn = n - k; nk = k + 1; n = nn; k = nk} go)$
+	};
+	rows = {
+		key = 'True; value = 'True;
+		key = 'False; value = @below~key=({n, 0, 'lt}$)&#1
+	};
+	go = {r = @rows~key=({n, 0, 'eq}$)&#1};
+
+	want_true_for_0 = ({n = 0; k = 1} go)$;
+	want_true_for_21 = ({n = 21; k = 1} go)$;
+	want_false_for_22 = ({n = 22; k = 1} go)$;
+	want_true_for_55 = ({n = 55; k = 1} go)$;
+}

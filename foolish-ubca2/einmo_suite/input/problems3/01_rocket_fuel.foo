@@ -1,0 +1,13 @@
+{
+
+	!! Advent of Code 2019 day 1: the fuel a module of mass m needs is m / 3 (rounded down) minus 2.
+	!! The puzzle's own examples: mass 12 needs 2, 14 needs 2, 1969 needs 654, 100756 needs 33583.
+	!! No loop, no table: a function with one arithmetic line.
+	fuel = {r = m / 3 - 2};
+
+	want_2_for_12 = ({m = 12} fuel)$;
+	want_2_for_14 = ({m = 14} fuel)$;
+	want_654_for_1969 = ({m = 1969} fuel)$;
+	want_33583_for_100756 = ({m = 100756} fuel)$;
+	want_34241_for_all_four = ({m = 12} fuel)$ + ({m = 14} fuel)$ + ({m = 1969} fuel)$ + ({m = 100756} fuel)$;
+}

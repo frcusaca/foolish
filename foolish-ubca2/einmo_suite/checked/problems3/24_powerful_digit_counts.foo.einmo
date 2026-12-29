@@ -1,0 +1,51 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: problems3/24_powerful_digit_counts.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-problems3/foolish-ubca2/einmo_suite
+producer: 718dff1c
+producer-diff: sha256:6f74860de38e2c7811ed56a753038ab74737bcab42e65fac73c791dc09f41cb2
+generated: 2026-12-29T22:08:49.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Project Euler 63: does n ** k have exactly k digits? 16807 = 7 ** 5 has five, 134217728 = 8 ** 9 has nine,
+	!! 2 ** 5 = 32 has two. Build p = n ** k and q = 10 ** k together, one factor per step. For n below 10
+	!! the power is always below 10 ** k, so it has k digits exactly when it is at least 10 ** (k - 1) = q / 10.
+	!! The 64-bit edge: 9 ** 19 fits, 10 ** 19 does not, so k stays below 19.
+	rows = {
+		key = 'True; value = {q / 10, p, 'le}$;
+		key = 'False; value = ({np = p * n; nq = q * 10; ni = i + 1; p = np; q = nq; i = ni} go)$
+	};
+	go = {r = @rows~key=({i, k, 'eq}$)&#1};
+	has_k_digits = {r = ({i = 0; p = 1; q = 1} go)$};
+
+	want_true_for_7_5 = ({n = 7; k = 5} has_k_digits)$;
+	want_true_for_8_9 = ({n = 8; k = 9} has_k_digits)$;
+	want_false_for_2_5 = ({n = 2; k = 5} has_k_digits)$;
+	want_false_for_7_8 = ({n = 7; k = 8} has_k_digits)$;
+}
+①
+{
+  rows = {
+    key = 'True;
+    value =$ {q / 10; p; 'le};
+    key = 'False;
+    value =$ {np = p * n; nq = q * 10; ni = i + 1; p = np; q = nq; i = ni} go
+  };
+  go = {
+    r = @rows~key=({i; k; 'eq}$)&#1
+  };
+  hasˍkˍdigits = {
+    r =$ {i = 0; p = 1; q = 1; r = @rows~key=({0; k; 'eq}$)&#1}
+  };
+  wantˍtrueˍforˍ7ˍ5 = 'True;
+  wantˍtrueˍforˍ8ˍ9 = 'True;
+  wantˍfalseˍforˍ2ˍ5 = 'False;
+  wantˍfalseˍforˍ7ˍ8 = 'False
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:50aa914e7c4f8a48778135f503f825c5733c951c3a5f98c130dddf78e71601e2","timestamp":"2026-12-29T22:08:49.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:50aa914e7c4f8a48778135f503f825c5733c951c3a5f98c130dddf78e71601e2","timestamp":"2026-12-29T22:08:49.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"ADpWTa9wLZfEMsPPiyOtbAPoJDSMKkJee+st0bcU/ApTLDZPnf7mZDbr7J5z+f+56kPsrMrUvy1Bq7x80VRIAg==","produced_by":"einmo 0.1.0 sha256:50aa914e7c4f8a48778135f503f825c5733c951c3a5f98c130dddf78e71601e2","timestamp":"2026-12-29T22:08:49.000000000Z"}
+{"key":"stage:checked","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"Fo9OH1xtebpIRHkyXDBhMft1KkJVXO405sz0tBsQeStDarSBFZOxEOCtumKYeeZ/ot5oKwiYhoIS1Rkt1dzhDw==","produced_by":"einmo 0.1.0 sha256:168588fa461604ac9b4d56e28cc3bd87773fd193c5c265c3c124e8543e3948d3","timestamp":"2026-12-29T22:10:44.000000000Z"}

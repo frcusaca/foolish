@@ -1,0 +1,22 @@
+{
+
+	!! Exercism "darts": a dart lands at (x, y). Its squared distance from the centre is x * x + y * y.
+	!! At most 1 away (squared) it scores 10, at most 25 it scores 5, at most 100 it scores 1, else 0.
+	!! `'cond` takes a table and gives the `value` of the first row whose `key` is 'True.
+	'cond = <<#-1~key=('True)&#1>>;
+	score = {
+		d2 = x * x + y * y;
+		r = <<{{
+			key = {d2, 1, 'le}$; value = 10;
+			key = {d2, 25, 'le}$; value = 5;
+			key = {d2, 100, 'le}$; value = 1;
+			key = 'True; value = 0
+		}, 'cond}$>>
+	};
+
+	want_10_for_0_0 = ({x = 0; y = 0} score)$;
+	want_10_for_1_0 = ({x = 1; y = 0} score)$;
+	want_5_for_3_4 = ({x = 3; y = 4} score)$;
+	want_1_for_6_8 = ({x = 6; y = 8} score)$;
+	want_0_for_9_9 = ({x = 9; y = 9} score)$;
+}

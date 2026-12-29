@@ -1,0 +1,51 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: problems3/03_triangle_kind.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-problems3/foolish-ubca2/einmo_suite
+producer: 718dff1c
+producer-diff: sha256:afa7b3eca916b578f2cbedca24420759b08d03ca40e68460c8af25a2c58559df
+generated: 2026-12-29T22:08:46.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Exercism "triangle": sides a, b, c. No triangle when a side is 0 or one side is longer than the other two
+	!! together; otherwise 1 = equilateral, 2 = isosceles, 3 = scalene. A triangle with a + b = c is allowed.
+	!! No `and`/`or` yet, so the tests are arithmetic: (a - b)^2 + (b - c)^2 is 0 only when all three are equal,
+	!! and (a - b)(b - c)(a - c) is 0 when at least two are equal.
+	'cond = <<#-1~key=('True)&#1>>;
+	kind = {
+		r = <<{{
+			key = {a, 1, 'lt}$; value = 0;
+			key = {a + b, c, 'lt}$; value = 0;
+			key = {a + c, b, 'lt}$; value = 0;
+			key = {b + c, a, 'lt}$; value = 0;
+			key = {(a - b) * (a - b) + (b - c) * (b - c), 0, 'eq}$; value = 1;
+			key = {(a - b) * (b - c) * (a - c), 0, 'eq}$; value = 2;
+			key = 'True; value = 3
+		}, 'cond}$>>
+	};
+
+	want_1_for_2_2_2 = ({a = 2; b = 2; c = 2} kind)$;
+	want_2_for_3_4_4 = ({a = 3; b = 4; c = 4} kind)$;
+	want_3_for_3_4_5 = ({a = 3; b = 4; c = 5} kind)$;
+	want_0_for_1_1_3 = ({a = 1; b = 1; c = 3} kind)$;
+	want_3_for_1_2_3 = ({a = 1; b = 2; c = 3} kind)$;
+}
+①
+{
+  'cond = <<#-1~key='True&#1>>;
+  kind = {
+    r = <<{{key =$ {a; 1; 'lt}; value = 0; key =$ {a + b; c; 'lt}; value = 0; key =$ {a + c; b; 'lt}; value = 0; key =$ {b + c; a; 'lt}; value = 0; key =$ {(a - b) * (a - b) + (b - c) * (b - c); 0; 'eq}; value = 1; key =$ {(a - b) * (b - c) * (a - c); 0; 'eq}; value = 2; key = 'True; value = 3}; 'cond}$>>
+  };
+  wantˍ1ˍforˍ2ˍ2ˍ2 = 1;
+  wantˍ2ˍforˍ3ˍ4ˍ4 = 2;
+  wantˍ3ˍforˍ3ˍ4ˍ5 = 3;
+  wantˍ0ˍforˍ1ˍ1ˍ3 = 0;
+  wantˍ3ˍforˍ1ˍ2ˍ3 = 3
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:50aa914e7c4f8a48778135f503f825c5733c951c3a5f98c130dddf78e71601e2","timestamp":"2026-12-29T22:08:46.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:50aa914e7c4f8a48778135f503f825c5733c951c3a5f98c130dddf78e71601e2","timestamp":"2026-12-29T22:08:46.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"yIF7nC4n9iO8/4KPdqLFuN+xz8ZyfJ/W/HG8PuilMu7YGBmkZLAiMo1Df71fi/moldv4ciLY6ezTICHCl1luBg==","produced_by":"einmo 0.1.0 sha256:50aa914e7c4f8a48778135f503f825c5733c951c3a5f98c130dddf78e71601e2","timestamp":"2026-12-29T22:08:46.000000000Z"}
+{"key":"stage:checked","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"QlbCjtsD4bnjpzN2SOC94DgiW5JCWiqTxXxR4lgW2PbUDWHagzSOijEj99vzqqbExkx+vYX1wuPsJKfqyb5HAg==","produced_by":"einmo 0.1.0 sha256:168588fa461604ac9b4d56e28cc3bd87773fd193c5c265c3c124e8543e3948d3","timestamp":"2026-12-29T22:10:43.000000000Z"}

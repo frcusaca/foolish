@@ -1,0 +1,56 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: problems3/28_hailstone_sum.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-problems3/foolish-ubca2/einmo_suite
+producer: 718dff1c
+producer-diff: sha256:6f74860de38e2c7811ed56a753038ab74737bcab42e65fac73c791dc09f41cb2
+generated: 2026-12-29T22:08:49.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Kattis "Hailstone": the sum of every number in the hailstone sequence of n (n, then half of it when even
+	!! or three times it plus one when odd, down to 1 inclusive). The Kattis samples: n = 5 gives 5 + 16 + 8 + 4
+	!! + 2 + 1 = 36, n = 7 gives 288. Rosetta calls the same sequence "Hailstone sequence".
+	'mod = <<#-2 - #-2 / #-1 * #-1>>;
+	next = {
+		key = 'True; value = n / 2;
+		key = 'False; value = 3 * n + 1
+	};
+	rows = {
+		key = 'True; value = acc + 1;
+		key = 'False; value = ({nn = @next~key=({{n, 2, 'mod}$, 0, 'eq}$)&#1; nacc = acc + n; n = nn; acc = nacc} go)$
+	};
+	go = {r = @rows~key=({n, 1, 'eq}$)&#1};
+
+	want_1_for_1 = ({n = 1; acc = 0} go)$;
+	want_36_for_5 = ({n = 5; acc = 0} go)$;
+	want_288_for_7 = ({n = 7; acc = 0} go)$;
+}
+①
+{
+  'mod = <<#-2 - #-2 / #-1 * #-1>>;
+  next = {
+    key = 'True;
+    value = n / 2;
+    key = 'False;
+    value = 3 * n + 1
+  };
+  rows = {
+    key = 'True;
+    value = acc + 1;
+    key = 'False;
+    value =$ {nn = @next~key=({{n; 2; 'mod}$; 0; 'eq}$)&#1; nacc = acc + n; n = nn; acc = nacc} go
+  };
+  go = {
+    r = @rows~key=({n; 1; 'eq}$)&#1
+  };
+  wantˍ1ˍforˍ1 = 1;
+  wantˍ36ˍforˍ5 = 36;
+  wantˍ288ˍforˍ7 = 288
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:50aa914e7c4f8a48778135f503f825c5733c951c3a5f98c130dddf78e71601e2","timestamp":"2026-12-29T22:08:49.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:50aa914e7c4f8a48778135f503f825c5733c951c3a5f98c130dddf78e71601e2","timestamp":"2026-12-29T22:08:49.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"KgCES2/HqwG/SMzvInf5i862xVfXpKQVW/TJypHvKHsGy2CoiRPMSSyZx156hf8yzzmJBL0f4blGA+zjmk+9Ag==","produced_by":"einmo 0.1.0 sha256:50aa914e7c4f8a48778135f503f825c5733c951c3a5f98c130dddf78e71601e2","timestamp":"2026-12-29T22:08:49.000000000Z"}
+{"key":"stage:checked","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"wlw8+2UOnIHJBuHoaEImF6EsJcjuQEJIO7dvC2Zb4cnWGK14p5HwHOHtnGqs5LScnTaVCpB71z8KLJVAzp01DQ==","produced_by":"einmo 0.1.0 sha256:168588fa461604ac9b4d56e28cc3bd87773fd193c5c265c3c124e8543e3948d3","timestamp":"2026-12-29T22:10:44.000000000Z"}

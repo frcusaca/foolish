@@ -1,0 +1,18 @@
+{
+
+	!! Rosetta "Harshad or Niven series": a number is Harshad when the sum of its digits divides it.
+	!! 18 (1 + 8 = 9), 21 (3) and 1729 (1 + 7 + 2 + 9 = 19, and 19 * 91 = 1729) are; 19 (10) is not.
+	'mod = <<#-2 - #-2 / #-1 * #-1>>;
+	rows = {
+		key = 'True; value = acc;
+		key = 'False; value = ({nacc = acc + {n, 10, 'mod}$; nn = n / 10; acc = nacc; n = nn} dsum)$
+	};
+	dsum = {r = @rows~key=({n, 0, 'eq}$)&#1};
+	harshad = {r = {{n, ({n = n; acc = 0} dsum)$, 'mod}$, 0, 'eq}$};
+
+	want_true_for_18 = ({n = 18} harshad)$;
+	want_false_for_19 = ({n = 19} harshad)$;
+	want_true_for_21 = ({n = 21} harshad)$;
+	want_true_for_1729 = ({n = 1729} harshad)$;
+	want_false_for_1730 = ({n = 1730} harshad)$;
+}

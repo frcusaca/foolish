@@ -1,0 +1,23 @@
+{
+
+	!! Project Euler 64: the continued fraction of a square root repeats. sqrt(23) = [4; 1, 3, 1, 8, 1, 3, 1, 8 ...]
+	!! has period 4, sqrt(13) = [3; 1, 1, 1, 1, 6, ...] has period 5, sqrt(2) = [1; 2, 2 ...] has period 1.
+	!! Whole numbers only: keep (m, d, a) with a the current term, and step
+	!!     m' = d a - m     d' = (N - m' m') / d     a' = (a0 + m') / d'
+	!! where a0 is the whole part of the root (found first by counting up). The period is over when a reaches 2 a0.
+	isq_rows = {key = 'True; value = a; key = 'False; value = ({na = a + 1; a = na} isq)$};
+	isq = {r = @isq_rows~key=({(a + 1) * (a + 1), big, 'gt}$)&#1};
+	rows = {
+		key = 'True; value = count;
+		key = 'False; value = ({nm = d * a - m; nd = (big - (d * a - m) * (d * a - m)) / d; na = (root + d * a - m) / ((big - (d * a - m) * (d * a - m)) / d); ncount = count + 1; m = nm; d = nd; a = na; count = ncount} go)$
+	};
+	go = {r = @rows~key=({a, 2 * root, 'eq}$)&#1};
+	period = {
+		root = ({a = 1; big = big} isq)$;
+		r = ({m = 0; d = 1; a = root; count = 0} go)$
+	};
+
+	want_1_for_2 = ({big = 2} period)$;
+	want_5_for_13 = ({big = 13} period)$;
+	want_4_for_23 = ({big = 23} period)$;
+}

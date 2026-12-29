@@ -1,0 +1,48 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: problems3/04_coin_piles.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-problems3/foolish-ubca2/einmo_suite
+producer: 718dff1c
+producer-diff: sha256:1bac08455caace884a8283a9326bb56ad1713db6e2392ed4fb064f092fa5e0fd
+generated: 2026-12-29T22:08:46.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! CSES "Coin Piles": two piles of a and b coins. One move takes 1 coin from one pile and 2 from the other.
+	!! Can both piles be emptied? Yes exactly when 3 divides a + b and neither pile is more than twice the other.
+	!! (a, b) = (2, 1) takes 2 from the first and 1 from the second: yes. (2, 2) can not: 4 is not a multiple of 3.
+	'mod = <<#-2 - #-2 / #-1 * #-1>>;
+	'cond = <<#-1~key=('True)&#1>>;
+	can = {
+		r = <<{{
+			key = {{a + b, 3, 'mod}$, 0, 'gt}$; value = 'False;
+			key = {a, 2 * b, 'gt}$; value = 'False;
+			key = {b, 2 * a, 'gt}$; value = 'False;
+			key = 'True; value = 'True
+		}, 'cond}$>>
+	};
+
+	want_true_for_2_1 = ({a = 2; b = 1} can)$;
+	want_false_for_2_2 = ({a = 2; b = 2} can)$;
+	want_true_for_3_3 = ({a = 3; b = 3} can)$;
+	want_false_for_1_5 = ({a = 1; b = 5} can)$;
+	want_true_for_0_0 = ({a = 0; b = 0} can)$;
+}
+①
+{
+  'mod = <<#-2 - #-2 / #-1 * #-1>>;
+  'cond = <<#-1~key='True&#1>>;
+  can = {
+    r = <<{{key =$ {{a + b; 3; 'mod}$; 0; 'gt}; value = 'False; key =$ {a; 2 * b; 'gt}; value = 'False; key =$ {b; 2 * a; 'gt}; value = 'False; key = 'True; value = 'True}; 'cond}$>>
+  };
+  wantˍtrueˍforˍ2ˍ1 = 'True;
+  wantˍfalseˍforˍ2ˍ2 = 'False;
+  wantˍtrueˍforˍ3ˍ3 = 'True;
+  wantˍfalseˍforˍ1ˍ5 = 'False;
+  wantˍtrueˍforˍ0ˍ0 = 'True
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:50aa914e7c4f8a48778135f503f825c5733c951c3a5f98c130dddf78e71601e2","timestamp":"2026-12-29T22:08:46.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:50aa914e7c4f8a48778135f503f825c5733c951c3a5f98c130dddf78e71601e2","timestamp":"2026-12-29T22:08:46.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"Jhdd/aLPbxDCN18aHktA2dYaZMgGbtYRVJWlxOe2HUfusmzDvBbthDsSSACvprlpXXZj50K2Fk3uOtlFDl2rBg==","produced_by":"einmo 0.1.0 sha256:50aa914e7c4f8a48778135f503f825c5733c951c3a5f98c130dddf78e71601e2","timestamp":"2026-12-29T22:08:46.000000000Z"}
