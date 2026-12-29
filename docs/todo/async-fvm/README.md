@@ -10,14 +10,16 @@ coding."
 | [measurements-2026-12-18.md](measurements-2026-12-18.md) | Steps, arena slots, depth, time and memory against problem size, on an instrumented build |
 | [s2-results.md](s2-results.md) | Stage S2: the search costs removed (pattern compilation, shared-node sift, climb allocation, `is_at_or_beneath`), before and after |
 | [design-iteration-1.md](design-iteration-1.md) | The first design iteration: how evaluation proceeds today, what may be discarded, three scheduling architectures, concurrency, a staged path, prior art, nine questions for the human (Q1–Q9) |
+| [order-dependence.md](order-dependence.md) | Today's output of the order-dependent probes, what a dependency reading says, and the tests that pin them |
 | [probes/](probes/) | The programs those documents cite (`o*`, `p*`, `q*`, `e6_*`, and the `*.tpl` templates) |
 
-Two crashes found by the study and present on `jia` as well, not yet repaired or pinned:
-`{a = 0; b = a&~c; c = 2 + 3;}` panics ("pre-constanic body in search candidate") and
-`{a = 0; b = a&#1; c = 7;}` overflows the native stack (`probes/o3.foo`, `probes/p3.foo`).
+Two crashes found by the study and present on `jia` as well: `{a = 0; b = a&~c; c = 2 + 3;}` panics
+("pre-constanic body in search candidate", `probes/o3.foo`; still unrepaired, pinned) and
+`{a = 0; b = a&#1; c = 7;}` overflowed the native stack (`probes/p3.foo`; repaired on the work branch).
+Both, and the other order-dependent programs, are in [order-dependence.md](order-dependence.md).
 
 ## Last Updated
 
-**Date**: 2026-12-24
+**Date**: 2026-12-29
 **Updated By**: Claude Code / claude-sonnet-5-5
-**Changes**: Added the row for `s2-results.md` (created 2026-12-18 as the index of the study material).
+**Changes**: Added the row for `order-dependence.md` and brought the note on the two crashes up to date.

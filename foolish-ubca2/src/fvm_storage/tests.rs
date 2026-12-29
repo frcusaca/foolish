@@ -5597,3 +5597,199 @@ fn a_comparison_that_reads_a_call_with_a_missed_table_search_is_carried_not_resc
         "want_db = d(d(6)) read through a recoordinated brane"
     );
 }
+
+// ---------------------------------------------------------------------------------------------------
+// AWAITING A RULING: order dependence (docs/todo/async-fvm/order-dependence.md, FOOP-37 Open Question
+// "Dependency readiness and forward reads"). The owner ruled on 2026-12-29 (design-iteration-1.md Q1) that
+// the rule is "is what I need ready, and are my dependents waiting for me?", not "everything before me is
+// settled". Each test below pins what the interpreter does today, with the program text kept in the test.
+// None of them says today's value is right; each doc comment says what a ruling would flip it to.
+// ---------------------------------------------------------------------------------------------------
+
+/// AWAITING A RULING (probe `p1`): `b = a&#3` reads the LATER statement `c = x`. Its body has not run, so
+/// `b` copies the unstepped `x` and runs it where `b` stands, which finds `x = 1`. Today `b = 1`, `c = 2`.
+/// A dependency reading says `b` depends on `c` and waits for it: `b = 2`. A ruling for it flips the
+/// first assertion to `Some(2)`. The second assertion (`c = 2`) does not change.
+#[test]
+fn awaiting_ruling_forward_index_read_copies_an_unstepped_body() {
+    let (storage, program) = eval_program("{x = 1; a = 0; b = a&#3; x = 2; c = x;}");
+    assert_eq!(
+        stmt_int_and_nyes(&storage, program, 2),
+        (Some(1), Nyes::Constant),
+        "b (ruling: Some(2))"
+    );
+    assert_eq!(
+        stmt_int_and_nyes(&storage, program, 4),
+        (Some(2), Nyes::Constant),
+        "c"
+    );
+}
+
+/// AWAITING A RULING (probe `p1b`): the same program with `b` moved after `c`. Here `c` has already run
+/// when `b` reads it, so `b = 2`. It is the control for `p1`: a dependency reading makes `p1` agree with
+/// this one. Not expected to change.
+#[test]
+fn awaiting_ruling_forward_index_read_after_the_target_ran_sees_its_value() {
+    let (storage, program) = eval_program("{x = 1; a = 0; x = 2; c = x; b = a&#2;}");
+    assert_eq!(stmt_int_and_nyes(&storage, program, 4), (Some(2), Nyes::Constant));
+}
+
+/// AWAITING A RULING (probe `p2`): a contexted forward VALUE scan silently rejects a later statement
+/// that has not run (`c = 2 + 3` is still an unstepped operator), so `b` skips `c`, matches `d = 5`, and
+/// `&#1` then lands on `e = 99`. Today `b = 99`. By value the first match is `c` (`5`), and `&#1` past `c`
+/// is `d = 5`; a dependency reading, which waits for `c`, gives `b = 5` as in `p2b`. A ruling for it flips
+/// the assertion to `Some(5)`.
+#[test]
+fn awaiting_ruling_forward_value_scan_rejects_an_unstepped_candidate() {
+    let (storage, program) = eval_program("{a = 0; b = a&~=5&#1; c = 2 + 3; d = 5; e = 99;}");
+    assert_eq!(
+        stmt_int_and_nyes(&storage, program, 1),
+        (Some(99), Nyes::Constant),
+        "b (ruling: Some(5))"
+    );
+}
+
+/// AWAITING A RULING (probe `p2b`): `p2` with `b` moved last. Every candidate has run, so the scan matches
+/// `c = 5` and `&#1` lands on `d = 5`; `b = 5`. Control for `p2`: a dependency reading makes `p2` give this
+/// too. Not expected to change.
+#[test]
+fn awaiting_ruling_forward_value_scan_after_the_candidates_ran_matches_the_computed_value() {
+    let (storage, program) = eval_program("{a = 0; c = 2 + 3; d = 5; e = 99; b = a&~=5&#1;}");
+    assert_eq!(stmt_int_and_nyes(&storage, program, 4), (Some(5), Nyes::Constant));
+}
+
+/// AWAITING A RULING (probe `o3`) and a DEFECT: a contexted forward NAME search that reaches a later
+/// statement whose body is not a literal (`c = 2 + 3`, not yet stepped) PANICS in `search_engine.rs`
+/// (`unreachable!`, "pre-constanic body in search candidate"). A panic is a defect to be repaired as soon
+/// as the owner rules the reading; it is never acceptable behaviour. Under a dependency reading `b` waits
+/// (WOCONSTANIC) on `c` and then settles `5`. When repaired this test stops panicking and must be
+/// rewritten to assert `Some(5)`. (`known_defect_forward_contexted_name_search_over_an_unstepped_statement_panics`
+/// pins the same program and is named in FOOP-37.plan.md.)
+#[test]
+#[should_panic(expected = "pre-constanic body in search candidate")]
+fn awaiting_ruling_forward_name_search_over_an_unstepped_statement_panics() {
+    let _ = eval_program("{a = 0; b = a&~c; c = 2 + 3;}");
+}
+
+/// AWAITING A RULING (probe `o4`, as the probe file is written: `c = x + 10` is not a literal) and a
+/// DEFECT: the same panic with two earlier `x` definitions in play. A dependency reading waits on `c` and
+/// gives `b = 12` (`c`'s own `x` is the later `x = 2`). Repair means this stops panicking and asserts
+/// `Some(12)`.
+#[test]
+#[should_panic(expected = "pre-constanic body in search candidate")]
+fn awaiting_ruling_forward_name_search_over_an_unstepped_sum_panics() {
+    let _ = eval_program("{x = 1; a = 0; b = a&~c; x = 2; c = x + 10;}");
+}
+
+/// AWAITING A RULING (the design study's `o4` reading, "with `c = 3` it works"): when the later statement
+/// is a literal it is born INDEPENDENT, the body check passes, and `b = 3`. This is the non-panicking
+/// neighbour of `o3`; it must keep its value whatever is ruled.
+#[test]
+fn awaiting_ruling_forward_name_search_over_a_literal_works() {
+    let (storage, program) = eval_program("{a = 0; b = a&~c; c = 3;}");
+    assert_eq!(stmt_int_and_nyes(&storage, program, 1), (Some(3), Nyes::Constant));
+}
+
+/// AWAITING A RULING (probe `p3`): `{a = 0; b = a&#1; c = 7;}` used to overflow the native stack on
+/// `jia`. Today `b` reads itself and settles NK, `c = 7`. A dependency reading agrees (a statement that
+/// depends on itself can never be ready), so a ruling is not expected to change this.
+#[test]
+fn awaiting_ruling_a_statement_reading_itself_by_index_settles_nk() {
+    let (storage, program) = eval_program("{a = 0; b = a&#1; c = 7;}");
+    assert_eq!(stmt_body_and_nyes(&storage, program, 1).1, Nyes::Nk);
+    assert_eq!(
+        stmt_int_and_nyes(&storage, program, 2),
+        (Some(7), Nyes::Independent),
+        "c is a literal"
+    );
+}
+
+/// AWAITING A RULING (probe `p5`): a forward name scan inside a nested brane over a literal (`w = 3`)
+/// settles `v = 3`. The neighbour of `o3` that works; not expected to change.
+#[test]
+fn awaiting_ruling_forward_name_search_in_a_nested_brane_over_a_literal() {
+    let (storage, program) = eval_program("{a = {u = 1; v = u&~w; w = 3}; }");
+    let a = FirCursor::new(FirCursor::new(program, &storage).stmt_at(0).expect("a"), &storage)
+        .foolish_children()[0];
+    let inner = a.value(&storage);
+    assert_eq!(stmt_int_and_nyes(&storage, inner, 1), (Some(3), Nyes::Constant));
+}
+
+/// AWAITING A RULING (probe `o6`): `b = a.q` and `c = a$` read a brane that already settled, so `2` and `2`.
+/// A control: backward reads and reads of finished branes are the same under either reading.
+#[test]
+fn awaiting_ruling_reads_of_a_finished_brane_are_unaffected() {
+    let (storage, program) = eval_program("{a = {p = 1; q = p + 1}; b = a.q; c = a$;}");
+    assert_eq!(stmt_int_and_nyes(&storage, program, 1), (Some(2), Nyes::Constant));
+    assert_eq!(stmt_int_and_nyes(&storage, program, 2), (Some(2), Nyes::Constant));
+}
+
+/// AWAITING A RULING (probe `o5`): an unsteppable statement (`'K = 2` after `'K = 1`) halts its brane;
+/// the statements after it are never stepped and `w = 3 + 4` renders as written. Today `z` and `w` are
+/// not conclusive. A dependency reading could let `w` run (it depends on nothing the halt touched), which
+/// would give `w = 7`; whether the halt (FOOP-86 §6.3) should still stop independent statements is the
+/// owner's call. A ruling for "run independent statements" flips the assertion to `Some(7)`.
+#[test]
+fn awaiting_ruling_statements_after_an_unsteppable_one_are_not_stepped() {
+    let (storage, program) = eval_program("{'K = 1; 'K = 2; z = 1 / 0; w = 3 + 4;}");
+    let (_, nyes) = stmt_body_and_nyes(&storage, program, 3);
+    assert!(
+        !matches!(nyes, Nyes::Constant | Nyes::Independent),
+        "w is {nyes:?} (ruling: Constant, 7)"
+    );
+}
+
+/// AWAITING A RULING (probe `q1`, `q2`): a free name that found its target where it was written stays
+/// bound to it; only a name that MISSED there is looked up again from the place of use. `q2` (outer
+/// `z = 1`) gives `t = 1`; `q1` (no outer `z`) gives `t = 5`. This is a rule about binding, not about
+/// order, and I expect it to be unchanged by a dependency reading; the owner may differ.
+#[test]
+fn awaiting_ruling_a_free_name_that_found_its_target_stays_bound() {
+    let (storage, program) = eval_program("{f = {r = z}; g = {z = 5; t = ({k = 1} f)$}; w = g.t;}");
+    assert_eq!(
+        stmt_int_and_nyes(&storage, program, 2),
+        (Some(5), Nyes::Constant),
+        "q1: w"
+    );
+    let (storage, program) =
+        eval_program("{z = 1; f = {r = z}; g = {z = 5; t = ({k = 1} f)$}; w = g.t; v = ({k = 1} f)$;}");
+    assert_eq!(
+        stmt_int_and_nyes(&storage, program, 3),
+        (Some(1), Nyes::Constant),
+        "q2: w"
+    );
+    assert_eq!(
+        stmt_int_and_nyes(&storage, program, 4),
+        (Some(1), Nyes::Constant),
+        "q2: v"
+    );
+}
+
+/// AWAITING A RULING (probe `p4`): `{a = {u = 1; v = w; w = 3}; b = a.v;}`. `v` reads `w`, which is
+/// AFTER it, with an unanchored search; Foolish has no unanchored forward search, so `v` misses (it is not
+/// a forward read of the kind the ruling is about). `b = a.v` is left WOCONSTANIC and renders as `a?v`.
+/// Not expected to change; pinned so that a ruling that touches forward reads is seen to leave it alone.
+#[test]
+fn awaiting_ruling_an_unanchored_read_of_a_later_name_misses() {
+    let (storage, program) = eval_program("{a = {u = 1; v = w; w = 3}; b = a.v;}");
+    let (_, nyes) = stmt_body_and_nyes(&storage, program, 1);
+    assert_eq!(nyes, Nyes::Woconstanic);
+}
+
+/// AWAITING A RULING (probe `p6`): `{f = {f}; stuck = f;}` never settles; the step cap (9999) stops it
+/// and `stuck` is left BRANING. A dependency reading would call the cycle unsatisfiable (NK) rather than
+/// run until the cap; the owner has not been asked. The test only pins that, after a bounded run, the
+/// root is still not constanic.
+#[test]
+fn awaiting_ruling_a_self_referring_statement_runs_until_the_step_cap() {
+    let mut storage = FVMStorage::new();
+    let roots = compiler::compose_program_with_system(&mut storage, "{f = {f}; stuck = f;}")
+        .expect("program compiles");
+    for _ in 0..2_000 {
+        if storage.get_nyes(roots[0]).is_constanic() {
+            break;
+        }
+        roots[0].step(&mut storage);
+    }
+    assert!(!storage.get_nyes(roots[0]).is_constanic(), "ruling: perhaps NK");
+}
