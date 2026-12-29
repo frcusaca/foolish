@@ -1,0 +1,69 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: problems3/32_inverse_captcha.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-problems3/foolish-ubca2/einmo_suite
+producer: 8a64ebed
+producer-diff: sha256:a305d10b7703e25fbcc7056df1c933604f0bb98160dfb77643588fdd957ec7c7
+generated: 2026-12-29T22:16:06.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Advent of Code 2017 day 1: add up every digit that equals the digit after it, where the digit after the last
+	!! one is the first (the list is a circle). 1122 gives 1 + 2 = 3, 1111 gives 4, 1234 gives 0, 91212129 gives 9
+	!! (the last 9 meets the first 9). The puzzle input is a string of digits; here it is a number, which is
+	!! fine as long as it does not begin with 0. Peel digits from the right, remember the one just peeled
+	!! (`prev`, the digit to its right); at the end `prev` is the first digit, and it is compared with the last.
+	'mod = <<#-2 - #-2 / #-1 * #-1>>;
+	same = {key = 'True; value = acc + d; key = 'False; value = acc};
+	wrap = {key = 'True; value = acc + prev; key = 'False; value = acc};
+	rows = {
+		key = 'True; value = @wrap~key=({prev, last, 'eq}$)&#1;
+		key = 'False; value = ({nacc = @same~key=({d, prev, 'eq}$)&#1; nprev = d; nm = m / 10; acc = nacc; prev = nprev; m = nm} go)$
+	};
+	go = {d = {m, 10, 'mod}$; r = @rows~key=({m, 0, 'eq}$)&#1};
+	captcha = {r = ({m = n; prev = 0 - 1; acc = 0; last = {n, 10, 'mod}$} go)$};
+
+	want_3_for_1122 = ({n = 1122} captcha)$;
+	want_4_for_1111 = ({n = 1111} captcha)$;
+	want_0_for_1234 = ({n = 1234} captcha)$;
+	want_9_for_91212129 = ({n = 91212129} captcha)$;
+}
+①
+{
+  'mod = <<#-2 - #-2 / #-1 * #-1>>;
+  same = {
+    key = 'True;
+    value = acc + d;
+    key = 'False;
+    value = acc
+  };
+  wrap = {
+    key = 'True;
+    value = acc + prev;
+    key = 'False;
+    value = acc
+  };
+  rows = {
+    key = 'True;
+    value = @wrap~key=({prev; last; 'eq}$)&#1;
+    key = 'False;
+    value =$ {nacc = @same~key=({d; prev; 'eq}$)&#1; nprev = d; nm = m / 10; acc = nacc; prev = nprev; m = nm} go
+  };
+  go = {
+    d =$ {m; 10; 'mod};
+    r = @rows~key=({m; 0; 'eq}$)&#1
+  };
+  captcha = {
+    r =$ {m = n; prev = -1; acc = 0; last =$ {n; 10; 'mod}; d =$ {m; 10; 'mod}; r = @rows~key=({m; 0; 'eq}$)&#1}
+  };
+  wantˍ3ˍforˍ1122 = 3;
+  wantˍ4ˍforˍ1111 = 4;
+  wantˍ0ˍforˍ1234 = 0;
+  wantˍ9ˍforˍ91212129 = 9
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:50aa914e7c4f8a48778135f503f825c5733c951c3a5f98c130dddf78e71601e2","timestamp":"2026-12-29T22:16:06.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:50aa914e7c4f8a48778135f503f825c5733c951c3a5f98c130dddf78e71601e2","timestamp":"2026-12-29T22:16:06.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"ExF143ogYBkOFckBf2Ta8qN+FfcjrCk56ek2mhyP2sOQSYjonnILHzlxM1bVhwzPFPK5cYgd2vBb+BoVVWnXAg==","produced_by":"einmo 0.1.0 sha256:50aa914e7c4f8a48778135f503f825c5733c951c3a5f98c130dddf78e71601e2","timestamp":"2026-12-29T22:16:06.000000000Z"}
+{"key":"stage:checked","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"UgQdTlw/XbFuZS9NY8qBiyIBR3mVU3qCEyZjO7jg0VytdrOmHitf0n8VIUANH03o/9WYsCyK5iM47BueOOqhAw==","produced_by":"einmo 0.1.0 sha256:168588fa461604ac9b4d56e28cc3bd87773fd193c5c265c3c124e8543e3948d3","timestamp":"2026-12-29T22:16:22.000000000Z"}

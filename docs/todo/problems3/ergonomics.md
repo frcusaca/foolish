@@ -13,7 +13,7 @@ changes a ruling of the owner.
 | E1 | `nX = ...; X = nX` temporaries for every update of the loop state | 22 of 32 (all but the 10 without a loop) | P: simultaneous rebinding in a call brane | calls read the pre-call values (same as problems2 E1) |
 | E2 | `'mod` pasted at the top | 12 (04 07 11 12 17 18 19 23 26 27 28 29) | L: `'mod` as a system name (already drafted) | none |
 | E3 | Many-way and conjunctive choices: `'cond` with a row per case, or arithmetic standing in for `and` | 8 (02 03 04 07 08 17 27 29) | L for `'and`/`'or`; P for a `'cond` that does not need `<<...>>` and `$` in every user | `'and`, `'or`; one-line `'cond` spelling |
-| E4 | Digit peeling (`n mod 10`, `n / 10`, a `dsum` loop) written again and again | 8 (11 12 23 26 29 32 and 17 in spirit; 3 of them carry a whole `dsum` loop) | L | `digit_sum`, `last_digit`, `drop_digit` library branes |
+| E4 | Digit peeling (`n mod 10`, `n / 10`, a `dsum` loop) written again and again | 6 (11 12 23 26 29 32; three of them carry a whole `dsum` loop) | L | `digit_sum`, `last_digit`, `drop_digit` library branes |
 | E5 | The budget is shared by the whole program, so a case holds 3 to 5 statements | 6 cut (18 25 26 27 28 29) | engine (not language) | say in the alarm what ate the steps (problems2 E2) |
 | E6 | A value search that misses is NK, and nothing can select on NK | 1 (30), AoC 2020 day 1 and Ulam-style searches in the candidates | P: a "found?" test | `report~?=(v)` as a boolean, or a `'maybe` brane |
 | E7 | A function that needs the same two-way helper twice stops the program | 1 incident (08), pinned as d1 | defect | see defects/d1 |
