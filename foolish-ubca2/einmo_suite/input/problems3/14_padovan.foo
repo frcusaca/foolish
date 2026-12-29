@@ -1,0 +1,16 @@
+{
+
+	!! Rosetta "Padovan sequence": 1, 1, 1, 2, 2, 3, 4, 5, 7, 9, 12, 16, 21, 28, 37 ... where each term is the
+	!! one two places back plus the one three places back. Keep a window of three terms (a, b, c); one step
+	!! slides it to (b, c, a + b).
+	rows = {
+		key = 'True; value = a;
+		key = 'False; value = ({na = b; nb = c; nc = a + b; nk = k - 1; a = na; b = nb; c = nc; k = nk} go)$
+	};
+	go = {r = @rows~key=({k, 0, 'eq}$)&#1};
+
+	want_1_for_0 = ({a = 1; b = 1; c = 1; k = 0} go)$;
+	want_2_for_3 = ({a = 1; b = 1; c = 1; k = 3} go)$;
+	want_7_for_8 = ({a = 1; b = 1; c = 1; k = 8} go)$;
+	want_16_for_11 = ({a = 1; b = 1; c = 1; k = 11} go)$;
+}
