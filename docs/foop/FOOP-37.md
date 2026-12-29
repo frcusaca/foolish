@@ -787,6 +787,21 @@ gives `s = 15` in both `big` and `again` (and `w = 15`): the `#-1` stays the `on
 brane as written … and runs there", so its `a` is the caller's and the outer comparison reads `i` and `n`;
 no reading gives `1`.
 
+**The limit of the exception, and its interaction (agent, 2026-12-29;
+`docs/todo/nested-call/README.md` §"Regression").** The exception does not hold when the carried result
+holds, among its OWN operands, a search written beneath `@` that has found nothing
+(`carried_result_misses_an_explicit_reference`): `@c` asks that the label be looked up where the copy
+stands, which only a rescan does, and without the limit `{ f = {@c, <f>, 'eq}$; h = f; }` takes a further
+copy of `f` each time round. "Own operands" has the same boundary as `carried_result_counts_by_position`:
+a nested brane or concatenation is not entered. A miss inside a brane an operand brought along (the table
+rows an unfinished call's result still holds, with the `@tab` one of them reads) belongs to the statement it
+is written in, which scans again when it is copied and stepped; it is not a miss of the comparison, whose
+operands were read correctly. The first form of the limit searched the whole carried result and so undid the
+exception for `d(d(a))` whenever a row of `d`'s table read an `@` table: `1` again, silently (Euler 21 at its
+real bound; `foop/37/w02_call_in_an_argument_through_a_lookup_table`). Spec reading: §19b says an unanchored
+miss "settles as an ordinary miss"; the operands of a comparison that was written with a miss are that miss,
+while a call's pending rows are the call's.
+
 **A limit, recorded (Q37).** A concatenation's constituent written as a search is taken under a
 synthesized SF (§4), which keeps state. A reference in it to a valueless statement *outside the
 constituent* therefore keeps waiting on a statement that this state-keeping copy never steps again:
@@ -1155,13 +1170,9 @@ the recursive row must survive the call's copy. A UFM removes it before any row 
 
 ## Last Updated
 
-**Date**: 2026-12-24
+**Date**: 2026-12-29
 **Updated By**: Claude Code / claude-sonnet-5-5
-**Changes**: §19b gained the note on a copy of a statement that mentions its own name (self-mention,
-`docs/todo/self-mention/README.md`); Q33 resolved (to be confirmed by the human). §19 (c)'s exception prose
-says what the code does (any unanchored search whose carried result holds an unanchored `#-N` outside nested
-branes, `@a + #-1` included, with the run example) and the exception no longer applies when the carried
-result holds a missed `@` search. Earlier the same day: §11 Limits gained the integer-range ruling (overflow
-and out-of-range literals settle NK; no wrapping, no bignum); §19 (c) gained its first exception (the
-nested-call defect, `docs/todo/nested-call/README.md`); the human's clarification of 2026-12-24 was added to
-§4 and §5. See `git log docs/foop/FOOP-37.md` for the earlier history.
+**Changes**: §19 (c) gained the limit of the exception and its interaction with the self-mention limit: a
+missed `@` search counts only among the carried result's own operands, not inside a nested brane (the
+regression pinned by `foop/37/w02_call_in_an_argument_through_a_lookup_table`). See `git log
+docs/foop/FOOP-37.md` for the earlier history.

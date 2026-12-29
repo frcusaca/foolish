@@ -63,6 +63,9 @@ where the copy stands, which only a rescan does (§19 (c) first example). The ex
    untouched.
 2. `carried_result_misses_an_explicit_reference`: the §19 (c) exemption does not apply when the carried
    result holds a missed by-reference search.
+   (Narrowed 2026-12-29: only among the carried result's OWN operands, not inside a nested brane. The first
+   form searched everything and undid the nested-call fix; see `docs/todo/nested-call/README.md`
+   §"Regression".)
 
 ## Measured
 
@@ -96,7 +99,8 @@ a rescan loops on; they are F5 shapes (`b = {b, 2, 'gt}`, `n = {@n, 'lt}$`) and 
 
 ## Last Updated
 
-**Date**: 2026-12-24
+**Date**: 2026-12-29
 **Updated By**: Claude Code / claude-sonnet-5-5
-**Changes**: Written: reduced programs, old versus new, cause, spec reading, fix and measurements for the
-self-mention family (F3, F2, F4, d1) and the open F5.
+**Changes**: Fix 2 (the F2 limit) narrowed to the carried result's own operands, after it undid the nested-call
+fix; pointer to `docs/todo/nested-call/README.md` §"Regression". Earlier: reduced programs, old versus new,
+cause, spec reading, fix and measurements for the self-mention family (F3, F2, F4, d1) and the open F5.
