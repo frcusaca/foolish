@@ -3,6 +3,8 @@
 > **Environment was re-imaged in 2026-12.** Before continuing any work, read
 > [`2026-12-recovery.md`](2026-12-recovery.md): project state, what was lost, the human's rulings on
 > FOOP-07, and the next steps. Remove this notice once FOOP-07 has merged.
+>
+> **Standing development goal** (problems first, superpowers sparingly): read §"The Standing Goal" below.
 
 This document provides instructions for AI agents (including Claude Code, GitHub Copilot, Cursor, and other AI coding assistants) working on the Foolish project.
 
@@ -20,6 +22,64 @@ Ask permission before coding new features or repairing bugs in languages other t
 Foolish is a revolutionary programming language implemented in Rust. This guide helps AI agents navigate the unique build requirements and environment-specific setup needed for development.
 
 **Multiple AI agents collaborate on this project.** This document serves as the shared knowledge base for all AI coding assistants (Claude Code, GitHub Copilot, Cursor, and others) to ensure consistent understanding of the project structure, build processes, testing workflows, and coding conventions.
+
+## The Standing Goal
+
+The owner's standing development goal, verbatim. It governs every session, with or without a FOOP:
+
+> Continue developing foolish language to progressively solve more and more problems using short but easy to understand programs. We should largely follow existing design, which is stated in the documentation. the introduction of superpower should be used very carefully. For example, the search capability is a super power that most conventional languages do not have, but from it, we gain the ability to branch. the SF* markers is yet another super power not normally available in conventional PL, but it gives us the ability to recurse and expand compute and data all at the same time. So our approach will be to progressively improve our coding of test problems so that they're easy to understand and short to write. We introduce super powers when it becomes obvious what is needed. Continue working, when problems are exhausted, search to the internet for guidance on good programming problems. ( Again work progressively on harder and harder problems, don't start with solving P=NP).IO will be another superpower we can introduce later, but for now, improve it as a closed-system computing platform.
+
+### Where things stand
+
+- **The ladders** are graded sets of problems with the programs, the answers and what failed first:
+  `docs/todo/euler/` (Project Euler and classics; `progress.md`, `ergonomics.md`), `docs/todo/problems/`
+  and `docs/todo/problems2/` (each with `candidates.md`, the ranked sources; `progress.md`;
+  `ergonomics.md`). The programs are einmo cases under `foolish-ubca2/einmo_suite/input/euler/`,
+  `.../problems/` and `.../problems2/`. Read a ladder's `progress.md` before choosing its next problem.
+- **IO is deliberately deferred.** Foolish is, for now, a closed-system computing platform: no IO, no
+  strings, no bignums. Make the closed system better first.
+- **Parallel or asynchronous evaluation and garbage collection are being designed, not built**, in
+  `docs/todo/async-fvm/` (start at its `README.md`). Do not code any of it before the owner's design
+  iterations say so. The owner's rulings are in `docs/todo/async-fvm/design-iteration-1.md` (its
+  "Questions only the owner can answer", Q1 to Q3): a statement is ready when what it depends on is
+  ready, not by position; a descendent brane searches its IB and AB in order and never skips a parent
+  frame without a proof of equivalence; the step limit is not part of the language and need not be printed.
+- **Study material is not specification.** `docs/todo/lookup-ergonomics/` (easier lookup tables) and
+  `docs/todo/arithmetic/` (integer range; bignum is an open question for the owner) are proposals.
+
+### The loop
+
+1. **Pick the next unsolved problem** from the ladders: Euler first, then the rankings in
+   `docs/todo/problems/candidates.md` and `docs/todo/problems2/candidates.md`, easiest first. When the
+   ladders are exhausted, search the web for graded problem collections and record each source, with
+   its URL and the date fetched, in a new `docs/todo/problems<N>/candidates.md` (next free number),
+   with its own `progress.md` and `ergonomics.md`. Climb gradually; never start with P = NP.
+2. **Write the program the way a newcomer finds easiest to read**, using only the powers that exist
+   (searches, SF `<…>`, SFF `<<…>>` and UFM `<<<…>>>` marks, `@`, concatenation, lookup tables, calls).
+   Mark-free where possible. Short beats clever. Follow §"Comment style in Foolish einmo inputs" and
+   the Unicode operator rule in §"Code Style".
+3. **Verify the answer independently** with Python at the same bound. Record the Python value.
+4. **Stay inside the default limits.** The stepper's `MAX_STEPS` (`foolish-ubca2/src/fvm_storage/stepping.rs`)
+   and `MAX_DEPTH` (`foolish-ubca2/src/fvm_storage.rs`) are engine settings, not part of the language
+   (ruling Q3 above); their measured effect is in `docs/todo/euler/progress.md` and
+   `docs/todo/async-fvm/measurements-2026-12-18.md`. If the program does not fit, record the real bound
+   and what failed first (step alarm, NK, hang, panic) in the ladder's `progress.md`. Do not raise a limit.
+5. **When a program is awkward, write it down; do not fix the language.** In that ladder's
+   `ergonomics.md` put the minimal program, what you wanted to write, and the smallest addition that
+   would have helped. A **superpower** is any of: new syntax, a new mark, a new FIR kind, an engine rule
+   that changes results, bignums, IO, strings. Do NOT add one until the same awkwardness shows up in
+   several programs AND the owner has been asked. Not superpowers, and fine to do: library branes written
+   in ordinary Foolish (e.g. in `system`), cost fixes that provably change no result, tests, docs.
+6. **Promote only new cases to `checked`**, after reading each output statement by statement against
+   the answer from step 3, per §"Two-phase validation: the agent CHECKS, the human VERIFIES". Never
+   touch `verified/`; never promote over a pre-existing baseline.
+7. **Silent wrong values, hangs and panics are the most valuable finds.** Pin each as the smallest
+   program that shows it (an einmo case or a unit test), then repair test-first. Say whether it is new
+   or old by running the same program on `jia`, and report it first, before any tally.
+8. **Record the owner's rulings where the next agent will find them**: the document the ruling is
+   about (a ladder's `ergonomics.md`, or the design document), as a dated, checked item quoting the
+   owner. When you must ask the owner, give a file path and line number or a plain description of the
+   question. Never ask with a bare code such as "Q35"; the owner has asked for this explicitly.
 
 ## Build Requirements
 
@@ -1166,12 +1226,12 @@ When proposing updates, explain what has changed and why the documentation needs
 
 ## Last Updated
 
-**Date**: 2026-12-18
-**Updated By**: Claude Code / claude-fable-5-2
-**Changes**: Marks section: FOOP-37 M3 is recorded as accepted by the human, and a DRAFT bullet
-describes UFM `<<<…>>>` (FOOP-37 Part V). Previous entry (2026-12-17): added §"Sketching a small FIR
-tree in discussion"; earlier in FOOP-37's work, the Marks section, the miss-outcome lines (ruling R7)
-and §"Two-phase validation: the agent CHECKS, the human VERIFIES" — see `git log AGENTS.md`.
+**Date**: 2026-12-29
+**Updated By**: Claude Code / claude-sonnet-5-5
+**Changes**: Added §"The Standing Goal" (after §"Overview"): the owner's standing goal, verbatim, with
+where the problem ladders stand and an eight-step loop (pick, write, verify, limits, ergonomics before
+superpowers, promote, pin bugs, record rulings), plus a pointer line in the top notice. Nothing else
+changed. Prior entry (2026-12-18) described the Marks section and UFM; see `git log AGENTS.md`.
 
 ### MISC
 
