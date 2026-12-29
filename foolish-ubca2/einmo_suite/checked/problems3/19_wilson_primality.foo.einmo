@@ -1,0 +1,54 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: problems3/19_wilson_primality.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-problems3/foolish-ubca2/einmo_suite
+producer: 718dff1c
+producer-diff: sha256:6f74860de38e2c7811ed56a753038ab74737bcab42e65fac73c791dc09f41cb2
+generated: 2026-12-29T22:08:48.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Rosetta "Primality by Wilson's theorem": n > 1 is prime exactly when (n - 1)! + 1 is divisible by n,
+	!! that is (n - 1)! leaves remainder n - 1. Multiply 1, 2, ..., n - 1 and keep only the remainder by n at
+	!! every step, so the product never grows beyond n * n.
+	'mod = <<#-2 - #-2 / #-1 * #-1>>;
+	rows = {
+		key = 'True; value = acc;
+		key = 'False; value = ({nacc = {acc * i, n, 'mod}$; ni = i + 1; acc = nacc; i = ni} go)$
+	};
+	go = {r = @rows~key=({i, n, 'eq}$)&#1};
+	is_prime = {r = {({n = n; i = 1; acc = 1} go)$, n - 1, 'eq}$};
+
+	want_true_for_5 = ({n = 5} is_prime)$;
+	want_false_for_6 = ({n = 6} is_prime)$;
+	want_true_for_7 = ({n = 7} is_prime)$;
+	want_false_for_9 = ({n = 9} is_prime)$;
+	want_true_for_11 = ({n = 11} is_prime)$;
+}
+①
+{
+  'mod = <<#-2 - #-2 / #-1 * #-1>>;
+  rows = {
+    key = 'True;
+    value = acc;
+    key = 'False;
+    value =$ {nacc =$ {acc * i; n; 'mod}; ni = i + 1; acc = nacc; i = ni} go
+  };
+  go = {
+    r = @rows~key=({i; n; 'eq}$)&#1
+  };
+  isˍprime = {
+    r =$ {{n = n; i = 1; acc = 1; r = @rows~key=({1; n; 'eq}$)&#1}$; n - 1; 'eq}
+  };
+  wantˍtrueˍforˍ5 = 'True;
+  wantˍfalseˍforˍ6 = 'False;
+  wantˍtrueˍforˍ7 = 'True;
+  wantˍfalseˍforˍ9 = 'False;
+  wantˍtrueˍforˍ11 = 'True
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:50aa914e7c4f8a48778135f503f825c5733c951c3a5f98c130dddf78e71601e2","timestamp":"2026-12-29T22:08:48.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:50aa914e7c4f8a48778135f503f825c5733c951c3a5f98c130dddf78e71601e2","timestamp":"2026-12-29T22:08:48.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"iMxLkqa2G8Feud6DDVCWBs2M5XnSeg9eW5lB2LCsLHV5ZB+N5MMNpZuZjWGeDs3gMsnNlAli01A07d32m4btCQ==","produced_by":"einmo 0.1.0 sha256:50aa914e7c4f8a48778135f503f825c5733c951c3a5f98c130dddf78e71601e2","timestamp":"2026-12-29T22:08:48.000000000Z"}
+{"key":"stage:checked","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"BGP7e1aLfuaO52qtjBaGc+8/8KifMFO9L4v/ejm0Anh5AMO0tPGvS77FsxavJw1RR+Wv+tBUDM5sqU9ebdywBw==","produced_by":"einmo 0.1.0 sha256:168588fa461604ac9b4d56e28cc3bd87773fd193c5c265c3c124e8543e3948d3","timestamp":"2026-12-29T22:10:44.000000000Z"}

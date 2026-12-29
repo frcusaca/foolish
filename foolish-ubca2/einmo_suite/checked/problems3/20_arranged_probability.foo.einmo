@@ -1,0 +1,52 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: problems3/20_arranged_probability.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-problems3/foolish-ubca2/einmo_suite
+producer: 718dff1c
+producer-diff: sha256:6f74860de38e2c7811ed56a753038ab74737bcab42e65fac73c791dc09f41cb2
+generated: 2026-12-29T22:08:48.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Project Euler 100. A box holds n discs, b of them blue. Taking two out without putting them back,
+	!! the chance both are blue is b/n * (b-1)/(n-1). For which b and n is it exactly 1/2?
+	!! 15 blue of 21: 15 * 14 / (21 * 20) = 1/2. The next pair is found from the last by
+	!!     b' = 3b + 2n - 2     n' = 4b + 3n - 3
+	!! (the solutions of a Pell equation). Starting at b = 3, n = 4 (3 * 2 / (4 * 3) = 1/2), take the first
+	!! pair with more than `limit` discs: 4 -> 21 -> 120 -> 697 -> 4060 -> 23661 ...
+	!! The puzzle's own bound, more than 10 ** 12 discs, is 15 steps away: 756872327473 blue discs (of 1070379110497).
+	rows = {
+		key = 'True; value = b;
+		key = 'False; value = ({nb = 3 * b + 2 * n - 2; nn = 4 * b + 3 * n - 3; b = nb; n = nn} go)$
+	};
+	go = {r = @rows~key=({n, limit, 'gt}$)&#1};
+
+	want_15_blue_for_20 = ({b = 3; n = 4; limit = 20} go)$;
+	want_85_blue_for_100 = ({b = 3; n = 4; limit = 100} go)$;
+	want_2871_blue_for_1000 = ({b = 3; n = 4; limit = 1000} go)$;
+	want_16731_blue_for_10000 = ({b = 3; n = 4; limit = 10000} go)$;
+	want_756872327473_blue_for_10_to_12 = ({b = 3; n = 4; limit = 1000000000000} go)$;
+}
+①
+{
+  rows = {
+    key = 'True;
+    value = b;
+    key = 'False;
+    value =$ {nb = 3 * b + 2 * n - 2; nn = 4 * b + 3 * n - 3; b = nb; n = nn} go
+  };
+  go = {
+    r = @rows~key=({n; limit; 'gt}$)&#1
+  };
+  wantˍ15ˍblueˍforˍ20 = 15;
+  wantˍ85ˍblueˍforˍ100 = 85;
+  wantˍ2871ˍblueˍforˍ1000 = 2871;
+  wantˍ16731ˍblueˍforˍ10000 = 16731;
+  wantˍ756872327473ˍblueˍforˍ10ˍtoˍ12 = 756872327473
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:50aa914e7c4f8a48778135f503f825c5733c951c3a5f98c130dddf78e71601e2","timestamp":"2026-12-29T22:08:48.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:50aa914e7c4f8a48778135f503f825c5733c951c3a5f98c130dddf78e71601e2","timestamp":"2026-12-29T22:08:48.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"c6z4UQKNsN00eH81TeDtkhQ9ls0mS9nZZgHjWh8HDZWuabjGJNWAzeqUUMjkl3pctRIeE2yd3juR9x+V2LdSCg==","produced_by":"einmo 0.1.0 sha256:50aa914e7c4f8a48778135f503f825c5733c951c3a5f98c130dddf78e71601e2","timestamp":"2026-12-29T22:08:48.000000000Z"}
+{"key":"stage:checked","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"JJlYAu76LP0Z5A25lrBMhFk9YhmT5+Yazj7Tj2P3XNwqWOool1ABXbQXmRmnhQyZXcSsniyHcR7hFQW7iWd0BQ==","produced_by":"einmo 0.1.0 sha256:168588fa461604ac9b4d56e28cc3bd87773fd193c5c265c3c124e8543e3948d3","timestamp":"2026-12-29T22:10:44.000000000Z"}

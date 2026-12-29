@@ -1,0 +1,60 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: problems3/15_pell_jacobsthal.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-problems3/foolish-ubca2/einmo_suite
+producer: 718dff1c
+producer-diff: sha256:3b096e7f6bf467b1a6c7c291373e5f535f8abfe5e7d9f45bdf569fb65d2e3fdb
+generated: 2026-12-29T22:08:48.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Two second-order recurrences from Rosetta, same shape as Fibonacci with different weights:
+	!! Pell numbers: p(n) = 2 p(n-1) + p(n-2), from 0, 1: 0 1 2 5 12 29 70 169 408 ...
+	!! Jacobsthal numbers: j(n) = j(n-1) + 2 j(n-2), from 0, 1: 0 1 1 3 5 11 21 43 85 171 ...
+	prows = {
+		key = 'True; value = a;
+		key = 'False; value = ({na = b; nb = 2 * b + a; nk = k - 1; a = na; b = nb; k = nk} pell)$
+	};
+	pell = {r = @prows~key=({k, 0, 'eq}$)&#1};
+	jrows = {
+		key = 'True; value = a;
+		key = 'False; value = ({na = b; nb = b + 2 * a; nk = k - 1; a = na; b = nb; k = nk} jacobsthal)$
+	};
+	jacobsthal = {r = @jrows~key=({k, 0, 'eq}$)&#1};
+
+	want_12_pell_4 = ({a = 0; b = 1; k = 4} pell)$;
+	want_169_pell_7 = ({a = 0; b = 1; k = 7} pell)$;
+	want_5_jacobsthal_4 = ({a = 0; b = 1; k = 4} jacobsthal)$;
+	want_171_jacobsthal_9 = ({a = 0; b = 1; k = 9} jacobsthal)$;
+}
+①
+{
+  prows = {
+    key = 'True;
+    value = a;
+    key = 'False;
+    value =$ {na = b; nb = 2 * b + a; nk = k - 1; a = na; b = nb; k = nk} pell
+  };
+  pell = {
+    r = @prows~key=({k; 0; 'eq}$)&#1
+  };
+  jrows = {
+    key = 'True;
+    value = a;
+    key = 'False;
+    value =$ {na = b; nb = b + 2 * a; nk = k - 1; a = na; b = nb; k = nk} jacobsthal
+  };
+  jacobsthal = {
+    r = @jrows~key=({k; 0; 'eq}$)&#1
+  };
+  wantˍ12ˍpellˍ4 = 12;
+  wantˍ169ˍpellˍ7 = 169;
+  wantˍ5ˍjacobsthalˍ4 = 5;
+  wantˍ171ˍjacobsthalˍ9 = 171
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:50aa914e7c4f8a48778135f503f825c5733c951c3a5f98c130dddf78e71601e2","timestamp":"2026-12-29T22:08:48.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:50aa914e7c4f8a48778135f503f825c5733c951c3a5f98c130dddf78e71601e2","timestamp":"2026-12-29T22:08:48.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"BuUJZg9PuTqtoAsl56BL6mOyQ0hhiRFxtI/qNFDhy6ZXiY+RM7zpN7np6B2mMltK+Db2KEawmxA5iwCAZMC4DA==","produced_by":"einmo 0.1.0 sha256:50aa914e7c4f8a48778135f503f825c5733c951c3a5f98c130dddf78e71601e2","timestamp":"2026-12-29T22:08:48.000000000Z"}
+{"key":"stage:checked","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"vVdW4J6W0iIMMIDaahEKEPjGTr22j/oVwHdkFUji2kVr1DYv5xWCAdmArceCWuA177CkPmnqPvRtKSkYkGF5Cg==","produced_by":"einmo 0.1.0 sha256:168588fa461604ac9b4d56e28cc3bd87773fd193c5c265c3c124e8543e3948d3","timestamp":"2026-12-29T22:10:44.000000000Z"}

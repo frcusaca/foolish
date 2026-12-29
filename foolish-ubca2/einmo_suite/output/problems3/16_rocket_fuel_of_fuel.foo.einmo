@@ -1,0 +1,43 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: problems3/16_rocket_fuel_of_fuel.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-problems3/foolish-ubca2/einmo_suite
+producer: 718dff1c
+producer-diff: sha256:3d266e1616aacf36a1a01dcef90f2918dd7c4954077bf7e4af56e1beec2949de
+generated: 2026-12-29T22:08:47.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Advent of Code 2019 day 1, part two: the fuel itself has mass and needs fuel (m / 3 - 2 again), and that
+	!! fuel needs more, until the extra amount is zero or less. Mass 1969 needs 654 + 216 + 70 + 21 + 5 = 966;
+	!! mass 100756 needs 50346; mass 14 needs just 2.
+	rows = {
+		key = 'True; value = acc;
+		key = 'False; value = ({nacc = acc + m / 3 - 2; nm = m / 3 - 2; acc = nacc; m = nm} go)$
+	};
+	go = {r = @rows~key=({m / 3 - 2, 0, 'le}$)&#1};
+
+	want_2_for_14 = ({m = 14; acc = 0} go)$;
+	want_966_for_1969 = ({m = 1969; acc = 0} go)$;
+	want_50346_for_100756 = ({m = 100756; acc = 0} go)$;
+}
+①
+{
+  rows = {
+    key = 'True;
+    value = acc;
+    key = 'False;
+    value =$ {nacc = acc + m / 3 - 2; nm = m / 3 - 2; acc = nacc; m = nm} go
+  };
+  go = {
+    r = @rows~key=({m / 3 - 2; 0; 'le}$)&#1
+  };
+  wantˍ2ˍforˍ14 = 2;
+  wantˍ966ˍforˍ1969 = 966;
+  wantˍ50346ˍforˍ100756 = 50346
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:50aa914e7c4f8a48778135f503f825c5733c951c3a5f98c130dddf78e71601e2","timestamp":"2026-12-29T22:08:47.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:50aa914e7c4f8a48778135f503f825c5733c951c3a5f98c130dddf78e71601e2","timestamp":"2026-12-29T22:08:47.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"jBhluk8tv4MW/8Uu2yoNqBk0CtvpMDvZrQ5nK8XK4MHlfvELjVldiBCbvC3qx/91c0xey6ohB6vMB4oZ6XAHAg==","produced_by":"einmo 0.1.0 sha256:50aa914e7c4f8a48778135f503f825c5733c951c3a5f98c130dddf78e71601e2","timestamp":"2026-12-29T22:08:47.000000000Z"}

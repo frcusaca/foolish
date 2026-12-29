@@ -1,0 +1,17 @@
+{
+
+	!! DEFECT d2 (problems3), a diagnostic gap rather than a wrong value. A function whose result is an inline
+	!! `'cond` table over the call's parameters, written with `@` where the other programs write `<<...>>`,
+	!! never settles AND prints neither an ALARM nor an NK reason: `want_10` is left as the unevaluated call.
+	!!
+	!! expected: either want_10 is 10 (as with the quoted form below) or a message that says what is wrong
+	!! observed: no value, no alarm, no message: `want_10 =$ {x = 1} f` is printed back, plus the call brane
+	!!
+	!! The working spelling is `g` (the whole table quoted with `<<...>>`, as system.foo's own function branes do).
+	'cond = <<#-1~key=('True)&#1>>;
+	f = {r = @{{key = {x, 1, 'le}$; value = 10; key = 'True; value = 0}, 'cond}$};
+	g = {r = <<{{key = {x, 1, 'le}$; value = 10; key = 'True; value = 0}, 'cond}$>>};
+
+	want_10 = ({x = 1} f)$;
+	want_10_quoted = ({x = 1} g)$;
+}

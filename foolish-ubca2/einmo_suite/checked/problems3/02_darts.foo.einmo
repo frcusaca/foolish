@@ -1,0 +1,49 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: problems3/02_darts.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-problems3/foolish-ubca2/einmo_suite
+producer: 718dff1c
+producer-diff: sha256:1a3337410afc773692eb7d57a299fa61714914182011d292e316169d09004ef9
+generated: 2026-12-29T22:08:45.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Exercism "darts": a dart lands at (x, y). Its squared distance from the centre is x * x + y * y.
+	!! At most 1 away (squared) it scores 10, at most 25 it scores 5, at most 100 it scores 1, else 0.
+	!! `'cond` takes a table and gives the `value` of the first row whose `key` is 'True.
+	'cond = <<#-1~key=('True)&#1>>;
+	score = {
+		d2 = x * x + y * y;
+		r = <<{{
+			key = {d2, 1, 'le}$; value = 10;
+			key = {d2, 25, 'le}$; value = 5;
+			key = {d2, 100, 'le}$; value = 1;
+			key = 'True; value = 0
+		}, 'cond}$>>
+	};
+
+	want_10_for_0_0 = ({x = 0; y = 0} score)$;
+	want_10_for_1_0 = ({x = 1; y = 0} score)$;
+	want_5_for_3_4 = ({x = 3; y = 4} score)$;
+	want_1_for_6_8 = ({x = 6; y = 8} score)$;
+	want_0_for_9_9 = ({x = 9; y = 9} score)$;
+}
+①
+{
+  'cond = <<#-1~key='True&#1>>;
+  score = {
+    d2 = x * x + y * y;
+    r = <<{{key =$ {d2; 1; 'le}; value = 10; key =$ {d2; 25; 'le}; value = 5; key =$ {d2; 100; 'le}; value = 1; key = 'True; value = 0}; 'cond}$>>
+  };
+  wantˍ10ˍforˍ0ˍ0 = 10;
+  wantˍ10ˍforˍ1ˍ0 = 10;
+  wantˍ5ˍforˍ3ˍ4 = 5;
+  wantˍ1ˍforˍ6ˍ8 = 1;
+  wantˍ0ˍforˍ9ˍ9 = 0
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:50aa914e7c4f8a48778135f503f825c5733c951c3a5f98c130dddf78e71601e2","timestamp":"2026-12-29T22:08:45.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:50aa914e7c4f8a48778135f503f825c5733c951c3a5f98c130dddf78e71601e2","timestamp":"2026-12-29T22:08:45.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"ycsv7+ZumwsZr2QXR4xtYovHByEx5sfx6Ft7VjbSTvRHQngHMkmsty1ydQRv0qGlbgN5qUNUIvwiK1sqJBg5CQ==","produced_by":"einmo 0.1.0 sha256:50aa914e7c4f8a48778135f503f825c5733c951c3a5f98c130dddf78e71601e2","timestamp":"2026-12-29T22:08:45.000000000Z"}
+{"key":"stage:checked","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"sWcwHP5zxYLuO8a7rwbNsjpibqqje2qOIP6GjNkbyhFkOkGGHpzpFT7WF+yAq8i5mYh4jSX90VcybShfXGrADQ==","produced_by":"einmo 0.1.0 sha256:168588fa461604ac9b4d56e28cc3bd87773fd193c5c265c3c124e8543e3948d3","timestamp":"2026-12-29T22:10:43.000000000Z"}

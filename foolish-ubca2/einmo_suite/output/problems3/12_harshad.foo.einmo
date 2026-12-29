@@ -1,0 +1,52 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: problems3/12_harshad.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-problems3/foolish-ubca2/einmo_suite
+producer: 718dff1c
+producer-diff: sha256:6f74860de38e2c7811ed56a753038ab74737bcab42e65fac73c791dc09f41cb2
+generated: 2026-12-29T22:08:48.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Rosetta "Harshad or Niven series": a number is Harshad when the sum of its digits divides it.
+	!! 18 (1 + 8 = 9), 21 (3) and 1729 (1 + 7 + 2 + 9 = 19, and 19 * 91 = 1729) are; 19 (10) is not.
+	'mod = <<#-2 - #-2 / #-1 * #-1>>;
+	rows = {
+		key = 'True; value = acc;
+		key = 'False; value = ({nacc = acc + {n, 10, 'mod}$; nn = n / 10; acc = nacc; n = nn} dsum)$
+	};
+	dsum = {r = @rows~key=({n, 0, 'eq}$)&#1};
+	harshad = {r = {{n, ({n = n; acc = 0} dsum)$, 'mod}$, 0, 'eq}$};
+
+	want_true_for_18 = ({n = 18} harshad)$;
+	want_false_for_19 = ({n = 19} harshad)$;
+	want_true_for_21 = ({n = 21} harshad)$;
+	want_true_for_1729 = ({n = 1729} harshad)$;
+	want_false_for_1730 = ({n = 1730} harshad)$;
+}
+①
+{
+  'mod = <<#-2 - #-2 / #-1 * #-1>>;
+  rows = {
+    key = 'True;
+    value = acc;
+    key = 'False;
+    value =$ {nacc = acc + {n; 10; 'mod}$; nn = n / 10; acc = nacc; n = nn} dsum
+  };
+  dsum = {
+    r = @rows~key=({n; 0; 'eq}$)&#1
+  };
+  harshad = {
+    r =$ {{n; {n = n; acc = 0; r = @rows~key=({n; 0; 'eq}$)&#1}$; 'mod}$; 0; 'eq}
+  };
+  wantˍtrueˍforˍ18 = 'True;
+  wantˍfalseˍforˍ19 = 'False;
+  wantˍtrueˍforˍ21 = 'True;
+  wantˍtrueˍforˍ1729 = 'True;
+  wantˍfalseˍforˍ1730 = 'False
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:50aa914e7c4f8a48778135f503f825c5733c951c3a5f98c130dddf78e71601e2","timestamp":"2026-12-29T22:08:49.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:50aa914e7c4f8a48778135f503f825c5733c951c3a5f98c130dddf78e71601e2","timestamp":"2026-12-29T22:08:49.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"BCcBZhREv2ssg8CDTpguSzbcfWD61lgtcYLBp6o7wfEFzOhz897jyKu521o6PMiVxMvlsyDg6YHTBA4AQVbaCw==","produced_by":"einmo 0.1.0 sha256:50aa914e7c4f8a48778135f503f825c5733c951c3a5f98c130dddf78e71601e2","timestamp":"2026-12-29T22:08:49.000000000Z"}

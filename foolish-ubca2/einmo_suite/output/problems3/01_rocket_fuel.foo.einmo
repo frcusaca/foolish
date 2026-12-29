@@ -1,0 +1,37 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: problems3/01_rocket_fuel.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-problems3/foolish-ubca2/einmo_suite
+producer: 718dff1c
+producer-diff: sha256:a00a11d7f157c8ba11e68af1151d54272b00aac42d1d0726b176d92f96f8f0e8
+generated: 2026-12-29T22:08:45.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Advent of Code 2019 day 1: the fuel a module of mass m needs is m / 3 (rounded down) minus 2.
+	!! The puzzle's own examples: mass 12 needs 2, 14 needs 2, 1969 needs 654, 100756 needs 33583.
+	!! No loop, no table: a function with one arithmetic line.
+	fuel = {r = m / 3 - 2};
+
+	want_2_for_12 = ({m = 12} fuel)$;
+	want_2_for_14 = ({m = 14} fuel)$;
+	want_654_for_1969 = ({m = 1969} fuel)$;
+	want_33583_for_100756 = ({m = 100756} fuel)$;
+	want_34241_for_all_four = ({m = 12} fuel)$ + ({m = 14} fuel)$ + ({m = 1969} fuel)$ + ({m = 100756} fuel)$;
+}
+①
+{
+  fuel = {
+    r = m / 3 - 2
+  };
+  wantˍ2ˍforˍ12 = 2;
+  wantˍ2ˍforˍ14 = 2;
+  wantˍ654ˍforˍ1969 = 654;
+  wantˍ33583ˍforˍ100756 = 33583;
+  wantˍ34241ˍforˍallˍfour = 34241
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:50aa914e7c4f8a48778135f503f825c5733c951c3a5f98c130dddf78e71601e2","timestamp":"2026-12-29T22:08:45.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:50aa914e7c4f8a48778135f503f825c5733c951c3a5f98c130dddf78e71601e2","timestamp":"2026-12-29T22:08:45.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"7t/t+cJUMRYLdYzjvhQB/b6f8BXza1GPL9JFSJ8VaNslSBlDgBHGkDy2x7tJqWzq6lomT94MlVpmdu6SHkpVCQ==","produced_by":"einmo 0.1.0 sha256:50aa914e7c4f8a48778135f503f825c5733c951c3a5f98c130dddf78e71601e2","timestamp":"2026-12-29T22:08:45.000000000Z"}

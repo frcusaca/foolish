@@ -1,0 +1,45 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: problems3/30_report_repair.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-problems3/foolish-ubca2/einmo_suite
+producer: 718dff1c
+producer-diff: sha256:623d973787794aba2fda00176714b829513ddcd8e16aea64d0671a0169ab45e1
+generated: 2026-12-29T22:08:49.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Advent of Code 2020 day 1: find the two entries of the expense report that add up to 2020 and multiply
+	!! them. The puzzle's example report is 1721, 979, 366, 299, 675, 1456, and the pair is 1721 and 299,
+	!! product 514579. The partner of x is found by a value search: `report~=(2020 - x)` is the statement of
+	!! `report` whose value is 2020 - x. A miss is NK (the value is provably not in the report), so each entry
+	!! is tried by hand here and only the entry that has a partner is written down.
+	report = {1721, 979, 366, 299, 675, 1456};
+	partner_of_1721 = report~=(2020 - 1721);
+	partner_of_299 = report~=(2020 - 299);
+
+	want_299_partner_of_1721 = partner_of_1721;
+	want_1721_partner_of_299 = partner_of_299;
+	want_514579_product = 1721 * partner_of_1721;
+}
+①
+{
+  report = {
+    1721;
+    979;
+    366;
+    299;
+    675;
+    1456
+  };
+  partnerˍofˍ1721 = 299;
+  partnerˍofˍ299 = 1721;
+  wantˍ299ˍpartnerˍofˍ1721 = 299;
+  wantˍ1721ˍpartnerˍofˍ299 = 1721;
+  wantˍ514579ˍproduct = 514579
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:50aa914e7c4f8a48778135f503f825c5733c951c3a5f98c130dddf78e71601e2","timestamp":"2026-12-29T22:08:50.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:50aa914e7c4f8a48778135f503f825c5733c951c3a5f98c130dddf78e71601e2","timestamp":"2026-12-29T22:08:50.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"00JTCjjtk4/0G/h+pCpTK/NNs3V6SuBUX3KDARFBRnsIiezjeS9ZsqwMs9XaMh5mU5IPxi6G5Ot7LNQ90cuKAA==","produced_by":"einmo 0.1.0 sha256:50aa914e7c4f8a48778135f503f825c5733c951c3a5f98c130dddf78e71601e2","timestamp":"2026-12-29T22:08:50.000000000Z"}
+{"key":"stage:checked","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"1U3nQaKValkwzMoQk+vKXof3rIGIONKshhiBzy3PlG6X/cUQEHjQ0uBvwpEOD9sGu2dJW3v9xq/QFY+rVWvKDg==","produced_by":"einmo 0.1.0 sha256:168588fa461604ac9b4d56e28cc3bd87773fd193c5c265c3c124e8543e3948d3","timestamp":"2026-12-29T22:10:44.000000000Z"}

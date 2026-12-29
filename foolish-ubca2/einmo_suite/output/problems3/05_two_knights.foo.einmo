@@ -1,0 +1,47 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: problems3/05_two_knights.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-problems3/foolish-ubca2/einmo_suite
+producer: 718dff1c
+producer-diff: sha256:1bac08455caace884a8283a9326bb56ad1713db6e2392ed4fb064f092fa5e0fd
+generated: 2026-12-29T22:08:46.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! CSES "Two Knights": in how many ways can a black and a white knight be placed on a k by k board so that
+	!! they do not attack each other? Any two squares: k*k * (k*k - 1) / 2 pairs. A knight attack is the long side
+	!! of a 2 by 3 block, and the board holds 4 * (k - 1) * (k - 2) of them. So the answer is the difference.
+	!! The CSES sample for k = 1 .. 8 is 0 6 28 96 252 550 1056 1848. CSES allows k up to 10000, which still fits
+	!! 64 bits; k = 1000000 would not (k * k * (k * k - 1) is above 9 * 10 ** 18: NK, integer overflow).
+	ways = {r = k * k * (k * k - 1) / 2 - 4 * (k - 1) * (k - 2)};
+
+	want_0_for_1 = ({k = 1} ways)$;
+	want_6_for_2 = ({k = 2} ways)$;
+	want_28_for_3 = ({k = 3} ways)$;
+	want_96_for_4 = ({k = 4} ways)$;
+	want_252_for_5 = ({k = 5} ways)$;
+	want_550_for_6 = ({k = 6} ways)$;
+	want_1056_for_7 = ({k = 7} ways)$;
+	want_1848_for_8 = ({k = 8} ways)$;
+	want_4999999550119992_for_10000 = ({k = 10000} ways)$;
+}
+①
+{
+  ways = {
+    r = k * k * (k * k - 1) / 2 - 4 * (k - 1) * (k - 2)
+  };
+  wantˍ0ˍforˍ1 = 0;
+  wantˍ6ˍforˍ2 = 6;
+  wantˍ28ˍforˍ3 = 28;
+  wantˍ96ˍforˍ4 = 96;
+  wantˍ252ˍforˍ5 = 252;
+  wantˍ550ˍforˍ6 = 550;
+  wantˍ1056ˍforˍ7 = 1056;
+  wantˍ1848ˍforˍ8 = 1848;
+  wantˍ4999999550119992ˍforˍ10000 = 4999999550119992
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:50aa914e7c4f8a48778135f503f825c5733c951c3a5f98c130dddf78e71601e2","timestamp":"2026-12-29T22:08:46.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:50aa914e7c4f8a48778135f503f825c5733c951c3a5f98c130dddf78e71601e2","timestamp":"2026-12-29T22:08:46.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"eQg4wWW+ThJTNiZgU1hMBqk540tl+JUYUsFIMiCOQojvhl4Q8QvR8KDPoAaYtrJ+Ti2AyfsdhPLa82CsMBffCA==","produced_by":"einmo 0.1.0 sha256:50aa914e7c4f8a48778135f503f825c5733c951c3a5f98c130dddf78e71601e2","timestamp":"2026-12-29T22:08:46.000000000Z"}

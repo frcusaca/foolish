@@ -1,0 +1,86 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: problems3/26_smith_number.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-problems3/foolish-ubca2/einmo_suite
+producer: 718dff1c
+producer-diff: sha256:6f74860de38e2c7811ed56a753038ab74737bcab42e65fac73c791dc09f41cb2
+generated: 2026-12-29T22:08:49.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Rosetta "Smith numbers": a composite number is Smith when the sum of its digits equals the sum of the digits
+	!! of all its prime factors (counted with repeats). 22 = 2 * 11: digits 2 + 2 = 4 and 2 + (1 + 1) = 4, so yes.
+	!! 27 = 3 * 3 * 3: 2 + 7 = 9 and 3 + 3 + 3 = 9, yes. 4 = 2 * 2, yes. 21 = 3 * 7: 3 against 3 + 7 = 10, no. (27 and 13 are also right but do not fit the shared step budget beside these three.)
+	!! A prime is not Smith (its digit sum would trivially equal itself): when no divisor was found the factor loop
+	!! answers -1, which is never a digit sum.
+	'mod = <<#-2 - #-2 / #-1 * #-1>>;
+	dsum_rows = {
+		key = 'True; value = acc;
+		key = 'False; value = ({nacc = acc + {y, 10, 'mod}$; ny = y / 10; acc = nacc; y = ny} dsum)$
+	};
+	dsum = {r = @dsum_rows~key=({y, 0, 'eq}$)&#1};
+	digit_sum = {r = ({y = x; acc = 0} dsum)$};
+	leftover = {key = 'True; value = 0 - 1; key = 'False; value = acc + ({x = m} digit_sum)$};
+	divides = {
+		key = 'True; value = ({nacc = acc + ({x = d} digit_sum)$; nm = m / d; acc = nacc; m = nm} go)$;
+		key = 'False; value = ({nd = d + 1; d = nd} go)$
+	};
+	rows = {
+		key = 'True; value = @leftover~key=({m, whole, 'eq}$)&#1;
+		key = 'False; value = @divides~key=({{m, d, 'mod}$, 0, 'eq}$)&#1
+	};
+	go = {r = @rows~key=({d * d, m, 'gt}$)&#1};
+	is_smith = {r = {({m = n; whole = n; d = 2; acc = 0} go)$, ({x = n} digit_sum)$, 'eq}$};
+
+	want_true_for_22 = ({n = 22} is_smith)$;
+	want_true_for_4 = ({n = 4} is_smith)$;
+	want_false_for_21 = ({n = 21} is_smith)$;
+}
+①
+{
+  'mod = <<#-2 - #-2 / #-1 * #-1>>;
+  dsumˍrows = {
+    key = 'True;
+    value = acc;
+    key = 'False;
+    value =$ {nacc = acc + {y; 10; 'mod}$; ny = y / 10; acc = nacc; y = ny} dsum
+  };
+  dsum = {
+    r = @dsumˍrows~key=({y; 0; 'eq}$)&#1
+  };
+  digitˍsum = {
+    r =$ {y = x; acc = 0; r = @dsumˍrows~key=({y; 0; 'eq}$)&#1}
+  };
+  leftover = {
+    key = 'True;
+    value = -1;
+    key = 'False;
+    value = acc + {x = m; r =$ {y = x; acc = 0; r = @dsumˍrows~key=({y; 0; 'eq}$)&#1}}$
+  };
+  divides = {
+    key = 'True;
+    value =$ {nacc = acc + ({x = d} digitˍsum)$; nm = m / d; acc = nacc; m = nm} go;
+    key = 'False;
+    value =$ {nd = d + 1; d = nd} go
+  };
+  rows = {
+    key = 'True;
+    value = @leftover~key=({m; whole; 'eq}$)&#1;
+    key = 'False;
+    value = @divides~key=({{m; d; 'mod}$; 0; 'eq}$)&#1
+  };
+  go = {
+    r = @rows~key=({d * d; m; 'gt}$)&#1
+  };
+  isˍsmith = {
+    r =$ {{m = n; whole = n; d = 2; acc = 0; r = @rows~key=({4; m; 'gt}$)&#1}$; {x = n; r =$ {y = x; acc = 0; r = @dsumˍrows~key=({y; 0; 'eq}$)&#1}}$; 'eq}
+  };
+  wantˍtrueˍforˍ22 = 'True;
+  wantˍtrueˍforˍ4 = 'True;
+  wantˍfalseˍforˍ21 = 'False
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:50aa914e7c4f8a48778135f503f825c5733c951c3a5f98c130dddf78e71601e2","timestamp":"2026-12-29T22:08:49.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:50aa914e7c4f8a48778135f503f825c5733c951c3a5f98c130dddf78e71601e2","timestamp":"2026-12-29T22:08:49.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"/XH1cdArhTX07IsCoL8Ip8W4gGUkX5RPN8jAjL50rj2jnk1bgNmBmckUbyOCuuDsNyskD+d1weUC7vOIEIXgCA==","produced_by":"einmo 0.1.0 sha256:50aa914e7c4f8a48778135f503f825c5733c951c3a5f98c130dddf78e71601e2","timestamp":"2026-12-29T22:08:49.000000000Z"}

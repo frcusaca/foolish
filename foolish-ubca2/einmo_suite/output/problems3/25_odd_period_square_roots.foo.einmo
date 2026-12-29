@@ -1,0 +1,64 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: problems3/25_odd_period_square_roots.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-problems3/foolish-ubca2/einmo_suite
+producer: 718dff1c
+producer-diff: sha256:6f74860de38e2c7811ed56a753038ab74737bcab42e65fac73c791dc09f41cb2
+generated: 2026-12-29T22:08:49.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Project Euler 64: the continued fraction of a square root repeats. sqrt(23) = [4; 1, 3, 1, 8, 1, 3, 1, 8 ...]
+	!! has period 4, sqrt(13) = [3; 1, 1, 1, 1, 6, ...] has period 5, sqrt(2) = [1; 2, 2 ...] has period 1.
+	!! Whole numbers only: keep (m, d, a) with a the current term, and step
+	!!     m' = d a - m     d' = (N - m' m') / d     a' = (a0 + m') / d'
+	!! where a0 is the whole part of the root (found first by counting up). The period is over when a reaches 2 a0.
+	isq_rows = {key = 'True; value = a; key = 'False; value = ({na = a + 1; a = na} isq)$};
+	isq = {r = @isq_rows~key=({(a + 1) * (a + 1), big, 'gt}$)&#1};
+	rows = {
+		key = 'True; value = count;
+		key = 'False; value = ({nm = d * a - m; nd = (big - (d * a - m) * (d * a - m)) / d; na = (root + d * a - m) / ((big - (d * a - m) * (d * a - m)) / d); ncount = count + 1; m = nm; d = nd; a = na; count = ncount} go)$
+	};
+	go = {r = @rows~key=({a, 2 * root, 'eq}$)&#1};
+	period = {
+		root = ({a = 1; big = big} isq)$;
+		r = ({m = 0; d = 1; a = root; count = 0} go)$
+	};
+
+	want_1_for_2 = ({big = 2} period)$;
+	want_5_for_13 = ({big = 13} period)$;
+	want_4_for_23 = ({big = 23} period)$;
+}
+①
+{
+  isqˍrows = {
+    key = 'True;
+    value = a;
+    key = 'False;
+    value =$ {na = a + 1; a = na} isq
+  };
+  isq = {
+    r = @isqˍrows~key=({(a + 1) * (a + 1); big; 'gt}$)&#1
+  };
+  rows = {
+    key = 'True;
+    value = count;
+    key = 'False;
+    value =$ {nm = d * a - m; nd = (big - (d * a - m) * (d * a - m)) / d; na = (root + d * a - m) / ((big - (d * a - m) * (d * a - m)) / d); ncount = count + 1; m = nm; d = nd; a = na; count = ncount} go
+  };
+  go = {
+    r = @rows~key=({a; 2 * root; 'eq}$)&#1
+  };
+  period = {
+    root =$ {a = 1; big = big; r = @isqˍrows~key=({4; big; 'gt}$)&#1};
+    r =$ {m = 0; d = 1; a = root; count = 0; r = @rows~key=({a; 2 * root; 'eq}$)&#1}
+  };
+  wantˍ1ˍforˍ2 = 1;
+  wantˍ5ˍforˍ13 = 5;
+  wantˍ4ˍforˍ23 = 4
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:50aa914e7c4f8a48778135f503f825c5733c951c3a5f98c130dddf78e71601e2","timestamp":"2026-12-29T22:08:49.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:50aa914e7c4f8a48778135f503f825c5733c951c3a5f98c130dddf78e71601e2","timestamp":"2026-12-29T22:08:49.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"aWqtYR+UZhArRxpsIWo1E8WU7NOY/vAyR/spVqvNft7psM0Ncmub0szDl9XQcetb8fpcW+xwdMMZuhc7Tp5DCw==","produced_by":"einmo 0.1.0 sha256:50aa914e7c4f8a48778135f503f825c5733c951c3a5f98c130dddf78e71601e2","timestamp":"2026-12-29T22:08:49.000000000Z"}
