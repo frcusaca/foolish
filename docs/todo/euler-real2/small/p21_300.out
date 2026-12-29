@@ -1,0 +1,39 @@
+{
+  pairˍrows = {
+    key = 'True;
+    value = i;
+    key = 'False;
+    value = i + n / i
+  };
+  dividesˍrows = {
+    key = 'True;
+    value =$ {ni = i + 1; ns = s + @pairˍrows~key=({i * i; n; 'eq}$)&#1; i = ni; s = ns} d;
+    key = 'False;
+    value =$ {ni = i + 1; i = ni} d
+  };
+  dˍrows = {
+    key = 'True;
+    value = s;
+    key = 'False;
+    value = @dividesˍrows~key=({n - n / i * i; 0; 'eq}$)&#1
+  };
+  d = {
+    r = @dˍrows~key=({i * i; n; 'gt}$)&#1
+  };
+  countˍrows = {
+    key = 'True;
+    value = a;
+    key = 'False;
+    value = 0
+  };
+  rows = {
+    key = 'True;
+    value = total;
+    key = 'False;
+    value =$ {nt = total + @countˍrows~key=({({n =$ {n = a; i = 2; s = 1} d; i = 2; s = 1} d)$; a; 'eq}$)&#1 - @countˍrows~key=({({n = a; i = 2; s = 1} d)$; a; 'eq}$)&#1; na = a + 1; total = nt; a = na} go
+  };
+  go = {
+    r = @rows~key=({a; 300; 'eq}$)&#1
+  };
+  wantˍx = 504
+}

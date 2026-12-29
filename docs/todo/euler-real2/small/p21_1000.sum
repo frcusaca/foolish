@@ -1,0 +1,3 @@
+file=p21_1000.foo status=done rc=0 secs=67.206 peak_kb=6511372 time_says=67.19 s 6511372 KB
+  wantˍx = 504
+STATS steps=13098045 slots=15656231 max_path_depth=5219 descent_visits=0 path_pushes=3800220 rebuilds=1 shadow_compared=0 shadow_skipped=0 pattern_matches=168591905 regex_compiles=19 regex_ms=0 climb_branes=44145482 copied_nodes=19294465
