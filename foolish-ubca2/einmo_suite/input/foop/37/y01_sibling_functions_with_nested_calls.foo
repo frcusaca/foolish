@@ -1,0 +1,22 @@
+{
+
+	!! y01 (problems3 defect d1, docs/todo/sibling/README.md). Two sibling functions, `f` and `g`, with
+	!! identical bodies: each holds a call inside the argument of a call (`min2` of `min2`), reading the free
+	!! names l, w, h. Calling either gives min(min(l, w), h) = min(min(2, 3), 4) = 2.
+	!!
+	!! The names are defined BEFORE the functions. When they are defined after, or not at all, each body waits
+	!! where it stands and costs about 5 200 steps (it doubles with every level of nesting), so two siblings
+	!! pass the default limit of 9 999 steps: a cost, not a hang (the pinned program is d1_*.foo).
+	'cond = <<#-1~key=('True)&#1>>;
+	min2 = {r = <<{{key = {a, b, 'lt}$; value = a; key = 'True; value = b}, 'cond}$>>};
+	l = 2; w = 3; h = 4;
+	f = {r = ({a = ({a = l; b = w} min2)$; b = h} min2)$};
+	g = {r = ({a = ({a = l; b = w} min2)$; b = h} min2)$};
+
+	want_2 = ({z = 0} f)$;
+	want_2_via_g = ({z = 0} g)$;
+
+	!! The names given by the call instead: the argument brane supplies them, one function.
+	k = {r = ({a = ({a = p; b = q} min2)$; b = s} min2)$};
+	want_1_free_names = ({p = 5; q = 1; s = 3} k)$;
+}

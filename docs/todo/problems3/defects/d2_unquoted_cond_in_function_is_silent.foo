@@ -8,6 +8,7 @@
 	!! observed: no value, no alarm, no message: `want_10 =$ {x = 1} f` is printed back, plus the call brane
 	!!
 	!! The working spelling is `g` (the whole table quoted with `<<...>>`, as system.foo's own function branes do).
+	!! NOTE (docs/todo/sibling/README.md): by design under FOOP-37 sec. 18/19 (`@` reads 'cond by reference); open question for the owner.
 	'cond = <<#-1~key=('True)&#1>>;
 	f = {r = @{{key = {x, 1, 'le}$; value = 10; key = 'True; value = 0}, 'cond}$};
 	g = {r = <<{{key = {x, 1, 'le}$; value = 10; key = 'True; value = 0}, 'cond}$>>};
