@@ -1,7 +1,7 @@
 """Run each problem at a ladder of growing bounds; stop a problem's ladder at its first timeout or wrong answer.
 Output: scaling/ladder.tsv (problem, bound, expected, got, seconds, peak_kb, steps, slots, climb_branes, pattern_matches)."""
 import re, subprocess, sys, threading, time, os
-sys.path.insert(0, '.')
+sys.path.insert(0, ".")
 import reference as R
 B = '/yolo/target/foolish/foop-37-perf/release/foolish-cli'
 TO = int(os.environ.get('LADDER_TIMEOUT', '600'))
