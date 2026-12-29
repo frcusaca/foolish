@@ -80,6 +80,12 @@ The owner's standing development goal, verbatim. It governs every session, with 
    about (a ladder's `ergonomics.md`, or the design document), as a dated, checked item quoting the
    owner. When you must ask the owner, give a file path and line number or a plain description of the
    question. Never ask with a bare code such as "Q35"; the owner has asked for this explicitly.
+9. **Clean up your builds.** `/yolo` is a 32 GB memory-backed volume and every worktree builds into its
+   own directory under `/yolo/target/foolish/` (about 1.5 GB each). When your branch is merged or pushed,
+   `rm -rf /yolo/target/foolish/<your-worktree-name>` and say so in your report; never delete another
+   worktree's directory. When the volume is full no command returns output, including `git commit`: write
+   a report to a file on another volume (`/home/agent/`) and read it with the file reader to see what is
+   using the space.
 
 ## Build Requirements
 
@@ -1228,10 +1234,9 @@ When proposing updates, explain what has changed and why the documentation needs
 
 **Date**: 2026-12-29
 **Updated By**: Claude Code / claude-sonnet-5-5
-**Changes**: Added §"The Standing Goal" (after §"Overview"): the owner's standing goal, verbatim, with
-where the problem ladders stand and an eight-step loop (pick, write, verify, limits, ergonomics before
-superpowers, promote, pin bugs, record rulings), plus a pointer line in the top notice. Nothing else
-changed. Prior entry (2026-12-18) described the Marks section and UFM; see `git log AGENTS.md`.
+**Changes**: §"The Standing Goal" gained loop step 9 (clean up your builds: `/yolo` is a 32 GB tmpfs and a
+full disk blocks every command) after the volume filled during FOOP-37's parallel work. Earlier the same
+day: the section itself was added; see `git log AGENTS.md`.
 
 ### MISC
 
