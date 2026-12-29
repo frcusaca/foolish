@@ -1,0 +1,20 @@
+{
+
+	!! Project Euler 92 on single starts: replace a number by the sum of the squares of its digits, again and again.
+	!! Every start ends at 1 (and stays there) or at 89 (and loops). 44 -> 32 -> 13 -> 10 -> 1.
+	!! 85 -> 89 at once. 99 -> 162 -> 41 -> 17 -> 50 -> 25 -> 29 -> 85 -> 89.
+	!! Numbers below 1000 have three digits (the sum of squares of three digits is at most 243, so every
+	!! number met stays below 1000), so the three digits are taken apart in one line.
+	'mod = <<#-2 - #-2 / #-1 * #-1>>;
+	end89 = {key = 'True; value = 89; key = 'False; value = ({nn = {n, 10, 'mod}$ * {n, 10, 'mod}$ + {n / 10, 10, 'mod}$ * {n / 10, 10, 'mod}$ + n / 100 * (n / 100); n = nn} go)$};
+	rows = {
+		key = 'True; value = 1;
+		key = 'False; value = @end89~key=({n, 89, 'eq}$)&#1
+	};
+	go = {r = @rows~key=({n, 1, 'eq}$)&#1};
+
+	want_1_end_of_44 = ({n = 44} go)$;
+	want_89_end_of_85 = ({n = 85} go)$;
+	want_89_end_of_99 = ({n = 99} go)$;
+	want_1_end_of_7 = ({n = 7} go)$;
+}

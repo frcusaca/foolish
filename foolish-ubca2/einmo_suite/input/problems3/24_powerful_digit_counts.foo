@@ -1,0 +1,18 @@
+{
+
+	!! Project Euler 63: does n ** k have exactly k digits? 16807 = 7 ** 5 has five, 134217728 = 8 ** 9 has nine,
+	!! 2 ** 5 = 32 has two. Build p = n ** k and q = 10 ** k together, one factor per step. For n below 10
+	!! the power is always below 10 ** k, so it has k digits exactly when it is at least 10 ** (k - 1) = q / 10.
+	!! The 64-bit edge: 9 ** 19 fits, 10 ** 19 does not, so k stays below 19.
+	rows = {
+		key = 'True; value = {q / 10, p, 'le}$;
+		key = 'False; value = ({np = p * n; nq = q * 10; ni = i + 1; p = np; q = nq; i = ni} go)$
+	};
+	go = {r = @rows~key=({i, k, 'eq}$)&#1};
+	has_k_digits = {r = ({i = 0; p = 1; q = 1} go)$};
+
+	want_true_for_7_5 = ({n = 7; k = 5} has_k_digits)$;
+	want_true_for_8_9 = ({n = 8; k = 9} has_k_digits)$;
+	want_false_for_2_5 = ({n = 2; k = 5} has_k_digits)$;
+	want_false_for_7_8 = ({n = 7; k = 8} has_k_digits)$;
+}
