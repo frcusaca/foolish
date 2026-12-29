@@ -1,0 +1,19 @@
+{
+  evenˍrows = {
+    key = 'True;
+    value = b;
+    key = 'False;
+    value = 0
+  };
+  evenˍterm = @evenˍrows~key=({b - b / 2 * 2; 0; 'eq}$)&#1;
+  rows = {
+    key = 'True;
+    value = acc;
+    key = 'False;
+    value =$ {na = b; nb = a + b; nacc = acc + evenˍterm; a = na; b = nb; acc = nacc} go
+  };
+  go = {
+    r = @rows~key=({b; 4000000; 'gt}$)&#1
+  };
+  wantˍ4613732 = 4613732
+}

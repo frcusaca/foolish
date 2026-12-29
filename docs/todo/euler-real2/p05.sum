@@ -1,0 +1,3 @@
+file=p05.foo status=done rc=0 secs=0.051 peak_kb=5392 time_says=0.04 s 7732 KB
+  wantˍ232792560 = 232792560
+STATS steps=13430 slots=10260 max_path_depth=142 descent_visits=0 path_pushes=3932 rebuilds=1 shadow_compared=0 shadow_skipped=0 pattern_matches=7555 regex_compiles=16 regex_ms=0 climb_branes=2120 copied_nodes=13933

@@ -1,0 +1,3 @@
+file=p02.foo status=done rc=0 secs=0.029 peak_kb=5664 time_says=0.02 s 6156 KB
+  wantˍ4613732 = 4613732
+STATS steps=8286 slots=6419 max_path_depth=176 descent_visits=0 path_pushes=2395 rebuilds=1 shadow_compared=0 shadow_skipped=0 pattern_matches=7957 regex_compiles=13 regex_ms=0 climb_branes=1539 copied_nodes=8652

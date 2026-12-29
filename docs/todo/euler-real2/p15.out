@@ -1,0 +1,12 @@
+{
+  rows = {
+    key = 'True;
+    value = acc;
+    key = 'False;
+    value =$ {nacc = acc * (n + i) / i; ni = i + 1; acc = nacc; i = ni} go
+  };
+  go = {
+    r = @rows~key=({i; n; 'gt}$)&#1
+  };
+  wantˍ137846528820 = 137846528820
+}
