@@ -66,9 +66,52 @@ Unit: `a_call_in_an_argument_of_a_recoordinated_call_reads_its_argument_there`,
 `foop/37/w01_call_in_an_argument_in_a_loop` (fails on the old build: nested / holder statements 1, not 3;
 passes now; default limits).
 
+## Regression: the self-mention limit undid this fix (2026-12-29)
+
+Commit 3ef70d21 (self-mention, F2) added `carried_result_misses_an_explicit_reference`: the exemption above
+does not apply when the carried result holds a missed `@` search (to stop `{ f = {@c, <f>, 'eq}$; h = f; }`
+from copying `f` without end). It searched the whole carried result, so it also found a miss deep inside
+the call that an operand carries: in `d(d(a))` the comparison `{i * i, n, 'gt}$` carries `n`, the inner call,
+whose result still holds the table `rows` with the `@tab` one row reads. Rule (c) then discarded the
+comparison and counted `#-2`, `#-1` again from the wrong line: `2 > 1`, the row `s`, `1`, silently. The pin
+above (five statements) gave 1 again; the unit tests and `w01` did not notice, because their `d` reads no
+`@` table in a row. Nothing caught it: a test gap.
+
+Reduced program (6 lines; `1` on the merged tree, 6 on the fix-only build):
+
+```foolish
+{ tab = 5;
+  rows = {key = 'True; value = s; key = 'False; value = ({s = s + @tab; i = 3} d)$};
+  d = {r = @rows~key=({i * i, n, 'gt}$)&#1};
+  db = ({n = ({n = a; i = 2; s = 1} d)$; i = 2; s = 1} d)$;
+  want_db = ({a = 6} {r = db})$; }
+```
+
+**The distinguishing property.** In the F2 programs the missed `@c` is an OPERAND of the comparison itself:
+the path from the carried `'eq` result is `Comparison -> #-2 -> @c`, no brane between. In the pin the miss
+is `Comparison -> #-1 -> n -> ... -> rows (a brane) -> value statement -> s + @tab`: it lies inside a brane
+the operand brought along, which is the call's own business. (The first hypothesis, that the F2 miss names
+the statement being copied, is wrong: `@c` is not `f`; the self-mention in F2 is the plain `<f>`.)
+
+**The rule.** The limit looks only at the carried result's own operands, with the boundary that
+`carried_result_counts_by_position` already uses: it does not enter a nested brane or concatenation. The
+two walks now cover the same region, so "counts by position" and "holds a missed explicit search" are read
+from one structure. FOOP-37 §19 (c) states it.
+
+**Satisfies:** the reduced program, the five pin statements (220) and `want_b` (284), `w01`, `x01`, `x02`,
+the four named unit tests, and the F2 programs `{ f = {@c, <f>, 'eq}$; h = f; }`, `{ f = {@c, f, 'eq}$; h = f; }`
+(plus `{@c + 1, <f>, ...}`, `{x, <f>, 'eq}` with `x = @c`, `{1 + @c, f, ...}`, all of which still settle).
+No existing `checked/` case moved. Euler 21 (original form, `docs/todo/euler-real2/p21_orig.foo`) at the
+rung 300: 504, as `reference.py`'s `p21(300)`.
+
+**Tests.** Unit `a_comparison_that_reads_a_call_with_a_missed_table_search_is_carried_not_rescanned`
+(the reduced program; fails without the fix); `the_nested_call_pin_from_euler_21_gives_220` (the pin whole,
+bounded; needs the resumable stepper, and is replaced on the work branch by the einmo case);
+einmo `foop/37/w02_call_in_an_argument_through_a_lookup_table` (default limits).
+
 ## Last Updated
 
-**Date**: 2026-12-24
+**Date**: 2026-12-29
 **Updated By**: Claude Code / claude-sonnet-5-5
-**Changes**: Written: reduced program, new-versus-old, cause, spec reading and fix for the nested-call
-silent wrong value.
+**Changes**: Added the regression of the self-mention limit (3ef70d21) over this fix: reduced program, the
+distinguishing property, the rule and the tests.

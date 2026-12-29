@@ -1,0 +1,60 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: foop/37/w02_call_in_an_argument_through_a_lookup_table.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-regress/foolish-ubca2/einmo_suite
+producer: 62557429
+producer-diff: sha256:18761820bb641b13f8e27dce17e208062d7579a4d948d9a642a100edf2c616f3
+generated: 2026-12-29T21:32:16.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! DEFECT w02 (found by Project Euler 21 at its real bound; regression of the F2 limit of §19 (c)): a
+	!! call whose argument is itself a call, `d(d(a))`, gave `1` — the value `d` returns for an `n` that is
+	!! not a number — instead of 6, when the call is a top-level statement that a brane recoordinates
+	!! (`{a = 6} {r = db}`) AND the row the call selects reads an `@` lookup table (`@tab`).
+	!!
+	!! `d(n)` is `s` (1) when `i * i > n` and otherwise the call `d` again with `s + tab` and `i = 3`; so
+	!! d(6) = 1 + 5 = 6 (4 > 6 is false; then 9 > 6) and d(d(6)) = 6.
+	!! The comparison `{i * i, n, 'gt}$` waits on the inner call, whose result still holds the `rows`
+	!! table with its missed `@tab` — a miss that belongs to that table's own statement, not to the
+	!! comparison. The comparison counts by position and is carried; scanned again from the statement
+	!! that holds `$` it read `2 > 1` and answered the row `s`. The F2 limit, which makes a comparison
+	!! with a missed `@` OPERAND (`{@c, <f>, 'eq}$`) scan again, must not look inside the nested brane.
+	tab = 5;
+	rows = {key = 'True; value = s; key = 'False; value = ({s = s + @tab; i = 3} d)$};
+	d = {r = @rows~key=({i * i, n, 'gt}$)&#1};
+	db = ({n = ({n = a; i = 2; s = 1} d)$; i = 2; s = 1} d)$;
+
+	want_6_db = ({a = 6} {r = db})$;
+
+	!! The single call, in the same place, was always right: d(6) = 6.
+	b = ({n = a; i = 2; s = 1} d)$;
+	want_6_single = ({a = 6} {r = b})$;
+
+	!! No recoordination: d(d(6)), plain.
+	want_6_plain = ({n = ({n = 6; i = 2; s = 1} d)$; i = 2; s = 1} d)$;
+}
+①
+{
+  tab = 5;
+  rows = {
+    key = 'True;
+    value = s;
+    key = 'False;
+    value =$ {s = s + @tab; i = 3} d
+  };
+  d = {
+    r = @rows~key=({i * i; n; 'gt}$)&#1
+  };
+  db =$ {n =$ {n = a; i = 2; s = 1; r = @rows~key=({4; n; 'gt}$)&#1}; i = 2; s = 1; r = @rows~key=({4; n; 'gt}$)&#1};
+  wantˍ6ˍdb = 6;
+  b =$ {n = a; i = 2; s = 1; r = @rows~key=({4; n; 'gt}$)&#1};
+  wantˍ6ˍsingle = 6;
+  wantˍ6ˍplain = 6
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:32da32ff4ae8be5952e13bb94ec41b2ebf3914091e88de9590be5e5d6b3448bd","timestamp":"2026-12-29T21:32:16.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:32da32ff4ae8be5952e13bb94ec41b2ebf3914091e88de9590be5e5d6b3448bd","timestamp":"2026-12-29T21:32:16.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"3rR8pDxL16aVJTaAhW8kHFCl3+gbxMB01ct/uEk72OKYE84iEaY/oxoqpGMgk7qyu6O7Yw2t3d5ok9zMcBEmBQ==","produced_by":"einmo 0.1.0 sha256:32da32ff4ae8be5952e13bb94ec41b2ebf3914091e88de9590be5e5d6b3448bd","timestamp":"2026-12-29T21:32:16.000000000Z"}
+{"key":"stage:checked","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"qZ8d85U7h8g2a74xIE6MPqGJpC7Tts+rqt8e/7LWIwYsCO8STl3WL7tD+QJ4F63qi/yyIXS/YRsbIljnU+3CBA==","produced_by":"einmo 0.1.0 sha256:74bc46c171e19263a491a1a4b54dd99e7afce41997fa43baa91f198a0a969d59","timestamp":"2026-12-29T21:33:38.000000000Z"}
