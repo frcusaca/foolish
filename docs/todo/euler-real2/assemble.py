@@ -1,5 +1,5 @@
 import re
-h=open('results_head.md').read()
+h=open("results.md").read().split("## L. Raw")[0]
 rows=[l.rstrip('\n').split('\t') for l in open('scaling/ladder.tsv')]+[l.rstrip('\n').split('\t') for l in open('ladders2.log') if l.count('\t')>5]
 t='## L. Raw ladder rows (this binary)\n\nproblem, bound, expected, got, seconds, peak KB, steps, slots, climb_branes, pattern_matches (TIMEOUT rows: box in seconds)\n\n| '+' | '.join(['problem','bound','expected','got','seconds','peak KB','steps','slots','climb_branes','pattern_matches'])+' |\n|'+'---|'*10+'\n'
 for r in rows: t+='| '+' | '.join(r+['']*(10-len(r)))+' |\n'

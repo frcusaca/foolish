@@ -73,6 +73,7 @@ Time and speedup against the earlier measurement (same program, same bound):
 | 10, below 3000 | 414.9 s | 63.6 s | 6.5x | 2,839,740 | 1.23 GB |
 | 10, below 10000 | timeout (10 min) | timeout (15 min box) | none | | |
 | 12, k = 40 | 15.15 s | 7.41 s | 2.0x | 941,014 | 472 MB |
+| 12, k = 60 | timeout (10 min) | 158.0 s, 25200 correct | new | 4,117,723 | 2.11 GB |
 | 14, below 300 | 28.25 s | 20.3 s | 1.4x | 6,396,273 | 2.37 GB |
 | 14, below 1000 | 304.1 s | 201.7 s | 1.5x | 26,259,802 | 9.72 GB |
 | 21, a below 1000 | 108.7 s | 68.2 s | 1.6x | 13,098,045 | 6.51 GB |
@@ -125,7 +126,7 @@ Per-step cost is down 7.7 to 9.5 times for the flat loops (7, 10, 12: the climb 
 
 | Problem | Dominant limit | Evidence |
 |---|---|---|
-| 7, 10, 12 | Per-step cost growing with depth (climb class b), and, behind it, raw step count and memory. | 11.7 to 15.3 us/step at depth 55 to 59 thousand against 2.1 us/step at depth 1.3 thousand (14); 18 to 26 climb levels and 43 to 63 pattern matches per step; these loops nest one level per iteration, so depth is proportional to the iteration count and never unwinds. Even at 8 to 9 million steps in 20 min the RSS is only 4 to 5 GB: memory does not bind yet, but the estimated real-bound step counts (3.3e8, 1.9e10, 1.5e9) times 460 to 560 B/step are 170 GB, 8.6 TB and 800 GB. |
+| 7, 10, 12 | Per-step cost growing with depth (climb class b), and, behind it, raw step count and memory. | 11.7 to 15.3 us/step at depth 55 to 59 thousand against 2.1 us/step at depth 1.3 thousand (14); 18 to 26 climb levels and 43 to 63 pattern matches per step; these loops nest one level per iteration, so depth is proportional to the iteration count and never unwinds. Even at 8 to 9 million steps in 20 min the RSS is only 4 to 5 GB: memory does not bind yet, but the estimated real-bound step counts (3.3e8, 1.9e10, 3.1e9) times 460 to 560 B/step are 170 GB, 8.6 TB and 1.6 TB. |
 | 4 | Per-step cost not explained by the counters; then raw step count. | 77.8 us/step with only 5.3 climbs and 31 matches per step (7 does 63 matches at 15 us). Depth is 6.4 thousand (low). Still the open item of the earlier report: the counter that accounts for it is not in the stats. The fit puts the real bound at about 7.7e7 steps, which at 375 to 475 B/step is 29 to 37 GB (marginal for the cap) and, at 80 to 200+ us/step, 2 to 5 hours or far more as depth grows: a guess. |
 | 14 | Arena memory (bytes per step against the 40 GiB cap), then raw step count. | 28.9 GB held at 20 min, growing 1.4 GB/min; depth low (1.3 k) and 2.1 us/step: the stepper is not the limit. Needs about 1.4e11 steps (fit, a guess) which at 63 thousand steps/s is about 27 days even with free memory, and 52 TB at 373 B/step. |
 | 21 | Arena memory. | 34 GB at 714 s, at about 100 thousand steps/s (2.3 us/step); the cap is hit 7 minutes before the box ends. Needs about 4e8 steps (fit from 2 rungs: a guess), i.e. about 190 GB at 480 B/step, but only about 1 to 4 hours of stepping at the observed rate (a guess: the per-step cost grows from 2.3 us at 2M steps to 5.2 us at 13M). So with the arena bounded, 21 would be within reach; nothing else is. |
@@ -133,10 +134,9 @@ Per-step cost is down 7.7 to 9.5 times for the flat loops (7, 10, 12: the climb 
 
 ## G. Extrapolation to the real bound (honest version)
 
-Method: for each problem a log-log least-squares line through its last three ladder rungs (two for 10 and 12), for steps,
+Method: for each problem a log-log least-squares line through its last three ladder rungs (two for 10 and 21), for steps,
 time and RSS against the bound, evaluated at the real bound. Caveats. (1) Two or three points per line; (2) the bound
-is not the loop count: 4 steps on pairs, 12 on the triangle index that reaches 500 divisors (rungs 20, 40 only, and
-the fit exponent 2.9 is not credible), 14 on the Collatz chain lengths, 21 on a full divisor scan per `a`; (3) time per
+is not the loop count: 4 steps on pairs, 12 on the triangle index that reaches 500 divisors (the fit exponent is above 3 because the index needed jumps with k); 14 on the Collatz chain lengths, 21 on a full divisor scan per `a`; (3) time per
 step grows with depth for the flat loops, so a power law through small rungs under-predicts; (4) memory per step is
 the one stable quantity (370 to 565 B/step per program), so memory is the best-founded number here; (5) nothing in these
 numbers allows for any engine change. Treat times as order of magnitude at best.
@@ -146,7 +146,7 @@ numbers allows for any engine change. Treat times as order of magnitude at best.
 | 4 | 7.7e7 | 1.74, 5.1 | 29 to 37 GB | days or more: guess; the fit's 4e7 s is not to be believed (exponent 5.1 from 3 rungs) |
 | 7 | 3.3e8 | 1.56, 3.6 | 170 GB | 55 days by the fit; 10 to 1000 times that if depth keeps scaling per-step cost: guess |
 | 10 | 1.9e10 | 1.35 (2 rungs) | 8.6 TB | far beyond any box |
-| 12 | 1.5e9 | 2.9 (2 rungs, not credible) | about 800 GB | years: guess |
+| 12 | 3.1e9 | 3.16, 5.7 (3 rungs, k = 20, 40, 60) | about 1.6 TB | years by the fit (2e7 s): guess |
 | 14 | 1.4e11 | 1.24, 1.8 | 52 TB | 27 days at the rate of today, no growth |
 | 21 | 4.0e8 | 1.48, 2.1 (2 rungs) | 190 GB | 1 to 4 hours: guess (see F) |
 
@@ -161,10 +161,10 @@ Counting the six timed-out programs (4, 7, 10, 12, 14, 21) plus 16, 20, 25. A ju
 none of the changes was tried, and every "unblocks" assumes the arena stops growing with the step count.
 
 1. **Skipping call-stack frames for late-bound names (Q2, `async-fvm/design-iteration-1.md` D7), together with releasing
-   the frames the skip no longer reaches: up to three problems (7, 12, and 10 at hours), all guesses.** The climb (class b)
+   the frames the skip no longer reaches: up to three problems (7, 12 at hours, and 10 at about 11 hours), all guesses.** The climb (class b)
    is the whole gap between 12 to 15 us/step (flat loops, depth 55 to 59 thousand) and 2 us/step (14, 21, depth 1.3
-   thousand). At 2 us/step the estimated step counts are 3.3e8 x 2 us = about 11 minutes (7), 1.5e9 x 2 us = about 50
-   minutes (12; its step count is the least certain), 1.9e10 x 2 us = about 11 hours (10). Alone it does not unblock any of them:
+   thousand). At 2 us/step the estimated step counts are 3.3e8 x 2 us = about 11 minutes (7), 3.1e9 x 2 us = about 1.7
+   hours (12; its step count is the least certain), 1.9e10 x 2 us = about 11 hours (10). Alone it does not unblock any of them:
    it leaves 530 B/step (170 GB for Euler 7). The three loops nest one frame per iteration and none of the frames has
    concluded, so freeing concluded frames (item 2) does not touch them; they need the skip to be able to say a frame
    is no longer reachable and may be dropped (a tail-call-like release).
@@ -214,6 +214,7 @@ Interrupted once: a machine reboot killed the first runs of Euler 4 and 14 at ab
 `interrupted/`); both were rerun from scratch and are the numbers above.
 
 
+
 ## L. Raw ladder rows (this binary)
 
 problem, bound, expected, got, seconds, peak KB, steps, slots, climb_branes, pattern_matches (TIMEOUT rows: box in seconds)
@@ -238,9 +239,11 @@ problem, bound, expected, got, seconds, peak KB, steps, slots, climb_branes, pat
 | p04 | 99 | 9009 | 9009 | 294.60 | 475384 | 1408267 | 1079896 | 50462041 | 302352995 |
 | p07 | 700 | 5279 | 5279 | 368.19 | 2743384 | 5165549 | 6569978 | 300693065 | 699120378 |
 | p10 | 10000 | 5736396 | None | TIMEOUT>900 |  |  |  |  |  |
+| p12 | 60 | 25200 | 25200 | 158.03 | 2112060 | 4117723 | 5054333 | 182152755 | 427402205 |
 | p04 | 99 | 9009 | 9009 | 294.60 | 475384 | 1408267 | 1079896 | 50462041 | 302352995 |
 | p07 | 700 | 5279 | 5279 | 368.19 | 2743384 | 5165549 | 6569978 | 300693065 | 699120378 |
 | p10 | 10000 | 5736396 | None | TIMEOUT>900 |  |  |  |  |  |
+| p12 | 60 | 25200 | 25200 | 158.03 | 2112060 | 4117723 | 5054333 | 182152755 | 427402205 |
 
 ## Last Updated
 
