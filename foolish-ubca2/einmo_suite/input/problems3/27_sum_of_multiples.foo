@@ -1,0 +1,25 @@
+{
+
+	!! Exercism "sum-of-multiples": the sum of all the different numbers below a limit that are a multiple of at
+	!! least one of the given factors. Exercism has 3 and 5 below 20 giving 78 (20 loop steps: too deep here); factors 4 and 6
+	!! below 15 give 30 (4 + 8 + 12 + 6). A number is counted once even if two factors divide it (15 is a multiple of 3 and of 5).
+	!! Three factors are always passed; with fewer, repeat one (4, 6, 6).
+	'mod = <<#-2 - #-2 / #-1 * #-1>>;
+	'cond = <<#-1~key=('True)&#1>>;
+	add = {
+		r = <<{{
+			key = {{v, f1, 'mod}$, 0, 'eq}$; value = v;
+			key = {{v, f2, 'mod}$, 0, 'eq}$; value = v;
+			key = {{v, f3, 'mod}$, 0, 'eq}$; value = v;
+			key = 'True; value = 0
+		}, 'cond}$>>
+	};
+	rows = {
+		key = 'True; value = acc;
+		key = 'False; value = ({nacc = acc + ({v = i} add)$; ni = i - 1; acc = nacc; i = ni} go)$
+	};
+	go = {r = @rows~key=({i, 0, 'eq}$)&#1};
+
+	want_30_for_4_6_below_15 = ({i = 14; acc = 0; f1 = 4; f2 = 6; f3 = 6} go)$;
+	want_3_for_3_5_below_4 = ({i = 3; acc = 0; f1 = 3; f2 = 5; f3 = 5} go)$;
+}

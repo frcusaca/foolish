@@ -1,0 +1,20 @@
+{
+
+	!! Kattis "Hailstone": the sum of every number in the hailstone sequence of n (n, then half of it when even
+	!! or three times it plus one when odd, down to 1 inclusive). The Kattis samples: n = 5 gives 5 + 16 + 8 + 4
+	!! + 2 + 1 = 36, n = 7 gives 288. Rosetta calls the same sequence "Hailstone sequence".
+	'mod = <<#-2 - #-2 / #-1 * #-1>>;
+	next = {
+		key = 'True; value = n / 2;
+		key = 'False; value = 3 * n + 1
+	};
+	rows = {
+		key = 'True; value = acc + 1;
+		key = 'False; value = ({nn = @next~key=({{n, 2, 'mod}$, 0, 'eq}$)&#1; nacc = acc + n; n = nn; acc = nacc} go)$
+	};
+	go = {r = @rows~key=({n, 1, 'eq}$)&#1};
+
+	want_1_for_1 = ({n = 1; acc = 0} go)$;
+	want_36_for_5 = ({n = 5; acc = 0} go)$;
+	want_288_for_7 = ({n = 7; acc = 0} go)$;
+}

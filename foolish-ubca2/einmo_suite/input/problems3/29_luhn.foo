@@ -1,0 +1,26 @@
+{
+
+	!! Exercism "luhn": a card number is valid when this sum is a multiple of 10. Go through the digits from the
+	!! right; every second one (the 2nd, 4th ...) is doubled, and a doubled digit above 9 loses 9; add them all.
+	!! 59 is valid (9 + 5 doubled = 10 -> 1 gives 10), 55444285 is valid (Exercism's "055 444 285"), 
+	!! its last digit to 6 makes it invalid. `at` is 0 for the rightmost digit, so odd `at` means doubled.
+	'mod = <<#-2 - #-2 / #-1 * #-1>>;
+	'cond = <<#-1~key=('True)&#1>>;
+	weigh = {
+		r = <<{{
+			key = {{at, 2, 'mod}$, 0, 'eq}$; value = dig;
+			key = {dig, 5, 'lt}$; value = 2 * dig;
+			key = 'True; value = 2 * dig - 9
+		}, 'cond}$>>
+	};
+	rows = {
+		key = 'True; value = {sum, 10, 'mod}$;
+		key = 'False; value = ({nsum = sum + ({dig = {n, 10, 'mod}$; at = pos} weigh)$; nn = n / 10; npos = pos + 1; sum = nsum; n = nn; pos = npos} go)$
+	};
+	go = {r = @rows~key=({n, 0, 'eq}$)&#1};
+	valid = {r = {({n = number; pos = 0; sum = 0} go)$, 0, 'eq}$};
+
+	want_true_for_59 = ({number = 59} valid)$;
+	want_true_for_55444285 = ({number = 55444285} valid)$;
+	want_false_for_58 = ({number = 58} valid)$;
+}

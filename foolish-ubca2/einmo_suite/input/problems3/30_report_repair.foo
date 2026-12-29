@@ -1,0 +1,15 @@
+{
+
+	!! Advent of Code 2020 day 1: find the two entries of the expense report that add up to 2020 and multiply
+	!! them. The puzzle's example report is 1721, 979, 366, 299, 675, 1456, and the pair is 1721 and 299,
+	!! product 514579. The partner of x is found by a value search: `report~=(2020 - x)` is the statement of
+	!! `report` whose value is 2020 - x. A miss is NK (the value is provably not in the report), so each entry
+	!! is tried by hand here and only the entry that has a partner is written down.
+	report = {1721, 979, 366, 299, 675, 1456};
+	partner_of_1721 = report~=(2020 - 1721);
+	partner_of_299 = report~=(2020 - 299);
+
+	want_299_partner_of_1721 = partner_of_1721;
+	want_1721_partner_of_299 = partner_of_299;
+	want_514579_product = 1721 * partner_of_1721;
+}
