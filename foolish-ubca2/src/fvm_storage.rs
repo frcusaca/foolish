@@ -2542,12 +2542,19 @@ impl FVMStorage {
         false
     }
 
-    /// FOOP-37 §19 (c), the limit of the exception: whether the result `search` carries holds a search
-    /// the Foolisher wrote beneath `@` that has found nothing. That is an explicit request to look the
-    /// label up where the copy stands, so the result is scanned again even if it also counts by
-    /// position; the exception is for plain reads, which wait where they are. Without the limit the
-    /// carried result, un-quoted by every copy, takes a further copy of its statement each time round
-    /// (`{ f = {@c, <f>, 'eq}$; h = f; }`).
+    /// FOOP-37 §19 (c), the limit of the exception: whether the result `search` carries holds, among its
+    /// own operands, a search the Foolisher wrote beneath `@` that has found nothing. That is an explicit
+    /// request to look the label up where the copy stands, so the result is scanned again even if it
+    /// also counts by position; the exception is for operands that were read, which wait where they are.
+    /// Without the limit the carried result, un-quoted by every copy, takes a further copy of its
+    /// statement each time round (`{ f = {@c, <f>, 'eq}$; h = f; }`).
+    ///
+    /// "Own operands" has the same boundary as [`Self::carried_result_counts_by_position`]: a nested
+    /// brane (or a concatenation) is not entered. A miss inside a brane an operand brought along, such as
+    /// the table rows a call's result still holds, belongs to the statement it is written in, and that
+    /// statement scans again when it is copied and stepped. Counting it as the comparison's own discards
+    /// a comparison that read its operands correctly and counts them again from the wrong line (the pin
+    /// `docs/todo/nested-call/top_statement_with_nested_call_in_loop.foo`).
     fn carried_result_misses_an_explicit_reference(&self, search: FirPointer) -> bool {
         let Some(result) = FirCursor::new(search, self).ubc_children().first().copied() else {
             return false;
@@ -2558,12 +2565,14 @@ impl FVMStorage {
             if !seen.insert(node) {
                 continue;
             }
-            if matches!(
-                self.get(node),
+            match self.get(node) {
+                FirSpec::Brane { .. } | FirSpec::Concatenation { .. } => continue,
                 FirSpec::Search { by_ref: true, .. } | FirSpec::Index { by_ref: true, .. }
-            ) && self.get_nyes(node) == Nyes::Econstanic
-            {
-                return true;
+                    if self.get_nyes(node) == Nyes::Econstanic =>
+                {
+                    return true;
+                }
+                _ => {}
             }
             stack.extend(self.foolish_children(node).iter().copied());
             stack.extend(FirCursor::new(node, self).ubc_children().first().copied());
