@@ -487,6 +487,20 @@ Withdrawn: the design is to resolve in the joined brane, and M1/M4 make the inne
   baselines (§12, defect P). Fixing it changes those baselines' text.
 - **Q6.** A doubled quote is redundant under §6. Parse error, warning, or silently accepted?
 - **Q7 — answered (2026-12-18):** UFM is built, in draft (Part V).
+- [ ] **Dependency readiness and forward reads** (owner, 2026-12-29; pins only, no behaviour changed). You
+  ruled that a statement waits for what it needs, not for "everything before me". Today a few forward reads
+  depend on run order instead. Example: `{x = 1; a = 0; b = a&#3; x = 2; c = x;}`. Today `b` reads the later
+  statement `c` before `c` has run, copies its unfinished body and runs it where `b` stands, so it finds
+  `x = 1` and gives `b = 1`. If `b` waits for `c`, it gives `b = 2`, which is what `c` itself says. Which
+  do you want? The same question covers a forward value scan (which silently skips a later statement that
+  has not run), whether a brane halted by an unsteppable statement should still run the statements that do
+  not depend on it, and a statement that needs itself in a cycle (stop at the step limit today, or NK).
+  One program today does not answer at all but crashes: a forward name search over a later statement that
+  is a sum, `{a = 0; b = a&~c; c = 2 + 3;}`; I take that to be a defect to repair as soon as you say how
+  it should wait. The programs, today's outputs and my reading of each are in
+  `docs/todo/async-fvm/order-dependence.md`; the pins are the tests named `awaiting_ruling_*` (for the
+  forward reads, `awaiting_ruling_forward_*`) in `foolish-ubca2/src/fvm_storage/tests.rs`, each with a
+  comment saying what your answer would change.
 - [ ] **Q31 — lookup-table ergonomics** (human, 2026-12-18): "should be easier to construct a table, then
   `value table 'lookup$` to trigger" — to be done as a future task or by a separate agent, based on the
   specifications here. A read-only design study is running; its proposal will be linked here.
@@ -1155,9 +1169,9 @@ the recursive row must survive the call's copy. A UFM removes it before any row 
 
 ## Last Updated
 
-**Date**: 2026-12-24
+**Date**: 2026-12-29
 **Updated By**: Claude Code / claude-sonnet-5-5
-**Changes**: §19b gained the note on a copy of a statement that mentions its own name (self-mention,
+**Changes**: Open Questions gained "Dependency readiness and forward reads" (pins and the owner's 2026-12-29 ruling; no behaviour changed). Earlier: §19b gained the note on a copy of a statement that mentions its own name (self-mention,
 `docs/todo/self-mention/README.md`); Q33 resolved (to be confirmed by the human). §19 (c)'s exception prose
 says what the code does (any unanchored search whose carried result holds an unanchored `#-N` outside nested
 branes, `@a + #-1` included, with the run example) and the exception no longer applies when the carried
