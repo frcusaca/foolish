@@ -5638,3 +5638,45 @@ fn a_parameter_forwarded_under_its_own_name_reads_the_callers() {
         settle_within_a_bound("{ id = {r = n}; wrap = {r = ({n = 9 * n} id)$}; want = ({n = 3} wrap)$; }");
     assert_eq!(stmt_int_and_nyes(&storage, result, 2), (Some(27), Nyes::Constant));
 }
+
+/// Defect F2b: the F2 limit (`carried_result_misses_an_explicit_reference`) must not reach a comparison
+/// whose missed `@` search belongs to ANOTHER statement's call. SILENT WRONG VALUE: `1`. `db` is a
+/// statement read through a recoordinated brane (`{a = 6} {r = db}`); the argument `n` of its outer call is
+/// an inner call that has not concluded and holds a missed `@rows` search, and the comparison
+/// `{i * i, n, 'gt}$` carries it. That search is not the comparison's own: it is the inner call's. The
+/// result counts by position, so it is carried; scanned again from the statement that holds `$` it reads
+/// `2 > 1` and the row `s` answers `1` for `d(d(6))`, which is `6`: `d(6)` is `1 + 5` (`4 > 6` is false,
+/// then `9 > 6`), and `d(6)` again is `6`.
+///
+/// Reduced from `docs/todo/nested-call/top_statement_with_nested_call_in_loop.foo` (Euler 21, original
+/// form). The bound uses only `step` and the arena size, so it runs on the work branch too.
+#[test]
+fn a_comparison_that_reads_a_call_with_a_missed_table_search_is_carried_not_rescanned() {
+    let program = "{ tab = 5; \
+        rows = {key = 'True; value = s; key = 'False; value = ({s = s + @tab; i = 3} d)$}; \
+        d = {r = @rows~key=({i * i, n, 'gt}$)&#1}; \
+        db = ({n = ({n = a; i = 2; s = 1} d)$; i = 2; s = 1} d)$; \
+        want_db = ({a = 6} {r = db})$; }";
+    let mut storage = FVMStorage::new();
+    let roots = compiler::compose_program_with_system(&mut storage, program).expect("program compiles");
+    let mut steps = 0;
+    while steps < 5_000 && !storage.get_nyes(roots[0]).is_constanic() {
+        roots[0].step(&mut storage);
+        steps += 1;
+    }
+    assert!(
+        storage.get_nyes(roots[0]).is_constanic(),
+        "must settle within 5000 steps"
+    );
+    assert!(
+        storage.slots.len() < 20_000,
+        "arena ran away: {} slots",
+        storage.slots.len()
+    );
+    let result = compiler::program_result(&storage, roots[0]).unwrap_or(roots[0]);
+    assert_eq!(
+        stmt_int_and_nyes(&storage, result, 4),
+        (Some(6), Nyes::Constant),
+        "want_db = d(d(6)) read through a recoordinated brane"
+    );
+}
