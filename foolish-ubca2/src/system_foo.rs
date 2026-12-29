@@ -170,7 +170,7 @@ mod tests {
             .collect::<Vec<_>>()
             .join("\n");
         assert!(
-            rendered.contains("did not complete stepping within the limit of"),
+            rendered.contains("did not complete stepping within the step budget"),
             "a program that exceeds the step cap must render the iteration-exceeded \
              banner, not silently stay pre-constanic; got:\n{rendered}"
         );

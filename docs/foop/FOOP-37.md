@@ -314,6 +314,12 @@ Part V.
 
 ## §11. Limits
 
+- **The step limit is a stepper setting, not part of the language, and its value is not printed** (ruling
+  of the owner, 2026-12-29, `docs/todo/async-fvm/design-iteration-1.md` Q3). A program that does not settle
+  within the budget renders the banner `!! This Foolish program did not complete stepping within the step
+  budget !!` and carries the alarm reason `step budget exhausted` (earlier: `...within the limit of 9999
+  steps !!` and `Iteration exceeded 9999`). Only the text changed; the budget, the evaluation and every
+  other output are as before (baseline `foop/62/infinite_loop`, `moved-baselines` B13).
 - **Integers are `i64`; there is no wrapping and no bignum** (ruling of 2026-12-24,
   `docs/todo/arithmetic/README.md`, README §"The Unknown"). A result that does not fit settles the
   operator NK with the reason "integer overflow", as division by zero settles NK; an integer literal above
@@ -1155,13 +1161,9 @@ the recursive row must survive the call's copy. A UFM removes it before any row 
 
 ## Last Updated
 
-**Date**: 2026-12-24
+**Date**: 2026-12-29
 **Updated By**: Claude Code / claude-sonnet-5-5
-**Changes**: §19b gained the note on a copy of a statement that mentions its own name (self-mention,
-`docs/todo/self-mention/README.md`); Q33 resolved (to be confirmed by the human). §19 (c)'s exception prose
-says what the code does (any unanchored search whose carried result holds an unanchored `#-N` outside nested
-branes, `@a + #-1` included, with the run example) and the exception no longer applies when the carried
-result holds a missed `@` search. Earlier the same day: §11 Limits gained the integer-range ruling (overflow
-and out-of-range literals settle NK; no wrapping, no bignum); §19 (c) gained its first exception (the
-nested-call defect, `docs/todo/nested-call/README.md`); the human's clarification of 2026-12-24 was added to
-§4 and §5. See `git log docs/foop/FOOP-37.md` for the earlier history.
+**Changes**: §11 Limits gained the 2026-12-29 ruling: the step limit is a stepper setting, not language, and
+its number is no longer printed (banner and alarm texts given). Earlier the same day-series: §19b gained the
+self-mention note, Q33 resolved (to be confirmed by the human); §19 (c) gained its first exception. See
+`git log docs/foop/FOOP-37.md` for the earlier history.

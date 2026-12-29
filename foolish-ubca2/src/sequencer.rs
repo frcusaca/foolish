@@ -56,7 +56,7 @@ pub struct SequenceWarnings {
     /// Annotate a pre-constanic node (BRANING, and likewise PREMBRYONIC / EMBRYONIC). On by default:
     /// reaching the sequencer unsettled is abnormal and the reader would want to know (§5.3).
     pub warn_braning: bool,
-    /// Annotate a direct alarm on a node — chiefly the step cap's `Iteration exceeded N`, which is set only
+    /// Annotate a direct alarm on a node — chiefly the step cap's `step budget exhausted`, which is set only
     /// on the composed root and which no member line carries. On by default.
     pub warn_iteration_excess: bool,
 }
@@ -181,7 +181,7 @@ impl<'a> DetailedRenderer<'a> {
     /// A settled arena is a DAG, not always a tree: a search's `FoolRef` (referent) and a `Concatenation`'s
     /// `ubc_children` helper can each be reached from more than one parent, and a pre-constanic, still-
     /// stepping program may hold a genuine pointer CYCLE (a self- referential brane like `f1 = { f1 }` is
-    /// exactly what exceeding the 9999-iteration cap looks like in the arena). Walking either shape as if
+    /// exactly what exceeding the step budget looks like in the arena). Walking either shape as if
     /// it were a tree re-expands a shared subtree once per path to it — exponential blowup on a DAG,
     /// infinite on a true cycle. `render_node` therefore labels every pointer the first time it is reached
     /// (`#N`) and, on any later reach — sibling-shared OR a genuine ancestor cycle, the distinction does
@@ -374,7 +374,7 @@ impl<'a> Renderer<'a> {
         lines
     }
 
-    /// Puts a DIRECT alarm (the step cap's `Iteration exceeded N`) on its own line ABOVE the
+    /// Puts a DIRECT alarm (the step cap's `step budget exhausted`) on its own line ABOVE the
     /// construct it belongs to, rather than trailing its opening brace.
     ///
     /// It is a whole-program finding — evaluation did not finish — not a
@@ -398,7 +398,7 @@ impl<'a> Renderer<'a> {
         // does not re-parse — caught by the corpus-wide Property 1 check on
         // `foop/23/value_search_pattern_error`, which rendered `bad = !! … !!` with the expression stranded
         // on the next line. Those keep the ordinary trailing-comment form via `annotate`.
-        if step_limit_of(reason).is_none()
+        if !is_step_budget_alarm(reason)
             || !matches!(
                 FirCursor::new(fir, self.storage).node(),
                 FirSpec::Brane { .. } | FirSpec::ConcatHelper
@@ -416,13 +416,12 @@ impl<'a> Renderer<'a> {
             })
             .unwrap_or_default();
         // Spelled for a human reader rather than as the raw alarm string. The step cap's reason is
-        // `Iteration exceeded N`; what that MEANS to a reader is that this brane never finished.
+        // `step budget exhausted`; what that MEANS to a reader is that this brane never finished.
         // Bracketed `!!` on both ends so it reads as a banner over the program, not a trailing remark.
-        let message = match step_limit_of(reason) {
-            Some(limit) => format!(
-                "!! This Foolish program did not complete stepping within the limit of {limit} steps !!"
-            ),
-            None => format!("!! {} !!", sanitize_reason(reason)),
+        let message = if is_step_budget_alarm(reason) {
+            "!! This Foolish program did not complete stepping within the step budget !!".to_string()
+        } else {
+            format!("!! {} !!", sanitize_reason(reason))
         };
         lines.insert(0, format!("{indent}{message}"));
     }
@@ -1407,7 +1406,7 @@ impl<'a> Renderer<'a> {
         let warnings = &self.options.warnings;
         let state = self.storage.get_nyes(fir);
         if renders_as_brane {
-            // A DIRECT alarm on the brane (the step cap's `Iteration exceeded N`, set only on the composed
+            // A DIRECT alarm on the brane (the step cap's `step budget exhausted`, set only on the composed
             // root) is the one finding no member line carries, so it is governed by its own switch rather
             // than by `warn_brane_nk`.
             if warnings.warn_iteration_excess && self.storage.alarm_reason(fir).is_some() {
@@ -1519,14 +1518,10 @@ fn tighten_braces(text: &str) -> String {
     text.replace("{ ", "{").replace(" }", "}")
 }
 
-/// The step count from a step-cap alarm reason (`Iteration exceeded 9999`),
-/// used to phrase the banner in `prepend_alarm_line` for a human reader.
-/// `None` for any other alarm, which then prints its own text verbatim.
-fn step_limit_of(reason: &str) -> Option<&str> {
-    reason
-        .strip_prefix("Iteration exceeded ")
-        .map(str::trim)
-        .filter(|rest| !rest.is_empty() && rest.chars().all(|c| c.is_ascii_digit()))
+/// Whether `reason` is the step-cap alarm ([`STEP_BUDGET_ALARM`]), which `prepend_alarm_line` phrases as
+/// a banner for a human reader. Any other alarm prints its own text verbatim.
+fn is_step_budget_alarm(reason: &str) -> bool {
+    reason == crate::fvm_storage::STEP_BUDGET_ALARM
 }
 
 fn sanitize_reason(reason: &str) -> String {
@@ -2086,7 +2081,7 @@ mod tests {
         let rendered = Ubca2Sequencer::format(&storage, roots[0], SequenceMode::Foolish);
         assert_eq!(
             rendered,
-            "!! This Foolish program did not complete stepping within the limit of 9999 steps !!\n{\n  f1 = {\n    f1\n  };\n  stuck = f1  !! BRANING\n}",
+            "!! This Foolish program did not complete stepping within the step budget !!\n{\n  f1 = {\n    f1\n  };\n  stuck = f1  !! BRANING\n}",
             "the alarm is set DIRECTLY on the composed root (system_foo.rs's \
              non_settling_program_renders_nk_with_iteration_alarm regression guard) — the one \
              case where a brane's own annotation is not a redundant rollup of its members, \
@@ -2827,7 +2822,7 @@ mod tests {
 
     /// The step-cap alarm is a WHOLE-PROGRAM finding, so it goes on its own line ABOVE the program
     /// rather than trailing the root brane's `{`, and is phrased for a human reader rather than as
-    /// the raw `Iteration exceeded N` alarm string.
+    /// the raw `step budget exhausted` alarm string.
     #[test]
     fn foolish_iteration_excess_is_a_banner_line_above_the_program() {
         let (storage, roots) = crate::UbcaEvaluator
@@ -2836,7 +2831,7 @@ mod tests {
         let rendered = Ubca2Sequencer::format(&storage, roots[0], SequenceMode::Foolish);
         assert!(
             rendered.starts_with(
-                "!! This Foolish program did not complete stepping within the limit of 9999 steps !!\n{"
+                "!! This Foolish program did not complete stepping within the step budget !!\n{"
             ),
             "the alarm must be its own line above the program: {rendered}"
         );

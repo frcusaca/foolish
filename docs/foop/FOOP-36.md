@@ -883,7 +883,7 @@ about the brace it would otherwise trail. It therefore renders on **its own line
 program**:
 
 ```foolish
-!! This Foolish program did not complete stepping within the limit of 9999 steps !!
+!! This Foolish program did not complete stepping within the step budget !!
 {
   f1 = {
     f1
@@ -893,7 +893,7 @@ program**:
 ```
 
 This follows §4.2's own rule that a full-line `!!` comment marks the code BELOW it, and it is
-phrased for a human reader rather than as the raw `Iteration exceeded 9999` alarm text. The
+phrased for a human reader rather than as the raw `step budget exhausted` alarm text. The
 root brane is the **Foolish program**, which is what the banner names.
 
 **Only the step-cap alarm gets this treatment, and only on a brane.** Other alarms — a value
@@ -1958,9 +1958,6 @@ FOOP's round trip. FOOP-76 defines HOW to compare. **§Test Plan T2c** is still 
 
 ## Last Updated
 
-**Date**: 2026-10-16
-**Updated By**: Claude Code / claude-opus-5-5
-**Changes**: §N6 gained a note: FOOP-76 is deprecated and absorbed into FOOP-27 (Part C). Every FOOP-76
-reference in this document should be read as FOOP-27, and T2c is FOOP-27's E2. FOOP-27's E1 is this
-FOOP's Property 2, measured corpus-wide (4 drifts in 183 inputs). Prior entry: §N6 was broken out into
-FOOP-76 (2026-09-15); see `git log` for its full text.
+**Date**: 2026-12-29
+**Updated By**: Claude Code / claude-sonnet-5-5
+**Changes**: Quotes of the step-cap banner and alarm now read the texts without the step number (FOOP-37 §11, the owner's ruling of 2026-12-29). See `git log` for earlier entries.

@@ -104,7 +104,7 @@ above has its measured edge in progress.md.
 Three times a wrong program gave an unhelpful answer, each found by running a smaller input:
 
 1. 21 (coin sums), first draft: missing the `c = 0` base case, so `ways` recursed to `c = -1` forever.
-   The output is `ALARM: Iteration exceeded 9999`, the same message an honest too-big input gives
+   The output is `ALARM: step budget exhausted`, the same message an honest too-big input gives
    (3 such inputs in this set), so the Foolisher cannot tell "wrong" from "big".
 2. 22 (Goldbach), first draft: `~key=({x = p; d = 2} is_prime)$&#1` (the call not wrapped in parentheses)
    settled `NK: anchored index found no match`, which names a search failure, not a misplaced `$`.
@@ -128,6 +128,6 @@ tiny steps says "forever"); no language power needed.
 
 ## Last Updated
 
-**Date**: 2026-12-24
+**Date**: 2026-12-29
 **Updated By**: Claude Code / claude-sonnet-5-5
-**Changes**: First version, from writing 22 graded problems.
+**Changes**: Quotes of the step-cap banner and alarm now read the texts without the step number (FOOP-37 §11, the owner's ruling of 2026-12-29). See `git log` for earlier entries.

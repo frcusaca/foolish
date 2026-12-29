@@ -65,7 +65,7 @@ down = {r = @down_rows~key=({n, 0, 'eq}$)&#1};
 | F1 | Key not in the table | `f1_keynotfound`: `tbl~key=(3)&#1` | `!! NK: anchored index found no match`. Loud; but there is no "otherwise" |
 | F2 | Rows written `value` then `key` | `f2_wrongorder` | **Silent wrong value** for every row but the last (`one = 20`); the last row: `NK: 2 is not a brane` |
 | F3 | A separate `default = 99` row | `f3_default` | Not consulted: NK |
-| F4 | Recursive row not quoted, table inside the function | `f4_unquoted_recursion` | `ALARM: Iteration exceeded 9999` |
+| F4 | Recursive row not quoted, table inside the function | `f4_unquoted_recursion` | `ALARM: step budget exhausted` |
 | F5 | Selection not quoted, and an `n` in reach at the definition | `e5_u12_decoy_unquoted` | **Silent wrong value**: `want_0 = 7`. With no outer `n` the unquoted form works (`f5_unquoted_select`: `0, 7`), so the mistake hides until a name collides |
 | F6 | Duplicate key | `f6_dupkey` | `~` takes the first (`10`), `?` the last (`11`); no diagnostic |
 
@@ -348,6 +348,6 @@ Negative cases worth pinning whatever is chosen (each a silent wrong value today
 
 ## Last Updated
 
-**Date**: 2026-12-18
-**Updated By**: Claude Code / claude-fable-5-2
-**Changes**: Copied into the repository from session scratch space so it survives; a study document, not a specification. Nothing in it is in force.
+**Date**: 2026-12-29
+**Updated By**: Claude Code / claude-sonnet-5-5
+**Changes**: Quotes of the step-cap banner and alarm now read the texts without the step number (FOOP-37 §11, the owner's ruling of 2026-12-29). See `git log` for earlier entries.

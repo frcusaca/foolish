@@ -1,16 +1,16 @@
 #einmo 1 encoding=utf-8 separator=①\n
 test: foop/37/x01_self_mention_waits.foo
-suite: /yolo/foolish/.claude/worktrees/foop-37-selfmention/foolish-ubca2/einmo_suite
-producer: 490ac612
-producer-diff: sha256:89f409356d1110b3576b0938a47c20c3b2bee14c6b9414685a8caf3d3b2f1778
-generated: 2026-12-24T23:39:06.000000000Z
+suite: /yolo/foolish/.claude/worktrees/foop-37-banner/foolish-ubca2/einmo_suite
+producer: 11737bd1
+producer-diff: sha256:220e3c5fed168963646bdcc2f88f03423b5f5a28bb0f256b9ef611a5e46a46a5
+generated: 2026-12-29T21:54:51.000000000Z
 status: normal
 status-detail: 
 sections: INPUT, OUTPUT, COMMENTS, STAMPS①
 {
 
 	!! DEFECT x01 (FOOP-37 §19b, docs/todo/self-mention): a statement whose body mentions its OWN NAME,
-	!! read by a later statement, looped: ALARM Iteration exceeded 9999. The read copies the body of the
+	!! read by a later statement, looped: ALARM step budget exhausted. The read copies the body of the
 	!! statement it found; the copy's search of the same name scans from the reader's position, finds the
 	!! original statement again, and copies again.
 	!!
@@ -72,6 +72,6 @@ sections: INPUT, OUTPUT, COMMENTS, STAMPS①
   }
 }①
 ①
-{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:38fef81202b21cd000bd9f7cb33e8cb4ac12c52bc77bf6aaa0e9e8fac296558f","timestamp":"2026-12-24T23:39:06.000000000Z"}
-{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:38fef81202b21cd000bd9f7cb33e8cb4ac12c52bc77bf6aaa0e9e8fac296558f","timestamp":"2026-12-24T23:39:06.000000000Z"}
-{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"R9ZdAUlXWmkD7pF9KCZeJzvCis60KpUCiJv2K+iZnvCR4d9tXAe0J/R8HBkyLy5jdXxiX9HuGYUwD+Re9eKgBA==","produced_by":"einmo 0.1.0 sha256:38fef81202b21cd000bd9f7cb33e8cb4ac12c52bc77bf6aaa0e9e8fac296558f","timestamp":"2026-12-24T23:39:06.000000000Z"}
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:3bbed2b6785446b534054b55458cea86d7baca0930668533ee7ca946ca53fa35","timestamp":"2026-12-29T21:54:51.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:3bbed2b6785446b534054b55458cea86d7baca0930668533ee7ca946ca53fa35","timestamp":"2026-12-29T21:54:51.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"B1SAAewjPCA9pULZXktVMBD5yT1JXq6L+aYwo46fYY2H0pWpYuddCEXWFNhzZVgh4XjEgu1cPlfKsym+VxaADQ==","produced_by":"einmo 0.1.0 sha256:3bbed2b6785446b534054b55458cea86d7baca0930668533ee7ca946ca53fa35","timestamp":"2026-12-29T21:54:51.000000000Z"}

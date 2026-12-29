@@ -2,7 +2,7 @@
 
 Programs are in `foolish-ubca2/einmo_suite/input/euler/` (28 einmo cases, `p<NN>_` for Euler problems,
 `c<NN>_` for classics). All run with the default stepper limits (`MAX_DEPTH = 100`, `MAX_STEPS = 10_000`;
-the alarm the engine prints at either is `ALARM: Iteration exceeded 9999`). Measured with the debug CLI on
+the alarm the engine prints at either is `ALARM: step budget exhausted`). Measured with the debug CLI on
 the FOOP-37 branch head 603d80f2. "Largest" is the largest value tried that finished with the right answer
 (checked against Python); "first fails" is the first tried above it. Nothing was tried between the two
 unless noted, so the true edge can lie anywhere in between. Every failure below is the step alarm unless
@@ -90,6 +90,6 @@ Doubts: none blocking. A caution on the statement names: `want_true_for_97` and 
 
 ## Last Updated
 
-**Date**: 2026-12-24
+**Date**: 2026-12-29
 **Updated By**: Claude Code / claude-sonnet-5-5
-**Changes**: Row c03: the `2 ** 40` overflow is now NK, not a VM panic (see docs/todo/arithmetic/README.md).
+**Changes**: Quotes of the step-cap banner and alarm now read the texts without the step number (FOOP-37 §11, the owner's ruling of 2026-12-29). See `git log` for earlier entries.

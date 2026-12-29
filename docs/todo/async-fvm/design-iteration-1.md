@@ -95,7 +95,7 @@ Statement *i+1* is not touched until statement *i* is constanic.
 | 5 | The unsteppable halt: statements after the cause are never stepped and render as written. | [R] `o5`; [V] `halt_if_unsteppable`; [D] FOOP-86 §6.3–6.4 |
 | 6 | The null-constant check skips a prior definition that is "not yet constanic". Safe only because priors are always settled. | [V] `check_null_const_conflict`, `apply_null_const_rule_to_merged_stmt` |
 | 7 | `unsteppable_cause` is first-writer-wins. | [V] `ProtoBrane::set_unsteppable_cause` |
-| 8 | The step cap. Output carries "within the limit of 9999 steps" and the tree as it stood at the cut. Statements after an unfinished one render unstepped. | [R] `p6`; checked case `foop/62/infinite_loop`; `sequencer.rs` tests near lines 2074 and 2790 |
+| 8 | The step cap. Output carries "within the step budget" (the number is no longer printed, Q3) and the tree as it stood at the cut. Statements after an unfinished one render unstepped. | [R] `p6`; checked case `foop/62/infinite_loop`; `sequencer.rs` tests near lines 2074 and 2790 |
 | 9 | `MAX_DEPTH` decides whether a deep program yields a value or the alarm. | [D] FOOP-37 §11; [R] `e6_small` with n = 16 completes, n = 18 alarms |
 | 10 | `has_references` flips at run time (§18a). I believe it is a pure guard — no by-reference node can exist before it flips — but did not prove it. | [V] `found_by_reference`; [I] |
 | 11 | The debugger API (`step_until*`) matches on the **root's** front task after each step. Its granularity is today's step. | [V] `stepping.rs` |
@@ -643,6 +643,4 @@ the staged path with S1 as the first stage; D6 is prior art; D8 checks the claim
 
 **Date**: 2026-12-29
 **Updated By**: Claude Code / claude-sonnet-5-5
-**Changes**: Recorded the human's answers to Q1, Q2 and Q3 (dependency readiness, no skipping of parent
-frames without a proof, the step limit need not be printed) with their consequences; nothing else changed.
-Earlier history: `git log docs/todo/async-fvm/design-iteration-1.md`.
+**Changes**: Quotes of the step-cap banner and alarm now read the texts without the step number (FOOP-37 §11, the owner's ruling of 2026-12-29). See `git log` for earlier entries.

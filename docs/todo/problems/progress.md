@@ -4,7 +4,7 @@
 in increasing difficulty. Run with the debug CLI on the FOOP-37 branch (tree of 1be14eb5 plus these files),
 default limits (`MAX_STEPS` 10 000, `MAX_DEPTH` 100). Every `want_` value was computed again in Python
 at the same bound. "Largest" is the largest instance tried that gave the right answer; "first that
-fails" is the first tried above it (the failure is the step alarm `ALARM: Iteration exceeded 9999`
+fails" is the first tried above it (the failure is the step alarm `ALARM: step budget exhausted`
 in every case below, unless noted); nothing was tried in between unless stated, so the true edge lies
 between the two. Sources: docs/todo/problems/candidates.md.
 
@@ -73,6 +73,6 @@ name states the value, as the other `want_<value>` names do.
 
 ## Last Updated
 
-**Date**: 2026-12-24
+**Date**: 2026-12-29
 **Updated By**: Claude Code / claude-sonnet-5-5
-**Changes**: First version: 22 graded problems written, bounds probed, cases promoted to `checked/`.
+**Changes**: Quotes of the step-cap banner and alarm now read the texts without the step number (FOOP-37 §11, the owner's ruling of 2026-12-29). See `git log` for earlier entries.
