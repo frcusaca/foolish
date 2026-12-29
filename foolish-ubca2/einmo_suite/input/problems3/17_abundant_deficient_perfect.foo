@@ -1,0 +1,32 @@
+{
+
+	!! Rosetta "Abundant, deficient and perfect number classifications": compare the sum s of the proper divisors
+	!! of n (the divisors below n) with n itself: s < n is deficient (0), s = n is perfect (1), s > n abundant (2).
+	!! Divisors come in pairs d and n / d, so only d with d * d <= n are tried; 1 is always a divisor.
+	!! 6 = 1 + 2 + 3 and 28 are perfect, 8 is deficient (7), 12 is abundant (16), 18 abundant (21).
+	'mod = <<#-2 - #-2 / #-1 * #-1>>;
+	'cond = <<#-1~key=('True)&#1>>;
+	pair = {
+		key = 'True; value = d;
+		key = 'False; value = d + n / d
+	};
+	hit = {
+		key = 'True; value = ({nacc = acc + @pair~key=({d * d, n, 'eq}$)&#1; nd = d + 1; acc = nacc; d = nd} go)$;
+		key = 'False; value = ({nd = d + 1; d = nd} go)$
+	};
+	rows = {
+		key = 'True; value = acc;
+		key = 'False; value = @hit~key=({{n, d, 'mod}$, 0, 'eq}$)&#1
+	};
+	go = {r = @rows~key=({d * d, n, 'gt}$)&#1};
+	class = {
+		s = ({n = n; d = 2; acc = 1} go)$;
+		r = <<{{key = {s, n, 'lt}$; value = 0; key = {s, n, 'eq}$; value = 1; key = 'True; value = 2}, 'cond}$>>
+	};
+
+	want_1_perfect_6 = ({n = 6} class)$;
+	want_0_deficient_8 = ({n = 8} class)$;
+	want_2_abundant_12 = ({n = 12} class)$;
+	want_2_abundant_18 = ({n = 18} class)$;
+	want_1_perfect_28 = ({n = 28} class)$;
+}

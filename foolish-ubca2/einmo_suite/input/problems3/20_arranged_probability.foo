@@ -1,0 +1,19 @@
+{
+
+	!! Project Euler 100, with a small bound. A box holds n discs, b of them blue. Taking two out without
+	!! putting them back, the chance both are blue is b/n * (b-1)/(n-1). For which b and n is it exactly 1/2?
+	!! 15 blue of 21: 15 * 14 / (21 * 20) = 1/2. The next pair is found from the last by
+	!!     b' = 3b + 2n - 2     n' = 4b + 3n - 3
+	!! (the solutions of a Pell equation). Starting at b = 3, n = 4 (3 * 2 / (4 * 3) = 1/2), take the first
+	!! pair with more than `limit` discs: 4 -> 21 -> 120 -> 697 -> 4060 -> 23661 ...
+	rows = {
+		key = 'True; value = b;
+		key = 'False; value = ({nb = 3 * b + 2 * n - 2; nn = 4 * b + 3 * n - 3; b = nb; n = nn} go)$
+	};
+	go = {r = @rows~key=({n, limit, 'gt}$)&#1};
+
+	want_15_blue_for_20 = ({b = 3; n = 4; limit = 20} go)$;
+	want_85_blue_for_100 = ({b = 3; n = 4; limit = 100} go)$;
+	want_2871_blue_for_1000 = ({b = 3; n = 4; limit = 1000} go)$;
+	want_16731_blue_for_10000 = ({b = 3; n = 4; limit = 10000} go)$;
+}
