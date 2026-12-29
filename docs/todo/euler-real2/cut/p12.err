@@ -1,0 +1,3 @@
+STATS steps=2000000 slots=2573941 max_path_depth=54980 descent_visits=0 path_pushes=617562 rebuilds=1 shadow_compared=0 shadow_skipped=0 pattern_matches=119045817 regex_compiles=16 regex_ms=0 climb_branes=48685469 copied_nodes=3174457
+CLIMB null_searches=20728 null_iters=0 found_searches=151913 found_iters=48685366 miss_searches=28 miss_iters=103 direct=20728
+ALARM: Iteration exceeded 1999999
