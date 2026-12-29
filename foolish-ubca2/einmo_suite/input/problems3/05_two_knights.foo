@@ -1,0 +1,17 @@
+{
+
+	!! CSES "Two Knights": in how many ways can a black and a white knight be placed on a k by k board so that
+	!! they do not attack each other? Any two squares: k*k * (k*k - 1) / 2 pairs. A knight attack is the long side
+	!! of a 2 by 3 block, and the board holds 4 * (k - 1) * (k - 2) of them. So the answer is the difference.
+	!! The CSES sample for k = 1 .. 8 is 0 6 28 96 252 550 1056 1848.
+	ways = {r = k * k * (k * k - 1) / 2 - 4 * (k - 1) * (k - 2)};
+
+	want_0_for_1 = ({k = 1} ways)$;
+	want_6_for_2 = ({k = 2} ways)$;
+	want_28_for_3 = ({k = 3} ways)$;
+	want_96_for_4 = ({k = 4} ways)$;
+	want_252_for_5 = ({k = 5} ways)$;
+	want_550_for_6 = ({k = 6} ways)$;
+	want_1056_for_7 = ({k = 7} ways)$;
+	want_1848_for_8 = ({k = 8} ways)$;
+}

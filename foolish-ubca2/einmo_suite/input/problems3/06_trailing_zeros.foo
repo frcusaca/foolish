@@ -1,0 +1,17 @@
+{
+
+	!! CSES "Trailing Zeros": how many zeros end n! ? Every zero is a factor 10 = 2 * 5, and 2s are plentiful, so
+	!! count the factors 5 in 1 * 2 * ... * n: n / 5 numbers have one, n / 25 have a second, n / 125 a third ...
+	!! Keep dividing q by 5 and add up what is left each time. 100! ends in 24 zeros; 20! in 4.
+	rows = {
+		key = 'True; value = acc;
+		key = 'False; value = ({nq = q / 5; nacc = acc + q / 5; q = nq; acc = nacc} go)$
+	};
+	go = {r = @rows~key=({q, 0, 'eq}$)&#1};
+
+	want_0_for_4 = ({q = 4; acc = 0} go)$;
+	want_4_for_20 = ({q = 20; acc = 0} go)$;
+	want_24_for_100 = ({q = 100; acc = 0} go)$;
+	want_249_for_1000 = ({q = 1000; acc = 0} go)$;
+	want_249999998_for_1000000000 = ({q = 1000000000; acc = 0} go)$;
+}

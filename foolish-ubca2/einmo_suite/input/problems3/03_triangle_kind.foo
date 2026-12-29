@@ -1,0 +1,25 @@
+{
+
+	!! Exercism "triangle": sides a, b, c. No triangle when a side is 0 or one side is longer than the other two
+	!! together; otherwise 1 = equilateral, 2 = isosceles, 3 = scalene. A triangle with a + b = c is allowed.
+	!! No `and`/`or` yet, so the tests are arithmetic: (a - b)^2 + (b - c)^2 is 0 only when all three are equal,
+	!! and (a - b)(b - c)(a - c) is 0 when at least two are equal.
+	'cond = <<#-1~key=('True)&#1>>;
+	kind = {
+		r = <<{{
+			key = {a, 1, 'lt}$; value = 0;
+			key = {a + b, c, 'lt}$; value = 0;
+			key = {a + c, b, 'lt}$; value = 0;
+			key = {b + c, a, 'lt}$; value = 0;
+			key = {(a - b) * (a - b) + (b - c) * (b - c), 0, 'eq}$; value = 1;
+			key = {(a - b) * (b - c) * (a - c), 0, 'eq}$; value = 2;
+			key = 'True; value = 3
+		}, 'cond}$>>
+	};
+
+	want_1_for_2_2_2 = ({a = 2; b = 2; c = 2} kind)$;
+	want_2_for_3_4_4 = ({a = 3; b = 4; c = 4} kind)$;
+	want_3_for_3_4_5 = ({a = 3; b = 4; c = 5} kind)$;
+	want_0_for_1_1_3 = ({a = 1; b = 1; c = 3} kind)$;
+	want_3_for_1_2_3 = ({a = 1; b = 2; c = 3} kind)$;
+}

@@ -1,0 +1,15 @@
+{
+
+	!! Lucas numbers: like Fibonacci but starting 2, 1: 2 1 3 4 7 11 18 29 47 76 123 ...
+	!! Keep the pair (a, b) and a countdown k; each step moves to (b, a + b).
+	rows = {
+		key = 'True; value = a;
+		key = 'False; value = ({na = b; nb = a + b; nk = k - 1; a = na; b = nb; k = nk} go)$
+	};
+	go = {r = @rows~key=({k, 0, 'eq}$)&#1};
+
+	want_2_for_0 = ({a = 2; b = 1; k = 0} go)$;
+	want_1_for_1 = ({a = 2; b = 1; k = 1} go)$;
+	want_29_for_7 = ({a = 2; b = 1; k = 7} go)$;
+	want_123_for_10 = ({a = 2; b = 1; k = 10} go)$;
+}

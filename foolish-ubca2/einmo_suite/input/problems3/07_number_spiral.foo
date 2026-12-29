@@ -1,0 +1,26 @@
+{
+
+	!! CSES "Number Spiral": the grid is filled along bent lines, each bend one square larger:
+	!!     1  2  9 10 25
+	!!     4  3  8 11 24
+	!!     5  6  7 12 23
+	!!    16 15 14 13 22
+	!!    17 18 19 20 21
+	!! What is in row y, column x? Let m be the larger of x and y: the bend is the m-th, it ends at m * m.
+	!! For odd m swap the roles of x and y (the odd bends run the other way); then, writing (u, v) for the
+	!! swapped pair, the value is m * m - v + 1 when u = m, and (m - 1) * (m - 1) + u otherwise.
+	'cond = <<#-1~key=('True)&#1>>;
+	'mod = <<#-2 - #-2 / #-1 * #-1>>;
+	cell = {
+		m = <<{{key = {x, y, 'gt}$; value = x; key = 'True; value = y}, 'cond}$>>;
+		u = <<{{key = {{m, 2, 'mod}$, 0, 'eq}$; value = y; key = 'True; value = x}, 'cond}$>>;
+		v = <<{{key = {{m, 2, 'mod}$, 0, 'eq}$; value = x; key = 'True; value = y}, 'cond}$>>;
+		r = <<{{key = {u, m, 'eq}$; value = m * m - v + 1; key = 'True; value = (m - 1) * (m - 1) + u}, 'cond}$>>
+	};
+
+	want_1_for_1_1 = ({y = 1; x = 1} cell)$;
+	want_8_for_2_3 = ({y = 2; x = 3} cell)$;
+	want_15_for_4_2 = ({y = 4; x = 2} cell)$;
+	want_25_for_1_5 = ({y = 1; x = 5} cell)$;
+	want_22_for_4_5 = ({y = 4; x = 5} cell)$;
+}
