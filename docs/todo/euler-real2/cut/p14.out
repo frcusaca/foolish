@@ -1,0 +1,41 @@
+!! This Foolish program did not complete stepping within the limit of 1999999 steps !!
+{
+  collatzˍrows = {
+    key = 'True;
+    value =$ {nn = n / 2; nlen = len + 1; n = nn; len = nlen} go;
+    key = 'False;
+    value =$ {nn = 3 * n + 1; nlen = len + 1; n = nn; len = nlen} go
+  };
+  rows = {
+    key = 'True;
+    value = len;
+    key = 'False;
+    value = @collatzˍrows~key=({n - n / 2 * 2; 0; 'eq}$)&#1
+  };
+  go = {
+    r = @rows~key=({n; 1; 'eq}$)&#1
+  };
+  lenˍs =$ {n = s; len = 1; r = @rows~key=({n; 1; 'eq}$)&#1};
+  bestˍrows = {
+    key = 'True;
+    value = s;
+    key = 'False;
+    value = best
+  };
+  blenˍrows = {
+    key = 'True;
+    value = lenˍs;
+    key = 'False;
+    value = blen
+  };
+  outerˍrows = {
+    key = 'True;
+    value = best;
+    key = 'False;
+    value =$ {nbest = @bestˍrows~key=({lenˍs; blen; 'gt}$)&#1; nblen = @blenˍrows~key=({lenˍs; blen; 'gt}$)&#1; ns = s + 1; best = nbest; blen = nblen; s = ns} outer
+  };
+  outer = {
+    r = @outerˍrows~key=({s; 1000000; 'eq}$)&#1
+  };
+  wantˍ837799 =$ {s = 1; best = 1; blen = 1} outer  !! BRANING
+}

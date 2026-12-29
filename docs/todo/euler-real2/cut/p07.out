@@ -1,0 +1,25 @@
+!! This Foolish program did not complete stepping within the limit of 1999999 steps !!
+{
+  nextˍprimeˍrows = {
+    key = 'True;
+    value = c;
+    key = 'False;
+    value =$ {nc = c + 2; nd = 3; nk = k + 1; c = nc; d = nd; k = nk} go
+  };
+  compositeˍrows = {
+    key = 'True;
+    value =$ {nc = c + 2; nd = 3; c = nc; d = nd} go;
+    key = 'False;
+    value =$ {nd = d + 2; d = nd} go
+  };
+  rows = {
+    key = 'True;
+    value = @nextˍprimeˍrows~key=({k + 1; n; 'eq}$)&#1;
+    key = 'False;
+    value = @compositeˍrows~key=({c - c / d * d; 0; 'eq}$)&#1
+  };
+  go = {
+    r = @rows~key=({d * d; c; 'gt}$)&#1
+  };
+  wantˍ104743 =$ {n = 10001; c = 3; d = 3; k = 1} go  !! BRANING
+}
