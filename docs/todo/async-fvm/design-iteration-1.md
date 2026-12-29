@@ -558,13 +558,23 @@ with a constant near the skeleton size, and unchanged step counts.
 
 ### Questions only the owner can answer
 
-- [ ] **Q1** Is "everything before me is settled, everything after me is unstepped" a language guarantee
-  or an accident of the stepper? Concretely: are `p1` (`b = 1`) and `p2` (`b = 99`) the intended results?
-- [ ] **Q2** Is resolving a late-bound name through the caller's frames (`q1`) a language feature a
-  collector must preserve? If so, is O(iterations) skeleton memory acceptable for tail recursion, or is
-  the shadowing rule R3 wanted?
-- [ ] **Q3** Is the step limit part of the language (it is printed)? Under several workers may it become
-  fuel, and must the tree printed at the cut be deterministic?
+- [x] **Q1 — answered by the human, 2026-12-29.** The rule is not positional ("everything before me is
+  settled, everything after me is unstepped"). It means: *"is what I need (my dependencies) ready, and are
+  my dependents waiting for me?"* In the specific context of a brane it can also mean "before me in the
+  brane, after me in the brane". **Consequence, recorded by the agent, not yet ruled:** `p1`
+  (`{x = 1; a = 0; b = a&#3; x = 2; c = x;}`, today `b = 1`) reads a LATER statement whose body has not run;
+  under a dependency reading `b` depends on `c`, so `b` would wait for `c` and read its value, `2`. So the
+  intended result of `p1` and `p2` is probably not what the stepper gives today. Not changed; to be pinned
+  as an `awaiting_ruling_` test and put to the human with the programs.
+- [x] **Q2 — answered by the human, 2026-12-29.** A descendent brane always searches its IB/AB in the
+  appropriate order **without skipping parents**, for correctness. If a parent can be skipped correctly,
+  additional work must be done to make that possible (a proof of equivalence, then a mechanism). So no
+  frame-skipping shortcut is assumed; the miss memo and any shadowing rule (R3) stay unbuilt unless proved,
+  and a collector may not drop a finished caller frame that a later search still has to walk through.
+- [x] **Q3 — answered by the human, 2026-12-29.** The step limit does not need to be printed. It is not
+  part of the language. (Consequence for a later change: the banner and alarm text that state the number
+  can stop naming it; the checked cases that carry it, e.g. `foop/62/infinite_loop`, would be re-signed
+  with the old and new text recorded.)
 - [ ] **Q4** After an unsteppable cause, must later statements never be stepped, or is it enough that
   they are restored and render as unstepped, with no effect escaping?
 - [ ] **Q5** After a statement that never finishes, may later statements be evaluated and shown with
@@ -631,6 +641,8 @@ the staged path with S1 as the first stage; D6 is prior art; D8 checks the claim
 
 ## Last Updated
 
-**Date**: 2026-12-18
-**Updated By**: Claude Code / claude-fable-5-2
-**Changes**: First iteration.
+**Date**: 2026-12-29
+**Updated By**: Claude Code / claude-sonnet-5-5
+**Changes**: Recorded the human's answers to Q1, Q2 and Q3 (dependency readiness, no skipping of parent
+frames without a proof, the step limit need not be printed) with their consequences; nothing else changed.
+Earlier history: `git log docs/todo/async-fvm/design-iteration-1.md`.
