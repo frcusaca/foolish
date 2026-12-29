@@ -98,7 +98,7 @@ rev = ...;   !! a loop, as above
 is_palindrome = {({n = a * b; acc = 0} rev)$, a * b, 'eq}$;   !! a and b are not known yet
 ```
 
-runs until `ALARM: Iteration exceeded 9999`, while the same text quoted (`<<…>>`) or placed inside a
+runs until `ALARM: step budget exhausted`, while the same text quoted (`<<…>>`) or placed inside a
 table row (only the selected row runs) is fine. Statements that only compare or do arithmetic on waiting
 names (`term = ...` in p01) wait harmlessly; it is the CALL on a waiting argument that spins. Only p04 hit it (its palindrome test had to move into a table row); the other programs call
 functions only inside rows or inside a function body that is called, never in a bare outer statement. Small addition: a call whose argument is waiting should wait, not
@@ -142,6 +142,6 @@ argument brane of another call.
 
 ## Last Updated
 
-**Date**: 2026-12-24
+**Date**: 2026-12-29
 **Updated By**: Claude Code / claude-sonnet-5-5
-**Changes**: First version, from writing 28 Euler and classic programs.
+**Changes**: Quotes of the step-cap banner and alarm now read the texts without the step number (FOOP-37 §11, the owner's ruling of 2026-12-29). See `git log` for earlier entries.

@@ -13,7 +13,7 @@ every flat loop stops at 16 iterations whatever its body costs (0, 1 or 4 `'mod`
 16 each). So "largest" below is for ONE statement alone; the cases promoted use 2-5 statements each.
 
 "Largest" is the largest instance tried alone that gave the right answer; "first that fails" the first tried
-above it (always `ALARM: Iteration exceeded 9999`, shown by the CLI on stderr, the statement left unresolved).
+above it (always `ALARM: step budget exhausted`, shown by the CLI on stderr, the statement left unresolved).
 Nothing was tried between the two, so the true edge lies between them. "none" means no failing size was found.
 
 | # | Problem | Case bounds | Answers | Largest that works | First that fails |
@@ -101,6 +101,6 @@ evaluator and checked against Python's `pow`, not derived by hand.
 
 ## Last Updated
 
-**Date**: 2026-12-24
+**Date**: 2026-12-29
 **Updated By**: Claude Code / claude-sonnet-5-5
-**Changes**: First version: 31 next-tier programs written, bounds probed, cases promoted to `checked/`.
+**Changes**: Quotes of the step-cap banner and alarm now read the texts without the step number (FOOP-37 §11, the owner's ruling of 2026-12-29). See `git log` for earlier entries.

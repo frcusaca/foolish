@@ -3724,6 +3724,18 @@ fn ib_search_at_index_zero_does_not_find_self() {
     );
 }
 
+/// FOOP-37 §11 (the owner's ruling, 2026-12-29): the step limit is a stepper setting, not language, and
+/// its value is not printed. The alarm a program that never settles carries names the exhausted budget,
+/// not a count.
+#[test]
+fn a_program_that_exhausts_the_step_budget_carries_an_alarm_without_a_number() {
+    let evaluator = crate::evaluator::UbcaEvaluator;
+    let (storage, firs) = evaluator
+        .evaluate_arena("{\n  f1 = { f1 }\n  stuck = f1;\n}")
+        .expect("evaluation returns an alarm-bearing FIR");
+    assert_eq!(storage.alarm_reason(firs[0]), Some("step budget exhausted"));
+}
+
 /// FOOP-13 regression guard's end-to-end companion: the actual runtime path (`UbcaEvaluator::evaluate`,
 /// not a direct `_ib_search`/ `ib_search_by_pattern` call) must not hang forever on a bare
 /// self-referential search at brane-index 0. Before the fix this program never settles (steps forever

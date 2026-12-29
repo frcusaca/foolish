@@ -1,10 +1,10 @@
 {
 
 	!! DEFECT d1. A function that forwards a parameter it received from ITS caller, under the same name,
-	!! into a nested call never settles: ALARM: Iteration exceeded 9999.
+	!! into a nested call never settles: ALARM: step budget exhausted.
 	!!
 	!! expected: want_27_wrapped is 27 (n = 3 arrives from the caller, the nested call gets n = 9 * 3)
-	!! observed: ALARM: Iteration exceeded 9999, want_27_wrapped stays `{n = 3} wrap` (PREMBRIONIC)
+	!! observed: ALARM: step budget exhausted, want_27_wrapped stays `{n = 3} wrap` (PREMBRIONIC)
 	!!
 	!! Contrasts that DO work (each checked separately):
 	!!   - the same nested call at the top of the program, with n defined in the program's own brane;

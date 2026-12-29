@@ -19,22 +19,25 @@
 
 use super::{FVMStorage, FirCursor, FirPointer};
 
-/// Steps `ptr` up to `MAX_STEPS` times, returning `Ok(())` once constanic, or an error naming the
-/// iteration count if the step budget is exhausted first. Caps total top-level iterations — distinct
+/// Steps `ptr` up to `MAX_STEPS` times, returning `Ok(())` once constanic, or [`STEP_BUDGET_ALARM`] if the
+/// step budget is exhausted first. Caps total top-level iterations — distinct
 /// from `step_inner`'s `MAX_DEPTH`, which caps recursion depth within a single iteration.
 const MAX_STEPS: usize = 10_000;
 
+/// The alarm reason of a program that did not settle within the step budget. It carries no count: the
+/// limit is a stepper setting, not part of the language, and its value is not printed (FOOP-37 §11, the
+/// owner's ruling, 2026-12-29).
+pub(crate) const STEP_BUDGET_ALARM: &str = "step budget exhausted";
+
 pub fn step_to_constanic(storage: &mut FVMStorage, ptr: FirPointer) -> Result<(), String> {
-    let mut last_step = 0;
-    for step in 0..MAX_STEPS {
+    for _ in 0..MAX_STEPS {
         ptr.step(storage);
-        last_step = step;
         if storage.get_nyes(ptr).is_constanic() {
             return Ok(());
         }
     }
     if !storage.get_nyes(ptr).is_constanic() {
-        return Err(format!("Iteration exceeded {last_step}"));
+        return Err(STEP_BUDGET_ALARM.to_string());
     }
     Ok(())
 }

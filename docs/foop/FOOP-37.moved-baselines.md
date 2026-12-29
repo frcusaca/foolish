@@ -255,10 +255,39 @@ behind `{5}`, `#-2` counts again and finds `5`: 5 + 1.
 
 - [ ] Verify. Agent's reason: the ruling's direct consequence. No `verified/` twin exists for this case.
 
+## B13 — `foop/62/infinite_loop`, and the input comment of `foop/37/x01_self_mention_waits`
+
+The owner ruled (2026-12-29, `docs/todo/async-fvm/design-iteration-1.md` Q3) that the step limit is not part
+of the language and its number is not printed. The banner of a program that never settles changes; nothing
+else in the OUTPUT does.
+
+```diff
+-!! This Foolish program did not complete stepping within the limit of 9999 steps !!
++!! This Foolish program did not complete stepping within the step budget !!
+ {
+   f1 = {
+     f1
+   };
+   stuck = f1  !! BRANING
+ }
+```
+
+The alarm reason it renders from changed the same way (`Iteration exceeded 9999` to `step budget exhausted`).
+The `verified/` twin of `foop/62/infinite_loop` still has the old banner; the human must re-verify it.
+
+`foop/37/x01_self_mention_waits` has no banner in its OUTPUT. Its INPUT comment quoted the old alarm
+(`looped: ALARM Iteration exceeded 9999.`); the comment would now be false, so it reads `looped: ALARM step
+budget exhausted.` The OUTPUT is unchanged. No `verified/` twin exists for it. The cases `misc/large_numbers`,
+`arith/overflow` and `euler/c06_digit_sum` only matched `9999` as digits of unrelated literals and did not
+move.
+
+- [ ] Verify. Agent's reason: text-only change of the banner; the program, its brane and its `!! BRANING`
+  note are identical.
+
 ## Last Updated
 
-**Date**: 2026-12-18
+**Date**: 2026-12-29
 **Updated By**: Claude Code / claude-fable-5-2
-**Changes**: B6 (`misc/concat_sf_f_more`) completed after the independent review: both statements of
+**Changes**: B13 added (the step-limit number is no longer printed). Before: B6 (`misc/concat_sf_f_more`) completed after the independent review: both statements of
 the joined brane that move are shown (`-34` → `-60` and `-54` → `-116`), each with its cause; the earlier
 text gave only the second. B1–B5 and B7–B12 unchanged.

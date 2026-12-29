@@ -923,10 +923,10 @@ Foolish does not detect cycles: a recursion with no row that stops it runs until
 
 ### Limits today
 
-- **Loops stop after about 15 iterations.** The stepper has a step limit of 10 000 (the alarm says 9999)
-  and a depth limit of 100: a recursion nests each call inside the last, and the stepper declines to
+- **Loops stop after about 15 iterations.** The stepper has a step limit of 10 000 (not printed: the alarm
+  says only `step budget exhausted`) and a depth limit of 100: a recursion nests each call inside the last, and the stepper declines to
   descend past 100 levels. Measured on the programs above: counting down from 16 finishes and from 17
-  reports `ALARM: Iteration exceeded 9999`; Fibonacci with the table by reference reaches `fib(8) = 21` and
+  reports `ALARM: step budget exhausted`; Fibonacci with the table by reference reaches `fib(8) = 21` and
   stops at `fib(9)`; with quoted rows inside the function it stops at `fib(7)`. Project Euler 1 computes
   `233168` only with both guards raised (FOOP-37 §11: 286 seconds); within the defaults it reaches the
   bound 10. Raising the guards is not a fix; see
@@ -988,9 +988,6 @@ The following documents in `docs/vintage_legacy/` document the original ubc0 imp
 
 ## Last Updated
 
-**Date**: 2026-12-24
+**Date**: 2026-12-29
 **Updated By**: Claude Code / claude-sonnet-5-5
-**Changes**: Added §"NK from arithmetic" (division by zero, `i64` overflow and out-of-range integer literals
-settle NK; no wrapping, no bignum; example run with `foolish-cli run`). Earlier the same day: §"Calls and
-Marks" brought up to the FOOP-37 branch and the R7 bullet added to §"NK from a search". See `git log
-README.md` for earlier entries.
+**Changes**: Quotes of the step-cap banner and alarm now read the texts without the step number (FOOP-37 §11, the owner's ruling of 2026-12-29). See `git log` for earlier entries.

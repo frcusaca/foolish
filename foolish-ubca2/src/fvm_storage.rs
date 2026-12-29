@@ -2866,7 +2866,7 @@ mod compiler;
 /// module, while `stepping` is `pub` as the project's debugging API; only the exact functions
 /// `evaluate`'s body needs are re-exported here, not the modules' full surface.
 pub(crate) use compiler::{compose_program_with_system, program_result};
-pub(crate) use stepping::step_to_constanic;
+pub(crate) use stepping::{STEP_BUDGET_ALARM, step_to_constanic};
 
 #[cfg(test)]
 mod tests;

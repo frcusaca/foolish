@@ -1,7 +1,7 @@
 {
 
 	!! COST CLIFF d3 (not a wrong value): one step of Kaprekar's routine, with `'mod` used for two digit
-	!! reads in the function body, exhausts the step budget on its own (ALARM: Iteration exceeded 9999).
+	!! reads in the function body, exhausts the step budget on its own (ALARM: step budget exhausted).
 	!! The same program with `b = n / 10 - n / 100 * 10; c = n - n / 10 * 10` written out runs the whole
 	!! routine (four steps from 352) inside the budget. Flat loops show no such difference
 	!! (a 16-iteration loop passes with 0, 1 or 4 'mod uses per iteration), so the cost sits in a

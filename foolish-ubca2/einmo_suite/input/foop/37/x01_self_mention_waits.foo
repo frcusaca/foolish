@@ -1,7 +1,7 @@
 {
 
 	!! DEFECT x01 (FOOP-37 §19b, docs/todo/self-mention): a statement whose body mentions its OWN NAME,
-	!! read by a later statement, looped: ALARM Iteration exceeded 9999. The read copies the body of the
+	!! read by a later statement, looped: ALARM step budget exhausted. The read copies the body of the
 	!! statement it found; the copy's search of the same name scans from the reader's position, finds the
 	!! original statement again, and copies again.
 	!!
