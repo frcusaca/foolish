@@ -16,6 +16,7 @@ statement NAME with its value. Sources: `candidates.md`. Default limits; debug C
   `NK: anchored index found no match` instead of waiting for the call (the same search in the function body works).
   `defects/d2_outer_name_beats_call_supplied_name_in_nested_key_search.foo` is the same shape when the program ALSO
   defines the name: the outer one is read and the call's argument is ignored, **silently** (0 where a reader expects 1).
+  **d1 was repaired 2026-12-30** (`docs/todo/key-nk/README.md`; case `foop/37/z01_...`); d2 stands, for the owner to rule.
   d2 follows the rule that free names bind where the statement is written, so it is for the owner to rule; d1 is not
   explained by that rule (nothing is defined outside). Found writing 27; the workaround is to read the name once in the
   function body (`cur = @a~key=(i)&#1`).
@@ -127,6 +128,6 @@ example value was recomputed. (3) Edges come from one run each. (4) d2 is report
 
 ## Last Updated
 
-**Date**: 2026-12-29
+**Date**: 2026-12-30
 **Updated By**: Claude Code / claude-sonnet-5-5
-**Changes**: First version: 33 fourth-tier programs written, bounds probed, cases promoted to `checked/`, two old defects pinned.
+**Changes**: d1 recorded as repaired (`docs/todo/key-nk/README.md`). Earlier: first version, 33 fourth-tier programs, two old defects pinned.

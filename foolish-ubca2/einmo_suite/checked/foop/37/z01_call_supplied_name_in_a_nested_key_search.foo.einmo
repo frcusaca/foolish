@@ -1,0 +1,60 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: foop/37/z01_call_supplied_name_in_a_nested_key_search.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-keynk/foolish-ubca2/einmo_suite
+producer: d9b1bfab
+producer-diff: sha256:cd19e8179c3ba7760e4ac1a95a5e163393b94d4fad82f7d306da48b535ec947d
+generated: 2026-12-30T00:49:40.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! z01 (problems4 defect d1, docs/todo/key-nk/README.md). A table row written at program level reads another
+	!! table by a key that compares a name only the CALL supplies. `a` and `b` are not defined where `row` is
+	!! written, so the key's comparison waits for the call; before the repair it settled NK ("anchored index found
+	!! no match") on its first step. Cause: the comparison `{@a~key=(1)&#1, b, 'gt}$` is carried out of its brane by
+	!! `$`; a copy that holds a missed `@a` was scanned again from where the copy stands, which counts `#-2`, `#-1`
+	!! on the wrong line whenever the statement is not the first of its brane.
+	!!
+	!! `f` picks the row by `i > 2`; the row `'False` reads `ch` by `a`'s entry for key 1 compared with `b`.
+	aa = 1;
+	ch = {key = 'True; value = 1; key = 'False; value = 0};
+	row = {key = 'True; value = 100; key = 'False; value = @ch~key=({@a~key=(1)&#1, b, 'gt}$)&#1};
+	f = {r = @row~key=({i, 2, 'gt}$)&#1};
+
+	!! i = 1 takes the 'False row; a's entry for key 1 is 7, and 7 > 0: ch's 'True value, 1.
+	want_1 = ({i = 1; b = 0; a = {key = 1; value = 7}} f)$;
+
+	!! The same, with b = 9: 7 > 9 is false, ch's 'False value, 0.
+	want_0 = ({i = 1; b = 9; a = {key = 1; value = 7}} f)$;
+
+	!! i = 3 takes the 'True row: 100, whatever a and b are.
+	want_100 = ({i = 3; b = 0; a = {key = 1; value = 7}} f)$;
+}
+①
+{
+  aa = 1;
+  ch = {
+    key = 'True;
+    value = 1;
+    key = 'False;
+    value = 0
+  };
+  row = {
+    key = 'True;
+    value = 100;
+    key = 'False;
+    value = @ch~key=({@a~key=1&#1; b; 'gt}$)&#1
+  };
+  f = {
+    r = @row~key=({i; 2; 'gt}$)&#1
+  };
+  wantˍ1 = 1;
+  wantˍ0 = 0;
+  wantˍ100 = 100
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:0338fa2f13d0a70b23c6b25a08946cbdd1ba31c9e1fcdc75fe07392dcc95d54a","timestamp":"2026-12-30T00:49:40.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:0338fa2f13d0a70b23c6b25a08946cbdd1ba31c9e1fcdc75fe07392dcc95d54a","timestamp":"2026-12-30T00:49:40.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"xhvMKa7HU49hNDQjt2K8PSvSHThHQVvqmpokbkoZwqaU+3ZAxCHBfy+KkzvZgCIF4fQIz66Xkbm6OgJWYZbDAw==","produced_by":"einmo 0.1.0 sha256:0338fa2f13d0a70b23c6b25a08946cbdd1ba31c9e1fcdc75fe07392dcc95d54a","timestamp":"2026-12-30T00:49:40.000000000Z"}
+{"key":"stage:checked","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"90Bvq/emTXgh1XXegkDrwHYYjCmdv7bfNGe0F2GwYOHkQU03Zm16R8t0kvS3srbXGuDyAn//8gWzvIQGbTDICw==","produced_by":"einmo 0.1.0 sha256:8202ffbfea02dfa7b85ae6bbf7bd0fa352f88d7bbf7be06f496cd1872eab3b0f","timestamp":"2026-12-30T00:50:48.000000000Z"}
