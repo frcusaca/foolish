@@ -260,8 +260,9 @@ impl<'a> DetailedRenderer<'a> {
                 offset,
                 anchored,
                 contexted,
+                edge,
                 ..
-            } => format!("Index(offset={offset}, anchored={anchored}, contexted={contexted})"),
+            } => format!("Index(offset={offset}, anchored={anchored}, contexted={contexted}, edge={edge})"),
             FirSpec::FoolRef { .. } => "FoolRef".to_string(),
             FirSpec::StayFoolish => "StayFoolish".to_string(),
             FirSpec::StayFullyFoolish => "StayFullyFoolish".to_string(),
@@ -725,13 +726,15 @@ impl<'a> Renderer<'a> {
             anchored,
             contexted,
             by_ref,
+            edge,
         } = cursor.node()
         else {
             unreachable!()
         };
+        // A contexted `&#0` / `&#-1` is relative to its anchor and is not `&^` / `&$`; only the edge is.
         let marker = match (*anchored, *offset) {
-            (true, 0) => "^".to_string(),
-            (true, -1) => "$".to_string(),
+            (true, 0) if *edge || !*contexted => "^".to_string(),
+            (true, -1) if *edge || !*contexted => "$".to_string(),
             _ => format!("#{offset}"),
         };
         let context = if *contexted { "&" } else { "" };
@@ -1277,6 +1280,7 @@ impl<'a> Renderer<'a> {
             FirSpec::Index {
                 offset,
                 anchored: true,
+                contexted: false,
                 ..
             } if matches!(offset, 0 | -1)
                 && name.is_some()

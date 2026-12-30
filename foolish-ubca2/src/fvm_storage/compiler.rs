@@ -356,6 +356,7 @@ fn build_fir(storage: &mut FVMStorage, ast: Astn, parent: Option<FirPointer>) ->
                     anchored: true,
                     contexted: false,
                     by_ref: false,
+                    edge: false,
                 },
             );
             build_fir(storage, *anchor, Some(node));
@@ -370,6 +371,7 @@ fn build_fir(storage: &mut FVMStorage, ast: Astn, parent: Option<FirPointer>) ->
                     anchored: true,
                     contexted: false,
                     by_ref: false,
+                    edge: true,
                 },
             );
             build_fir(storage, *anchor, Some(node));
@@ -382,6 +384,7 @@ fn build_fir(storage: &mut FVMStorage, ast: Astn, parent: Option<FirPointer>) ->
                 anchored: false,
                 contexted: false,
                 by_ref: false,
+                edge: false,
             },
         ),
         Astn::Concatenation { elements } => {
