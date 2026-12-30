@@ -1,0 +1,16 @@
+{
+
+	!! Advent of Code 2019 day 1, the WHOLE input: add up m / 3 - 2 over every module mass in a list (problems3/01 does
+	!! one mass). Foolish has no fold, so the list is a table (key = place; value = mass) and the loop walks the place,
+	!! reading `masses~key=(i)`. Example masses 12, 14, 1969, 100756 give 2 + 2 + 654 + 33583 = 34241.
+	masses = {key = 1; value = 12; key = 2; value = 14; key = 3; value = 1969; key = 4; value = 100756};
+	rows = {
+		key = 'True; value = acc;
+		key = 'False; value = ({nacc = acc + @masses~key=(i)&#1 / 3 - 2; ni = i + 1; i = ni; acc = nacc} go)$
+	};
+	go = {r = @rows~key=({i, n, 'gt}$)&#1};
+
+	want_34241_of_4 = ({n = 4; i = 1; acc = 0} go)$;
+	want_4_of_2 = ({n = 2; i = 1; acc = 0} go)$;
+	want_654_of_third_alone = ({n = 3; i = 3; acc = 0} go)$;
+}

@@ -1,0 +1,20 @@
+{
+
+	!! Advent of Code 2018 day 1 part 2 "Chronal Calibration": apply the frequency changes in order, over and over, and
+	!! report the first frequency reached twice. The puzzle's examples: +1 -2 +3 +1 reaches 2 twice first; +3 +3 +4 -2 -4
+	!! reaches 10; -6 +3 +8 +5 -6 reaches 5; +7 +7 -2 -7 -4 reaches 14. The changes are a table read cyclically (place
+	!! i mod length + 1); the frequencies seen so far are a table extended by concatenation and read with a default row in
+	!! front (see 08_memory_game for the idea): a seen frequency answers 1, a new one 0.
+	hit = {key = 'True; value = nf; key = 'False; value = ({nseen = (seen {key = nf; value = 1}); ni = i + 1; i = ni; f = nf; seen = nseen} go)$};
+	go = {
+		nf = f + @changes~key=(i - i / len * len + 1)&#1;
+		r = @hit~key=({@({key = nf; value = 0} seen)?key=(nf)&#1, 1, 'eq}$)&#1
+	};
+	a = {key = 1; value = 3; key = 2; value = 3; key = 3; value = 4; key = 4; value = 0 - 2; key = 5; value = 0 - 4};
+	b = {key = 1; value = 1; key = 2; value = 0 - 2; key = 3; value = 3; key = 4; value = 1};
+	c = {key = 1; value = 7; key = 2; value = 7; key = 3; value = 0 - 2; key = 4; value = 0 - 7; key = 5; value = 0 - 4};
+
+	want_2_for_b = ({changes = b; len = 4; i = 0; f = 0; seen = {key = 0; value = 1}} go)$;
+	want_14_for_c = ({changes = c; len = 5; i = 0; f = 0; seen = {key = 0; value = 1}} go)$;
+	want_10_for_a = ({changes = a; len = 5; i = 0; f = 0; seen = {key = 0; value = 1}} go)$;
+}
