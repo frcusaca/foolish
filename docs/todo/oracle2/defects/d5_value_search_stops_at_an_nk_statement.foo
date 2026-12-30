@@ -1,0 +1,18 @@
+{
+	!! D5. WRONG VALUE (NK where a value exists).  OLD c77b213b: same; NEW 8f4dd687: same.
+	!! Oracle family `nv` (1 842 of 2 100 programs over three seeds, one cause).
+	!! A value search (`?=v`, `~=v`, and `&?=` / `&~=`) over a brane that holds a statement whose VALUE is NK
+	!! (`b = 1 / 0`) does not pass that statement: it settles NK "anchored search found no match" for a value
+	!! that lies beyond it in the scan direction.  Rule: FOOP-23 A, `~=` / `?=` match a statement whose value
+	!! EQUALS the pattern; an NK value equals nothing, so the scan continues.  A name search passes it (r2).
+	!! Expected: r0 9, r1 2, r2 9, r3 9 (r3: the same through a contexted `&?=` from y).
+	!! Observed: r0 NK, r1 NK, r2 9, r3 NK.
+	t = {a = 9; b = 1 / 0; c = 2};
+	r0 = t?=9;
+	r1 = t~=2;
+	r2 = t?a;
+	v = 9;
+	bad = 1 / 0;
+	y = 5;
+	r3 = y&?=9;
+}
