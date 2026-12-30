@@ -2336,8 +2336,7 @@ impl FVMStorage {
             && !self.is_shared_by_a_copy(root)
             && self.carried_result_holds_a_valueless_reference(root)
             && (!self.carried_result_counts_by_position(root)
-                || (self.carried_result_misses_an_explicit_reference(root)
-                    && self.carried_result_mentions_an_enclosing_statement(root)))
+                || self.carried_result_mentions_an_enclosing_statement(root))
         {
             return self.revive_as_written(root, new_parent, index, true, place);
         }
@@ -2554,32 +2553,12 @@ impl FVMStorage {
         false
     }
 
-    /// FOOP-37 §19 (c), the limit of the exception: whether the result `search` carries holds, among its
-    /// own operands, a search the Foolisher wrote beneath `@` that has found nothing. That is an explicit
-    /// request to look the label up where the copy stands, so the result is scanned again even if it
-    /// also counts by position; the exception is for operands that were read, which wait where they are.
-    /// Without the limit the carried result, un-quoted by every copy, takes a further copy of its
-    /// statement each time round (`{ f = {@c, <f>, 'eq}$; h = f; }`).
-    ///
-    /// "Own operands" has the same boundary as [`Self::carried_result_counts_by_position`]: a nested
-    /// brane (or a concatenation) is not entered. A miss inside a brane an operand brought along, such as
-    /// the table rows a call's result still holds, belongs to the statement it is written in, and that
-    /// statement scans again when it is copied and stepped. Counting it as the comparison's own discards
-    /// a comparison that read its operands correctly and counts them again from the wrong line (the pin
-    /// `docs/todo/nested-call/top_statement_with_nested_call_in_loop.foo`).
-    fn carried_result_misses_an_explicit_reference(&self, search: FirPointer) -> bool {
-        self.carried_result_own_operands(search).into_iter().any(|node| {
-            matches!(
-                self.get(node),
-                FirSpec::Search { by_ref: true, .. } | FirSpec::Index { by_ref: true, .. }
-            ) && self.get_nyes(node) == Nyes::Econstanic
-        })
-    }
-
     /// The nodes of the result `search` carries that are its own operands: every node reached without
     /// entering a nested brane or concatenation, through written children and carried results alike.
-    /// The region both [`Self::carried_result_misses_an_explicit_reference`] and
-    /// [`Self::carried_result_mentions_an_enclosing_statement`] read.
+    /// The region [`Self::carried_result_mentions_an_enclosing_statement`] reads. A nested brane (or a
+    /// concatenation) is not entered: a name inside a brane an operand brought along belongs to the
+    /// statement it is written in, and that statement scans again when it is copied and stepped (the pin
+    /// `docs/todo/nested-call/top_statement_with_nested_call_in_loop.foo`).
     fn carried_result_own_operands(&self, search: FirPointer) -> Vec<FirPointer> {
         let Some(result) = FirCursor::new(search, self).ubc_children().first().copied() else {
             return Vec::new();

@@ -101,4 +101,4 @@ a rescan loops on; they are F5 shapes (`b = {b, 2, 'gt}`, `n = {@n, 'lt}$`) and 
 
 **Date**: 2026-12-30
 **Updated By**: Claude Code / claude-sonnet-5-5
-**Changes**: Fix 2 (the F2 limit) now also requires that the carried result mention an enclosing statement; see `docs/todo/key-nk/README.md`. Earlier: narrowed to the carried result's own operands (nested-call regression); reduced programs, cause, spec reading, fix and measurements for the self-mention family (F3, F2, F4, d1) and the open F5.
+**Changes**: Superseded in part: the `@`-miss test (F2 limit) was removed and rule (c) simplified; see `docs/todo/rule-c/README.md`. Fix 2 (the F2 limit) now also requires that the carried result mention an enclosing statement; see `docs/todo/key-nk/README.md`. Earlier: narrowed to the carried result's own operands (nested-call regression); reduced programs, cause, spec reading, fix and measurements for the self-mention family (F3, F2, F4, d1) and the open F5.
