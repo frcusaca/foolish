@@ -1,0 +1,16 @@
+{
+	!! D2. SILENT WRONG VALUE, DOCUMENTED TRAP (README "Search to value and search to reference").
+	!! OLD c77b213b: same; NEW ecd2e899: same.  Found by oracle family `b` before the generator was told
+	!! to avoid it (3 of 800 programs).
+	!! r0 prints 0; the natural reading says 1: `u = p` reads the p of g's caller (1).
+	!!
+	!! g is written while `p` is still free (it is g's parameter), so the argument `u = p` waits.  f's
+	!! `r = u` then copies that waiting `p` and runs it where r stands, which is after the later argument
+	!! `p = 0`.  This is exactly the README's `{p = <<q>>; q = 99; r = p}` trap (99, not 1), reached with an
+	!! ordinary argument list.  The argument lines resolve in order only for names that are already bound.
+	!! Reported so it is counted; the work-around is the one the README gives (an @ read or a distinct name).
+
+	f = {r = u};
+	g = {r = ({u = p; p = 0} f)$};
+	r0 = ({p = 1} g)$;        !! oracle 1, observed 0
+}

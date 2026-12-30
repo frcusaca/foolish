@@ -1,0 +1,21 @@
+{
+	!! D1. SILENT WRONG VALUE (OLD c77b213b: same; NEW ecd2e899: same). Found by oracle family `cn`.
+	!! r0 prints 1; the oracle says 0.  r1, the same function called directly with the same argument, prints 0.
+	!!
+	!! cf0 is a conditional function written the README way (the selection `{{rows}, 'cond}$` quoted).
+	!! cf1 calls cf0 with an argument that is a parameter of cf1 (`x0 = x1`).  When cf1 is written, x1 is
+	!! still free, so the first row's key `{x0, 1, 'eq}$` waits.  `~key=('True)` then skips a row whose key
+	!! waits and takes the default row (`'True`, value 1), and the result is bound for good.
+	!! Rule that makes 0 right: FOOP-37 §7 ("a call written inside … runs there", in the joined brane, where
+	!! x1 = 1, so the key is 'True and the row is 0) and §8 ("a comparison over a waiting operand waits").
+	!! Known family: docs/todo/sibling/README.md ("a row whose key still waits is skipped") and the owner's
+	!! ruling Q1 in docs/todo/async-fvm/design-iteration-1.md (a statement waits for what it needs); the
+	!! ruling is not built.  New here: it is reached by two ordinary conditional functions, one calling the
+	!! other, with the README's own quoting.
+
+	'cond = <<#-1~key=('True)&#1>>;
+	cf0 = {r = <<{{key = {x0, 1, 'eq}$; value = 0; key = 'True; value = 1}, 'cond}$>>};
+	cf1 = {r = ({x0 = x1} cf0)$};
+	r0 = ({x1 = 1} cf1)$;     !! oracle 0, observed 1
+	r1 = ({x0 = 1} cf0)$;     !! 0 (correct)
+}
