@@ -1,0 +1,25 @@
+{
+
+	!! Project Euler 77 "Prime summations": in how many ways can n be written as a sum of primes (order does not matter)?
+	!! Euler's example: 10 = 7 + 3 = 5 + 5 = 5 + 3 + 2 = 3 + 3 + 2 + 2 = 2 + 2 + 2 + 2 + 2, five ways (that example does
+	!! not fit: with the prime 7 it alarms, and only n up to 8 runs). The same two-way recursion as problems/21_coin_sums,
+	!! with coins 2, 3, 5, 7: ways(n, c) uses the first c primes: n = 0 is one way, n < 0 none, no prime left none,
+	!! otherwise use prime c once more or never use it.
+	primes = {key = 1; value = 2; key = 2; value = 3; key = 3; value = 5; key = 4; value = 7};
+	nocoin = {
+		key = 'True; value = 0;
+		key = 'False; value = ({nn = n - @primes~key=(c)&#1; n = nn} ways)$ + ({nc = c - 1; c = nc} ways)$
+	};
+	use = {
+		key = 'True; value = 0;
+		key = 'False; value = @nocoin~key=({c, 0, 'eq}$)&#1
+	};
+	rows = {
+		key = 'True; value = 1;
+		key = 'False; value = @use~key=({n, 0, 'lt}$)&#1
+	};
+	ways = {r = @rows~key=({n, 0, 'eq}$)&#1};
+
+	want_2_for_5 = ({n = 5; c = 4} ways)$;
+	want_3_for_7 = ({n = 7; c = 4} ways)$;
+}
