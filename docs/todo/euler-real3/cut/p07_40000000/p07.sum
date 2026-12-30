@@ -1,0 +1,3 @@
+file=p07.foo status=done rc=0 secs=39.359 peak_kb=10922164 time_says=39.34 s 10920012 KB
+  wantˍ104743 =$ {n = 10001; c = 3; d = 3; k = 1} go  !! BRANING
+STATS steps=40000000 slots=24211451 max_path_depth=1000000 descent_visits=0 path_pushes=10386937 rebuilds=1 shadow_compared=0 shadow_skipped=0 pattern_matches=6980610 regex_compiles=14 regex_ms=0 climb_branes=1655682 copied_nodes=26916959
