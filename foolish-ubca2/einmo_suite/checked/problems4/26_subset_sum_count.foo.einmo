@@ -1,0 +1,77 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: problems4/26_subset_sum_count.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-problems4/foolish-ubca2/einmo_suite
+producer: 35898f88
+producer-diff: sha256:588a12a05a7d2621f3fcc3045409abe1eb4b38b0e3db70d197f8830f37602fe8
+generated: 2026-12-30T00:26:10.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Subset sum, counting: in how many ways can a subset of the list add up to t? The classic list 3 34 4 12 5 2 with
+	!! t = 9 has two: 4 + 5 and 3 + 4 + 2 (that count of 2 over all six items alarms; the first five items give one). count(t, i) looks at the first i items: t = 0 is one way (take none more),
+	!! t < 0 none, no items left none, otherwise item i is left out, or taken and t drops by it. The items are a table.
+	items = {key = 1; value = 3; key = 2; value = 34; key = 3; value = 4; key = 4; value = 12; key = 5; value = 5; key = 6; value = 2};
+	pickrows = {
+		key = 'True; value = 0;
+		key = 'False; value = ({nt = t - @items~key=(i)&#1; ni = i - 1; t = nt; i = ni} count)$ + ({ni = i - 1; i = ni} count)$
+	};
+	none = {
+		key = 'True; value = 0;
+		key = 'False; value = @pickrows~key=({i, 0, 'eq}$)&#1
+	};
+	rows = {
+		key = 'True; value = 1;
+		key = 'False; value = @none~key=({t, 0, 'lt}$)&#1
+	};
+	count = {r = @rows~key=({t, 0, 'eq}$)&#1};
+
+	want_2_for_7_of_6 = ({t = 7; i = 6} count)$;
+	want_0_for_2_of_1 = ({t = 2; i = 1} count)$;
+}
+①
+{
+  items = {
+    key = 1;
+    value = 3;
+    key = 2;
+    value = 34;
+    key = 3;
+    value = 4;
+    key = 4;
+    value = 12;
+    key = 5;
+    value = 5;
+    key = 6;
+    value = 2
+  };
+  pickrows = {
+    key = 'True;
+    value = 0;
+    key = 'False;
+    value = ({nt = t - @items~key=i&#1; ni = i - 1; t = nt; i = ni} count)$ + ({ni = i - 1; i = ni} count)$
+  };
+  none = {
+    key = 'True;
+    value = 0;
+    key = 'False;
+    value = @pickrows~key=({i; 0; 'eq}$)&#1
+  };
+  rows = {
+    key = 'True;
+    value = 1;
+    key = 'False;
+    value = @none~key=({t; 0; 'lt}$)&#1
+  };
+  count = {
+    r = @rows~key=({t; 0; 'eq}$)&#1
+  };
+  wantˍ2ˍforˍ7ˍofˍ6 = 2;
+  wantˍ0ˍforˍ2ˍofˍ1 = 0
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:25922522caff0873c07a0ee79758e8f8b75b2fe2d3e70e336ad99f6f29610555","timestamp":"2026-12-30T00:26:10.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:25922522caff0873c07a0ee79758e8f8b75b2fe2d3e70e336ad99f6f29610555","timestamp":"2026-12-30T00:26:10.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"e3xuF+AoGPoX/HsVzsGWPMd/EHdXV/PfQebwLWDPNdumiftl2AR2Dk3W35vvWz7Ys/LvbEFuYjMUBaH+t35JBw==","produced_by":"einmo 0.1.0 sha256:25922522caff0873c07a0ee79758e8f8b75b2fe2d3e70e336ad99f6f29610555","timestamp":"2026-12-30T00:26:10.000000000Z"}
+{"key":"stage:checked","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"JBiTxmCqnnxBmkjWUSoGDwWs1rFoRL0iBFVJoPm1W/lJ25K1aYTDZ+nHAroLUUGRxPgm9BFk7DGtU9XMN4WFBQ==","produced_by":"einmo 0.1.0 sha256:e69fd019b8cc2f284368994af8f8c409f70c722153f41569f74ba8df77561d67","timestamp":"2026-12-30T00:27:58.000000000Z"}

@@ -1,0 +1,104 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: problems4/22_digit_factorial_chains.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-problems4/foolish-ubca2/einmo_suite
+producer: 35898f88
+producer-diff: sha256:ca519709a45011b06a788784e5c4b0af80a21e5640ecc582562b25c21d0b32b2
+generated: 2026-12-30T00:26:09.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Project Euler 74 "Digit factorial chains": from a number, repeatedly add the factorials of its digits; every
+	!! starting number ends in a loop, and the question is how many DIFFERENT terms the chain has before it repeats.
+	!! Euler's own examples: 169 -> 363601 -> 1454 -> 169 has 3 terms, 871 -> 45361 -> 871 has 2, 145 -> 145 has 1.
+	!! A chain needs a seen-set; here it is a WINDOW instead, because these chains only ever loop with period 1, 2 or 3,
+	!! so the next term is a repeat exactly when it equals the current term or one of the two before it. (The limit is
+	!! the budget: 69, whose chain has five terms, fits alone, but not beside two other statements.)
+	fact = {key = 0; value = 1; key = 1; value = 1; key = 2; value = 2; key = 3; value = 6; key = 4; value = 24; key = 5; value = 120; key = 6; value = 720; key = 7; value = 5040; key = 8; value = 40320; key = 9; value = 362880};
+	'mod = <<#-2 - #-2 / #-1 * #-1>>;
+	drows = {
+		key = 'True; value = acc;
+		key = 'False; value = ({nacc = acc + @fact~key=({n, 10, 'mod}$)&#1; nn = n / 10; acc = nacc; n = nn} dsum)$
+	};
+	dsum = {r = @drows~key=({n, 0, 'eq}$)&#1};
+	again = {
+		key = 'True; value = terms;
+		key = 'False; value = ({nterms = terms + 1; nw2 = w1; nw1 = x; nx = next; terms = nterms; w2 = nw2; w1 = nw1; x = nx} chain)$
+	};
+	t3 = {key = 'True; value = terms; key = 'False; value = @again~key=({next, w2, 'eq}$)&#1};
+	t2 = {key = 'True; value = terms; key = 'False; value = @t3~key=({next, w1, 'eq}$)&#1};
+	chain = {
+		next = ({n = x; acc = 0} dsum)$;
+		r = @t2~key=({next, x, 'eq}$)&#1
+	};
+
+	want_1_for_145 = ({x = 145; w1 = 0 - 1; w2 = 0 - 1; terms = 1} chain)$;
+	want_3_for_169 = ({x = 169; w1 = 0 - 1; w2 = 0 - 1; terms = 1} chain)$;
+	want_2_for_871 = ({x = 871; w1 = 0 - 1; w2 = 0 - 1; terms = 1} chain)$;
+}
+①
+{
+  fact = {
+    key = 0;
+    value = 1;
+    key = 1;
+    value = 1;
+    key = 2;
+    value = 2;
+    key = 3;
+    value = 6;
+    key = 4;
+    value = 24;
+    key = 5;
+    value = 120;
+    key = 6;
+    value = 720;
+    key = 7;
+    value = 5040;
+    key = 8;
+    value = 40320;
+    key = 9;
+    value = 362880
+  };
+  'mod = <<#-2 - #-2 / #-1 * #-1>>;
+  drows = {
+    key = 'True;
+    value = acc;
+    key = 'False;
+    value =$ {nacc = acc + @fact~key=({n; 10; 'mod}$)&#1; nn = n / 10; acc = nacc; n = nn} dsum
+  };
+  dsum = {
+    r = @drows~key=({n; 0; 'eq}$)&#1
+  };
+  again = {
+    key = 'True;
+    value = terms;
+    key = 'False;
+    value =$ {nterms = terms + 1; nw2 = w1; nw1 = x; nx = next; terms = nterms; w2 = nw2; w1 = nw1; x = nx} chain
+  };
+  t3 = {
+    key = 'True;
+    value = terms;
+    key = 'False;
+    value = @again~key=({next; w2; 'eq}$)&#1
+  };
+  t2 = {
+    key = 'True;
+    value = terms;
+    key = 'False;
+    value = @t3~key=({next; w1; 'eq}$)&#1
+  };
+  chain = {
+    next =$ {n = x; acc = 0; r = @drows~key=({n; 0; 'eq}$)&#1};
+    r = @t2~key=({next; x; 'eq}$)&#1
+  };
+  wantˍ1ˍforˍ145 = 1;
+  wantˍ3ˍforˍ169 = 3;
+  wantˍ2ˍforˍ871 = 2
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:25922522caff0873c07a0ee79758e8f8b75b2fe2d3e70e336ad99f6f29610555","timestamp":"2026-12-30T00:26:09.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:25922522caff0873c07a0ee79758e8f8b75b2fe2d3e70e336ad99f6f29610555","timestamp":"2026-12-30T00:26:09.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"XGQu+nC0DvQ887MG7TLJhxxvLlmR8MoFL3gHsnTbgqTXP5qdsDBoPfz2GI4hi1fmN5iE9IYHS9YVzJLVqLqyDw==","produced_by":"einmo 0.1.0 sha256:25922522caff0873c07a0ee79758e8f8b75b2fe2d3e70e336ad99f6f29610555","timestamp":"2026-12-30T00:26:09.000000000Z"}
+{"key":"stage:checked","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"3UqtB1Ab3yS6TI+/CQ1LgG8wqGqJXdVcqxunBO6G9OAvlvmjbAOh/wk/+6u/JgRqNihfpKlKI1mEr0RQZ3GFDQ==","produced_by":"einmo 0.1.0 sha256:e69fd019b8cc2f284368994af8f8c409f70c722153f41569f74ba8df77561d67","timestamp":"2026-12-30T00:27:57.000000000Z"}

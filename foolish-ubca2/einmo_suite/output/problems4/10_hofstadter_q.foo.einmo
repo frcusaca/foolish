@@ -1,0 +1,44 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: problems4/10_hofstadter_q.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-problems4/foolish-ubca2/einmo_suite
+producer: 35898f88
+producer-diff: sha256:ca519709a45011b06a788784e5c4b0af80a21e5640ecc582562b25c21d0b32b2
+generated: 2026-12-30T00:26:08.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Rosetta "Hofstadter Q sequence": Q(1) = Q(2) = 1 and Q(n) = Q(n - Q(n-1)) + Q(n - Q(n-2)):
+	!! 1 1 2 3 3 4 5 5 6 6 6 8 8 8 10 9 10 11 11 12 ... Each term reads TWO earlier terms by a computed index, so
+	!! the terms so far are carried as a table of rows (key = place; value = Q), extended by concatenation. Every
+	!! lookup hits (places are filled in order), so no default row is needed here, unlike 08_memory_game.
+	rows = {
+		key = 'True; value = @q?key=(n)&#1;
+		key = 'False; value = ({nv = (@q?key=(i - @q?key=(i - 1)&#1)&#1) + (@q?key=(i - @q?key=(i - 2)&#1)&#1); nq = (q {key = i; value = nv}); ni = i + 1; i = ni; q = nq} go)$
+	};
+	go = {r = @rows~key=({i, n, 'gt}$)&#1};
+
+	want_4_for_6 = ({n = 6; i = 3; q = {key = 1; value = 1; key = 2; value = 1}} go)$;
+	want_6_for_10 = ({n = 10; i = 3; q = {key = 1; value = 1; key = 2; value = 1}} go)$;
+	want_8_for_12 = ({n = 12; i = 3; q = {key = 1; value = 1; key = 2; value = 1}} go)$;
+}
+①
+{
+  rows = {
+    key = 'True;
+    value = @q?key=n&#1;
+    key = 'False;
+    value =$ {nv = @q?key=(i - @q?key=i - 1&#1)&#1 + @q?key=(i - @q?key=i - 2&#1)&#1; nq = q {key = i; value = nv}; ni = i + 1; i = ni; q = nq} go
+  };
+  go = {
+    r = @rows~key=({i; n; 'gt}$)&#1
+  };
+  wantˍ4ˍforˍ6 = 4;
+  wantˍ6ˍforˍ10 = 6;
+  wantˍ8ˍforˍ12 = 8
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:25922522caff0873c07a0ee79758e8f8b75b2fe2d3e70e336ad99f6f29610555","timestamp":"2026-12-30T00:26:08.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:25922522caff0873c07a0ee79758e8f8b75b2fe2d3e70e336ad99f6f29610555","timestamp":"2026-12-30T00:26:08.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"hSWAIqh06PhW/zm05cExq4qqlX/oV1WtATK7TCwSWO2dk7949MRZ1Yulg84QMXNXSfpYOLVnet2MlnjesNqUDw==","produced_by":"einmo 0.1.0 sha256:25922522caff0873c07a0ee79758e8f8b75b2fe2d3e70e336ad99f6f29610555","timestamp":"2026-12-30T00:26:08.000000000Z"}

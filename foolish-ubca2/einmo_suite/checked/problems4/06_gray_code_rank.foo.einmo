@@ -1,0 +1,56 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: problems4/06_gray_code_rank.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-problems4/foolish-ubca2/einmo_suite
+producer: 35898f88
+producer-diff: sha256:588a12a05a7d2621f3fcc3045409abe1eb4b38b0e3db70d197f8830f37602fe8
+generated: 2026-12-30T00:26:10.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! The inverse of the Gray code (problems2/06 goes forward): the rank of Gray word g is the number n whose
+	!! Gray code is g. Bit i of n is the parity of the ones of g from bit i upwards, so read g from the top bit
+	!! down, keeping a parity p that flips on every 1. The ranks of 11, 7, 12 are 13, 5, 8 (the forward case's inputs).
+	!! Width: place starts at 32, so g is below 64.
+	'mod = <<#-2 - #-2 / #-1 * #-1>>;
+	flip = {key = 'True; value = 0; key = 'False; value = 1};
+	rows = {
+		key = 'True; value = acc;
+		key = 'False; value = ({np = @flip~key=({p, {g / place, 2, 'mod}$, 'eq}$)&#1; nacc = acc + np * place; nplace = place / 2; p = np; acc = nacc; place = nplace} go)$
+	};
+	go = {r = @rows~key=({place, 0, 'eq}$)&#1};
+
+	want_13_for_11 = ({g = 11; place = 32; p = 0; acc = 0} go)$;
+	want_5_for_7 = ({g = 7; place = 32; p = 0; acc = 0} go)$;
+	want_8_for_12 = ({g = 12; place = 32; p = 0; acc = 0} go)$;
+	want_0_for_0 = ({g = 0; place = 32; p = 0; acc = 0} go)$;
+}
+①
+{
+  'mod = <<#-2 - #-2 / #-1 * #-1>>;
+  flip = {
+    key = 'True;
+    value = 0;
+    key = 'False;
+    value = 1
+  };
+  rows = {
+    key = 'True;
+    value = acc;
+    key = 'False;
+    value =$ {np = @flip~key=({p; {g / place; 2; 'mod}$; 'eq}$)&#1; nacc = acc + np * place; nplace = place / 2; p = np; acc = nacc; place = nplace} go
+  };
+  go = {
+    r = @rows~key=({place; 0; 'eq}$)&#1
+  };
+  wantˍ13ˍforˍ11 = 13;
+  wantˍ5ˍforˍ7 = 5;
+  wantˍ8ˍforˍ12 = 8;
+  wantˍ0ˍforˍ0 = 0
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:25922522caff0873c07a0ee79758e8f8b75b2fe2d3e70e336ad99f6f29610555","timestamp":"2026-12-30T00:26:11.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:25922522caff0873c07a0ee79758e8f8b75b2fe2d3e70e336ad99f6f29610555","timestamp":"2026-12-30T00:26:11.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"GAxCLy6RdRkOpusVOH3TYJ0JA2AJT5oiBZR/82QElEdCVataacfYKnzKT1n0MqCXvFnuj5EOz9ROddvHOcJyDA==","produced_by":"einmo 0.1.0 sha256:25922522caff0873c07a0ee79758e8f8b75b2fe2d3e70e336ad99f6f29610555","timestamp":"2026-12-30T00:26:11.000000000Z"}
+{"key":"stage:checked","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"S96nk/3LZuc+sPOee2xXKpEcD6DWWKilVbsoOX1jpJfs20KdJ/KW0lhsRcTLIqkvkm7TRKMuudrMY2RTSNO3Dg==","produced_by":"einmo 0.1.0 sha256:e69fd019b8cc2f284368994af8f8c409f70c722153f41569f74ba8df77561d67","timestamp":"2026-12-30T00:27:57.000000000Z"}

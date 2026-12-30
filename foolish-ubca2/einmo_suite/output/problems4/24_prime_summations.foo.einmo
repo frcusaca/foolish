@@ -1,0 +1,74 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: problems4/24_prime_summations.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-problems4/foolish-ubca2/einmo_suite
+producer: 35898f88
+producer-diff: sha256:ca519709a45011b06a788784e5c4b0af80a21e5640ecc582562b25c21d0b32b2
+generated: 2026-12-30T00:26:09.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Project Euler 77 "Prime summations": in how many ways can n be written as a sum of primes (order does not matter)?
+	!! Euler's example: 10 = 7 + 3 = 5 + 5 = 5 + 3 + 2 = 3 + 3 + 2 + 2 = 2 + 2 + 2 + 2 + 2, five ways (that example does
+	!! not fit: with the prime 7 it alarms, and only n up to 8 runs). The same two-way recursion as problems/21_coin_sums,
+	!! with coins 2, 3, 5, 7: ways(n, c) uses the first c primes: n = 0 is one way, n < 0 none, no prime left none,
+	!! otherwise use prime c once more or never use it.
+	primes = {key = 1; value = 2; key = 2; value = 3; key = 3; value = 5; key = 4; value = 7};
+	nocoin = {
+		key = 'True; value = 0;
+		key = 'False; value = ({nn = n - @primes~key=(c)&#1; n = nn} ways)$ + ({nc = c - 1; c = nc} ways)$
+	};
+	use = {
+		key = 'True; value = 0;
+		key = 'False; value = @nocoin~key=({c, 0, 'eq}$)&#1
+	};
+	rows = {
+		key = 'True; value = 1;
+		key = 'False; value = @use~key=({n, 0, 'lt}$)&#1
+	};
+	ways = {r = @rows~key=({n, 0, 'eq}$)&#1};
+
+	want_2_for_5 = ({n = 5; c = 4} ways)$;
+	want_3_for_7 = ({n = 7; c = 4} ways)$;
+}
+①
+{
+  primes = {
+    key = 1;
+    value = 2;
+    key = 2;
+    value = 3;
+    key = 3;
+    value = 5;
+    key = 4;
+    value = 7
+  };
+  nocoin = {
+    key = 'True;
+    value = 0;
+    key = 'False;
+    value = ({nn = n - @primes~key=c&#1; n = nn} ways)$ + ({nc = c - 1; c = nc} ways)$
+  };
+  use = {
+    key = 'True;
+    value = 0;
+    key = 'False;
+    value = @nocoin~key=({c; 0; 'eq}$)&#1
+  };
+  rows = {
+    key = 'True;
+    value = 1;
+    key = 'False;
+    value = @use~key=({n; 0; 'lt}$)&#1
+  };
+  ways = {
+    r = @rows~key=({n; 0; 'eq}$)&#1
+  };
+  wantˍ2ˍforˍ5 = 2;
+  wantˍ3ˍforˍ7 = 3
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:25922522caff0873c07a0ee79758e8f8b75b2fe2d3e70e336ad99f6f29610555","timestamp":"2026-12-30T00:26:09.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:25922522caff0873c07a0ee79758e8f8b75b2fe2d3e70e336ad99f6f29610555","timestamp":"2026-12-30T00:26:09.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"F96IFgMktWMusoz6Neley9LOo4bB7JyjVCgbNG633ezcteRLkOiko6R9idoY9jN5i96Jxhe5ZeZD82oogovCDQ==","produced_by":"einmo 0.1.0 sha256:25922522caff0873c07a0ee79758e8f8b75b2fe2d3e70e336ad99f6f29610555","timestamp":"2026-12-30T00:26:09.000000000Z"}

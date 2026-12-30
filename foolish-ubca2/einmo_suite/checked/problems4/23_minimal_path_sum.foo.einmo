@@ -1,0 +1,103 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: problems4/23_minimal_path_sum.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-problems4/foolish-ubca2/einmo_suite
+producer: 35898f88
+producer-diff: sha256:588a12a05a7d2621f3fcc3045409abe1eb4b38b0e3db70d197f8830f37602fe8
+generated: 2026-12-30T00:26:10.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Project Euler 81 "Path sum: two ways" at tiny size: the smallest sum of cells on a path from the top-left to the
+	!! bottom-right moving only right or down. Euler's 5 by 5 example is 2427; here the top corner of it, 131 673 234 /
+	!! 201 96 342 (the full 3 by 3 with 630 803 746 below is 1516 but does not fit the budget). The grid is a table keyed
+	!! by 10 * row + column (y is the row, x the column); best(y, x) = cell + the smaller of best(y - 1, x) and
+	!! best(y, x - 1), where the first row and first column have only one neighbour. No memo: the recursion revisits
+	!! cells, which is what limits the size.
+	grid = {key = 0; value = 131; key = 1; value = 673; key = 2; value = 234; key = 10; value = 201; key = 11; value = 96; key = 12; value = 342; key = 20; value = 630; key = 21; value = 803; key = 22; value = 746};
+	lesser = {key = 'True; value = up; key = 'False; value = left};
+	both = {
+		up = ({ny = y - 1; y = ny} best)$;
+		left = ({nx = x - 1; x = nx} best)$;
+		r = @grid~key=(y * 10 + x)&#1 + @lesser~key=({up, left, 'lt}$)&#1
+	};
+	toprow = {
+		key = 'True; value = @grid~key=(0)&#1;
+		key = 'False; value = @grid~key=(x)&#1 + ({nx = x - 1; x = nx} best)$
+	};
+	leftcol = {
+		key = 'True; value = @grid~key=(y * 10)&#1 + ({ny = y - 1; y = ny} best)$;
+		key = 'False; value = ({} both)$
+	};
+	rows = {
+		key = 'True; value = @toprow~key=({x, 0, 'eq}$)&#1;
+		key = 'False; value = @leftcol~key=({x, 0, 'eq}$)&#1
+	};
+	best = {r = @rows~key=({y, 0, 'eq}$)&#1};
+
+	want_770_for_2x3 = ({y = 1; x = 2} best)$;
+	want_804_for_1x2 = ({y = 0; x = 1} best)$;
+}
+①
+{
+  grid = {
+    key = 0;
+    value = 131;
+    key = 1;
+    value = 673;
+    key = 2;
+    value = 234;
+    key = 10;
+    value = 201;
+    key = 11;
+    value = 96;
+    key = 12;
+    value = 342;
+    key = 20;
+    value = 630;
+    key = 21;
+    value = 803;
+    key = 22;
+    value = 746
+  };
+  lesser = {
+    key = 'True;
+    value = up;
+    key = 'False;
+    value = left
+  };
+  both = {
+    up =$ {ny = y - 1; y = ny} best;
+    left =$ {nx = x - 1; x = nx} best;
+    r = @grid~key=y * 10 + x&#1 + @lesser~key=({up; left; 'lt}$)&#1
+  };
+  toprow = {
+    key = 'True;
+    value = 131;
+    key = 'False;
+    value = @grid~key=x&#1 + ({nx = x - 1; x = nx} best)$
+  };
+  leftcol = {
+    key = 'True;
+    value = @grid~key=y * 10&#1 + ({ny = y - 1; y = ny} best)$;
+    key = 'False;
+    value =$ {up =$ {ny = y - 1; y = ny} best; left =$ {nx = x - 1; x = nx} best; r = @grid~key=y * 10 + x&#1 + @lesser~key=({up; left; 'lt}$)&#1}
+  };
+  rows = {
+    key = 'True;
+    value = @toprow~key=({x; 0; 'eq}$)&#1;
+    key = 'False;
+    value = @leftcol~key=({x; 0; 'eq}$)&#1
+  };
+  best = {
+    r = @rows~key=({y; 0; 'eq}$)&#1
+  };
+  wantˍ770ˍforˍ2x3 = 770;
+  wantˍ804ˍforˍ1x2 = 804
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:25922522caff0873c07a0ee79758e8f8b75b2fe2d3e70e336ad99f6f29610555","timestamp":"2026-12-30T00:26:10.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:25922522caff0873c07a0ee79758e8f8b75b2fe2d3e70e336ad99f6f29610555","timestamp":"2026-12-30T00:26:10.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"rbPTSIf0CmcykfO3j8trJFrQVmpMdCxYk7sBsuBV3r/VY+swZarJYH+L5q6uAy5C+ak3vepa2pc9bsVBSDhgDg==","produced_by":"einmo 0.1.0 sha256:25922522caff0873c07a0ee79758e8f8b75b2fe2d3e70e336ad99f6f29610555","timestamp":"2026-12-30T00:26:10.000000000Z"}
+{"key":"stage:checked","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"JQ7p1ipoE9gCP+G/8kSqZAxfgHNH1CNsLcKcVICcGW0lbDBswLhotFVFvq7/N8S6Riz7pWN4dmbAwb4VnwhxBQ==","produced_by":"einmo 0.1.0 sha256:e69fd019b8cc2f284368994af8f8c409f70c722153f41569f74ba8df77561d67","timestamp":"2026-12-30T00:27:57.000000000Z"}

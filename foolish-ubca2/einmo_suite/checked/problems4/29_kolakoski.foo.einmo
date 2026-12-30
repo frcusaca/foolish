@@ -1,0 +1,64 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: problems4/29_kolakoski.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-problems4/foolish-ubca2/einmo_suite
+producer: 35898f88
+producer-diff: sha256:ca519709a45011b06a788784e5c4b0af80a21e5640ecc582562b25c21d0b32b2
+generated: 2026-12-30T00:26:09.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Rosetta "Kolakoski sequence": a self-describing sequence of 1s and 2s that is its own list of run lengths:
+	!! 1 2 2 1 1 2 1 2 2 1 2 2 1 1 2 1 1 2 2 1 ... (the runs 1, 22, 11, 2, 1, 22, 1, 22, 11 ... have lengths 1 2 2 1 1 2 ...).
+	!! The sequence is built by a reader and a writer: the reader walks the places p = 3, 4, 5 ... of the sequence so far;
+	!! the item found there, 1 or 2, is how many copies of the next symbol (alternately 1 and 2) the writer appends.
+	!! The terms so far are a table (key = place; value = term), extended by concatenation (see 10_hofstadter_q),
+	!! and the answer is the term at place n once the writer has passed it.
+	one = {key = 'True; value = ({nseq = (seq {key = len + 1; value = sym}); nlen = len + 1; nsym = 3 - sym; np = p + 1; seq = nseq; len = nlen; sym = nsym; p = np} k)$; key = 'False; value = ({nseq = ((seq {key = len + 1; value = sym}) {key = len + 2; value = sym}); nlen = len + 2; nsym = 3 - sym; np = p + 1; seq = nseq; len = nlen; sym = nsym; p = np} k)$};
+	rows = {
+		key = 'True; value = @seq?key=(n)&#1;
+		key = 'False; value = @one~key=({@seq?key=(p)&#1, 1, 'eq}$)&#1
+	};
+	k = {r = @rows~key=({len, n, 'ge}$)&#1};
+
+	start = {key = 1; value = 1; key = 2; value = 2; key = 3; value = 2};
+
+	want_1_for_5 = ({n = 5; len = 3; p = 3; sym = 1; seq = start} k)$;
+	want_2_for_8 = ({n = 8; len = 3; p = 3; sym = 1; seq = start} k)$;
+	want_1_for_14 = ({n = 14; len = 3; p = 3; sym = 1; seq = start} k)$;
+}
+①
+{
+  one = {
+    key = 'True;
+    value =$ {nseq = seq {key = len + 1; value = sym}; nlen = len + 1; nsym = 3 - sym; np = p + 1; seq = nseq; len = nlen; sym = nsym; p = np} k;
+    key = 'False;
+    value =$ {nseq = seq {key = len + 1; value = sym} {key = len + 2; value = sym}; nlen = len + 2; nsym = 3 - sym; np = p + 1; seq = nseq; len = nlen; sym = nsym; p = np} k
+  };
+  rows = {
+    key = 'True;
+    value = @seq?key=n&#1;
+    key = 'False;
+    value = @one~key=({@seq?key=p&#1; 1; 'eq}$)&#1
+  };
+  k = {
+    r = @rows~key=({len; n; 'ge}$)&#1
+  };
+  start = {
+    key = 1;
+    value = 1;
+    key = 2;
+    value = 2;
+    key = 3;
+    value = 2
+  };
+  wantˍ1ˍforˍ5 = 1;
+  wantˍ2ˍforˍ8 = 2;
+  wantˍ1ˍforˍ14 = 1
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:25922522caff0873c07a0ee79758e8f8b75b2fe2d3e70e336ad99f6f29610555","timestamp":"2026-12-30T00:26:09.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:25922522caff0873c07a0ee79758e8f8b75b2fe2d3e70e336ad99f6f29610555","timestamp":"2026-12-30T00:26:09.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"F5qH725HKhSIbM/SBBV7qvSN9CBvQ2x4el2KUvHBHqMICsoxkfZO77rdxnW13oLshDF48Lm8zl8rvlsM0FCJBA==","produced_by":"einmo 0.1.0 sha256:25922522caff0873c07a0ee79758e8f8b75b2fe2d3e70e336ad99f6f29610555","timestamp":"2026-12-30T00:26:09.000000000Z"}
+{"key":"stage:checked","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"fX76AsI3K9Tyhz4EQ9SXiy45GiFLw/RKqXx5wdU0Y3+y20g1anmMxQS4gOU9qjIZnjTAEOpOBe/Hsxk+DKFlAA==","produced_by":"einmo 0.1.0 sha256:e69fd019b8cc2f284368994af8f8c409f70c722153f41569f74ba8df77561d67","timestamp":"2026-12-30T00:27:58.000000000Z"}

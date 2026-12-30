@@ -1,0 +1,50 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: problems4/33_egyptian_fractions.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-problems4/foolish-ubca2/einmo_suite
+producer: 35898f88
+producer-diff: sha256:588a12a05a7d2621f3fcc3045409abe1eb4b38b0e3db70d197f8830f37602fe8
+generated: 2026-12-30T00:26:10.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Rosetta "Egyptian fractions", the greedy (Fibonacci-Sylvester) method: write n / d as a sum of distinct unit
+	!! fractions by always taking the largest unit fraction that fits, 1 / t with t = the ceiling of d / n, and carry on
+	!! with the remainder (n * t - d) / (d * t). 4 / 13 = 1/4 + 1/18 + 1/468; 6 / 7 = 1/2 + 1/3 + 1/42. The program gives
+	!! the LAST denominator, which also shows how fast the denominators grow (5 / 121 needs 1 / 873960180913 and
+	!! then a denominator past 64 bits: the statement settles NK, with the reason hidden, see ergonomics).
+	rows = {
+		key = 'True; value = last;
+		key = 'False; value = ({t = (d + n - 1) / n; nn = n * t - d; nd = d * t; n = nn; d = nd; last = t} go)$
+	};
+	go = {r = @rows~key=({n, 0, 'eq}$)&#1};
+
+	want_468_for_4_13 = ({n = 4; d = 13; last = 0} go)$;
+	want_42_for_6_7 = ({n = 6; d = 7; last = 0} go)$;
+	want_120_for_7_15 = ({n = 7; d = 15; last = 0} go)$;
+	want_231_for_3_7 = ({n = 3; d = 7; last = 0} go)$;
+	want_190_for_2_19 = ({n = 2; d = 19; last = 0} go)$;
+}
+①
+{
+  rows = {
+    key = 'True;
+    value = last;
+    key = 'False;
+    value =$ {t = (d + n - 1) / n; nn = n * t - d; nd = d * t; n = nn; d = nd; last = t} go
+  };
+  go = {
+    r = @rows~key=({n; 0; 'eq}$)&#1
+  };
+  wantˍ468ˍforˍ4ˍ13 = 468;
+  wantˍ42ˍforˍ6ˍ7 = 42;
+  wantˍ120ˍforˍ7ˍ15 = 120;
+  wantˍ231ˍforˍ3ˍ7 = 231;
+  wantˍ190ˍforˍ2ˍ19 = 190
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:25922522caff0873c07a0ee79758e8f8b75b2fe2d3e70e336ad99f6f29610555","timestamp":"2026-12-30T00:26:10.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:25922522caff0873c07a0ee79758e8f8b75b2fe2d3e70e336ad99f6f29610555","timestamp":"2026-12-30T00:26:10.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"VtCQlkw/9qwmPL45ghE9wlsHkP0YD1bKWIxVtZVyOn7ZamnUGfflPxsVFnZGyNvyQjDHHDuSHst7R36G7aztBw==","produced_by":"einmo 0.1.0 sha256:25922522caff0873c07a0ee79758e8f8b75b2fe2d3e70e336ad99f6f29610555","timestamp":"2026-12-30T00:26:10.000000000Z"}
+{"key":"stage:checked","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"nmnrAiL/Ye+jjW0YukofkPh9zUdEyLFXm/Usv/h5SGwQx5yP64S4m6sLmwRbDfQruGtY/UVr1Ea1m+jMSny5Aw==","produced_by":"einmo 0.1.0 sha256:e69fd019b8cc2f284368994af8f8c409f70c722153f41569f74ba8df77561d67","timestamp":"2026-12-30T00:27:58.000000000Z"}

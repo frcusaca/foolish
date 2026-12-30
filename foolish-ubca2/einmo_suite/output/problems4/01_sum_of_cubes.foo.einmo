@@ -1,0 +1,43 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: problems4/01_sum_of_cubes.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-problems4/foolish-ubca2/einmo_suite
+producer: 35898f88
+producer-diff: sha256:43da7a973c7c3a28b8319e023bfc33b860ed5c277248752d73815a386e264da7
+generated: 2026-12-30T00:26:07.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Rosetta "Sum of a series", integer flavour: the sum of k * k * k for k = 1 .. n. The closed form is
+	!! (n * (n + 1) / 2) squared, so n = 10 gives 55 * 55 = 3025 and n = 12 gives 78 * 78 = 6084.
+	!! Walk k from 1 to n holding the running total.
+	rows = {
+		key = 'True; value = acc;
+		key = 'False; value = ({nacc = acc + k * k * k; nk = k + 1; acc = nacc; k = nk} go)$
+	};
+	go = {r = @rows~key=({k, n, 'gt}$)&#1};
+
+	want_3025_for_10 = ({n = 10; k = 1; acc = 0} go)$;
+	want_6084_for_12 = ({n = 12; k = 1; acc = 0} go)$;
+	want_1_for_1 = ({n = 1; k = 1; acc = 0} go)$;
+}
+①
+{
+  rows = {
+    key = 'True;
+    value = acc;
+    key = 'False;
+    value =$ {nacc = acc + k * k * k; nk = k + 1; acc = nacc; k = nk} go
+  };
+  go = {
+    r = @rows~key=({k; n; 'gt}$)&#1
+  };
+  wantˍ3025ˍforˍ10 = 3025;
+  wantˍ6084ˍforˍ12 = 6084;
+  wantˍ1ˍforˍ1 = 1
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:25922522caff0873c07a0ee79758e8f8b75b2fe2d3e70e336ad99f6f29610555","timestamp":"2026-12-30T00:26:07.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:25922522caff0873c07a0ee79758e8f8b75b2fe2d3e70e336ad99f6f29610555","timestamp":"2026-12-30T00:26:07.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"IQ1Hm7hAg1dDxjdLiUz37rxd5vajIKU1K5g1vrHYuaOzCkAaMMvwHF+FsEIUKSAtYsTLlFEofdFyBvrMJ7BRCw==","produced_by":"einmo 0.1.0 sha256:25922522caff0873c07a0ee79758e8f8b75b2fe2d3e70e336ad99f6f29610555","timestamp":"2026-12-30T00:26:07.000000000Z"}

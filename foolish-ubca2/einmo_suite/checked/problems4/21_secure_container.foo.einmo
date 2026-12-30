@@ -1,0 +1,56 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: problems4/21_secure_container.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-problems4/foolish-ubca2/einmo_suite
+producer: 35898f88
+producer-diff: sha256:ca519709a45011b06a788784e5c4b0af80a21e5640ecc582562b25c21d0b32b2
+generated: 2026-12-30T00:26:08.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Advent of Code 2019 day 4 "Secure Container": a six-digit password is valid when two adjacent digits are the same and
+	!! going left to right the digits never decrease. The puzzle's examples: 111111 is valid, 223450 is not (50 decreases),
+	!! 123789 is not (no pair). Read the digits from the LOW end with the previous (right-hand) digit prev: a digit d keeps
+	!! the order when d <= prev, and equals its neighbour when d = prev. Count the equal pairs; the password is valid when
+	!! the order held at every step (ok = 1) and at least one pair was found. (The puzzle's answer counts such numbers in a
+	!! range of about 350 000, which is 350 000 runs of this loop.)
+	'mod = <<#-2 - #-2 / #-1 * #-1>>;
+	one = {key = 'True; value = 1; key = 'False; value = 0};
+	rows = {
+		key = 'True; value = ok * @one~key=({pairs, 0, 'gt}$)&#1;
+		key = 'False; value = ({d = {n, 10, 'mod}$; nok = ok * @one~key=({d, prev, 'le}$)&#1; npairs = pairs + @one~key=({d, prev, 'eq}$)&#1; nn = n / 10; ok = nok; pairs = npairs; prev = d; n = nn} go)$
+	};
+	go = {r = @rows~key=({n, 0, 'eq}$)&#1};
+
+	want_1_for_111111 = ({n = 111111; prev = 10; ok = 1; pairs = 0} go)$;
+	want_0_for_223450 = ({n = 223450; prev = 10; ok = 1; pairs = 0} go)$;
+	want_0_for_123789 = ({n = 123789; prev = 10; ok = 1; pairs = 0} go)$;
+}
+①
+{
+  'mod = <<#-2 - #-2 / #-1 * #-1>>;
+  one = {
+    key = 'True;
+    value = 1;
+    key = 'False;
+    value = 0
+  };
+  rows = {
+    key = 'True;
+    value = ok * @one~key=({pairs; 0; 'gt}$)&#1;
+    key = 'False;
+    value =$ {d =$ {n; 10; 'mod}; nok = ok * @one~key=({d; prev; 'le}$)&#1; npairs = pairs + @one~key=({d; prev; 'eq}$)&#1; nn = n / 10; ok = nok; pairs = npairs; prev = d; n = nn} go
+  };
+  go = {
+    r = @rows~key=({n; 0; 'eq}$)&#1
+  };
+  wantˍ1ˍforˍ111111 = 1;
+  wantˍ0ˍforˍ223450 = 0;
+  wantˍ0ˍforˍ123789 = 0
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:25922522caff0873c07a0ee79758e8f8b75b2fe2d3e70e336ad99f6f29610555","timestamp":"2026-12-30T00:26:08.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:25922522caff0873c07a0ee79758e8f8b75b2fe2d3e70e336ad99f6f29610555","timestamp":"2026-12-30T00:26:08.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"kXliX5e/BD/TM2WR7M34K4mu0zMPsBBkCkMyKZBQycRiuVFxjvH2K6DFceFccWHJ/zARtDLPLVv6WXaLLjkrCw==","produced_by":"einmo 0.1.0 sha256:25922522caff0873c07a0ee79758e8f8b75b2fe2d3e70e336ad99f6f29610555","timestamp":"2026-12-30T00:26:08.000000000Z"}
+{"key":"stage:checked","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"WQ1WNGstNy4Fr0r9ZOFbJFFHzX5t0PWO6NB1yKudgh13OcQhn8RePX/c/Z4EDY6x84QriqNIEt7luBOgQcbJCg==","produced_by":"einmo 0.1.0 sha256:e69fd019b8cc2f284368994af8f8c409f70c722153f41569f74ba8df77561d67","timestamp":"2026-12-30T00:27:57.000000000Z"}

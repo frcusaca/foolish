@@ -1,0 +1,49 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: problems4/08_memory_game.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-problems4/foolish-ubca2/einmo_suite
+producer: 35898f88
+producer-diff: sha256:ca519709a45011b06a788784e5c4b0af80a21e5640ecc582562b25c21d0b32b2
+generated: 2026-12-30T00:26:08.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Advent of Code 2020 day 15 "Rambunctious Recitation" (the memory game): after the starting numbers, each turn
+	!! the player says 0 if the last number was new, else how many turns ago it was said before. Starting 0, 3, 6 the
+	!! spoken numbers are 0 3 6 0 3 3 1 0 4 0 2 0 2 2 1 8 0 5 ... (the puzzle asks for the 2020th: 436).
+	!! A seen-set is a growing list, which Foolish has no value for. WORKAROUND: carry a table of rows
+	!! (key = number; value = turn) as an argument, and extend it by concatenation, `seen {new row}`. To read it
+	!! without a miss being NK, put a row `key = v; value = i` IN FRONT of the table: it answers "not seen, last
+	!! said now" (next = i - i = 0), and a later real row for v wins because the search runs backward.
+	rows = {
+		key = 'True; value = v;
+		key = 'False; value = ({nv = i - @({key = v; value = i} seen)?key=(v)&#1; nseen = (seen {key = v; value = i}); ni = i + 1; v = nv; i = ni; seen = nseen} go)$
+	};
+	go = {r = @rows~key=({i, n, 'eq}$)&#1};
+
+	want_0_for_turn_4 = ({n = 4; i = 3; v = 6; seen = {key = 0; value = 1; key = 3; value = 2}} go)$;
+	want_3_for_turn_6 = ({n = 6; i = 3; v = 6; seen = {key = 0; value = 1; key = 3; value = 2}} go)$;
+	want_1_for_turn_7 = ({n = 7; i = 3; v = 6; seen = {key = 0; value = 1; key = 3; value = 2}} go)$;
+	want_4_for_turn_9 = ({n = 9; i = 3; v = 6; seen = {key = 0; value = 1; key = 3; value = 2}} go)$;
+}
+①
+{
+  rows = {
+    key = 'True;
+    value = v;
+    key = 'False;
+    value =$ {nv = i - ({key = @v; value = @i} @seen)?key=v&#1; nseen = seen {key = v; value = i}; ni = i + 1; v = nv; i = ni; seen = nseen} go
+  };
+  go = {
+    r = @rows~key=({i; n; 'eq}$)&#1
+  };
+  wantˍ0ˍforˍturnˍ4 = 0;
+  wantˍ3ˍforˍturnˍ6 = 3;
+  wantˍ1ˍforˍturnˍ7 = 1;
+  wantˍ4ˍforˍturnˍ9 = 4
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:25922522caff0873c07a0ee79758e8f8b75b2fe2d3e70e336ad99f6f29610555","timestamp":"2026-12-30T00:26:08.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:25922522caff0873c07a0ee79758e8f8b75b2fe2d3e70e336ad99f6f29610555","timestamp":"2026-12-30T00:26:08.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"x2rPuE2WLu1zhKhgkrJYDSBYSp2BGNQfU8ppS1HE2I2byyq7D9N5aQIs2IfFSCW4d/Wl61li3Kdg1IQ88OfXCg==","produced_by":"einmo 0.1.0 sha256:25922522caff0873c07a0ee79758e8f8b75b2fe2d3e70e336ad99f6f29610555","timestamp":"2026-12-30T00:26:08.000000000Z"}

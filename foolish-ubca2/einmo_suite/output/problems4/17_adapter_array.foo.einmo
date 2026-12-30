@@ -1,0 +1,74 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: problems4/17_adapter_array.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-problems4/foolish-ubca2/einmo_suite
+producer: 35898f88
+producer-diff: sha256:588a12a05a7d2621f3fcc3045409abe1eb4b38b0e3db70d197f8830f37602fe8
+generated: 2026-12-30T00:26:10.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Advent of Code 2020 day 10 "Adapter Array", part 1: with the adapters in order, count the steps of 1 jolt and of 3
+	!! jolts from the outlet (0) up through the last adapter, plus the device's built-in step of 3 jolts at the end;
+	!! the answer is (steps of 1) * (steps of 3). The puzzle's first example is 1 4 5 6 7 10 11 12 15 16 19: 7 steps of 1
+	!! and 5 of 3 (the device included), answer 35. The list is a table (key = place; value = joltage), see 15.
+	adapters = {key = 1; value = 1; key = 2; value = 4; key = 3; value = 5; key = 4; value = 6; key = 5; value = 7; key = 6; value = 10; key = 7; value = 11; key = 8; value = 12; key = 9; value = 15; key = 10; value = 16; key = 11; value = 19};
+	one = {key = 'True; value = 1; key = 'False; value = 0};
+	rows = {
+		key = 'True; value = ones * (threes + 1);
+		key = 'False; value = ({cur = @adapters~key=(i)&#1; nones = ones + @one~key=({cur - prev, 1, 'eq}$)&#1; nthrees = threes + @one~key=({cur - prev, 3, 'eq}$)&#1; nprev = cur; ni = i + 1; i = ni; ones = nones; threes = nthrees; prev = nprev} go)$
+	};
+	go = {r = @rows~key=({i, n, 'gt}$)&#1};
+
+	want_35_of_11 = ({n = 11; i = 1; prev = 0; ones = 0; threes = 0} go)$;
+	want_6_of_4 = ({n = 4; i = 1; prev = 0; ones = 0; threes = 0} go)$;
+}
+①
+{
+  adapters = {
+    key = 1;
+    value = 1;
+    key = 2;
+    value = 4;
+    key = 3;
+    value = 5;
+    key = 4;
+    value = 6;
+    key = 5;
+    value = 7;
+    key = 6;
+    value = 10;
+    key = 7;
+    value = 11;
+    key = 8;
+    value = 12;
+    key = 9;
+    value = 15;
+    key = 10;
+    value = 16;
+    key = 11;
+    value = 19
+  };
+  one = {
+    key = 'True;
+    value = 1;
+    key = 'False;
+    value = 0
+  };
+  rows = {
+    key = 'True;
+    value = ones * (threes + 1);
+    key = 'False;
+    value =$ {cur = @adapters~key=i&#1; nones = ones + @one~key=({cur - prev; 1; 'eq}$)&#1; nthrees = threes + @one~key=({cur - prev; 3; 'eq}$)&#1; nprev = cur; ni = i + 1; i = ni; ones = nones; threes = nthrees; prev = nprev} go
+  };
+  go = {
+    r = @rows~key=({i; n; 'gt}$)&#1
+  };
+  wantˍ35ˍofˍ11 = 35;
+  wantˍ6ˍofˍ4 = 6
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:25922522caff0873c07a0ee79758e8f8b75b2fe2d3e70e336ad99f6f29610555","timestamp":"2026-12-30T00:26:10.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:25922522caff0873c07a0ee79758e8f8b75b2fe2d3e70e336ad99f6f29610555","timestamp":"2026-12-30T00:26:10.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"ukzUf+IH8yZlql04EwYF78BPDmaPMVGHNrxAJyNc3iG6g6Rx5QMU/+kDa7zOCvPRxPcbIpzq0DEGr7HwtXNDCQ==","produced_by":"einmo 0.1.0 sha256:25922522caff0873c07a0ee79758e8f8b75b2fe2d3e70e336ad99f6f29610555","timestamp":"2026-12-30T00:26:10.000000000Z"}

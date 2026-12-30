@@ -1,0 +1,71 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: problems4/11_ulam_step.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-problems4/foolish-ubca2/einmo_suite
+producer: 35898f88
+producer-diff: sha256:ca519709a45011b06a788784e5c4b0af80a21e5640ecc582562b25c21d0b32b2
+generated: 2026-12-30T00:26:08.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Rosetta "Ulam numbers": 1, 2, then each next term is the least number that is a sum of two DIFFERENT earlier
+	!! terms in exactly ONE way: 1 2 3 4 6 8 11 13 16 18 26 28 36 38 ... The sequence grows its own list, but one STEP is
+	!! a count of representations k = a + b with a < b, both in the list so far, and that fits: the list is a table
+	!! (key = member; value = 1), a membership test is a lookup with a default row `key = x; value = 0` placed in
+	!! front (a miss is NK otherwise, README Calls and Marks), and a runs from 1 while 2 * a < k.
+	!! With the first ten terms the candidate 26 has one representation (8 + 18), 25 has none, 12 has two (1 + 11,
+	!! 4 + 8), and 5 has two (1 + 4, 2 + 3).
+	rows = {
+		key = 'True; value = c;
+		key = 'False; value = ({nc = c + (@({key = a; value = 0} u)?key=(a)&#1) * (@({key = k - a; value = 0} u)?key=(k - a)&#1); na = a + 1; c = nc; a = na} go)$
+	};
+	go = {r = @rows~key=({a * 2, k, 'ge}$)&#1};
+	first10 = {key = 1; value = 1; key = 2; value = 1; key = 3; value = 1; key = 4; value = 1; key = 6; value = 1; key = 8; value = 1; key = 11; value = 1; key = 13; value = 1; key = 16; value = 1; key = 18; value = 1};
+
+	want_1_reps_of_26 = ({k = 26; a = 1; c = 0; u = first10} go)$;
+	want_2_reps_of_12 = ({k = 12; a = 1; c = 0; u = first10} go)$;
+	want_2_reps_of_5 = ({k = 5; a = 1; c = 0; u = first10} go)$;
+}
+①
+{
+  rows = {
+    key = 'True;
+    value = c;
+    key = 'False;
+    value =$ {nc = c + ({key = @a; value = 0} @u)?key=a&#1 * ({key = @k - @a; value = 0} @u)?key=k - a&#1; na = a + 1; c = nc; a = na} go
+  };
+  go = {
+    r = @rows~key=({a * 2; k; 'ge}$)&#1
+  };
+  first10 = {
+    key = 1;
+    value = 1;
+    key = 2;
+    value = 1;
+    key = 3;
+    value = 1;
+    key = 4;
+    value = 1;
+    key = 6;
+    value = 1;
+    key = 8;
+    value = 1;
+    key = 11;
+    value = 1;
+    key = 13;
+    value = 1;
+    key = 16;
+    value = 1;
+    key = 18;
+    value = 1
+  };
+  wantˍ1ˍrepsˍofˍ26 = 1;
+  wantˍ2ˍrepsˍofˍ12 = 2;
+  wantˍ2ˍrepsˍofˍ5 = 2
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:25922522caff0873c07a0ee79758e8f8b75b2fe2d3e70e336ad99f6f29610555","timestamp":"2026-12-30T00:26:08.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:25922522caff0873c07a0ee79758e8f8b75b2fe2d3e70e336ad99f6f29610555","timestamp":"2026-12-30T00:26:08.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"CAWP6eRF0RjgiaYWoDBbVqo6qTWep7GB00OnY2sW8EprtNJTiuQVDi9XmvDwvOcahSpDpboR7XLFwkkd4JAGAQ==","produced_by":"einmo 0.1.0 sha256:25922522caff0873c07a0ee79758e8f8b75b2fe2d3e70e336ad99f6f29610555","timestamp":"2026-12-30T00:26:08.000000000Z"}
+{"key":"stage:checked","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"+tb2oDW9wlX1lWXtujpx5/P5VopJ8DfHTop9PWRQTZJB4Afyr7e7Tkr6Zu7yC/bLpWqYCawcSHCVwjNnHZ00Cw==","produced_by":"einmo 0.1.0 sha256:e69fd019b8cc2f284368994af8f8c409f70c722153f41569f74ba8df77561d67","timestamp":"2026-12-30T00:27:57.000000000Z"}

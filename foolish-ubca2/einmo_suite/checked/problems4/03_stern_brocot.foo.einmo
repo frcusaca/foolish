@@ -1,0 +1,62 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: problems4/03_stern_brocot.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-problems4/foolish-ubca2/einmo_suite
+producer: 35898f88
+producer-diff: sha256:ca519709a45011b06a788784e5c4b0af80a21e5640ecc582562b25c21d0b32b2
+generated: 2026-12-30T00:26:08.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Rosetta "Stern-Brocot sequence": 1, 1, 2, 1, 3, 2, 3, 1, 4, 3, 5, 2, 5, 3, 4 ... (1-based). Building the list
+	!! needs a growing list, but the n-th term alone does not: it is Stern's diatomic function fusc(n), found by
+	!! reading n in binary from the low end with two accumulators (a, b), starting (1, 0):
+	!! an odd bit does b = a + b, an even bit does a = a + b, then n halves. The answer is b.
+	!! The index of the first 100 on Rosetta is 1179 (11 bits).
+	'mod = <<#-2 - #-2 / #-1 * #-1>>;
+	oddbit = {
+		key = 'True; value = ({nb = a + b; nn = n / 2; b = nb; n = nn} go)$;
+		key = 'False; value = ({na = a + b; nn = n / 2; a = na; n = nn} go)$
+	};
+	rows = {
+		key = 'True; value = b;
+		key = 'False; value = @oddbit~key=({{n, 2, 'mod}$, 1, 'eq}$)&#1
+	};
+	go = {r = @rows~key=({n, 0, 'eq}$)&#1};
+
+	want_1_for_1 = ({n = 1; a = 1; b = 0} go)$;
+	want_3_for_7 = ({n = 7; a = 1; b = 0} go)$;
+	want_5_for_11 = ({n = 11; a = 1; b = 0} go)$;
+	want_4_for_15 = ({n = 15; a = 1; b = 0} go)$;
+	want_100_for_1179 = ({n = 1179; a = 1; b = 0} go)$;
+}
+①
+{
+  'mod = <<#-2 - #-2 / #-1 * #-1>>;
+  oddbit = {
+    key = 'True;
+    value =$ {nb = a + b; nn = n / 2; b = nb; n = nn} go;
+    key = 'False;
+    value =$ {na = a + b; nn = n / 2; a = na; n = nn} go
+  };
+  rows = {
+    key = 'True;
+    value = b;
+    key = 'False;
+    value = @oddbit~key=({{n; 2; 'mod}$; 1; 'eq}$)&#1
+  };
+  go = {
+    r = @rows~key=({n; 0; 'eq}$)&#1
+  };
+  wantˍ1ˍforˍ1 = 1;
+  wantˍ3ˍforˍ7 = 3;
+  wantˍ5ˍforˍ11 = 5;
+  wantˍ4ˍforˍ15 = 4;
+  wantˍ100ˍforˍ1179 = 100
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:25922522caff0873c07a0ee79758e8f8b75b2fe2d3e70e336ad99f6f29610555","timestamp":"2026-12-30T00:26:08.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:25922522caff0873c07a0ee79758e8f8b75b2fe2d3e70e336ad99f6f29610555","timestamp":"2026-12-30T00:26:08.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"DgKCTPtX5QwNX+sKG62pKinB4yjdYfSNH6rueVnML4RJkG1mTkzEyKWKGmRoN6ZZTRxXZLezsbSlodijBD3EBw==","produced_by":"einmo 0.1.0 sha256:25922522caff0873c07a0ee79758e8f8b75b2fe2d3e70e336ad99f6f29610555","timestamp":"2026-12-30T00:26:08.000000000Z"}
+{"key":"stage:checked","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"x3yDlRpU8dYG77SyLzrlHcHO+Apd5GyaiJIitcFquvHe2k7GFvUkjAKE9AmnqHIfgHZj3ubfdpDrqOr2aN9eDA==","produced_by":"einmo 0.1.0 sha256:e69fd019b8cc2f284368994af8f8c409f70c722153f41569f74ba8df77561d67","timestamp":"2026-12-30T00:27:57.000000000Z"}

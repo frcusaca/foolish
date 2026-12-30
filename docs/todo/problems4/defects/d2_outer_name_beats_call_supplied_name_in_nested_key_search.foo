@@ -1,0 +1,13 @@
+{
+
+	!! d2 (found writing problems4/27, same on c77b213b: OLD). Same shape as d1, but the program ALSO defines `a`.
+	!! EXPECTED by a reader: the call supplies a = {key = 1; value = 7}, 7 > 0, so want_1 = 1. OBSERVED: 0, silently: the outer
+	!! `a` (-5) was read, not the call's. This follows the rule that a statement's free names bind where it is written
+	!! (docs/todo/sibling/README.md), but it is a SILENT wrong-looking value for a function whose parameter shares a name
+	!! with any earlier statement of the program; it is for the owner to rule whether the call's name should win here.
+	a = {key = 1; value = 0 - 5};
+	ch = {key = 'True; value = 1; key = 'False; value = 0};
+	row = {key = 'True; value = 100; key = 'False; value = @ch~key=({@a~key=(1)&#1, b, 'gt}$)&#1};
+	f = {r = @row~key=({i, 2, 'gt}$)&#1};
+	want_1 = ({i = 1; b = 0; a = {key = 1; value = 7}} f)$;
+}
