@@ -1,0 +1,17 @@
+{
+	!! D6 (documented by FOOP-37 §7, silent; same family as round 1's D3).  OLD c77b213b: same; NEW: same.
+	!! Oracle family `rd2` found it as 94 of 200 programs before the model was taught the rule.
+	!! `y` is missing where `f` is written.  `y = 0` is defined before `g`, whose body calls `f` with an
+	!! argument that waits on `gp1`.  A lexical reading gives r1 = 0 (y was 0 where g was written).  Observed 1:
+	!! the call of g takes a copy, "a copy that resets a concatenation does not carry its join" (§7), so the
+	!! inner call joins again and every name in it, arguments included, is looked up at the call site (y = 1).
+	!! If the inner call CONCLUDES where g is written (no parameter, every name bound) it stays concluded: r2 = 0.
+	!! Whether a Foolisher should have to know this is for the owner.
+	f = {r = fp1 * y};
+	y = 0;
+	g = {r = ({fp1 = gp1} f)$};
+	g0 = {r = ({fp1 = 1} f)$};
+	y = 1;
+	r1 = ({gp1 = 1} g)$;
+	r2 = ({} g0)$;
+}

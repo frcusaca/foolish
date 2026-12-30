@@ -1453,9 +1453,17 @@ def fam_ppart(rnd):
             stmts.append(S('pt%d' % j, ('Part', cur, [(None, g.expr(globs, 1, False)) for _ in range(take)], True)))
             cur, have = 'pt%d' % j, have + take
         need = n - have
+        if rnd.random() < 0.3:
+            stmts.append(S('al', N(cur) if rnd.random() < 0.5 else ('S', N(cur))))     # plain alias, or <alias>
+            cur = 'al'
         for i in range(rnd.randint(1, 3)):
             cnt = need + (1 if rnd.random() < 0.12 else 0)      # one too many: the front one is not read
-            stmts.append(S('r%d' % i, ('Call', cur, [(None, g.expr(globs, 2, False)) for _ in range(cnt)], True)))
+            args = [(None, g.expr(globs, 2, False)) for _ in range(cnt)]
+            if rnd.random() < 0.25 and have == 0 and cur == 'f':
+                # a complete call as one argument of another call: ({({1, 2} f)$, 3} f)$
+                inner = ('Call', 'f', [(None, g.expr(globs, 1, False)) for _ in range(n)], True)
+                args[0] = (None, inner)
+            stmts.append(S('r%d' % i, ('Call', cur, args, True)))
         return stmts
     return try_build(rnd, build)
 
@@ -2157,6 +2165,45 @@ def fam_stress(rnd):
     return stmts, run_program(stmts)
 
 
+def fam_fnbrane(rnd):
+    """(7b) A function that RETURNS a brane, stored and read afterwards by `.`: `x = ({p = 3} f)$; r = x.ib`.  Names the
+    function found where it is written stay bound; a late global and the parameters are read in the joined brane
+    or at the call site."""
+    g = G(rnd)
+
+    def build():
+        stmts, globs = [], []
+        for gn in rnd.sample(GN, 2):
+            stmts.append(S(gn, g.const()))
+            globs.append(gn)
+        late = [x for x in GN if x not in globs][0]
+        params = ['fp1'] + (['fp2'] if rnd.random() < 0.4 else [])
+        names = params + globs + ([late] if rnd.random() < 0.5 else [])
+        body = []
+        if rnd.random() < 0.5:
+            body.append(S('t0', g.expr(names, 1, False)))
+            names = names + ['t0']
+        inner = [S('ia', g.expr(names, 2, False))]
+        inner.append(S('ib', Bn(rnd.choice('+-*'), N('ia'), g.expr(names, 1, False))))
+        body.append(S('out', ('Br', inner)))
+        stmts.append(S('f', ('Br', body)))
+        for _ in range(rnd.randint(1, 2)):
+            nm = rnd.choice(globs + [late])
+            stmts.append(S(nm, g.const()))
+        k = 0
+        for _ in range(rnd.randint(1, 3)):
+            args = [(p, g.expr(globs, 1, False)) for p in params]
+            stmts.append(S('x%d' % k, ('Call', 'f', args, False)))
+            for _ in range(rnd.randint(1, 2)):
+                stmts.append(S('r%d' % (2 * k + _), ('D', N('x%d' % k), rnd.choice(['ia', 'ib']))))
+            k += 1
+            if rnd.random() < 0.4:
+                stmts.append(S(rnd.choice(globs + [late]), g.const()))
+        return stmts
+    return try_build(rnd, build)
+
+
+FAMILIES2['fb'] = fam_fnbrane
 FAMILIES2['sbl'] = lambda rnd: fam_sib(rnd, True)
 FAMILIES2['rd2'] = fam_redef2
 FAMILIES2['st'] = fam_stress
