@@ -399,7 +399,7 @@ impl<'a> Renderer<'a> {
         // does not re-parse — caught by the corpus-wide Property 1 check on
         // `foop/23/value_search_pattern_error`, which rendered `bad = !! … !!` with the expression stranded
         // on the next line. Those keep the ordinary trailing-comment form via `annotate`.
-        if !is_step_budget_alarm(reason)
+        if banner_for(reason).is_none()
             || !matches!(
                 FirCursor::new(fir, self.storage).node(),
                 FirSpec::Brane { .. } | FirSpec::ConcatHelper
@@ -419,10 +419,9 @@ impl<'a> Renderer<'a> {
         // Spelled for a human reader rather than as the raw alarm string. The step cap's reason is
         // `step budget exhausted`; what that MEANS to a reader is that this brane never finished.
         // Bracketed `!!` on both ends so it reads as a banner over the program, not a trailing remark.
-        let message = if is_step_budget_alarm(reason) {
-            "!! This Foolish program did not complete stepping within the step budget !!".to_string()
-        } else {
-            format!("!! {} !!", sanitize_reason(reason))
+        let message = match banner_for(reason) {
+            Some(banner) => banner.to_string(),
+            None => format!("!! {} !!", sanitize_reason(reason)),
         };
         lines.insert(0, format!("{indent}{message}"));
     }
@@ -1522,10 +1521,16 @@ fn tighten_braces(text: &str) -> String {
     text.replace("{ ", "{").replace(" }", "}")
 }
 
-/// Whether `reason` is the step-cap alarm ([`STEP_BUDGET_ALARM`]), which `prepend_alarm_line` phrases as
-/// a banner for a human reader. Any other alarm prints its own text verbatim.
-fn is_step_budget_alarm(reason: &str) -> bool {
-    reason == crate::fvm_storage::STEP_BUDGET_ALARM
+/// The banner for the two whole-program stepping alarms ([`STEP_BUDGET_ALARM`], [`NESTING_ALARM`]), which
+/// `prepend_alarm_line` phrases for a human reader. Any other alarm prints its own text verbatim.
+fn banner_for(reason: &str) -> Option<&'static str> {
+    if reason == crate::fvm_storage::STEP_BUDGET_ALARM {
+        Some("!! This Foolish program did not complete stepping within the step budget !!")
+    } else if reason == crate::fvm_storage::NESTING_ALARM {
+        Some("!! This Foolish program did not complete stepping: it nests too deeply !!")
+    } else {
+        None
+    }
 }
 
 fn sanitize_reason(reason: &str) -> String {

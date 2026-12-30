@@ -45,6 +45,30 @@ use super::{ArenaScope, FVMStorage, FirCursor, FirPointer, FirSpec, fir_op_step,
 /// recursion; the path is a `Vec`, so the bound is just a runaway guard (about 100 MB of path at the limit).
 pub(crate) const MAX_PATH_DEPTH: usize = 1_000_000;
 
+#[cfg(test)]
+thread_local! {
+    /// A lower cap for the storages this thread makes (tests only: the real cap needs about 34 M steps).
+    static TEST_PATH_CAP: std::cell::Cell<Option<usize>> = const { std::cell::Cell::new(None) };
+}
+
+/// The cap a new storage starts with: [`MAX_PATH_DEPTH`], or the test override.
+pub(super) fn initial_path_depth_cap() -> usize {
+    #[cfg(test)]
+    if let Some(cap) = TEST_PATH_CAP.with(std::cell::Cell::get) {
+        return cap;
+    }
+    MAX_PATH_DEPTH
+}
+
+/// Runs `body` with every storage it makes capped at `cap` path levels.
+#[cfg(test)]
+pub(crate) fn with_test_path_cap<R>(cap: usize, body: impl FnOnce() -> R) -> R {
+    TEST_PATH_CAP.with(|c| c.set(Some(cap)));
+    let out = body();
+    TEST_PATH_CAP.with(|c| c.set(None));
+    out
+}
+
 /// What a step does at the selected node.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Action {
@@ -83,6 +107,8 @@ pub struct StepStats {
     pub shadow_compared: u64,
     /// Steps the shadow check skipped because the reference would have done nothing (depth cap).
     pub shadow_skipped: u64,
+    /// Writes to a frozen slot, each of which retired the value chain's shortcuts (`value-chain-proof.md`).
+    pub chain_bumps: u64,
 }
 
 /// Counters for the hot spots the resumable stepper leaves behind (study stage S0, `design-iteration-1.md`
@@ -183,7 +209,7 @@ fn use_reference_stepper() -> bool {
 }
 
 /// Whether to run the shadow check: `FOOLISH_SHADOW=1|0` forces it, otherwise it follows `debug_assertions`.
-fn shadow_enabled() -> bool {
+pub(super) fn shadow_enabled() -> bool {
     static MODE: OnceLock<bool> = OnceLock::new();
     *MODE.get_or_init(|| match std::env::var("FOOLISH_SHADOW").as_deref() {
         Ok("1") => true,
@@ -330,7 +356,8 @@ fn resolve(path: &mut StepPath, storage: &mut FVMStorage, rebuilt: bool) -> Opti
             None => return selection(path, Action::Act),
             Some(front) if storage.get_nyes(front).is_constanic() => return selection(path, Action::Pop),
             Some(front) => {
-                if path.entries.len() > MAX_PATH_DEPTH {
+                if path.entries.len() > storage.path_depth_cap {
+                    storage.path_cap_hit = true;
                     return None;
                 }
                 let scope = child_scope(storage, top.ptr, front, top.scope);

@@ -30,6 +30,11 @@ pub const DEFAULT_MAX_STEPS: usize = 10_000;
 /// owner's ruling, 2026-12-29).
 pub(crate) const STEP_BUDGET_ALARM: &str = "step budget exhausted";
 
+/// The alarm reason of a program whose stored stepping path reached its depth cap
+/// (`stepper::MAX_PATH_DEPTH`): the run ends at once, instead of every later step silently doing nothing
+/// until the budget is spent. It carries no number, like [`STEP_BUDGET_ALARM`].
+pub(crate) const NESTING_ALARM: &str = "evaluation nested too deeply";
+
 /// Budget for `step_until*` (the debugger): not configurable, deliberately.
 const MAX_STEPS: usize = DEFAULT_MAX_STEPS;
 
@@ -51,8 +56,8 @@ pub fn step_to_constanic(storage: &mut FVMStorage, ptr: FirPointer) -> Result<()
     step_to_constanic_with_budget(storage, ptr, default_step_budget())
 }
 
-/// Steps `ptr` up to `budget` times, returning `Ok(())` once constanic, or [`STEP_BUDGET_ALARM`] if the
-/// budget is exhausted first. Caps total top-level iterations. With
+/// Steps `ptr` up to `budget` times, returning `Ok(())` once constanic, [`NESTING_ALARM`] as soon as the
+/// stored path hits its depth cap, or [`STEP_BUDGET_ALARM`] if the budget is exhausted first. Caps total top-level iterations. With
 /// `FOOLISH_STATS` set, the stepping counters are reported on stderr when the loop ends.
 pub fn step_to_constanic_with_budget(
     storage: &mut FVMStorage,
@@ -64,6 +69,10 @@ pub fn step_to_constanic_with_budget(
         ptr.step(storage);
         if storage.get_nyes(ptr).is_constanic() {
             outcome = Some(Ok(()));
+            break;
+        }
+        if storage.path_cap_hit() {
+            outcome = Some(Err(NESTING_ALARM.to_string()));
             break;
         }
     }

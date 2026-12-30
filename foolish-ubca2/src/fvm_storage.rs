@@ -79,7 +79,16 @@ struct Slot {
     /// Parse-time children — fixed topology, set once at construction.
     foolish_children: Vec<FirPointer>,
     generation: u32,
+    /// Set when a `value` walk followed THIS slot's link (`docs/todo/async-fvm/value-chain-proof.md`): a write
+    /// to a frozen slot moves `FVMStorage::chain_epoch`, which retires every recorded shortcut.
+    frozen: std::cell::Cell<bool>,
+    /// A recorded shortcut of the value chain: the index of the node where a walk from this slot ended, and
+    /// the `chain_epoch` it was recorded in. Index [`NO_SHORTCUT`] means none. Usable only in that epoch.
+    shortcut: std::cell::Cell<(u32, u64)>,
 }
+
+/// The `shortcut` index of a slot that has none.
+const NO_SHORTCUT: u32 = u32::MAX;
 
 /// Per-node payload stored in each arena slot.
 ///
@@ -290,6 +299,14 @@ pub struct FVMStorage {
     null_defs: climb::NullDefs,
     /// The chain memo of the ancestral climb (`docs/todo/climb/memo-proof.md`).
     climb_memo: climb::ClimbMemo,
+    /// Moved by every write to a slot a `value` walk has frozen (`with_mut`, `get_mut`); a recorded shortcut
+    /// is read only while it equals the epoch it was recorded in. See `value-chain-proof.md`.
+    chain_epoch: u64,
+    /// The deepest stored stepping path allowed (`stepper::MAX_PATH_DEPTH`, lower only in tests).
+    path_depth_cap: usize,
+    /// Set by the stepper when the path would have grown past `path_depth_cap`; the stepping loop reads it
+    /// and ends the run with the nesting alarm instead of spinning on a path that cannot move.
+    path_cap_hit: bool,
 }
 
 /// How a concatenation was spelled in source. Affects SEQUENCING ONLY — never evaluation (FOOP-65 §5.3).
@@ -453,7 +470,84 @@ impl FVMStorage {
             stats_by_kind: std::collections::BTreeMap::new(),
             null_defs: climb::NullDefs::default(),
             climb_memo: climb::ClimbMemo::default(),
+            chain_epoch: 0,
+            path_depth_cap: stepper::initial_path_depth_cap(),
+            path_cap_hit: false,
         }
+    }
+
+    /// Whether the stepper stopped because the stored path reached its depth cap. Sticky.
+    pub(crate) fn path_cap_hit(&self) -> bool {
+        self.path_cap_hit
+    }
+
+    /// Records that a slot is about to be written through `with_mut`/`get_mut`: a frozen slot's link may be
+    /// about to change, so every shortcut recorded so far is retired (proof, "The cache, and the guard").
+    fn unfreeze(&mut self, index: usize) {
+        let slot = &self.slots[index];
+        if slot.frozen.get() {
+            slot.frozen.set(false);
+            self.chain_epoch += 1;
+            self.stats.chain_bumps += 1;
+        }
+    }
+
+    /// The current chain epoch (tests).
+    #[cfg(test)]
+    pub(crate) fn chain_epoch(&self) -> u64 {
+        self.chain_epoch
+    }
+
+    /// The end of the chain of settled results that starts at `head`: follows each constanic node's first
+    /// `ubc_children` entry until a node offers none. Iterative; a recorded shortcut (valid in the current
+    /// epoch only) jumps over a stretch already walked, and the walk records shortcuts for what it walked
+    /// (path compression). The end node is never frozen by this walk, so it may gain a result later; the
+    /// shortcut is a jump TO it and the walk always goes on from there. See `value-chain-proof.md`.
+    fn chain_end(&self, head: FirPointer) -> FirPointer {
+        let mut node = head;
+        let mut walked = 0usize;
+        loop {
+            let slot = &self.slots[self.validate(node)];
+            if !slot.payload.nyes.is_constanic() {
+                break;
+            }
+            let (target, epoch) = slot.shortcut.get();
+            if target != NO_SHORTCUT && epoch == self.chain_epoch {
+                node = self.pointer_at(target);
+                continue;
+            }
+            let Some(&child) = slot.payload.ubc_children.first() else {
+                break;
+            };
+            slot.frozen.set(true);
+            node = child;
+            walked += 1;
+            assert!(
+                walked <= self.slots.len(),
+                "a cycle in the chain of settled results"
+            );
+        }
+        if node != head {
+            let record = (node.index, self.chain_epoch);
+            if walked < 2 {
+                self.slots[head.index as usize].shortcut.set(record);
+            } else {
+                // Compress every node walked, up to the first one that already had a valid shortcut (the
+                // walk jumped there, so everything beyond it is compressed already).
+                let mut at = head;
+                while at != node {
+                    let slot = &self.slots[at.index as usize];
+                    let (old, epoch) = slot.shortcut.get();
+                    let had = old != NO_SHORTCUT && epoch == self.chain_epoch;
+                    slot.shortcut.set(record);
+                    if had {
+                        break;
+                    }
+                    at = slot.payload.ubc_children[0];
+                }
+            }
+        }
+        node
     }
 
     /// Records that a slot is about to be written, invalidating any stored stepping path.
@@ -547,6 +641,7 @@ impl FVMStorage {
     pub(crate) fn with_mut<R>(&mut self, ptr: FirPointer, f: impl FnOnce(&mut ProtoBrane) -> R) -> R {
         let index = self.validate(ptr);
         self.touch();
+        self.unfreeze(index);
         f(&mut self.slots[index].payload)
     }
 
@@ -556,6 +651,7 @@ impl FVMStorage {
     pub(crate) fn get_mut(&mut self, ptr: FirPointer) -> &mut ProtoBrane {
         let index = self.validate(ptr);
         self.touch();
+        self.unfreeze(index);
         &mut self.slots[index].payload
     }
 
@@ -689,6 +785,8 @@ impl FVMStorage {
             climb,
             foolish_children: Vec::new(),
             generation: 0,
+            frozen: std::cell::Cell::new(false),
+            shortcut: std::cell::Cell::new((NO_SHORTCUT, 0)),
         });
         ptr
     }
@@ -792,10 +890,38 @@ impl FirPointer {
         storage.slots[index].payload.ubc_children().first().copied()
     }
 
-    /// Recursively unwraps through `settled_constanic_result`, returning `self` when there is none.
+    /// Unwraps through `settled_constanic_result` until there is none, returning `self` when there is none
+    /// at once. Iterative, and amortised O(1) over a growing chain (`FVMStorage::chain_end`; the argument is
+    /// `docs/todo/async-fvm/value-chain-proof.md`). In a debug build every call is compared with the plain
+    /// uncached walk (`FOOLISH_SHADOW=0` turns that off).
     pub fn value(self, storage: &FVMStorage) -> FirPointer {
+        let end = storage.chain_end(self);
+        #[cfg(debug_assertions)]
+        if stepper::shadow_enabled() {
+            assert_eq!(
+                end,
+                self.value_walk(storage),
+                "value: the shortcut cache disagrees with a plain walk"
+            );
+        }
+        end
+    }
+
+    /// The plain walk: no cache, no recording. The shadow check's definition of [`Self::value`].
+    #[cfg(debug_assertions)]
+    pub(crate) fn value_walk(self, storage: &FVMStorage) -> FirPointer {
+        let mut node = self;
+        while let Some(next) = node.settled_constanic_result(storage) {
+            node = next;
+        }
+        node
+    }
+
+    /// The original recursive definition, kept to test against (random chains, `chain_tests.rs`).
+    #[cfg(test)]
+    pub(crate) fn value_reference(self, storage: &FVMStorage) -> FirPointer {
         match self.settled_constanic_result(storage) {
-            Some(child) => child.value(storage),
+            Some(child) => child.value_reference(storage),
             None => self,
         }
     }
@@ -1996,9 +2122,31 @@ impl<'s> FirCursor<'s> {
     /// `IndepInt` reports its own value directly; every other kind falls through to its constanic result. A
     /// kind with no constanic result answers `None`.
     pub fn as_i64(&self) -> Option<i64> {
-        match self.node() {
+        let end = FirCursor::new(self.ptr.value(self.storage), self.storage);
+        let found = match end.node() {
             FirSpec::IndepInt { value } => Some(*value),
-            _ => self.settled_constanic_result().and_then(|c| c.as_i64()),
+            _ => None,
+        };
+        #[cfg(debug_assertions)]
+        if stepper::shadow_enabled() {
+            assert_eq!(
+                found,
+                self.as_i64_walk(),
+                "as_i64: the chain end disagrees with the plain walk"
+            );
+        }
+        found
+    }
+
+    /// The old definition, iteratively: `Some` at the first `IndepInt` along the chain.
+    #[cfg(debug_assertions)]
+    fn as_i64_walk(&self) -> Option<i64> {
+        let mut node = self.ptr;
+        loop {
+            if let FirSpec::IndepInt { value } = FirCursor::new(node, self.storage).node() {
+                return Some(*value);
+            }
+            node = node.settled_constanic_result(self.storage)?;
         }
     }
 
@@ -2981,15 +3129,18 @@ mod compiler;
 /// module, while `stepping` is `pub` as the project's debugging API; only the exact functions
 /// `evaluate`'s body needs are re-exported here, not the modules' full surface.
 pub(crate) use compiler::{compose_program_with_system, program_result};
-pub(crate) use stepping::STEP_BUDGET_ALARM;
 #[cfg(test)]
 pub(crate) use stepping::step_to_constanic;
+pub(crate) use stepping::{NESTING_ALARM, STEP_BUDGET_ALARM};
 
 #[cfg(test)]
 mod tests;
 
 #[cfg(test)]
 mod stepper_tests;
+
+#[cfg(test)]
+mod chain_tests;
 
 #[cfg(test)]
 mod climb_tests;

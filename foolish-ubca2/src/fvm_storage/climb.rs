@@ -101,7 +101,7 @@ fn is_brane_like_spec(spec: &FirSpec) -> bool {
 }
 
 impl FVMStorage {
-    fn pointer_at(&self, index: u32) -> FirPointer {
+    pub(super) fn pointer_at(&self, index: u32) -> FirPointer {
         FirPointer {
             arena: self.arena_id,
             index,
