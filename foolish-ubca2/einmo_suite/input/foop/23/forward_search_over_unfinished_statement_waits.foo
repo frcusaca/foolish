@@ -1,0 +1,20 @@
+{
+	!! A contexted FORWARD name search that reaches a later statement not yet stepped WAITS
+	!! (WOCONSTANIC, printed as written); it used to abort the interpreter. FOOP-07 4.2, FOOP-37 8.
+
+	anchor = 0;
+
+	!! waits_for_a_sum: `later_sum` is 2 + 3, unstepped when the search runs.
+	waits_for_a_sum = anchor&~later_sum;
+	later_sum = 2 + 3;
+
+	!! a later reader's copy re-runs the search after `later_sum` concluded: equals 5.
+	copy_finds_five = waits_for_a_sum;
+
+	!! finds_a_literal: a literal is born INDEPENDENT, so the search finds 3 at once.
+	finds_a_literal = anchor&~later_lit;
+	later_lit = 3;
+
+	!! reads_itself_is_nk: reaching its own statement can never be ready.
+	reads_itself_is_nk = anchor&~reads_itself_is_nk;
+}

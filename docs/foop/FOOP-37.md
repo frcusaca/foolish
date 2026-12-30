@@ -493,7 +493,7 @@ Withdrawn: the design is to resolve in the joined brane, and M1/M4 make the inne
   baselines (§12, defect P). Fixing it changes those baselines' text.
 - **Q6.** A doubled quote is redundant under §6. Parse error, warning, or silently accepted?
 - **Q7 — answered (2026-12-18):** UFM is built, in draft (Part V).
-- [ ] **Dependency readiness and forward reads** (owner, 2026-12-29; pins only, no behaviour changed). You
+- [ ] **Dependency readiness and forward reads** (owner, 2026-12-29; pins only, except that the forward-search panic is repaired to a wait). You
   ruled that a statement waits for what it needs, not for "everything before me". Today a few forward reads
   depend on run order instead. Example: `{x = 1; a = 0; b = a&#3; x = 2; c = x;}`. Today `b` reads the later
   statement `c` before `c` has run, copies its unfinished body and runs it where `b` stands, so it finds
@@ -501,9 +501,10 @@ Withdrawn: the design is to resolve in the joined brane, and M1/M4 make the inne
   do you want? The same question covers a forward value scan (which silently skips a later statement that
   has not run), whether a brane halted by an unsteppable statement should still run the statements that do
   not depend on it, and a statement that needs itself in a cycle (stop at the step limit today, or NK).
-  One program today does not answer at all but crashes: a forward name search over a later statement that
-  is a sum, `{a = 0; b = a&~c; c = 2 + 3;}`; I take that to be a defect to repair as soon as you say how
-  it should wait. The programs, today's outputs and my reading of each are in
+  The program that used to crash, a forward name search over a later statement that is a sum,
+  `{a = 0; b = a&~c; c = 2 + 3;}`, no longer does (2026-12-30): `b` WAITS (WOCONSTANIC, printed as
+  written) and `c = 5`; a later copy of `b` finds `5`. The wait is not resolved in place (that needs the
+  scheduler change in `design-iteration-2.md`), and a search that reaches its own statement is NK. The programs, today's outputs and my reading of each are in
   `docs/todo/async-fvm/order-dependence.md`; the pins are the tests named `awaiting_ruling_*` (for the
   forward reads, `awaiting_ruling_forward_*`) in `foolish-ubca2/src/fvm_storage/tests.rs`, each with a
   comment saying what your answer would change.
@@ -1188,4 +1189,4 @@ the recursive row must survive the call's copy. A UFM removes it before any row 
 
 **Date**: 2026-12-30
 **Updated By**: Claude Code / claude-sonnet-5-5
-**Changes**: §19 (c) now states one final rule (rescan unless the result counts by position and mentions no enclosing statement); the exceptions list and the `@`-miss test are gone (`docs/todo/rule-c/README.md`). Earlier: §11 Limits (2026-12-29 ruling on the step limit), Open Questions, §19b self-mention note and Q33, §19 (c) exceptions and the nested-call regression note; see `git log docs/foop/FOOP-37.md`.
+**Changes**: Open Question "Dependency readiness and forward reads": the forward name search panic is gone; it waits (WOCONSTANIC) and is not resolved in place. Earlier entries: see `git log docs/foop/FOOP-37.md`.

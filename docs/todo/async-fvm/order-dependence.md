@@ -24,8 +24,8 @@ Pins are in `foolish-ubca2/src/fvm_storage/tests.rs`, tests named `awaiting_ruli
 | p1b | `{x = 1; a = 0; x = 2; c = x; b = a&#2;}` | `c = 2`, `b = 2` | same; control for p1 | no | `forward_index_read_after_the_target_ran_sees_its_value` |
 | p2 | `{a = 0; b = a&~=5&#1; c = 2 + 3; d = 5; e = 99;}` | `b = 99` | the value scan should wait for `c` (it is `5`), match it, and `&#1` gives `d`: `b = 5`. Fairly sure. | no | `forward_value_scan_rejects_an_unstepped_candidate` |
 | p2b | `{a = 0; c = 2 + 3; d = 5; e = 99; b = a&~=5&#1;}` | `b = 5` | same; control for p2 | no | `forward_value_scan_after_the_candidates_ran_matches_the_computed_value` |
-| o3 | `{a = 0; b = a&~c; c = 2 + 3;}` | **PANIC** `internal error: entered unreachable code: pre-constanic body in search candidate` (`search_engine.rs:290`) | `b` waits (WOCONSTANIC) on `c`, then `b = 5`. | **yes** | `forward_name_search_over_an_unstepped_statement_panics` (`should_panic`); the older `known_defect_forward_contexted_name_search_over_an_unstepped_statement_panics` pins the same program and is named in FOOP-37.plan.md |
-| o4 | `{x = 1; a = 0; b = a&~c; x = 2; c = x + 10;}` | **PANIC**, same message | `b` waits on `c`; `c`'s `x` is the later `x = 2`, so `b = 12`. Unsure only about which `x` (I take the one in force at `c`). | **yes** | `forward_name_search_over_an_unstepped_sum_panics` (`should_panic`) |
+| o3 | `{a = 0; b = a&~c; c = 2 + 3;}` | **panic repaired (2026-12-30)**: `b = a&~c` WAITS (WOCONSTANIC, printed as written), `c = 5`. A later copy of `b` (`d = b`) re-runs the search after `c` concluded and gives `5`. | `b` waits on `c`, then `b = 5`. The in-place `b = 5` needs the scheduler change in design-iteration-2.md; a constanic statement is not stepped again. | no (was yes) | `forward_contexted_name_search_over_an_unstepped_statement_waits`, `awaiting_ruling_forward_name_search_over_an_unstepped_statement_waits`, `a_copy_of_a_waiting_forward_search_resolves_after_its_target_concluded`; einmo `foop/23/forward_search_over_unfinished_statement_waits` |
+| o4 | `{x = 1; a = 0; b = a&~c; x = 2; c = x + 10;}` | **panic repaired**: `b` waits, `c = 12` (its `x` is the later `x = 2`). | `b` waits on `c`; `b = 12`. Unsure only about which `x` (I take the one in force at `c`). | no (was yes) | `awaiting_ruling_forward_name_search_over_an_unstepped_sum_waits` |
 | o4, `c = 3` | `{a = 0; b = a&~c; c = 3;}` | `b = 3` (literal born INDEPENDENT) | same value | no | `forward_name_search_over_a_literal_works` |
 | o5 | `{'K = 1; 'K = 2; z = 1 / 0; w = 3 + 4;}` | `'K = 2` is unsteppable; brane halts; `z` and `w` render as written, `w` is not stepped (marked "the rest of this brane was not stepped") | Unsure. `w` depends on nothing the halt touched, so a pure dependency reading would run it (`w = 7`); but FOOP-86 §6.3 deliberately halts the brane. The owner's call. | no | `statements_after_an_unsteppable_one_are_not_stepped` |
 | o6 | `{a = {p = 1; q = p + 1}; b = a.q; c = a$;}` | `a = {p = 1; q = 2}`, `b = 2`, `c = 2` | same; control (reads of a finished brane) | no | `reads_of_a_finished_brane_are_unaffected` |
@@ -37,23 +37,31 @@ Pins are in `foolish-ubca2/src/fvm_storage/tests.rs`, tests named `awaiting_ruli
 | q2 | `{z = 1; f = {r = z}; g = {z = 5; t = ({k = 1} f)$}; w = g.t; v = ({k = 1} f)$;}` | `f = {r = 1}`, `t = 1`, `w = 1`, `v = 1` | same: `z` found its target where written, so it stays bound | no | same test |
 
 Reading the table: the four rows that a dependency reading would CHANGE are p1, p2, o3 and o4. The two
-panics (o3, o4) are defects regardless. o5 and p6 are open. Everything else is a control that must keep its
+panics (o3, o4) were defects regardless and are repaired to a wait (below). o5 and p6 are open. Everything else is a control that must keep its
 value.
 
-## A safe repair for the panic, described and NOT built
+## The repair for the panic, built (2026-12-30)
 
-The panic is `unreachable!` where the scan's body check meets a candidate whose body is still pre-constanic.
-Today a contexted INDEX read copies such a body (p1) and a contexted VALUE scan rejects such a candidate
-(p2). A repair that changes no non-panicking result would be: on reaching a pre-constanic candidate in a
-contexted forward NAME search, make the search wait, i.e. settle the search WOCONSTANIC on that candidate and
-try again after the candidate has been stepped. Every program that works today never reaches that branch
-(it is the branch that panics), so no non-panicking result can change. I have not built it because the
-waiting needs the stepper to be re-entered on the candidate, which is the very mechanism the owner's ruling
-is about, and a repair written before the ruling might fix o3 in a way p1 and p2 then disagree with.
+The panic was `unreachable!` where the scan's body check met a candidate whose body is still pre-constanic.
+Only one path reaches it: a contexted name search from an anchor's position (`contexted_search_from_anchor`),
+which scans with the body-checking predicates. Every other scan either skips the body check (anchored,
+unanchored IB and AB name searches, contextless index) or compares by `default_equal` (value and
+name-value scans; p2 rejects an unstepped candidate), so none of them can reach it. The check now reports
+`MatchOutcome::Pending`, the scan stops with `ScanOutcome::Pending(candidate)`, and the search settles
+WOCONSTANIC (`settle_waiting_on_candidate`), unless the candidate is the search's own statement, which can
+never be ready and settles NK as `b = a&#1` does (`{ a = 1; b = 2; x = a&~x; }`).
+
+What it does NOT do: resolve the wait in place. The stepper steps `b` before `c`, so it cannot hold `b`
+pre-constanic until `c` runs without stalling the brane (the statements after `b` would not run: a
+deadlock under in-order stepping); a WOCONSTANIC statement is not stepped again. The wait is therefore
+resolved only when the brane's statement is COPIED after `c` concluded (`d = b` gives `5`). The true
+dependency semantics (`b = 5` in place; p1 and p2 as well) needs the scheduler change of
+design-iteration-2.md. Nothing that settled before changed: probes p1..p6, o1, o2, o2b, o5, o6, q1, q2
+and the whole einmo suite are byte-identical. Mutual need (`{a = 0; b = a&~c; c = b;}`) settles `c` NK
+(`c`'s copy of `b` reads itself) with `b` waiting.
 
 ## Last Updated
 
-**Date**: 2026-12-29
+**Date**: 2026-12-30
 **Updated By**: Claude Code / claude-sonnet-5-5
-**Changes**: Created: today's output for the fourteen order-dependence probes, the dependency reading of
-each, and the pinning tests.
+**Changes**: o3 and o4: the panic is repaired to a wait (WOCONSTANIC, resolved only when copied); the repair section replaces "described and NOT built".

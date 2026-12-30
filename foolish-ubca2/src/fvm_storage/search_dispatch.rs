@@ -685,15 +685,43 @@ pub(super) fn ab_search_by_pattern(
     }
 }
 
+/// A search has met statement `stmt`, which fits what it looks for but whose body is not constanic yet
+/// (FOOP-07 §4.2, FOOP-37 §8: a search over a waiting thing waits; NK is for a provable miss). The search
+/// settles WOCONSTANIC: it neither found a value nor proved a miss.
+///
+/// Unless `stmt` is the statement the search is written in (or the search is part of it), which can
+/// never become ready for the search that needs it: that is a read of itself, NK as `b = a&#1` is.
+fn settle_waiting_on_candidate(storage: &mut FVMStorage, ptr: FirPointer, stmt: FirPointer) {
+    if settle_a_read_of_itself(storage, ptr, stmt) {
+        return;
+    }
+    storage.with_mut(ptr, |fir| fir.set_nyes(Nyes::Woconstanic));
+}
+
+/// What a contexted search from an anchor's position came to.
+enum ContextedScan {
+    /// The statement found, and its body's NYES.
+    Found(FirPointer, Nyes),
+    /// The scan reached a matching statement whose body is not constanic yet: the search waits on it.
+    Pending(FirPointer),
+    /// Nothing found, or nothing to scan (no position, no range, no pattern).
+    Miss,
+}
+
 /// Reads the anchor's `FoolRef` bookkeeping entry (`ubc_children[1]`, per the two-child invariant),
 /// resolves ITS referent's home brane and position, then scans a range strictly AFTER (forward) or
 /// BEFORE (backward) that position within the SAME home brane — a contexted search never leaves the
 /// home brane (AGENTS.md §Searches).
-fn contexted_search_from_anchor(
+fn contexted_search_from_anchor(storage: &FVMStorage, ptr: FirPointer, forward: bool) -> ContextedScan {
+    contexted_scan_over_range(storage, ptr, forward).unwrap_or(ContextedScan::Miss)
+}
+
+/// The body of [`contexted_search_from_anchor`]; `None` where there is no position or range to scan.
+fn contexted_scan_over_range(
     storage: &FVMStorage,
     ptr: FirPointer,
     forward: bool,
-) -> Option<(FirPointer, Nyes)> {
+) -> Option<ContextedScan> {
     let anchor = storage.foolish_children(ptr)[0];
     let fool_ref_fir = FirCursor::new(anchor, storage).ubc_children().get(1).copied()?;
     let referent = FirCursor::new(fool_ref_fir, storage).as_fool_ref_referent()?;
@@ -739,9 +767,10 @@ fn contexted_search_from_anchor(
                 .first()
                 .map(|&b| storage.get_nyes(b))
                 .unwrap_or(Nyes::Nk);
-            Some((stmt, nyes))
+            Some(ContextedScan::Found(stmt, nyes))
         }
-        _ => None,
+        ScanOutcome::Pending(candidate) => Some(ContextedScan::Pending(candidate)),
+        ScanOutcome::NkStop | ScanOutcome::Miss => None,
     }
 }
 
@@ -813,10 +842,13 @@ pub(crate) fn name_search_step(
                 settle_from_ubc_result(storage, ptr);
             } else if contexted && anchored {
                 match contexted_search_from_anchor(storage, ptr, forward) {
-                    Some((stmt, _nyes)) => handle_found(storage, ptr, stmt, has_ancestral_sfm),
+                    ContextedScan::Found(stmt, _nyes) => {
+                        handle_found(storage, ptr, stmt, has_ancestral_sfm)
+                    }
+                    ContextedScan::Pending(stmt) => settle_waiting_on_candidate(storage, ptr, stmt),
                     // `anchored` is always true in this branch, so a miss settles Nk (an unanchored
                     // miss would settle Econstanic instead) — unless the anchor is still waiting.
-                    None => {
+                    ContextedScan::Miss => {
                         let anchor = storage.foolish_children(ptr)[0];
                         let settled = if anchor.is_waiting_anchor(storage) {
                             Nyes::Woconstanic
@@ -1005,6 +1037,10 @@ pub(crate) fn value_search_step(
                         storage.with_mut(ptr, |fir| fir.set_nyes(Nyes::Nk));
                         return;
                     }
+                    ScanOutcome::Pending(stmt) => {
+                        settle_waiting_on_candidate(storage, ptr, stmt);
+                        return;
+                    }
                     ScanOutcome::Miss => {
                         if !anchored {
                             storage.with_mut(ptr, |fir| fir.set_nyes(Nyes::Econstanic));
@@ -1031,11 +1067,15 @@ pub(crate) fn value_search_step(
                 let anchor = storage.foolish_children(ptr)[0];
                 let anchor_constanic = storage.get_nyes(anchor).is_constanic();
                 match contexted_search_from_anchor(storage, ptr, forward) {
-                    Some((stmt, _nyes)) => {
+                    ContextedScan::Found(stmt, _nyes) => {
                         handle_found(storage, ptr, stmt, has_ancestral_sfm);
                         return;
                     }
-                    None => {
+                    ContextedScan::Pending(stmt) => {
+                        settle_waiting_on_candidate(storage, ptr, stmt);
+                        return;
+                    }
+                    ContextedScan::Miss => {
                         if !anchor_constanic {
                             return;
                         }
@@ -1089,6 +1129,7 @@ pub(crate) fn value_search_step(
                 ScanOutcome::NkStop => {
                     storage.with_mut(ptr, |fir| fir.set_nyes(Nyes::Nk));
                 }
+                ScanOutcome::Pending(stmt) => settle_waiting_on_candidate(storage, ptr, stmt),
                 ScanOutcome::Miss => {
                     let settle = if anchored { Nyes::Nk } else { Nyes::Econstanic };
                     storage.with_mut(ptr, |fir| fir.set_nyes(settle));
