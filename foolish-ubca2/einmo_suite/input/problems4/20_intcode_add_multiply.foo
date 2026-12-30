@@ -1,0 +1,25 @@
+{
+
+	!! Advent of Code 2019 day 2 "1202 Program Alarm", the Intcode machine without its input: the program is a list of
+	!! integers, read in groups of four from address 0: opcode 1 adds the values at the two addresses named, opcode 2
+	!! multiplies them, the fourth number is the address to write, opcode 99 halts. The answer is the value left at address 0.
+	!! Memory is a table (key = address; value = number) and a WRITE is a row appended at the end: reads search backward,
+	!! so the newest row for an address wins and the old row is simply shadowed. The puzzle's examples:
+	!! 1,9,10,3,2,3,11,0,99,30,40,50 ends with 3500 at address 0; 1,0,0,0,99 with 2; 1,1,1,4,99,5,6,0,99 with 30.
+	prog_a = {key = 0; value = 1; key = 1; value = 9; key = 2; value = 10; key = 3; value = 3; key = 4; value = 2; key = 5; value = 3; key = 6; value = 11; key = 7; value = 0; key = 8; value = 99; key = 9; value = 30; key = 10; value = 40; key = 11; value = 50};
+	prog_b = {key = 0; value = 1; key = 1; value = 0; key = 2; value = 0; key = 3; value = 0; key = 4; value = 99};
+	prog_c = {key = 0; value = 1; key = 1; value = 1; key = 2; value = 1; key = 3; value = 4; key = 4; value = 99; key = 5; value = 5; key = 6; value = 6; key = 7; value = 0; key = 8; value = 99};
+	arith = {
+		key = 'True; value = @mem?key=(@mem?key=(pc + 1)&#1)&#1 + @mem?key=(@mem?key=(pc + 2)&#1)&#1;
+		key = 'False; value = @mem?key=(@mem?key=(pc + 1)&#1)&#1 * @mem?key=(@mem?key=(pc + 2)&#1)&#1
+	};
+	rows = {
+		key = 'True; value = @mem?key=(0)&#1;
+		key = 'False; value = ({nmem = (mem {key = @mem?key=(pc + 3)&#1; value = @arith~key=({@mem?key=(pc)&#1, 1, 'eq}$)&#1}); npc = pc + 4; mem = nmem; pc = npc} run)$
+	};
+	run = {r = @rows~key=({@mem?key=(pc)&#1, 99, 'eq}$)&#1};
+
+	want_3500_for_a = ({pc = 0; mem = prog_a} run)$;
+	want_2_for_b = ({pc = 0; mem = prog_b} run)$;
+	want_30_for_c = ({pc = 0; mem = prog_c} run)$;
+}
