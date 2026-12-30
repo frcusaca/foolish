@@ -1,0 +1,32 @@
+{
+
+	!! Advent of Code 2017 day 5 "A Maze of Twisty Trampolines": a list of jump offsets; from place p, jump by the offset
+	!! there, after first adding 1 to that offset; count the jumps until you leave the list. The puzzle's example 0 3 0 1 -3
+	!! takes 5 jumps (part 2, which subtracts 1 from an offset of 3 or more instead, takes 10). The list is MUTATED, so it
+	!! is a table where a write is a row appended at the end and a read searches backward (see 20_intcode_add_multiply).
+	!! Places are 0 .. len - 1; the walk ends when the place is below 0 or at len.
+	maze = {key = 0; value = 0; key = 1; value = 3; key = 2; value = 0; key = 3; value = 1; key = 4; value = 0 - 3};
+	jump = {
+		key = 'True; value = steps;
+		key = 'False; value = ({nmem = (mem {key = pc; value = @mem?key=(pc)&#1 + 1}); npc = pc + @mem?key=(pc)&#1; nsteps = steps + 1; mem = nmem; pc = npc; steps = nsteps} go)$
+	};
+	rows = {
+		key = 'True; value = steps;
+		key = 'False; value = @jump~key=({pc, len, 'ge}$)&#1
+	};
+	go = {r = @rows~key=({pc, 0, 'lt}$)&#1};
+
+	change = {key = 'True; value = off - 1; key = 'False; value = off + 1};
+	jump2 = {
+		key = 'True; value = steps;
+		key = 'False; value = ({nmem = (mem {key = pc; value = @change~key=({off, 3, 'ge}$)&#1}); npc = pc + off; nsteps = steps + 1; mem = nmem; pc = npc; steps = nsteps} go2)$
+	};
+	rows2 = {
+		key = 'True; value = steps;
+		key = 'False; value = @jump2~key=({pc, len, 'ge}$)&#1
+	};
+	go2 = {off = @mem?key=(pc)&#1; r = @rows2~key=({pc, 0, 'lt}$)&#1};
+
+	want_5_jumps = ({pc = 0; steps = 0; len = 5; mem = maze} go)$;
+	want_10_jumps_part_two = ({pc = 0; steps = 0; len = 5; mem = maze} go2)$;
+}
