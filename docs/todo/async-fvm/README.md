@@ -9,7 +9,9 @@ coding."
 | [stepper-brief.md](stepper-brief.md) | The measured starting point and the first sketch (one of its rules is corrected by the design study, F3) |
 | [measurements-2026-12-18.md](measurements-2026-12-18.md) | Steps, arena slots, depth, time and memory against problem size, on an instrumented build |
 | [s2-results.md](s2-results.md) | Stage S2: the search costs removed (pattern compilation, shared-node sift, climb allocation, `is_at_or_beneath`), before and after |
+| [../climb/README.md](../climb/README.md) | The ancestral name climb: shares by name class, why a null-characterized name need not resolve to the system statement, the direct path and its proof, the miss-memo condition (results in `../climb/results.md`) |
 | [design-iteration-1.md](design-iteration-1.md) | The first design iteration: how evaluation proceeds today, what may be discarded, three scheduling architectures, concurrency, a staged path, prior art, nine questions for the human (Q1–Q9) |
+| [s1-results.md](s1-results.md) | Stages S0 (counters) and S1 (resumable path, shadow-checked against the old descent over the whole suite) built and measured on the experiment branch `claude/foop-37-stepper-1346c51b`; where the acceptance programs spend their time next |
 | [design-iteration-2.md](design-iteration-2.md) | The second iteration, under the owner's rulings: dependency readiness (the read-wait rule), garbage collection with a compact frame record and its reachability rule, memory arithmetic for Euler 7 to 21, a memo of the ancestral climb, a parallelism census, a staged plan G0 to G9, ten questions for the owner |
 | [order-dependence.md](order-dependence.md) | Today's output of the order-dependent probes, what a dependency reading says, and the tests that pin them |
 | [probes/](probes/) | The programs those documents cite (`o*`, `p*`, `q*`, `e6_*`, and the `*.tpl` templates) |
@@ -21,6 +23,6 @@ Both, and the other order-dependent programs, are in [order-dependence.md](order
 
 ## Last Updated
 
-**Date**: 2026-12-29
+**Date**: 2026-12-31
 **Updated By**: Claude Code / claude-sonnet-5-5
-**Changes**: Added the row for `design-iteration-2.md`.
+**Changes**: Merged the stepper and search-cost branch: kept the index rows of both sides (`s1-results.md`, `s2-results.md`, `../climb/`, `design-iteration-2.md`, `order-dependence.md`) and added `integration-report.md` once it exists.

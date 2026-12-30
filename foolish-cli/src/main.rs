@@ -24,11 +24,18 @@ enum Commands {
     Run {
         /// Path to .foo source file
         file: PathBuf,
+        /// Step budget before evaluation is cut off [default: 10000, or FOOLISH_MAX_STEPS]. The cut-off banner
+        /// prints the budget, so a non-default value changes the output of a program that exhausts it.
+        #[arg(long)]
+        max_steps: Option<usize>,
     },
     /// Evaluate .foo source, printing the settled FIR (debug output)
     Step {
         /// Path to .foo source file
         file: PathBuf,
+        /// Step budget before evaluation is cut off; see `run --max-steps`.
+        #[arg(long)]
+        max_steps: Option<usize>,
     },
     /// Interactive REPL
     Repl,
@@ -37,8 +44,8 @@ enum Commands {
 fn main() -> anyhow::Result<()> {
     let cli = Cli::parse();
     match cli.command {
-        Commands::Run { file } => cmd_run(&file),
-        Commands::Step { file } => cmd_step(&file),
+        Commands::Run { file, max_steps } => cmd_run(&file, max_steps),
+        Commands::Step { file, max_steps } => cmd_step(&file, max_steps),
         Commands::Repl => cmd_repl(),
     }
 }
@@ -46,25 +53,35 @@ fn main() -> anyhow::Result<()> {
 /// Evaluate source through `foolish-ubca2`, retaining the full arena so rendering can use every field the
 /// compatibility bridge would otherwise drop (search direction and contexting among them).
 fn evaluate_arena(source: &str) -> anyhow::Result<(FVMStorage, Vec<FirPointer>)> {
-    UbcaEvaluator
-        .evaluate_arena(source)
-        .map_err(|e| anyhow::anyhow!("{}", e))
+    evaluate_arena_with(source, None)
 }
 
-fn cmd_run(file: &PathBuf) -> anyhow::Result<()> {
+/// [`evaluate_arena`] with an optional step budget; `None` keeps the evaluator's default.
+fn evaluate_arena_with(
+    source: &str,
+    max_steps: Option<usize>,
+) -> anyhow::Result<(FVMStorage, Vec<FirPointer>)> {
+    let result = match max_steps {
+        Some(budget) => UbcaEvaluator.evaluate_arena_with_budget(source, budget),
+        None => UbcaEvaluator.evaluate_arena(source),
+    };
+    result.map_err(|e| anyhow::anyhow!("{}", e))
+}
+
+fn cmd_run(file: &PathBuf, max_steps: Option<usize>) -> anyhow::Result<()> {
     let source =
         std::fs::read_to_string(file).with_context(|| format!("Failed to read {}", file.display()))?;
-    let (storage, firs) = evaluate_arena(&source)?;
+    let (storage, firs) = evaluate_arena_with(&source, max_steps)?;
     for fir in firs {
         println!("{}", Ubca2Sequencer::format(&storage, fir, SequenceMode::Foolish));
     }
     Ok(())
 }
 
-fn cmd_step(file: &PathBuf) -> anyhow::Result<()> {
+fn cmd_step(file: &PathBuf, max_steps: Option<usize>) -> anyhow::Result<()> {
     let source =
         std::fs::read_to_string(file).with_context(|| format!("Failed to read {}", file.display()))?;
-    let (storage, firs) = evaluate_arena(&source)?;
+    let (storage, firs) = evaluate_arena_with(&source, max_steps)?;
     for (i, fir) in firs.into_iter().enumerate() {
         println!("[{}] RESULT:", i);
         println!("{}", Ubca2Sequencer::format(&storage, fir, SequenceMode::Foolish));

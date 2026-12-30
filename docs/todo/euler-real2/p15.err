@@ -1,0 +1,2 @@
+STATS steps=4095 slots=3374 max_path_depth=116 descent_visits=0 path_pushes=1199 rebuilds=1 shadow_compared=0 shadow_skipped=0 pattern_matches=4060 regex_compiles=9 regex_ms=0 climb_branes=1054 copied_nodes=4383
+CLIMB null_searches=31 null_iters=0 found_searches=205 found_iters=1025 miss_searches=8 miss_iters=29 direct=31

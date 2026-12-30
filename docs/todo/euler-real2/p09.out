@@ -1,0 +1,13 @@
+{
+  bˍofˍa = s * (s - 2 * a) / (2 * (s - a));
+  rows = {
+    key = 'True;
+    value = a * bˍofˍa * (s - a - bˍofˍa);
+    key = 'False;
+    value =$ {na = a + 1; a = na} go
+  };
+  go = {
+    r = @rows~key=({s * (s - 2 * a) - s * (s - 2 * a) / (2 * (s - a)) * (2 * (s - a)); 0; 'eq}$)&#1
+  };
+  wantˍ31875000 = 31875000
+}

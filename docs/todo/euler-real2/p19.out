@@ -1,0 +1,71 @@
+{
+  days = {
+    key = 1;
+    value = 31;
+    key = 2;
+    value = 28;
+    key = 3;
+    value = 31;
+    key = 4;
+    value = 30;
+    key = 5;
+    value = 31;
+    key = 6;
+    value = 30;
+    key = 7;
+    value = 31;
+    key = 8;
+    value = 31;
+    key = 9;
+    value = 30;
+    key = 10;
+    value = 31;
+    key = 11;
+    value = 30;
+    key = 12;
+    value = 31
+  };
+  leapˍrows = {
+    key = 'True;
+    value = 1;
+    key = 'False;
+    value = 0
+  };
+  febˍrows = {
+    key = 'True;
+    value = @leapˍrows~key=({y - y / 4 * 4; 0; 'eq}$)&#1;
+    key = 'False;
+    value = 0
+  };
+  extraˍday = @febˍrows~key=({m; 2; 'eq}$)&#1;
+  daysˍthisˍmonth = @days~key=m&#1 + extraˍday;
+  nextˍfirst = day + daysˍthisˍmonth - (day + daysˍthisˍmonth) / 7 * 7;
+  sundayˍrows = {
+    key = 'True;
+    value = 1;
+    key = 'False;
+    value = 0
+  };
+  nextˍmˍrows = {
+    key = 'True;
+    value = 1;
+    key = 'False;
+    value = m + 1
+  };
+  nextˍyˍrows = {
+    key = 'True;
+    value = y + 1;
+    key = 'False;
+    value = y
+  };
+  rows = {
+    key = 'True;
+    value = sundays;
+    key = 'False;
+    value =$ {nsundays = sundays + @sundayˍrows~key=({day; 0; 'eq}$)&#1; nday = nextˍfirst; nm = @nextˍmˍrows~key=({m; 12; 'eq}$)&#1; ny = @nextˍyˍrows~key=({m; 12; 'eq}$)&#1; sundays = nsundays; day = nday; m = nm; y = ny} go
+  };
+  go = {
+    r = @rows~key=({y; 2000; 'gt}$)&#1
+  };
+  wantˍ171 = 171
+}

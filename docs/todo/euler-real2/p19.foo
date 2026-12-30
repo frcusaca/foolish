@@ -1,0 +1,33 @@
+{
+
+	!! Euler 19: how many months start on a Sunday, Jan 1901 to Dec 2000 (1200 months).
+	!! Real bound. Changed from the small-bound case: a leap day in February, and the year and month rolling over.
+
+	!! Days in each month of a common year (Jan 1 1901 was a Tuesday).
+	days = {
+		key = 1; value = 31;  key = 2; value = 28;  key = 3; value = 31;  key = 4; value = 30;
+		key = 5; value = 31;  key = 6; value = 30;  key = 7; value = 31;  key = 8; value = 31;
+		key = 9; value = 30;  key = 10; value = 31; key = 11; value = 30;  key = 12; value = 31
+	};
+
+	!! In 1901 .. 2000 a year is a leap year exactly when 4 divides it (2000 is divisible by 400, so the
+	!! century rule changes nothing in this span). February then has one more day.
+	!! `x - x / 4 * 4` is x mod 4 (no modulo operator yet).
+	leap_rows = {key = 'True; value = 1; key = 'False; value = 0};
+	feb_rows = {key = 'True; value = @leap_rows~key=({y - y / 4 * 4, 0, 'eq}$)&#1; key = 'False; value = 0};
+	extra_day = @feb_rows~key=({m, 2, 'eq}$)&#1;
+
+	!! `day` is the weekday of the 1st of month `m` of year `y`, Sunday = 0 and Tuesday = 2.
+	days_this_month = @days~key=(m)&#1 + extra_day;
+	next_first = day + days_this_month - (day + days_this_month) / 7 * 7;
+	sunday_rows = {key = 'True; value = 1; key = 'False; value = 0};
+	next_m_rows = {key = 'True; value = 1; key = 'False; value = m + 1};
+	next_y_rows = {key = 'True; value = y + 1; key = 'False; value = y};
+	rows = {
+		key = 'True; value = sundays;
+		key = 'False; value = ({nsundays = sundays + @sunday_rows~key=({day, 0, 'eq}$)&#1; nday = next_first; nm = @next_m_rows~key=({m, 12, 'eq}$)&#1; ny = @next_y_rows~key=({m, 12, 'eq}$)&#1; sundays = nsundays; day = nday; m = nm; y = ny} go)$
+	};
+	go = {r = @rows~key=({y, 2000, 'gt}$)&#1};
+
+	want_171 = ({y = 1901; m = 1; day = 2; sundays = 0} go)$;
+}

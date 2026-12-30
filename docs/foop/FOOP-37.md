@@ -823,6 +823,21 @@ gives `s = 15` in both `big` and `again` (and `w = 15`): the `#-1` stays the `on
 brane as written … and runs there", so its `a` is the caller's and the outer comparison reads `i` and `n`;
 no reading gives `1`.
 
+**The limit of the exception, and its interaction (agent, 2026-12-29;
+`docs/todo/nested-call/README.md` §"Regression").** The exception does not hold when the carried result
+holds, among its OWN operands, a search written beneath `@` that has found nothing
+(`carried_result_misses_an_explicit_reference`): `@c` asks that the label be looked up where the copy
+stands, which only a rescan does, and without the limit `{ f = {@c, <f>, 'eq}$; h = f; }` takes a further
+copy of `f` each time round. "Own operands" has the same boundary as `carried_result_counts_by_position`:
+a nested brane or concatenation is not entered. A miss inside a brane an operand brought along (the table
+rows an unfinished call's result still holds, with the `@tab` one of them reads) belongs to the statement it
+is written in, which scans again when it is copied and stepped; it is not a miss of the comparison, whose
+operands were read correctly. The first form of the limit searched the whole carried result and so undid the
+exception for `d(d(a))` whenever a row of `d`'s table read an `@` table: `1` again, silently (Euler 21 at its
+real bound; `foop/37/w02_call_in_an_argument_through_a_lookup_table`). Spec reading: §19b says an unanchored
+miss "settles as an ordinary miss"; the operands of a comparison that was written with a miss are that miss,
+while a call's pending rows are the call's.
+
 **The final rule for (c) (agent, 2026-12-30; `docs/todo/rule-c/README.md`).** A resetting copy of a search to
 value whose carried result reaches a valueless label by reference **discards the result and scans again,
 unless the result counts by position and does not mention an enclosing statement**. "Counts by position":
@@ -1202,6 +1217,6 @@ the recursive row must survive the call's copy. A UFM removes it before any row 
 
 ## Last Updated
 
-**Date**: 2026-12-30
+**Date**: 2026-12-31
 **Updated By**: Claude Code / claude-sonnet-5-5
-**Changes**: §11 Limits: source nested past 128 levels or 384 tree levels is a parse error, not a native stack overflow (oracle2 P1/P2). Earlier entries: see `git log docs/foop/FOOP-37.md`.
+**Changes**: Merged the stepper/search-cost branch (`claude/foop-37-perf-1346c51b`) onto the nesting-limit head. §11 Limits: source nested past 128 levels or 384 tree levels is a parse error, not a native stack overflow (oracle2 P1/P2). §19 (c) keeps both the limit of the exception (`foop/37/w02_call_in_an_argument_through_a_lookup_table`) and the final rule for (c). Earlier entries: see `git log docs/foop/FOOP-37.md`.

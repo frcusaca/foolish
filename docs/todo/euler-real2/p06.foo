@@ -1,0 +1,17 @@
+{
+
+	!! REAL-BOUND COPY of euler/p06_sum_square_difference.foo: only the constant(s) and the `want_` label differ; the comments below still describe the original small bound.
+
+	!! Euler 6: the difference between the square of the sum and the sum of the squares of 1 .. n.
+	!! Bound here: n = 10, so 55 * 55 - 385 = 2640, the number Euler itself states (the full problem
+	!! asks for n = 100).
+
+	!! Walk i = 1 .. n, keeping the running sum `s` and the running sum of squares `q`.
+	rows = {
+		key = 'True; value = s * s - q;
+		key = 'False; value = ({ns = s + i; nq = q + i * i; ni = i + 1; s = ns; q = nq; i = ni} go)$
+	};
+	go = {r = @rows~key=({i, n, 'gt}$)&#1};
+
+	want_25164150 = ({n = 100; i = 1; s = 0; q = 0} go)$;
+}

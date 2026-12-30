@@ -1,0 +1,32 @@
+{
+
+	!! Euler 21: the sum of the amicable numbers below 10000.
+	!! Real bound. Changed from the small-bound case: an outer loop over every a, calling the same `d`.
+
+	!! d(n), the sum of the proper divisors of n (n >= 2), exactly as in the small-bound case.
+	pair_rows = {key = 'True; value = i; key = 'False; value = i + n / i};
+	divides_rows = {
+		key = 'True; value = ({ni = i + 1; ns = s + @pair_rows~key=({i * i, n, 'eq}$)&#1; i = ni; s = ns} d)$;
+		key = 'False; value = ({ni = i + 1; i = ni} d)$
+	};
+	d_rows = {
+		key = 'True; value = s;
+		key = 'False; value = @divides_rows~key=({n - n / i * i, 0, 'eq}$)&#1
+	};
+	d = {r = @d_rows~key=({i * i, n, 'gt}$)&#1};
+
+	!! `a` is amicable when b = d(a) differs from a and d(b) = a. A perfect number (b = a) also has d(b) = a, so
+	!! the term counts a once for "d(b) = a" and takes it back once for "b = a": a when amicable, else 0.
+	!! Written the natural way: `da` and `dda` are statements of their own, `dda` is d(d(a)) as a nested call.
+	count_rows = {key = 'True; value = a; key = 'False; value = 0};
+	da = ({n = a; i = 2; s = 1} d)$;
+	dda = ({n = ({n = a; i = 2; s = 1} d)$; i = 2; s = 1} d)$;
+
+	rows = {
+		key = 'True; value = total;
+		key = 'False; value = ({nt = total + @count_rows~key=({dda, a, 'eq}$)&#1 - @count_rows~key=({da, a, 'eq}$)&#1; na = a + 1; total = nt; a = na} go)$
+	};
+	go = {r = @rows~key=({a, 10000, 'eq}$)&#1};
+
+	want_31626 = ({a = 2; total = 0} go)$;
+}

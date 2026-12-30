@@ -1,0 +1,24 @@
+{
+  compositeˍrows = {
+    key = 'True;
+    value =$ {nc = c + 2; nd = 3; c = nc; d = nd} go;
+    key = 'False;
+    value =$ {nd = d + 2; d = nd} go
+  };
+  stepˍrows = {
+    key = 'True;
+    value =$ {nc = c + 2; nd = 3; nt = t + c; c = nc; d = nd; t = nt} go;
+    key = 'False;
+    value = @compositeˍrows~key=({c - c / d * d; 0; 'eq}$)&#1
+  };
+  rows = {
+    key = 'True;
+    value = t;
+    key = 'False;
+    value = @stepˍrows~key=({d * d; c; 'gt}$)&#1
+  };
+  go = {
+    r = @rows~key=({c; 1000; 'gt}$)&#1
+  };
+  wantˍx = 76127
+}

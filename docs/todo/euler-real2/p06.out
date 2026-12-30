@@ -1,0 +1,12 @@
+{
+  rows = {
+    key = 'True;
+    value = s * s - q;
+    key = 'False;
+    value =$ {ns = s + i; nq = q + i * i; ni = i + 1; s = ns; q = nq; i = ni} go
+  };
+  go = {
+    r = @rows~key=({i; n; 'gt}$)&#1
+  };
+  wantˍ25164150 = 25164150
+}

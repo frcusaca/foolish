@@ -1,0 +1,31 @@
+!! This Foolish program did not complete stepping within the limit of 1999999 steps !!
+{
+  doneˍrows = {
+    key = 'True;
+    value = t;
+    key = 'False;
+    value =$ {ni = i + 1; nt = t + i + 1; nd = 1; nc = 0; i = ni; t = nt; d = nd; c = nc} go
+  };
+  pairˍrows = {
+    key = 'True;
+    value = 1;
+    key = 'False;
+    value = 2
+  };
+  dividesˍrows = {
+    key = 'True;
+    value =$ {nd = d + 1; nc = c + @pairˍrows~key=({d * d; t; 'eq}$)&#1; d = nd; c = nc} go;
+    key = 'False;
+    value =$ {nd = d + 1; d = nd} go
+  };
+  rows = {
+    key = 'True;
+    value = @doneˍrows~key=({c; 500; 'gt}$)&#1;
+    key = 'False;
+    value = @dividesˍrows~key=({t - t / d * d; 0; 'eq}$)&#1
+  };
+  go = {
+    r = @rows~key=({d * d; t; 'gt}$)&#1
+  };
+  wantˍ76576500 =$ {i = 1; t = 1; d = 1; c = 0} go  !! BRANING
+}

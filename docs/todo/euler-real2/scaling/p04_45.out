@@ -1,0 +1,47 @@
+{
+  revˍrows = {
+    key = 'True;
+    value = acc;
+    key = 'False;
+    value =$ {nn = n / 10; nacc = acc * 10 + n - n / 10 * 10; n = nn; acc = nacc} rev
+  };
+  rev = {
+    r = @revˍrows~key=({n; 0; 'eq}$)&#1
+  };
+  isˍpalindromeˍrows = {
+    key = 'True;
+    value = a * b;
+    key = 'False;
+    value = best
+  };
+  beatsˍbestˍrows = {
+    key = 'True;
+    value = @isˍpalindromeˍrows~key=({{n = a * b; acc = 0; r = @revˍrows~key=({n; 0; 'eq}$)&#1}$; a * b; 'eq}$)&#1;
+    key = 'False;
+    value = best
+  };
+  record = @beatsˍbestˍrows~key=({a * b; best; 'gt}$)&#1;
+  nextˍaˍrows = {
+    key = 'True;
+    value = a - 1;
+    key = 'False;
+    value = a
+  };
+  nextˍbˍrows = {
+    key = 'True;
+    value = a - 1;
+    key = 'False;
+    value = b - 1
+  };
+  atˍlowˍend =$ {b; 10; 'eq};
+  rows = {
+    key = 'True;
+    value = best;
+    key = 'False;
+    value =$ {nbest = record; na = @nextˍaˍrows~key=atˍlowˍend&#1; nb = @nextˍbˍrows~key=atˍlowˍend&#1; best = nbest; a = na; b = nb} go
+  };
+  go = {
+    r = @rows~key=({a; 10; 'lt}$)&#1
+  };
+  wantˍx = 1221
+}

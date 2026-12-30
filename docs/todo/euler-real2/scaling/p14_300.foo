@@ -1,0 +1,29 @@
+{
+
+	!! Euler 14: the start below a bound whose Collatz chain has the most terms.
+	!! Real bound: below 1000000 (answer 837799). Changed from the small-bound case: an outer loop over every
+	!! start `s`, calling the same chain-length loop and keeping the longest so far.
+
+	!! The chain length, exactly as in the small-bound case (`n - n / 2 * 2` is n mod 2).
+	collatz_rows = {
+		key = 'True; value = ({nn = n / 2; nlen = len + 1; n = nn; len = nlen} go)$;
+		key = 'False; value = ({nn = 3 * n + 1; nlen = len + 1; n = nn; len = nlen} go)$
+	};
+	rows = {
+		key = 'True; value = len;
+		key = 'False; value = @collatz_rows~key=({n - n / 2 * 2, 0, 'eq}$)&#1
+	};
+	go = {r = @rows~key=({n, 1, 'eq}$)&#1};
+
+	!! The outer loop: `best` is the start with the longest chain so far, `blen` that chain's length.
+	len_s = ({n = s; len = 1} go)$;
+	best_rows = {key = 'True; value = s; key = 'False; value = best};
+	blen_rows = {key = 'True; value = len_s; key = 'False; value = blen};
+	outer_rows = {
+		key = 'True; value = best;
+		key = 'False; value = ({nbest = @best_rows~key=({len_s, blen, 'gt}$)&#1; nblen = @blen_rows~key=({len_s, blen, 'gt}$)&#1; ns = s + 1; best = nbest; blen = nblen; s = ns} outer)$
+	};
+	outer = {r = @outer_rows~key=({s, 300, 'eq}$)&#1};
+
+	want_x = ({s = 1; best = 1; blen = 1} outer)$;
+}

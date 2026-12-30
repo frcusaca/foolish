@@ -1,0 +1,3 @@
+file=p14.foo status=done rc=0 secs=4.289 peak_kb=746316 time_says=4.27 s 745072 KB
+  wantˍ837799 =$ {s = 1; best = 1; blen = 1} outer  !! BRANING
+STATS steps=2000000 slots=1719238 max_path_depth=1254 descent_visits=0 path_pushes=568971 rebuilds=1 shadow_compared=0 shadow_skipped=0 pattern_matches=5970968 regex_compiles=21 regex_ms=0 climb_branes=1152381 copied_nodes=2458098

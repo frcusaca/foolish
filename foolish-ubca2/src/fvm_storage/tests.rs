@@ -6231,3 +6231,44 @@ fn sources_at_the_limits_compile_evaluate_and_render_on_a_small_stack() {
         assert!(rendered.is_ok(), "{shown}...: {rendered:?}");
     }
 }
+
+/// The pin `docs/todo/nested-call/top_statement_with_nested_call_in_loop.foo` (Euler 21, original form),
+/// run whole under a bound: `d(d(a))` as a top-level statement and in a row value that a loop
+/// recoordinates. All five of its `want_db`, `want_nt`, `want_nt220`, `want_db220` and `want_db218` are
+/// 220, `want_b` 284. This is the guard that the two repairs of rule (c) (the positional exception of
+/// e89213b6 and the F2 limit of 3ef70d21) keep each other honest: the F2 limit once undid the exception
+/// here and nothing failed, because the unit tests carried no `@` lookup table in the argument's call.
+///
+/// This test needs the resumable stepper (no depth cap, a step budget of its own); on the work branch,
+/// which lacks it, it is replaced by the einmo case `foop/37/w02_call_in_an_argument_through_a_lookup_table`.
+#[test]
+fn the_nested_call_pin_from_euler_21_gives_220() {
+    let program = include_str!("../../../docs/todo/nested-call/top_statement_with_nested_call_in_loop.foo");
+    let mut storage = FVMStorage::new();
+    let roots = compiler::compose_program_with_system(&mut storage, program).expect("pin compiles");
+    let mut steps = 0;
+    while steps < 2_000_000 && !storage.get_nyes(roots[0]).is_constanic() {
+        roots[0].step(&mut storage);
+        steps += 1;
+    }
+    assert!(
+        storage.get_nyes(roots[0]).is_constanic(),
+        "the pin must settle within 2 000 000 steps"
+    );
+    let result = compiler::program_result(&storage, roots[0]).unwrap_or(roots[0]);
+    // The statements of the pin, in order: the six `want_` ones are the last six.
+    for (index, name, want) in [
+        (12, "want_b", 284),
+        (13, "want_db", 220),
+        (14, "want_nt", 220),
+        (15, "want_nt220", 220),
+        (16, "want_db220", 220),
+        (17, "want_db218", 220),
+    ] {
+        assert_eq!(
+            stmt_int_and_nyes(&storage, result, index),
+            (Some(want), Nyes::Constant),
+            "{name}"
+        );
+    }
+}
