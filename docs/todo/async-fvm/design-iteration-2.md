@@ -130,3 +130,154 @@ The scheduler consequence: RW is implementable without a new NYES. A search that
 scheduler-private "parked on T" mark and is retried when T becomes constanic (`set_nyes` is the single writer
 of NYES: [code: `ProtoBrane::set_nyes`, pub(crate)]). WOCONSTANIC cannot serve, because it is terminal for
 stepping: it is revived only by a recoordination copy.
+
+## 2. Garbage collection under "no skipping of parents"
+
+### 2.1 What "a finished caller frame must stay walkable" really requires
+
+A search walks the frames on the PARENT CHAIN of the searching node (`ab_climb`: `get_my_statement`,
+`home_brane`, `find_stmt_index`, scan the prefix) [code: search_dispatch.rs `ab_climb`]. So a frame must stay
+walkable exactly while some live node sits beneath it. Two cases:
+
+- **A returned call.** The callee's joined brane (`ConcatHelper`) is built by `populate_concat_helpers` as
+  `ubc_children[0]` of the `Concatenation`; the call's `$` or `&#1` result is a COPY of the tail body
+  (`clone_stmt_result`). Nothing live sits beneath it afterwards, with three exceptions that today keep it
+  alive: (a) a conclusive integer body is SHARED by pointer, and a shared node keeps its original parent, so
+  its parent chain runs into the returned frame; (b) the result carries a `FoolRef` (`ubc_children[1]`) whose
+  referent is the tail statement inside the frame; (c) `copied_statements` and the like are cleared per copy, so
+  not an issue. Cutting (a) and (b) makes a returned frame wholly unreachable. It then needs no record at all.
+- **A suspended frame** (the caller waiting for its callee, including the tail-shaped "only waiting to pass the
+  value up" case). It is on the callee's chain and cannot go (C2). What can go is the bulk inside it that no
+  reader of the frame can reach. That is the compact record.
+
+### 2.2 Two link-cutters, and why each is sound
+
+**L1. Return an integer by value, not by sharing the node.** In `revive_at`, when the node is conclusive, not a
+brane, not a mark, and `value()` is an `IndepInt`, allocate a fresh `IndepInt` under `new_parent` instead of
+returning the same pointer. Readers of the old shared node, checked one by one [code: the listed functions]:
+`default_equal` / `as_i64` read the value (equal); `is_shared_by_a_copy` reads spec and NYES (equal);
+`reference_of` compares `foolish_children(target).first()` with the held pointer, and a search to reference
+never goes through `revive_at` (`found_by_reference`), so its held pointer is untouched; `is_at_or_beneath` and
+`home_brane` are asked of searching nodes and found statements, never of an integer leaf [inference; shadow
+check G3]. Observable difference: arena indices and `ubc_children` order, visible only in the detailed
+renderer (owner question 6). Slot count per copy rises by at most one leaf where there was none, so step
+counts are unchanged (a leaf IndepInt is born INDEPENDENT; copying does not step it, `initial_nyes`).
+
+**L2. Drop the `FoolRef` unless a contexted search can read it.** A `FoolRef` is read by exactly: the
+contexted search whose ANCHOR CHILD is the node that holds it (`contexted_search_from_anchor` reads
+`foolish_children(ptr)[0].ubc_children[1]`); `reference_of` on that node; and `is_a_copy_made_for_a_read_of`
+walking up from a pending search [code: search_dispatch.rs]. The first condition is fixed by the source: the
+holder's `parent` is a `Search` or `Index` with `contexted: true`, and `parent` never changes (and a shared
+child keeps its original parent, which is the original contexted node). So: keep `[1]` while the holder is
+pre-constanic or its parent is a contexted search/index; drop it when the holder is conclusive and its parent
+is anything else. This is iteration 1's Q7 answered by reading, not by ruling; I still ask (question 7)
+because FOOP-23 calls the reference "strong".
+
+### 2.3 The compact frame record
+
+Not a new structure at first. The record of a suspended brane is what the existing structures hold once the
+bulk is trimmed:
+
+```
+brane slot (ConcatHelper | Brane)        keeps: spec kind, nyes, parent link, foolish_children list
+  statement slot S_i                     keeps: identifier (name), line_number, nyes, parent, foolish_children=[B_i]
+    body slot B_i (opaque, see 2.4)      keeps: spec kind, nyes, ubc_children=[V_i]
+      value slot V_i                     an IndepInt (fresh leaf), or the shared Creation, or a brane value (recursively a record)
+```
+
+Everything else reachable only through `B_i` (its written operands, its other results, `FoolRef`s, joined
+helper copies, search-clone intermediates) is freed. The position index is the statement's place in the list
+(already there); the home-brane link is `parent`; the climb links (`ClimbLinks`: `stmt_up`, `brane_up`,
+`parent`, `depth`, `jump`) are already stored per slot in the perf branch [code: climb.rs]. A packed form
+(name id, nyes, i64 per entry, no slots) would be smaller still, but statement and body POINTERS are the
+currency of `FoolRef`, `reference_of`, shared statements and `is_at_or_beneath`, so packing needs virtual
+statement pointers and touches every reader. Not recommended before version 1 is measured.
+
+### 2.4 Opaque nodes
+
+A node B is **opaque** when all of these hold (each is a check at one point, in the collector):
+
+1. NYES is CONSTANT or INDEPENDENT (not NK: the renderer reverts an NK scalar to its written form, so its
+   written tree is read; `is_shared_by_a_copy` shares constantew nodes, but NK is also printed).
+2. Not `Brane`, `ConcatHelper`, `Concatenation`, `Creation`, `FoolRef`, or a mark (`StayFoolish`,
+   `StayFullyFoolish`, `UnstayFoolish`): marks are reproduced from `foolish_children` by `revive_as_written` and
+   `revive_mark_verbatim`, and a mark that has found nothing keeps its content.
+3. `value()` ends at an `IndepInt` or a `Creation` (a creation's identity is a pointer, and a named creation's
+   name is its parent statement, `get_display_name`, so the statement slot stays).
+4. Its `parent` is not a contexted `Search`/`Index` (it may be an anchor whose `FoolRef` is read, and copies of
+   a pending contexted search share it).
+5. It is not beneath a live mark, not the body of a null-characterized statement (route checks read prior
+   bodies, `check_null_const_conflict`), and its home brane has no `unsteppable_cause` (the cause statement
+   "reverts to Foolish keeping its written value", a rendering read).
+6. It is **generated**: allocated by a copy, join or search result, not part of the program tree the renderer
+   prints. The printed tree is never trimmed in the first version: an in-flight top-level statement is printed
+   as written at a step-budget cut (`render_written_operand` sends a `Search` or `Index` straight to its
+   written form), and `foop/62/infinite_loop` is checked output [code: sequencer.rs `process_form`].
+
+### 2.5 Reader by reader: does the compact record suffice?
+
+Each reader below was read in the code; "yes" means every field it reads is among the kept fields.
+
+| # | Reader [code] | What it reads from a concluded statement or its body | Verdict |
+|---|---|---|---|
+| 1 | `BraneNavigator::new` / `next_candidate` [search_engine.rs] | the brane's `foolish_children` list; each candidate's slot | yes |
+| 2 | `SearchPredicate::Name`, `matches_pattern` | candidate identifier (`searchable_name`) | yes (name kept) |
+| 3 | `check_body_nyes` | `foolish_children(S)[0]` NYES | yes (B kept, NYES unchanged) |
+| 4 | `Value`, `NameValue` via `default_equal` | B's NYES, `as_i64`, `value()` kind, creation pointer identity | yes (V is the same integer or the same creation pointer; branes give `Unknowable` from kind alone) |
+| 5 | `Index` predicate, `stmt_count`, `find_stmt_index` | list length and positions | yes |
+| 6 | `contexted_search_from_anchor` | anchor `ubc_children[1]` FoolRef, referent's `home_brane`, position, brane length | yes for anchors (2.4 item 4 keeps their FoolRef); a dropped FoolRef is never an anchor's |
+| 7 | `handle_found` / `clone_stmt_result` / `revive_at` share-not-clone | B's NYES and spec; shares B (or a leaf, L1) | yes. If B is NOT constantew (ECONSTANIC, WOCONSTANIC) the copy rebuilds from `foolish_children` and carried `ubc_children`: those statements are not opaque and are never trimmed |
+| 8 | `found_by_reference`, `reads_by_reference`, `sift_holds_unresolved_relative_index`, `settle_a_read_of_itself`, `reference_of` | B's written tree for an unresolved unanchored `#-N` (none can lie under a conclusive node: an operator is conclusive only if every operand is, and an unresolved index is ECONSTANIC); the `ubc_children().first()` ring chain; `foolish_children(target).first() == held` | yes: B remains a slot, so pointer identity holds; ring chain ends at V; **assert in shadow** |
+| 9 | `carried_result_holds_a_valueless_reference`, `carried_result_counts_by_position`, `carried_result_misses_an_explicit_reference` | walks written and result children of a carried result, looking for unresolved indexes/by-ref searches | yes by the same argument as 8, **assert in shadow** |
+| 10 | `populate_concat_helpers`, `apply_null_const_rule_to_merged_stmt`, `check_null_const_conflict`, `check_recoordinated_null_const_conflict`, `check_rename_of_named_creation` | prior bodies' values; statements of constituents (shared if conclusive) | yes for opaque statements; nully-named statements are excluded (2.4 item 5) |
+| 11 | `decide_brane_nyes` / `decide_nyes_due_to_children` | children NYES only | yes |
+| 12 | `FirPointer::value`, `as_i64`, `settled_constanic_result` | `ubc_children.first()` chain | yes: B then V |
+| 13 | `ab_climb`, `ib_search_by_pattern`, `climb_direct`, `is_at_or_beneath` | parent, jump, depth, climb links of live nodes and found statements | yes **provided no live node's parent chain passes through a freed slot** (rule in 2.6) |
+| 14 | `sf_found`, `revive_mark_verbatim`, `revive_unstaying` | pointer compare of an SF's result with its written content; mark content | not served for anything beneath a mark: excluded |
+| 15 | Sequencer `process_form`, `render_written_operand`, `nk_reason`, `annotate` | conclusive result renders as its value; written form for NK scalar, route 3, nameless creation, unfinished statements | yes for generated opaque nodes (never printed); **no** for printed-tree nodes (excluded) |
+| 16 | `DetailedRenderer`, unit tests walking the arena, `step_until*` (matches the root's front task) | every slot | **not served**: needs collection off |
+| 17 | The `Vec<FirPointer>` returned by `evaluate_arena` | the root statements | roots, kept |
+
+**Readers the record cannot serve, and what they would need:** (16) a keep-everything mode, as
+iteration 1's R4; (15) for printed nodes, the written tree, which is why they are excluded; (14) the mark
+content; (7)/(9) for inconclusive statements the written skeleton, which is why only constantew bodies are
+opaque. In a loop frame the inconclusive minority is small (the lookup-table rows live once, outside the
+frames) [inference].
+
+### 2.6 The reachability rule
+
+A slot is **live** iff reachable from the roots by these edges, and may be freed otherwise:
+
+- **Roots:** the arena root; every node on the stepper path (`StepPath`) with its `tasks`; the pointers
+  `evaluate_arena` returns; in keep-everything mode, all slots.
+- **E-parent:** `parent(X)`, for every live X. This is the closure that makes C2 hold: a frame on a live node's
+  chain is live. (A link-only node could later be skipped in the chain by the climb links; not needed first.)
+- **E-written:** `foolish_children(X)` unless X is opaque.
+- **E-result:** `ubc_children[0]` of a constanic X; all of `ubc_children` of a pre-constanic X; `[1]` only per L2.
+- **E-ref:** `FoolRef.referent`, `unsteppable_cause`, `tasks`.
+
+Liveness is monotone only if no trimmed node regains a reader: a node's opacity depends on NYES, spec and parent,
+all of which are final for a CONSTANT node, so a trimmed node is never "un-trimmed".
+
+### 2.7 How to test it: poison mode and shadow mode
+
+`FVMStorage::validate` is the single funnel for every access (`get`, `get_nyes`, `with_mut`, `foolish_children`,
+`parent`, all call it) [code: fvm_storage.rs `validate`], and it already asserts generation equality ("stale
+pointer"). Exactly as for the stepper:
+
+1. **Mark-only shadow (G3).** The collector computes the dead set at intervals but frees nothing. A
+   `dead: Vec<bool>` is consulted in `validate`: reading a slot that was marked dead panics. Behaviour is
+   untouched, so the run is byte-identical, and every read of a would-be-freed slot over the whole suite
+   (`cargo test --workspace`, `einmo_gate_checked`, the Euler small rungs) is a test failure naming the reader.
+   The same run reports the census (how much is dead, and the edge kind that keeps the rest alive).
+2. **Poison (G5).** Free for real: bump the generation, overwrite the payload with a trap value, never reuse.
+   A read through a stored index is caught too. One hole I read: `climb.rs` stores `u32` indices and rebuilds
+   pointers with `pointer_at`, which uses generation 0 [code], so after generation bumps the links must carry
+   the generation or be cleared for freed slots.
+3. **Reuse.** Only after poison is clean over the suite: free list, generation bump on reuse.
+4. **Differential.** For L1 and L2 (which change structure, not just liveness), run each program with and without
+   and compare printed output, steps and slots allocated. Programs: the 354 checked inputs, problems3, the
+   Euler rungs in `docs/todo/euler-real2/small/`.
+
+Coverage limit, stated plainly: poison finds reads that happen in the programs run. The rule's soundness argument
+is the reader table, not the tests; the tests catch my misreadings.
