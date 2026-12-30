@@ -281,3 +281,83 @@ pointer"). Exactly as for the stepper:
 
 Coverage limit, stated plainly: poison finds reads that happen in the programs run. The rule's soundness argument
 is the reader table, not the tests; the tests catch my misreadings.
+
+## 3. Memory arithmetic
+
+### 3.1 The measured base
+
+All from `euler-real2/results.md` §E and `s1-results.md`, and F1/F2 above. Calls are `slots / depth * 6` style
+estimates: depth per call is 5 to 6 [measured], so calls = depth / 6 [inference].
+
+| Program | Steps | Slots | RSS | Depth | Bytes/slot | Bytes/step | Calls (depth/6) | Steps and bytes per call |
+|---|---|---|---|---|---|---|---|---|
+| count-down 1024 | 94,508 | 90,285 | 38.5 MB | 5,136 | 360 | 360 | 1,024 | 92 steps, 88 slots, 32 KB |
+| Euler 7, 2M-step cut | 2.0 M | 2.70 M | 1128 MB | 59,222 | 418 | 564 | about 9,900 | about 200 steps, 273 slots, 114 KB |
+| Euler 10 | 2.0 M | 2.15 M | 914 MB | 58,103 | 425 | 457 | about 9,700 | about 206 steps, 222 slots, 94 KB |
+| Euler 12 | 2.0 M | 2.57 M | 1075 MB | 54,980 | 418 | 538 | about 9,200 | about 218 steps, 281 slots, 117 KB |
+| Euler 14 | 2.0 M | 1.72 M | 745 MB | 1,254 | 433 | 373 | unwinds | |
+| Euler 21 | 2.0 M | 2.31 M | 963 MB | 1,537 | 417 | 482 | unwinds | |
+
+Flat loops (7, 10, 12) never unwind: depth is proportional to iterations. Unwinding loops (4, 14, 21) finish
+an inner loop and return, so their live depth stays at about 1.2 to 6.4 thousand path nodes.
+
+### 3.2 Cheap mechanical saving: the slot
+
+`size_of` reasoning on 64-bit, not run (I could not build) **[inference]**:
+
+| Field | Bytes | Why fat | Cheap fix |
+|---|---|---|---|
+| `FirPointer` | 16 (`ArenaId` u64, index u32, generation u32) | the arena id is per-pointer; no niche | 8 bytes (index+generation), arena id checked in debug only; halves every `Vec<FirPointer>` element, `parent`, `jump`, `unsteppable_cause` (24 as `Option`, since no niche) |
+| `FirSpec` | about 120 | the `Statement` variant holds an `Identifier` inline: three `String` (72), `Characterizations` (a `Vec<String>` plus a bool, 32), a bool, plus `line_number` | `Rc<Identifier>` (8) makes `FirSpec` about 32 (next largest: `Search` with a `String` and five bools, `Concatenation` with a `Vec`); `Rc<str>` for the pattern; **one-line type change** |
+| `ProtoBrane` | about 232 | spec 120, `ubc_children` Vec 24, `tasks` VecDeque 32, `alarm_reason` Option<String> 24, `unsteppable_cause` 24, two flags | `alarm_reason` and `unsteppable_cause` are rare: one `Option<Box<Extra>>` (8); `tasks` empty after conclusion: `Option<Box<VecDeque>>` (8) |
+| `Slot` extras | 88 | `parent` 16, `jump` 16, `depth` 4, climb links 20, `foolish_children` Vec 24, `generation` 4 (+padding) | pointers 8 each; `ThinVec`-style lists 8 each |
+| Total `Slot` | about 320 (perf branch; about 300 on the base) | | lean target about 90 |
+
+The measured 360 to 433 bytes per slot exceeds 320: the remaining 40 to 110 is heap (every copied `Statement`
+clones three `String`s, minimum allocation 32 each, so about 100 bytes per statement slot; list buffers; the
+slot vector's growth) **[inference]**. So:
+
+- `Rc<Identifier>` alone: about 120 bytes off the struct and about 100 off each statement copy, **a saving of
+  perhaps 30 to 40 percent** per slot. One type change in `fvm_storage.rs`/`identifier.rs`; `FirSpec` derives
+  `PartialEq`, and `Rc<T>` compares by value, so the derive survives. (Single thread only; `Arc` if workers.)
+- All the fields above together: about 90 to 110 bytes per slot all-in, **about 3.5 to 4 times smaller** [guess].
+  Combined with GC this is multiplicative.
+
+### 3.3 What GC frees, per loop shape
+
+Residual per suspended call after L1, L2, opaque trimming and lean slots. Counting from `down`: the chain of
+pending nodes is the path (5 to 6 nodes per call: statement `r`, the `&#1` index, the value search, the `$`
+index, the `Concatenation`, the `ConcatHelper`), plus the helper's statement slots with their trimmed bodies.
+For Euler 7/10/12 the state statements per frame are about 6 (`e6_small`: `ns nq ni s q i`, so 6 statements x
+(statement + body + leaf) = 18 slots) plus the path 6 plus the shared argument statements, so **about 25 to 40
+slots per suspended call [guess]**.
+
+| Shape | Today per call | After GC at 385 B/slot | After GC and lean slots (about 100 B) |
+|---|---|---|---|
+| Flat loop (Euler 7, 10, 12) | 114 KB (7) | 25 to 40 slots x 385 = 10 to 15 KB | 2.5 to 4 KB |
+| Unwinding loop (4, 14, 21) | grows without bound | live depth only: about 1.5 k frames x 15 KB = about 23 MB | about 6 MB |
+
+In bytes per step: flat loops go from about 564 B/step (Euler 7) to about 12 to 20 B/step (4 KB per 200
+steps) [guess]; unwinding loops go to about zero net growth, because a returned frame is unreachable (2.1).
+
+### 3.4 Does it fit in 40 GiB?
+
+Real-bound step counts are the guesses of `euler-real2/results.md` §G (log-log fits through two or three rungs).
+
+| Euler | Steps at the real bound | Memory today (guess x measured B/step) | With GC + lean slots | Verdict |
+|---|---|---|---|---|
+| 21 | 4.0e8 | 190 GB | live depth only, tens of MB | **memory solved if frames really unwind**. Time at 2.3 to 5.2 us/step is 15 to 35 minutes, longer if the per-step cost keeps growing (guess) |
+| 14 | 1.4e11 | 52 TB | tens of MB | memory solved, **time is not**: 1.4e11 x 2.1 us = 3.4 days, at the 15.8 us/step the 20-minute run averaged it is 26 days. GC does not make 14 reachable; a faster `step` or a different program would |
+| 7 | 3.3e8 | 186 GB | calls = 3.3e8/200 = 1.65 M; x 2.5 to 4 KB = 4 to 7 GB | fits **if** the residual estimate holds [guess]. With 385-byte slots, 16 to 25 GB: also fits |
+| 12 | 3.1e9 | 1.6 TB | 14 M calls x 2.5 to 4 KB = 35 to 56 GB | marginal or not; the step count itself is uncertain by a factor 10 |
+| 10 | 1.9e10 | 8.6 TB | 92 M calls x 2.5 KB = 230 GB | no |
+| 4 | 7.7e7 | 29 to 37 GB | lean slots alone: 8 to 10 GB | fits with slots alone (GC would not matter much); time is 77.8 us/step, unexplained |
+
+An observation that is only a measurement: Euler 14 ran 2.1 us/step at 2 M steps and averaged 15.8 us/step over its
+20 minutes (76 M steps in 1,200 s), at depth only 1.3 k. Something other than depth grows with the run; the
+arena (28.9 GB, random access) is the candidate (page faults, cache and TLB misses) **[inference]**. If so, GC
+also buys time.
+
+What is a guess, plainly: every residual per call; all real-bound step counts; the 3.5 to 4 times slot
+figure; the 15.8 versus 2.1 explanation. What is measured: the bytes per slot and per step, the depth, and the
+per-call slot counts of count-down.
