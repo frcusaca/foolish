@@ -1,0 +1,25 @@
+{
+
+	!! Rosetta "Longest increasing subsequence", its LENGTH for a short list of integers. The list 10 9 2 5 3 7 has
+	!! longest increasing subsequences 2 5 7 and 2 3 7, length 3. lis(i, b) is the length of the best subsequence taken
+	!! from places i onward using only values above b: past the end it is 0; a value not above b is skipped; otherwise
+	!! the best of taking it (1 + lis after it, with the bound raised to it) and skipping it. No memo, so the budget
+	!! takes the list to six items. The list is a table (key = place; value = item), handed in as `a`.
+	!! The item at the current place is read once, in the function body (`cur`): read inside the tables `rows` and
+	!! `choose`, a list handed in as `a` is found NK, or an outer `a` wins silently (docs/todo/problems4/defects/d1_*).
+	first = {key = 1; value = 10; key = 2; value = 9; key = 3; value = 2; key = 4; value = 5; key = 5; value = 3; key = 6; value = 7};
+	best = {key = 'True; value = take; key = 'False; value = skip};
+	choose = {
+		key = 'True; value = ({take = 1 + ({ni = i + 1; nb = cur; i = ni; b = nb} lis)$; skip = ({ni = i + 1; i = ni} lis)$} wrap)$;
+		key = 'False; value = ({ni = i + 1; i = ni} lis)$
+	};
+	wrap = {r = @best~key=({take, skip, 'gt}$)&#1};
+	rows = {
+		key = 'True; value = 0;
+		key = 'False; value = @choose~key=({cur, b, 'gt}$)&#1
+	};
+	lis = {cur = @a~key=(i)&#1; r = @rows~key=({i, n, 'gt}$)&#1};
+
+
+	want_3_for_6 = ({n = 6; i = 1; b = 0 - 1; a = first} lis)$;
+}

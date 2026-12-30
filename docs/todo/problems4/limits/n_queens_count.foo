@@ -1,0 +1,26 @@
+{
+
+	!! Rosetta "N-queens problem", only the COUNT of solutions: 2 for n = 4, 10 for n = 5, 4 for n = 6. Rows are placed
+	!! one at a time (y) and the column tried is c. A square is attacked when its column c, its diagonal y + c or its
+	!! anti-diagonal y - c is already taken, so the three sets of taken lines are three tables, each read with a
+	!! default row in front (08_memory_game explains the trick) and extended by concatenation when a queen is placed.
+	!! No bit masks: Foolish has no bitwise operators, and the three tables do the same job.
+	pick = {
+		key = 'True; value = ({ncs = (cs {key = c; value = 1}); nd1 = (d1 {key = y + c; value = 1}); nd2 = (d2 {key = y - c; value = 1}); ny = y + 1; nc = 1; cs = ncs; d1 = nd1; d2 = nd2; y = ny; c = nc} q)$ + ({nc = c + 1; c = nc} q)$;
+		key = 'False; value = ({nc = c + 1; c = nc} q)$
+	};
+	scan = {
+		key = 'True; value = 0;
+		key = 'False; value = @pick~key=({ms, 0, 'eq}$)&#1
+	};
+	rows = {
+		key = 'True; value = 1;
+		key = 'False; value = @scan~key=({c, n, 'gt}$)&#1
+	};
+	q = {
+		ms = @({key = c; value = 0} cs)?key=(c)&#1 + @({key = y + c; value = 0} d1)?key=(y + c)&#1 + @({key = y - c; value = 0} d2)?key=(y - c)&#1;
+		r = @rows~key=({y, n, 'gt}$)&#1
+	};
+
+	want_2_for_4 = ({n = 4; y = 1; c = 1; cs = {}; d1 = {}; d2 = {}} q)$;
+}
