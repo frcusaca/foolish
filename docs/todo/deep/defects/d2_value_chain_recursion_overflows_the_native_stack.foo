@@ -5,7 +5,7 @@
 !!   expected : r0 = 0, exit 0
 !!   observed : with `ulimit -s 128` (a deliberately small stack): exit 134, stack overflow, during stepping
 !!              (no STATS line).  This file has N = 800; N = 700 passes, 725 aborts at 128 KB.
-!!              At the default 8 MB the same program overflows at about N = 45 000 (see README: native-stack table).
+!!              At the default 8 MB the same program overflows at about N = 52 000 (extrapolated; 50 000 ran fine; see README).
 !!   run      : (ulimit -s 128; foolish-cli run --max-steps 100000000 d2_value_chain_recursion_overflows_the_native_stack.foo)
 {
 	downrows = {
