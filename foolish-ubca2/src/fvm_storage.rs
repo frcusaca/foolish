@@ -2591,7 +2591,10 @@ impl FVMStorage {
             if !seen.insert(node) {
                 continue;
             }
-            if matches!(self.get(node), FirSpec::Brane { .. } | FirSpec::Concatenation { .. }) {
+            if matches!(
+                self.get(node),
+                FirSpec::Brane { .. } | FirSpec::Concatenation { .. }
+            ) {
                 continue;
             }
             operands.push(node);
@@ -2616,7 +2619,12 @@ impl FVMStorage {
             at = self.parent(at);
         }
         self.carried_result_own_operands(search).into_iter().any(|node| {
-            let FirSpec::Search { pattern, anchored: false, .. } = self.get(node) else {
+            let FirSpec::Search {
+                pattern,
+                anchored: false,
+                ..
+            } = self.get(node)
+            else {
                 return false;
             };
             let name = pattern.strip_prefix('^').unwrap_or(pattern);
