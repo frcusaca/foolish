@@ -1,0 +1,18 @@
+!! DEFECT d1 (deep study).  Recursion that BUILDS a brane nested N deep; the program is correct and the stepping
+!! finishes (STATS line printed), then printing the result recurses once per level on the native stack.
+!!   expected : the program prints r0 as a brane nested 5000 deep, exit 0
+!!   observed : `thread 'main' has overflowed its stack`, `fatal runtime error: stack overflow, aborting`, exit 134
+!!              (release build, default 8 MB stack, nothing on stdout).  N = 4324 prints; N = 4325 aborts.
+!!              With `ulimit -s unlimited` N = 5000 prints.  With `ulimit -s 1024`: N = 520 prints, 540 aborts.
+!!   pass     : the renderer: Renderer::render_brane -> render_statement -> render_expr -> render_process_or_result
+!!              -> process_form (foolish-ubca2/src/sequencer.rs), seen under gdb on the dev build.
+!!   same for a copy of the deep value (`c = ...; r0 = c;` : N = 4325 for each), and for a deep brane that is only
+!!   held in a statement and printed.  The 128 nesting limit is on SOURCE; this nesting is built at run time.
+{
+	mkrows = {
+		key = 'True; value = {leaf = 7};
+		key = 'False; value = {x = ({n = n - 1} mk)$}
+	};
+	mk = {r = @mkrows~key=({n, 0, 'eq}$)&#1};
+	r0 = ({n = 5000} mk)$;
+}

@@ -360,13 +360,92 @@ def nested2(it, v, rnd):
     return s, {'r0': str(it * (it + 1) // 2)}, it
 
 
+def ack(it, v, rnd):
+    """Ackermann with m fixed at v + 1 and n = it: the recursive call is an ARGUMENT of the outer call."""
+    import sys
+    sys.setrecursionlimit(1000000)
+    m0 = v + 1
+    if (m0 == 3 and it > 6) or (m0 == 2 and it > 40):
+        return None
+    calls = [0]
+
+    def a(m, n):
+        calls[0] += 1
+        if m == 0:
+            return n + 1
+        if n == 0:
+            return a(m - 1, 1)
+        return a(m - 1, a(m, n - 1))
+    e = a(m0, it)
+    s = ("\tarows = {key = 'True; value = n + 1; key = 'False; value = ({m = m; n = n} a2)$};\n"
+         "\ta = {r = @arows~key=({m, 0, 'eq}$)&#1};\n"
+         "\ta2rows = {\n\t\tkey = 'True; value = ({n = 1; m = m - 1} a)$;\n"
+         "\t\tkey = 'False; value = ({n = ({m = m; n = n - 1} a)$; m = m - 1} a)$\n\t};\n"
+         "\ta2 = {r = @a2rows~key=({n, 0, 'eq}$)&#1};\n\tr0 = ({m = %d; n = %d} a)$;\n" % (m0, it))
+    return s, {'r0': str(e)}, calls[0]
+
+
+def cyc3(it, v, rnd):
+    """Three functions calling each other in a ring; the one that meets n = 0 answers its own number."""
+    s = ""
+    for i, nm in enumerate(('fa', 'fb', 'fc')):
+        nxt = ('fb', 'fc', 'fa')[i]
+        if v == 0:
+            s += ("\t%srows = {key = 'True; value = %d; key = 'False; value = ({n = n - 1} %s)$};\n"
+                  "\t%s = {r = @%srows~key=({n, 0, 'eq}$)&#1};\n" % (nm, i + 1, nxt, nm, nm))
+        else:
+            s += ("\t%srows = {key = 'True; value = %d; key = 'False; value = ({p - 1} %s)$};\n"
+                  "\t%s = {@p = #-1; r = @%srows~key=({p, 0, 'eq}$)&#1};\n" % (nm, i + 1, nxt, nm, nm))
+    s += "\tr0 = ({%s%d} fa)$;\n" % ('' if v else 'n = ', it)
+    return s, {'r0': str(it % 3 + 1)}, it
+
+
+def tabsum(it, v, rnd):
+    """Recursion whose body reads a long data table by key (a lookup row per level)."""
+    if it > 1000:
+        return None
+    vals = [rnd.randint(-50, 99) for _ in range(it + 1)]
+    rows = "".join("\t\tkey = %d; value = %s;\n" % (k, ("0 - %d" % -x) if x < 0 else x) for k, x in enumerate(vals))
+    rows = rows.rstrip(";\n") + "\n"
+    if v == 0:
+        s = ("\tdata = {\n%s\t};\n\tsrows = {\n\t\tkey = 'True; value = 0;\n\t\tkey = 'False; value = "
+             "@data~key=(n)&#1 + ({n = n - 1} ts)$\n\t};\n"
+             "\tts = {r = @srows~key=({n, 0, 'lt}$)&#1};\n\tr0 = ({n = %d} ts)$;\n" % (rows, it))
+        return s, {'r0': str(sum(vals))}, it
+    # the lookup is in a sibling function called from the recursive row
+    s = ("\tdata = {\n%s\t};\n\tget = {r = @data~key=(n)&#1};\n\tsrows = {\n\t\tkey = 'True; value = 0;\n"
+         "\t\tkey = 'False; value = ({n = n} get)$ + ({n = n - 1} ts)$\n\t};\n"
+         "\tts = {r = @srows~key=({n, 0, 'lt}$)&#1};\n\tr0 = ({n = %d} ts)$;\n" % (rows, it))
+    return s, {'r0': str(sum(vals))}, it
+
+
+def nest(it, v, rnd):
+    """Recursion that BUILDS a brane nested `it` deep ({x = {x = ... {leaf = 7}}}); the value the renderer and
+    the copy and search code must hold.  The check `nest` is the number of `x = {` lines printed (run.py)."""
+    mk = ("\tmkrows = {\n\t\tkey = 'True; value = {leaf = 7};\n\t\tkey = 'False; value = {x = ({n = n - 1} mk)$}\n\t};\n"
+          "\tmk = {r = @mkrows~key=({n, 0, 'eq}$)&#1};\n")
+    if v == 0:
+        return mk + "\tr0 = ({n = %d} mk)$;\n" % it, {'nest': str(it)}, it
+    if v == 1:    # a copy of the deep value, and a copy of the copy
+        return (mk + "\tc = ({n = %d} mk)$;\n\tr0 = c;\n\tr1 = r0;\n" % it), {'nest': str(3 * it)}, it
+    if it > 300:
+        return None
+    # v2: walk down the deep brane one level per call, passing the brane as an argument
+    s = (mk + "\tdeep = ({n = %d} mk)$;\n"
+         "\twrows = {key = 'True; value = b.leaf; key = 'False; value = ({b = b.x; n = n - 1} walk)$};\n"
+         "\twalk = {r = @wrows~key=({n, 0, 'eq}$)&#1};\n\tr0 = ({b = deep; n = %d} walk)$;\n" % (it, it))
+    return s, {'r0': '7', 'nest': str(it)}, it
+
+
 SHAPES = {   # name: (function, number of variants)
     'down': (down, 6), 'sum': (sumn, 4), 'fibtree': (fibtree, 3), 'fibloop': (fibloop, 4),
     'gcdsub': (gcdsub, 2), 'gcdeuclid': (gcdeuclid, 2), 'collatz': (collatz, 1), 'digits': (digitsum, 1),
     'modpow': (modpow, 2), 'binrev': (binrev, 2), 'josephus': (josephus, 1), 'hanoi': (hanoi, 2),
     'evenodd': (evenodd, 2), 'twocall': (twocall, 3), 'factmod': (factmod, 2), 'nested2': (nested2, 2),
+    'ack': (ack, 3), 'cyc3': (cyc3, 2), 'tabsum': (tabsum, 2),
+    'nest': (nest, 3),
 }
-MAX_MODEL_ITS = 60000     # model iteration count above which a program is not written (steps stay near 2 M)
+MAX_MODEL_ITS = 60000   # (counted in the shape's own calls)     # model iteration count above which a program is not written (steps stay near 2 M)
 
 
 def build(seed, shape, v, it):

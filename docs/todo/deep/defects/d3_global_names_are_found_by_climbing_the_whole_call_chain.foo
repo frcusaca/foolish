@@ -1,0 +1,16 @@
+!! DEFECT d3 (deep study; performance, not correctness).  Steps grow linearly with N, time grows with N squared.
+!!   N = 1000: 92 340 steps, 0.29 s   N = 2000: 184 340 steps, 1.0 s   N = 4000: 368 340 steps, 3.75 s
+!!   FOOLISH_STATS=1: climb_branes 504 518 -> 2 009 018 -> 8 018 018 (x4 per doubling), found_iters the same,
+!!   pattern_matches the same: each lookup of the global names `down` and `downrows` climbs from the reader through
+!!   every enclosing call brane (one more per level of the recursion) before it reaches the top brane.
+!!   At N = 10 000 the run takes about 100 s, at 50 000 well over an hour.  The reference stepper is slower still
+!!   (O(depth) per step on top), so this is not a regression of the new stepper.
+!!   expected : r0 = 0 (it is)
+{
+	downrows = {
+		key = 'True; value = 0;
+		key = 'False; value = ({n = n - 1} down)$
+	};
+	down = {r = @downrows~key=({n, 0, 'eq}$)&#1};
+	r0 = ({n = 4000} down)$;
+}

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run every program of a manifest under three configurations and classify.
 
-usage: run.py DIR [--workers N] [--timeout S] [--only SUBSTR] [--maxits N] [--minits N]
+usage: run.py DIR [--workers N] [--timeout S] [--btimeout S] [--noref] [--only SUBSTR] [--maxits N] [--minits N]
 Config A  : the new stepper, DEFAULT 8 MB stack (`ulimit -s 8192`), what users run.
 Config A0 : only when A died: the new stepper with `ulimit -s unlimited` (tells a native-stack overflow from a bug).
 Config B  : FOOLISH_STEPPER=reference FOOLISH_MAX_DEPTH=1000000 under `ulimit -s unlimited` (old descent, cap lifted).
@@ -36,6 +36,7 @@ def values(out):
         if m:
             v = re.sub(r'\s*!!.*$', '', m.group(2)).strip()
             res[m.group(1)] = 'NK' if ('!! NK' in m.group(2) or v == '???') else v
+    res['nest'] = str(sum(1 for ln in out.split('\n') if ln.strip() == 'x = {'))
     return res
 
 
@@ -51,14 +52,26 @@ def status(r):
 
 
 def one(args):
-    d, rec, timeout = args
+    d, rec, timeout, btimeout, noref = args
     path = os.path.join(d, rec['id'] + '.foo')
     A = run(path, '8192', {}, timeout)
     res = {'id': rec['id']}
     A0 = None
     if status(A) in ('CRASH', 'TIMEOUT'):
         A0 = run(path, 'unlimited', {}, timeout)
-    B = run(path, 'unlimited', {'FOOLISH_STEPPER': 'reference', 'FOOLISH_MAX_DEPTH': '1000000'}, timeout)
+    if noref:
+        res['A'] = {k: A[k] for k in ('rc', 'stats', 'secs', 'err_head')}
+        res['A']['status'] = status(A)
+        res['A']['vals'] = values(A['out'])
+        res['A']['outhash'] = hash(A['out'])
+        if A0:
+            res['A0'] = {k: A0[k] for k in ('rc', 'stats', 'secs', 'err_head')}
+            res['A0']['status'] = status(A0)
+            res['A0']['vals'] = values(A0['out'])
+            res['A0']['outhash'] = hash(A0['out'])
+        res['B'] = {'rc': None, 'stats': {}, 'secs': 0, 'err_head': '', 'status': 'SKIPPED', 'vals': {}, 'outhash': 0}
+        return res
+    B = run(path, 'unlimited', {'FOOLISH_STEPPER': 'reference', 'FOOLISH_MAX_DEPTH': '1000000'}, btimeout)
     res['A'] = {k: A[k] for k in ('rc', 'stats', 'secs', 'err_head')}
     res['A']['status'] = status(A)
     res['A']['vals'] = values(A['out'])
@@ -84,12 +97,14 @@ def _unordered(ex, items):
 
 def main():
     d = sys.argv[1]
-    workers, timeout, only, lo, hi = 24, 60, None, 0, 10 ** 9
+    workers, timeout, btimeout, noref, only, lo, hi = 24, 60, None, False, None, 0, 10 ** 9
     a = sys.argv[2:]
     while a:
         k = a.pop(0)
         if k == '--workers': workers = int(a.pop(0))
         elif k == '--timeout': timeout = int(a.pop(0))
+        elif k == '--btimeout': btimeout = int(a.pop(0))
+        elif k == '--noref': noref = True
         elif k == '--only': only = a.pop(0)
         elif k == '--maxits': hi = int(a.pop(0))
         elif k == '--minits': lo = int(a.pop(0))
@@ -101,7 +116,7 @@ def main():
         done = {json.loads(l)['id'] for l in open(rp)}
     recs = [r for r in recs if r['id'] not in done]
     with open(rp, 'a') as out, ThreadPoolExecutor(workers) as ex:
-        for res in ex.map(one, [(d, r, timeout) for r in recs]) if False else _unordered(ex, [(d, r, timeout) for r in recs]):
+        for res in ex.map(one, [(d, r, timeout, btimeout or timeout, noref) for r in recs]) if False else _unordered(ex, [(d, r, timeout, btimeout or timeout, noref) for r in recs]):
             out.write(json.dumps(res) + '\n')
             out.flush()
 

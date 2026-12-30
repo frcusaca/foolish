@@ -12,6 +12,7 @@ Classes (first match wins):
   WRONG       A = B but A differs from the oracle
   NK          A = B and A prints NK where the oracle has a value
   MATCH       A = B = oracle, same steps and slots
+  MATCH-A / WRONG-A / NK-A   B was not run (--noref): A against the oracle only
 """
 import json, sys, os, collections
 
@@ -26,7 +27,13 @@ def classify(r, m):
         return 'CRASH-BOTH'
     if B['status'] in ('CRASH', 'TIMEOUT'):
         return 'BTIMEOUT'
-    a_ok, b_ok = A['status'] == 'OK', B['status'] == 'OK'
+    if B['status'] == 'SKIPPED':
+        got = A['vals']
+        if A['status'] == 'ALARM':
+            return 'ALARM'
+        if all(got.get(k) == v for k, v in m['expected'].items()):
+            return 'MATCH-A'
+        return 'NK-A' if any(got.get(k) == 'NK' for k in m['expected']) else 'WRONG-A'
     if A['status'] != B['status'] or A['vals'] != B['vals'] or A['stats'] != B['stats'] and not (
             A['stats'].get('steps') == B['stats'].get('steps') and A['stats'].get('slots') == B['stats'].get('slots')):
         return 'EQUIV'
