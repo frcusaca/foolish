@@ -9,6 +9,7 @@ coding."
 | [stepper-brief.md](stepper-brief.md) | The measured starting point and the first sketch (one of its rules is corrected by the design study, F3) |
 | [measurements-2026-12-18.md](measurements-2026-12-18.md) | Steps, arena slots, depth, time and memory against problem size, on an instrumented build |
 | [s2-results.md](s2-results.md) | Stage S2: the search costs removed (pattern compilation, shared-node sift, climb allocation, `is_at_or_beneath`), before and after |
+| [integration-report.md](integration-report.md) | The stepper and search-cost branch merged onto the work branch: conflicts, tests, a 47 192-program differential in six configurations, the real-bound Euler re-run, the recommendation |
 | [../climb/README.md](../climb/README.md) | The ancestral name climb: shares by name class, why a null-characterized name need not resolve to the system statement, the direct path and its proof, the miss-memo condition (results in `../climb/results.md`) |
 | [design-iteration-1.md](design-iteration-1.md) | The first design iteration: how evaluation proceeds today, what may be discarded, three scheduling architectures, concurrency, a staged path, prior art, nine questions for the human (Q1–Q9) |
 | [s1-results.md](s1-results.md) | Stages S0 (counters) and S1 (resumable path, shadow-checked against the old descent over the whole suite) built and measured on the experiment branch `claude/foop-37-stepper-1346c51b`; where the acceptance programs spend their time next |
@@ -25,4 +26,4 @@ Both, and the other order-dependent programs, are in [order-dependence.md](order
 
 **Date**: 2026-12-31
 **Updated By**: Claude Code / claude-sonnet-5-5
-**Changes**: Merged the stepper and search-cost branch: kept the index rows of both sides (`s1-results.md`, `s2-results.md`, `../climb/`, `design-iteration-2.md`, `order-dependence.md`) and added `integration-report.md` once it exists.
+**Changes**: Merged the stepper and search-cost branch: kept the index rows of both sides (`s1-results.md`, `s2-results.md`, `../climb/`, `design-iteration-2.md`, `order-dependence.md`) and added the row for `integration-report.md`.
