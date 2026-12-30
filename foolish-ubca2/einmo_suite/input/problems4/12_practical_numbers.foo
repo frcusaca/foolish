@@ -1,0 +1,30 @@
+{
+
+	!! Rosetta "Practical numbers": n is practical when every number below n is a sum of distinct divisors of n:
+	!! 1 2 4 6 8 12 16 18 20 24 28 30 32 36 40 42 ... Stewart's theorem avoids the subset search: write
+	!! n = p1 ** e1 * p2 ** e2 ... with p1 < p2 < ..., then n is practical exactly when p1 = 2 and every p(i) is at most
+	!! 1 + sigma(the part before it). One division at a time, sigma updates as sg = d * sg + sbase (sbase is sigma of the
+	!! part before this prime). 12 = 4 * 3 is practical (3 <= 1 + 7), 10 = 2 * 5 is not (5 > 1 + 3), odd n > 1 never is.
+	'mod = <<#-2 - #-2 / #-1 * #-1>>;
+	verdict = {key = 'True; value = 1; key = 'False; value = 0};
+	tail = {key = 'True; value = @verdict~key=({m, sg + 1, 'le}$)&#1; key = 'False; value = 1};
+	divide = {
+		key = 'True; value = 0;
+		key = 'False; value = ({nm = m / d; nsg = d * sg + sbase; m = nm; sg = nsg} prac)$
+	};
+	step = {
+		key = 'True; value = @divide~key=({d, sbase + 1, 'gt}$)&#1;
+		key = 'False; value = ({nd = d + 1; nsb = sg; d = nd; sbase = nsb} prac)$
+	};
+	rows = {
+		key = 'True; value = @tail~key=({m, 1, 'gt}$)&#1;
+		key = 'False; value = @step~key=({{m, d, 'mod}$, 0, 'eq}$)&#1
+	};
+	prac = {r = @rows~key=({d * d, m, 'gt}$)&#1};
+
+	want_1_for_12 = ({m = 12; d = 2; sg = 1; sbase = 1} prac)$;
+	want_0_for_10 = ({m = 10; d = 2; sg = 1; sbase = 1} prac)$;
+	want_1_for_20 = ({m = 20; d = 2; sg = 1; sbase = 1} prac)$;
+	want_0_for_15 = ({m = 15; d = 2; sg = 1; sbase = 1} prac)$;
+	want_1_for_28 = ({m = 28; d = 2; sg = 1; sbase = 1} prac)$;
+}

@@ -1,0 +1,84 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: problems4/16_report_repair_search.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-problems4/foolish-ubca2/einmo_suite
+producer: 35898f88
+producer-diff: sha256:ca519709a45011b06a788784e5c4b0af80a21e5640ecc582562b25c21d0b32b2
+generated: 2026-12-30T00:26:08.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Advent of Code 2020 day 1 in full: among the entries find the two that sum to 2020 and give their product.
+	!! The example report is 1721 979 366 299 675 1456 (answer 1721 * 299 = 514579). problems3/30 had to be TOLD the
+	!! partner, because a value search that finds nothing is NK and a table cannot select on NK. Here a miss is
+	!! answered by a default row in front: the partner test is `({key = w; value = 0} partners)?key=(w)&#1`, which
+	!! gives 1 for a present partner and 0 (the default) for an absent one. The loop walks the entries by place.
+	report = {key = 1; value = 1721; key = 2; value = 979; key = 3; value = 366; key = 4; value = 299; key = 5; value = 675; key = 6; value = 1456};
+	partners = {key = 1721; value = 1; key = 979; value = 1; key = 366; value = 1; key = 299; value = 1; key = 675; value = 1; key = 1456; value = 1};
+	found = {key = 'True; value = a * (2020 - a); key = 'False; value = ({ni = i + 1; i = ni} go)$};
+	rows = {
+		key = 'True; value = 0;
+		key = 'False; value = @found~key=({@({key = 2020 - a; value = 0} partners)?key=(2020 - a)&#1, 1, 'eq}$)&#1
+	};
+	go = {a = @report~key=(i)&#1; r = @rows~key=({i, 6, 'gt}$)&#1};
+
+	want_514579_from_1 = ({i = 1} go)$;
+	want_514579_from_2 = ({i = 2} go)$;
+	want_0_from_5 = ({i = 5} go)$;
+}
+①
+{
+  report = {
+    key = 1;
+    value = 1721;
+    key = 2;
+    value = 979;
+    key = 3;
+    value = 366;
+    key = 4;
+    value = 299;
+    key = 5;
+    value = 675;
+    key = 6;
+    value = 1456
+  };
+  partners = {
+    key = 1721;
+    value = 1;
+    key = 979;
+    value = 1;
+    key = 366;
+    value = 1;
+    key = 299;
+    value = 1;
+    key = 675;
+    value = 1;
+    key = 1456;
+    value = 1
+  };
+  found = {
+    key = 'True;
+    value = a * (2020 - a);
+    key = 'False;
+    value =$ {ni = i + 1; i = ni} go
+  };
+  rows = {
+    key = 'True;
+    value = 0;
+    key = 'False;
+    value = @found~key=({{key = 2020 - @a; value = 0; key = 1721; value = 1; key = 979; value = 1; key = 366; value = 1; key = 299; value = 1; key = 675; value = 1; key = 1456; value = 1}?key=2020 - a&#1; 1; 'eq}$)&#1
+  };
+  go = {
+    a = @report~key=i&#1;
+    r = @rows~key=({i; 6; 'gt}$)&#1
+  };
+  wantˍ514579ˍfromˍ1 = 514579;
+  wantˍ514579ˍfromˍ2 = 514579;
+  wantˍ0ˍfromˍ5 = 0
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:25922522caff0873c07a0ee79758e8f8b75b2fe2d3e70e336ad99f6f29610555","timestamp":"2026-12-30T00:26:08.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:25922522caff0873c07a0ee79758e8f8b75b2fe2d3e70e336ad99f6f29610555","timestamp":"2026-12-30T00:26:08.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"OB6TWGIqin3JL7QYu3dftC/lIjtLeY5g6aReNWXI96ETCO8UjSx76jXpmwBlOiZOxcq2OzALv7YeMlDXSJ6jDg==","produced_by":"einmo 0.1.0 sha256:25922522caff0873c07a0ee79758e8f8b75b2fe2d3e70e336ad99f6f29610555","timestamp":"2026-12-30T00:26:08.000000000Z"}
+{"key":"stage:checked","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"qxYwEyf1stwkJnscuovgKgizktaqNV1KeRLuQqpzkQ4LTtFc/wRHgYVweT8y+0teGe6ZFwo4T1jt//qRWHBBCg==","produced_by":"einmo 0.1.0 sha256:e69fd019b8cc2f284368994af8f8c409f70c722153f41569f74ba8df77561d67","timestamp":"2026-12-30T00:31:31.000000000Z"}

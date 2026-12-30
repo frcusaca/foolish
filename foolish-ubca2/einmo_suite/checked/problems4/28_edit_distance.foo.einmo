@@ -1,0 +1,90 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: problems4/28_edit_distance.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-problems4/foolish-ubca2/einmo_suite
+producer: 35898f88
+producer-diff: sha256:588a12a05a7d2621f3fcc3045409abe1eb4b38b0e3db70d197f8830f37602fe8
+generated: 2026-12-30T00:26:09.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Rosetta "Levenshtein distance" on lists of integers (there are no strings): the fewest insertions, deletions and
+	!! replacements that turn one list into the other. 1 2 3 against 2 3 4 is 2 (delete the 1, insert a 4); the budget takes only
+	!! the prefixes of length 1 and 2 of 1 2 against 2 3 (the full 2 by 2, answer 2, alarms). ed(i, j) is
+	!! the distance between the first i items of x and the first j of y: ed(0, j) = j, ed(i, 0) = i, else the least of
+	!! ed(i - 1, j) + 1, ed(i, j - 1) + 1 and ed(i - 1, j - 1) plus 0 when x[i] = y[j] and 1 when not. No memo.
+	xs = {key = 1; value = 1; key = 2; value = 2};
+	ys = {key = 1; value = 2; key = 2; value = 3};
+	pick = {key = 'True; value = a; key = 'False; value = b};
+	min2 = {r = @pick~key=({a, b, 'lt}$)&#1};
+	cost = {key = 'True; value = 0; key = 'False; value = 1};
+	inner = <<{
+		del = ({ni = i - 1; i = ni} ed)$ + 1;
+		ins = ({nj = j - 1; j = nj} ed)$ + 1;
+		sub = ({ni = i - 1; nj = j - 1; i = ni; j = nj} ed)$ + @cost~key=({@xs~key=(i)&#1, @ys~key=(j)&#1, 'eq}$)&#1;
+		m = ({a = del; b = ins} min2)$;
+		r = ({a = m; b = sub} min2)$
+	}>>;
+	jzero = {key = 'True; value = i; key = 'False; value = ({} inner)$};
+	rows = {key = 'True; value = j; key = 'False; value = @jzero~key=({j, 0, 'eq}$)&#1};
+	ed = {r = @rows~key=({i, 0, 'eq}$)&#1};
+
+	want_1_for_x1_y1 = ({i = 1; j = 1} ed)$;
+	want_1_for_x2_y1 = ({i = 2; j = 1} ed)$;
+	want_2_for_x1_y2 = ({i = 1; j = 2} ed)$;
+}
+①
+{
+  xs = {
+    key = 1;
+    value = 1;
+    key = 2;
+    value = 2
+  };
+  ys = {
+    key = 1;
+    value = 2;
+    key = 2;
+    value = 3
+  };
+  pick = {
+    key = 'True;
+    value = a;
+    key = 'False;
+    value = b
+  };
+  min2 = {
+    r = @pick~key=({a; b; 'lt}$)&#1
+  };
+  cost = {
+    key = 'True;
+    value = 0;
+    key = 'False;
+    value = 1
+  };
+  inner = <<{del = ({ni = i - 1; i = ni} ed)$ + 1; ins = ({nj = j - 1; j = nj} ed)$ + 1; sub = ({ni = i - 1; nj = j - 1; i = ni; j = nj} ed)$ + @cost~key=({@xs~key=i&#1; @ys~key=j&#1; 'eq}$)&#1; m =$ {a = del; b = ins} min2; r =$ {a = m; b = sub} min2}>>;
+  jzero = {
+    key = 'True;
+    value = i;
+    key = 'False;
+    value =$ {del = ({ni = i - 1; i = ni} ed)$ + 1; ins = ({nj = j - 1; j = nj} ed)$ + 1; sub = ({ni = i - 1; nj = j - 1; i = ni; j = nj} ed)$ + @cost~key=({@xs~key=i&#1; @ys~key=j&#1; 'eq}$)&#1; m =$ {a = del; b = ins; r = @pick~key=({a; b; 'lt}$)&#1}; r =$ {a = m; b = sub; r = @pick~key=({a; b; 'lt}$)&#1}}
+  };
+  rows = {
+    key = 'True;
+    value = j;
+    key = 'False;
+    value = @jzero~key=({j; 0; 'eq}$)&#1
+  };
+  ed = {
+    r = @rows~key=({i; 0; 'eq}$)&#1
+  };
+  wantˍ1ˍforˍx1ˍy1 = 1;
+  wantˍ1ˍforˍx2ˍy1 = 1;
+  wantˍ2ˍforˍx1ˍy2 = 2
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:25922522caff0873c07a0ee79758e8f8b75b2fe2d3e70e336ad99f6f29610555","timestamp":"2026-12-30T00:26:10.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:25922522caff0873c07a0ee79758e8f8b75b2fe2d3e70e336ad99f6f29610555","timestamp":"2026-12-30T00:26:10.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"1IgmCGdnQ+UH4y1nueoA8cfMUbYYOD4YmK/ZPvRwzclCwv2DQhD0XbFL95LRuuBrEWNbpHAIYhwcQhF57F9pBg==","produced_by":"einmo 0.1.0 sha256:25922522caff0873c07a0ee79758e8f8b75b2fe2d3e70e336ad99f6f29610555","timestamp":"2026-12-30T00:26:10.000000000Z"}
+{"key":"stage:checked","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"wT1z/ngY8TZ218y1oqNCPupLqJN9M2Cd49Kx3fB5KJ/M1iwzVGxcjcdBMWGuWgAfgKSxGF+5r6vkzEGkQG6NBQ==","produced_by":"einmo 0.1.0 sha256:e69fd019b8cc2f284368994af8f8c409f70c722153f41569f74ba8df77561d67","timestamp":"2026-12-30T00:31:31.000000000Z"}

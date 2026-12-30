@@ -1,0 +1,31 @@
+{
+
+	!! Project Euler 69 "Totient maximum", at tiny size: which n <= N makes n / phi(n) largest? Euler's table for N = 10
+	!! gives n = 6 (6 / 2 = 3); N = 10 itself alarms, N = 9 alone is the edge, 8 leaves room for a second statement. Walk x = 2 .. N, compute phi(x) as in 07_perfect_totient, and keep the best (n, phi) so far,
+	!! replacing it when x / phi(x) beats n / phi(n), compared by cross-multiplication x * bp > bn * phi(x) (no fractions,
+	!! no floats). Euler's real bound is 10 ** 6, which needs a million runs of the loop.
+	'mod = <<#-2 - #-2 / #-1 * #-1>>;
+	tail = {key = 'True; value = ph - ph / m; key = 'False; value = ph};
+	again = {
+		key = 'True; value = ({nm = m / d; m = nm} phi)$;
+		key = 'False; value = ({nm = m / d; nph = ph - ph / d; nd = d + 1; m = nm; ph = nph; d = nd} phi)$
+	};
+	step = {
+		key = 'True; value = @again~key=({{m / d, d, 'mod}$, 0, 'eq}$)&#1;
+		key = 'False; value = ({nd = d + 1; d = nd} phi)$
+	};
+	prows = {
+		key = 'True; value = @tail~key=({m, 1, 'gt}$)&#1;
+		key = 'False; value = @step~key=({{m, d, 'mod}$, 0, 'eq}$)&#1
+	};
+	phi = {r = @prows~key=({d * d, m, 'gt}$)&#1};
+	better = {key = 'True; value = ({nbn = x; nbp = px; nx = x + 1; bn = nbn; bp = nbp; x = nx} best)$; key = 'False; value = ({nx = x + 1; x = nx} best)$};
+	rows = {
+		key = 'True; value = bn;
+		key = 'False; value = @better~key=({x * bp, bn * px, 'gt}$)&#1
+	};
+	best = {px = ({m = x; d = 2; ph = x} phi)$; r = @rows~key=({x, n, 'gt}$)&#1};
+
+	want_6_for_8 = ({n = 8; x = 2; bn = 1; bp = 1} best)$;
+	want_2_for_3 = ({n = 3; x = 2; bn = 1; bp = 1} best)$;
+}

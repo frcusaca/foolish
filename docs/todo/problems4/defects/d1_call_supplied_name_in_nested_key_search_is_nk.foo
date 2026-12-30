@@ -1,0 +1,13 @@
+{
+
+	!! d1 (found writing problems4/27, same on the earlier work-branch commit c77b213b: OLD, not new).
+	!! EXPECTED: want_1 = 1. The name `a` is not defined where `row` is, only in the call; `b` is supplied by the call too and
+	!! works. OBSERVED: NK: anchored index found no match. A search on a call-supplied name inside the KEY argument of another
+	!! search, written in a table row at program level, settles NK instead of waiting for the call. The same search written
+	!! in the function body works. (Workaround: read the name once in the function body, `cur = @a~key=(i)&#1`.)
+	aa = 1;
+	ch = {key = 'True; value = 1; key = 'False; value = 0};
+	row = {key = 'True; value = 100; key = 'False; value = @ch~key=({@a~key=(1)&#1, b, 'gt}$)&#1};
+	f = {r = @row~key=({i, 2, 'gt}$)&#1};
+	want_1 = ({i = 1; b = 0; a = {key = 1; value = 7}} f)$;
+}

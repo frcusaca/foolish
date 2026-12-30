@@ -1,0 +1,21 @@
+{
+
+	!! Rosetta "Kolakoski sequence": a self-describing sequence of 1s and 2s that is its own list of run lengths:
+	!! 1 2 2 1 1 2 1 2 2 1 2 2 1 1 2 1 1 2 2 1 ... (the runs 1, 22, 11, 2, 1, 22, 1, 22, 11 ... have lengths 1 2 2 1 1 2 ...).
+	!! The sequence is built by a reader and a writer: the reader walks the places p = 3, 4, 5 ... of the sequence so far;
+	!! the item found there, 1 or 2, is how many copies of the next symbol (alternately 1 and 2) the writer appends.
+	!! The terms so far are a table (key = place; value = term), extended by concatenation (see 10_hofstadter_q),
+	!! and the answer is the term at place n once the writer has passed it.
+	one = {key = 'True; value = ({nseq = (seq {key = len + 1; value = sym}); nlen = len + 1; nsym = 3 - sym; np = p + 1; seq = nseq; len = nlen; sym = nsym; p = np} k)$; key = 'False; value = ({nseq = ((seq {key = len + 1; value = sym}) {key = len + 2; value = sym}); nlen = len + 2; nsym = 3 - sym; np = p + 1; seq = nseq; len = nlen; sym = nsym; p = np} k)$};
+	rows = {
+		key = 'True; value = @seq?key=(n)&#1;
+		key = 'False; value = @one~key=({@seq?key=(p)&#1, 1, 'eq}$)&#1
+	};
+	k = {r = @rows~key=({len, n, 'ge}$)&#1};
+
+	start = {key = 1; value = 1; key = 2; value = 2; key = 3; value = 2};
+
+	want_1_for_5 = ({n = 5; len = 3; p = 3; sym = 1; seq = start} k)$;
+	want_2_for_8 = ({n = 8; len = 3; p = 3; sym = 1; seq = start} k)$;
+	want_1_for_14 = ({n = 14; len = 3; p = 3; sym = 1; seq = start} k)$;
+}

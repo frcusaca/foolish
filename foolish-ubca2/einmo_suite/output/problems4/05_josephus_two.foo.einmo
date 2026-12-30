@@ -1,0 +1,47 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: problems4/05_josephus_two.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-problems4/foolish-ubca2/einmo_suite
+producer: 35898f88
+producer-diff: sha256:d3768a5cfaf3b2c79f156f209daa4bc8b31014835eccc1872d519015593af410
+generated: 2026-12-30T00:26:08.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+
+	!! Rosetta "Josephus problem" with every SECOND person removed: write n = 2 ** m + l with 0 <= l < 2 ** m;
+	!! the survivor is person 2 * l + 1 (counting from 1). Wikipedia's n = 41 gives 19.
+	!! Find the largest power of two p <= n by doubling, then answer 2 * (n - p) + 1.
+	rows = {
+		key = 'True; value = 2 * (n - p) + 1;
+		key = 'False; value = ({np = p * 2; p = np} go)$
+	};
+	go = {r = @rows~key=({p * 2, n, 'gt}$)&#1};
+
+	want_1_for_1 = ({n = 1; p = 1} go)$;
+	want_3_for_5 = ({n = 5; p = 1} go)$;
+	want_19_for_41 = ({n = 41; p = 1} go)$;
+	want_1_for_1024 = ({n = 1024; p = 1} go)$;
+	want_2047_for_2047 = ({n = 2047; p = 1} go)$;
+}
+①
+{
+  rows = {
+    key = 'True;
+    value = 2 * (n - p) + 1;
+    key = 'False;
+    value =$ {np = p * 2; p = np} go
+  };
+  go = {
+    r = @rows~key=({p * 2; n; 'gt}$)&#1
+  };
+  wantˍ1ˍforˍ1 = 1;
+  wantˍ3ˍforˍ5 = 3;
+  wantˍ19ˍforˍ41 = 19;
+  wantˍ1ˍforˍ1024 = 1;
+  wantˍ2047ˍforˍ2047 = 2047
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:25922522caff0873c07a0ee79758e8f8b75b2fe2d3e70e336ad99f6f29610555","timestamp":"2026-12-30T00:26:08.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:25922522caff0873c07a0ee79758e8f8b75b2fe2d3e70e336ad99f6f29610555","timestamp":"2026-12-30T00:26:08.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"bdSzidIplCDvogBsbGO4Jdh/FGYimsmDlpadh/3FAy50DWdJn2GgRlZ1C3gzQwPEKlgPrVgslcM5BDCFqdj3AQ==","produced_by":"einmo 0.1.0 sha256:25922522caff0873c07a0ee79758e8f8b75b2fe2d3e70e336ad99f6f29610555","timestamp":"2026-12-30T00:26:08.000000000Z"}

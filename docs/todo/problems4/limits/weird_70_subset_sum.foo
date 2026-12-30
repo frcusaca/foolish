@@ -1,0 +1,22 @@
+{
+
+	!! Subset sum, counting: in how many ways can a subset of the list add up to t? The classic list 3 34 4 12 5 2 with
+	!! t = 9 has two: 4 + 5 and 3 + 4 + 2 (that count of 2 over all six items alarms; the first five items give one). count(t, i) looks at the first i items: t = 0 is one way (take none more),
+	!! t < 0 none, no items left none, otherwise item i is left out, or taken and t drops by it. The items are a table.
+	items = {key = 1; value = 35; key = 2; value = 14; key = 3; value = 10; key = 4; value = 7; key = 5; value = 5; key = 6; value = 2; key = 7; value = 1};
+	pickrows = {
+		key = 'True; value = 0;
+		key = 'False; value = ({nt = t - @items~key=(i)&#1; ni = i - 1; t = nt; i = ni} count)$ + ({ni = i - 1; i = ni} count)$
+	};
+	none = {
+		key = 'True; value = 0;
+		key = 'False; value = @pickrows~key=({i, 0, 'eq}$)&#1
+	};
+	rows = {
+		key = 'True; value = 1;
+		key = 'False; value = @none~key=({t, 0, 'lt}$)&#1
+	};
+	count = {r = @rows~key=({t, 0, 'eq}$)&#1};
+
+	want_70 = ({t = 70; i = 7} count)$;
+}

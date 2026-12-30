@@ -1,0 +1,35 @@
+{
+
+	!! Rosetta "Aliquot sequence classifications": s(n) is the sum of the proper divisors of n, and the aliquot sequence
+	!! of n is n, s(n), s(s(n)), ... It ends at 0 ("terminates"), or comes back to n ("perfect" if after one step,
+	!! "amicable" after two, "sociable" after more), or does something else. Here: the number of steps to reach 0, or the
+	!! NEGATIVE of the number of steps to come back to the start. 12 -> 16 -> 15 -> 9 -> 4 -> 3 -> 1 -> 0 takes 7 steps;
+	!! 6 returns to itself in 1 step (perfect); 8 -> 7 -> 1 -> 0 takes 3.
+	!! s by pairs d, n / d with d * d <= n, as problems3/17 does; s(1) = 0 is its own row.
+	'mod = <<#-2 - #-2 / #-1 * #-1>>;
+	pair = {key = 'True; value = d; key = 'False; value = d + n / d};
+	hit = {
+		key = 'True; value = ({nacc = acc + @pair~key=({d * d, n, 'eq}$)&#1; nd = d + 1; acc = nacc; d = nd} sloop)$;
+		key = 'False; value = ({nd = d + 1; d = nd} sloop)$
+	};
+	srows = {
+		key = 'True; value = acc;
+		key = 'False; value = @hit~key=({{n, d, 'mod}$, 0, 'eq}$)&#1
+	};
+	sloop = {r = @srows~key=({d * d, n, 'gt}$)&#1};
+	one = {key = 'True; value = 0; key = 'False; value = ({n = n; d = 2; acc = 1} sloop)$};
+	s = {r = @one~key=({n, 1, 'eq}$)&#1};
+	more = {
+		key = 'True; value = 0 - steps;
+		key = 'False; value = ({nx = ({n = x} s)$; nsteps = steps + 1; x = nx; steps = nsteps} chain)$
+	};
+	rows = {
+		key = 'True; value = steps;
+		key = 'False; value = @more~key=({x, start, 'eq}$)&#1
+	};
+	chain = {r = @rows~key=({x, 0, 'eq}$)&#1};
+	aliquot = {r = ({x = ({n = n} s)$; start = n; steps = 1} chain)$};
+
+	want_7_for_12 = ({n = 12} aliquot)$;
+	want_neg1_for_6 = ({n = 6} aliquot)$;
+}

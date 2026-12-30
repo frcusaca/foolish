@@ -1,0 +1,32 @@
+{
+
+	!! Project Euler 81 "Path sum: two ways" at tiny size: the smallest sum of cells on a path from the top-left to the
+	!! bottom-right moving only right or down. Euler's 5 by 5 example is 2427; here the top corner of it, 131 673 234 /
+	!! 201 96 342 (the full 3 by 3 with 630 803 746 below is 1516 but does not fit the budget). The grid is a table keyed
+	!! by 10 * row + column (y is the row, x the column); best(y, x) = cell + the smaller of best(y - 1, x) and
+	!! best(y, x - 1), where the first row and first column have only one neighbour. No memo: the recursion revisits
+	!! cells, which is what limits the size.
+	grid = {key = 0; value = 131; key = 1; value = 673; key = 2; value = 234; key = 10; value = 201; key = 11; value = 96; key = 12; value = 342; key = 20; value = 630; key = 21; value = 803; key = 22; value = 746};
+	lesser = {key = 'True; value = up; key = 'False; value = left};
+	both = {
+		up = ({ny = y - 1; y = ny} best)$;
+		left = ({nx = x - 1; x = nx} best)$;
+		r = @grid~key=(y * 10 + x)&#1 + @lesser~key=({up, left, 'lt}$)&#1
+	};
+	toprow = {
+		key = 'True; value = @grid~key=(0)&#1;
+		key = 'False; value = @grid~key=(x)&#1 + ({nx = x - 1; x = nx} best)$
+	};
+	leftcol = {
+		key = 'True; value = @grid~key=(y * 10)&#1 + ({ny = y - 1; y = ny} best)$;
+		key = 'False; value = ({} both)$
+	};
+	rows = {
+		key = 'True; value = @toprow~key=({x, 0, 'eq}$)&#1;
+		key = 'False; value = @leftcol~key=({x, 0, 'eq}$)&#1
+	};
+	best = {r = @rows~key=({y, 0, 'eq}$)&#1};
+
+	want_770_for_2x3 = ({y = 1; x = 2} best)$;
+	want_804_for_1x2 = ({y = 0; x = 1} best)$;
+}

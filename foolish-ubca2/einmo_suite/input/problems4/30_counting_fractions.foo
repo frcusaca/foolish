@@ -1,0 +1,31 @@
+{
+
+	!! Project Euler 72 "Counting fractions", at tiny size: how many reduced proper fractions n / d have d <= N?
+	!! Euler's example: N = 8 gives 21 (the Farey sequence F8 has 23 terms, less 0/1 and 1/1). The count is
+	!! phi(2) + phi(3) + ... + phi(N), where phi(d) counts the numbers below d that share no factor with it.
+	!! phi by trial division as in 07_perfect_totient: a prime power d ** e is divided out of m and phi loses phi / d once
+	!! (at the LAST division of that power); a leftover m > 1 is a prime and costs phi / m.
+	'mod = <<#-2 - #-2 / #-1 * #-1>>;
+	tail = {key = 'True; value = ph - ph / m; key = 'False; value = ph};
+	again = {
+		key = 'True; value = ({nm = m / d; m = nm} phi)$;
+		key = 'False; value = ({nm = m / d; nph = ph - ph / d; nd = d + 1; m = nm; ph = nph; d = nd} phi)$
+	};
+	step = {
+		key = 'True; value = @again~key=({{m / d, d, 'mod}$, 0, 'eq}$)&#1;
+		key = 'False; value = ({nd = d + 1; d = nd} phi)$
+	};
+	prows = {
+		key = 'True; value = @tail~key=({m, 1, 'gt}$)&#1;
+		key = 'False; value = @step~key=({{m, d, 'mod}$, 0, 'eq}$)&#1
+	};
+	phi = {r = @prows~key=({d * d, m, 'gt}$)&#1};
+	rows = {
+		key = 'True; value = s;
+		key = 'False; value = ({nx = ({m = x; d = 2; ph = x} phi)$; ns = s + nx; nx2 = x + 1; s = ns; x = nx2} sumphi)$
+	};
+	sumphi = {r = @rows~key=({x, n, 'gt}$)&#1};
+
+	want_21_for_8 = ({n = 8; x = 2; s = 0} sumphi)$;
+	want_9_for_5 = ({n = 5; x = 2; s = 0} sumphi)$;
+}

@@ -1,0 +1,19 @@
+{
+
+	!! Towers of Hanoi, the optimal solution as a sequence: which disk (1 = smallest) moves at move number k?
+	!! The answer is the ruler sequence 1 2 1 3 1 2 1 4 ...: disk d moves at every k whose factor 2 occurs exactly
+	!! d - 1 times. Halve k while it is even and count the halvings: move 8 is disk 4, move 12 is disk 3.
+	'mod = <<#-2 - #-2 / #-1 * #-1>>;
+	rows = {
+		key = 'True; value = d;
+		key = 'False; value = ({nk = k / 2; nd = d + 1; k = nk; d = nd} go)$
+	};
+	go = {r = @rows~key=({{k, 2, 'mod}$, 0, 'gt}$)&#1};
+
+	want_1_for_1 = ({k = 1; d = 1} go)$;
+	want_2_for_6 = ({k = 6; d = 1} go)$;
+	want_4_for_8 = ({k = 8; d = 1} go)$;
+	want_3_for_12 = ({k = 12; d = 1} go)$;
+	want_4_for_1000 = ({k = 1000; d = 1} go)$;
+	want_11_for_1024 = ({k = 1024; d = 1} go)$;
+}

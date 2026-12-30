@@ -1,0 +1,17 @@
+{
+
+	!! Rosetta "Fibonacci word": S1 = "1", S2 = "0", S(n) = S(n-1) followed by S(n-2), so S3 = "01", S4 = "010",
+	!! S5 = "01001", S6 = "01001010". No strings here, only COUNTS: the length of S(n) and the number of zeros in it
+	!! obey the same recurrence c(n) = c(n-1) + c(n-2), seeded differently.
+	!! Length: S1 and S2 both have length 1. Zeros: S1 has none, S2 has one.
+	rows = {
+		key = 'True; value = cur;
+		key = 'False; value = ({nprev = cur; ncur = prev + cur; i = i + 1; prev = nprev; cur = ncur} go)$
+	};
+	go = {r = @rows~key=({i, n, 'eq}$)&#1};
+
+	want_8_length_of_S6 = ({n = 6; i = 2; prev = 1; cur = 1} go)$;
+	want_5_zeros_of_S6 = ({n = 6; i = 2; prev = 0; cur = 1} go)$;
+	want_610_length_of_S15 = ({n = 15; i = 2; prev = 1; cur = 1} go)$;
+	want_377_zeros_of_S15 = ({n = 15; i = 2; prev = 0; cur = 1} go)$;
+}
