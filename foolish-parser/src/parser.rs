@@ -17,20 +17,112 @@ pub enum ParseError {
     Eof { line: u32, col: u32 },
 }
 
+/// Deepest nesting of braces, parentheses, marks, `@` and `if` the parser accepts (FOOP-37 §11).
+pub const MAX_NESTING: usize = 128;
+/// Tallest syntax tree the parser accepts: bounds chains (`1 + 1 + ...`, `a.b.c...`) and nests together.
+pub const MAX_TREE_HEIGHT: usize = 384;
+
 type Result<T, E = ParseError> = std::result::Result<T, E>;
 
 pub struct Parser {
     tokens: Vec<TokenAndLocation>,
     pos: usize,
+    /// Braces, parentheses, marks, `@`s and `ifs` currently open (bounded by [`MAX_NESTING`]).
+    depth: usize,
+    /// The most levels ever open at once, for the repository-wide measurement in `nesting_tests`.
+    #[cfg(test)]
+    deepest: usize,
 }
 
 pub fn parse(source: &str) -> Result<Vec<Astn>> {
     let tokens = Lexer::new(source).tokenize();
-    let mut p = Parser { tokens, pos: 0 };
+    let mut p = Parser {
+        tokens,
+        pos: 0,
+        depth: 0,
+        #[cfg(test)]
+        deepest: 0,
+    };
     p.parse_program()
 }
 
+/// [`parse`], also reporting the deepest nesting reached (test-only measurement).
+#[cfg(test)]
+pub(crate) fn parse_measuring(source: &str) -> (Result<Vec<Astn>>, usize) {
+    let tokens = Lexer::new(source).tokenize();
+    let mut p = Parser {
+        tokens,
+        pos: 0,
+        depth: 0,
+        deepest: 0,
+    };
+    let parsed = p.parse_program();
+    (parsed, p.deepest)
+}
+
 impl Parser {
+    // --- nesting limit (FOOP-37 §11) ---
+    // The passes after the parser (validate, compile, render) and the derived `Drop`/`Clone`/`Debug` of the
+    // tree all recurse once per level, and a native stack overflow aborts the process. Two bounds keep every
+    // tree they see safe: how deep the parser itself may recurse (`enter`), and how tall a finished tree
+    // may be (`link` for chains, `finish` for everything closed by a bracket).
+
+    fn nesting_error(&self, limit: usize, what: &str) -> ParseError {
+        let (line, col) = self.loc();
+        ParseError::Syntax {
+            message: format!("nesting too deep (limit {limit} {what})"),
+            line,
+            col,
+        }
+    }
+
+    /// Opens one level of nesting; every `enter` is paired with a `leave` on the success path.
+    fn enter(&mut self) -> Result<()> {
+        self.depth += 1;
+        #[cfg(test)]
+        {
+            self.deepest = self.deepest.max(self.depth);
+        }
+        if self.depth > MAX_NESTING {
+            return Err(self.nesting_error(MAX_NESTING, "levels of braces, parentheses and marks"));
+        }
+        Ok(())
+    }
+
+    fn leave(&mut self) {
+        self.depth -= 1;
+    }
+
+    /// Counts one more link of a chain (`a + b + c`, `x.y.z`) built by a loop: each link is one tree level.
+    fn link(&self, links: &mut usize) -> Result<()> {
+        *links += 1;
+        if *links > MAX_TREE_HEIGHT {
+            return Err(self.nesting_error(MAX_TREE_HEIGHT, "levels of syntax tree"));
+        }
+        Ok(())
+    }
+
+    /// Refuses a just-closed construct whose tree is taller than [`MAX_TREE_HEIGHT`].
+    fn finish(&self, node: Astn) -> Result<Astn> {
+        if node.height_up_to(MAX_TREE_HEIGHT) > MAX_TREE_HEIGHT {
+            return Err(self.nesting_error(MAX_TREE_HEIGHT, "levels of syntax tree"));
+        }
+        Ok(node)
+    }
+
+    /// Parses `open expr close` where the opener is already consumed: one nesting level around an `expr`.
+    fn parse_enclosed(
+        &mut self,
+        close: impl FnOnce(&mut Self) -> Result<()>,
+        wrap: impl FnOnce(Astn) -> Astn,
+    ) -> Result<Astn> {
+        self.enter()?;
+        let expr = self.parse_expr()?;
+        close(self)?;
+        self.leave();
+        self.finish(wrap(expr))
+    }
+
     fn loc(&self) -> (u32, u32) {
         self.current().map(|t| (t.line, t.column)).unwrap_or((0, 0))
     }
@@ -157,20 +249,16 @@ impl Parser {
             return Ok(Astn::UpwardSearch);
         }
         let chars = self.parse_characterizations();
-        self.expect(&Token::LBrace)?;
-        let stmts = self.parse_brane_body()?;
-        self.expect(&Token::RBrace)?;
-        Ok(Astn::Brane {
-            characterizations: chars,
-            statements: stmts,
-        })
+        self.parse_brane_with_chars(chars)
     }
 
     fn parse_brane_with_chars(&mut self, chars: Vec<String>) -> Result<Astn> {
         self.expect(&Token::LBrace)?;
+        self.enter()?;
         let stmts = self.parse_brane_body()?;
         self.expect(&Token::RBrace)?;
-        Ok(Astn::Brane {
+        self.leave();
+        self.finish(Astn::Brane {
             characterizations: chars,
             statements: stmts,
         })
@@ -179,6 +267,7 @@ impl Parser {
     // --- detach_brane: [ stmt_list ] brane? ---
     fn parse_detach_brane(&mut self) -> Result<Astn> {
         self.expect(&Token::LBracket)?;
+        self.enter()?;
         let mut stmts = Vec::new();
         while !self.at_eof() && self.peek_token() != Some(&Token::RBracket) {
             self.skip_comments();
@@ -197,7 +286,8 @@ impl Parser {
         } else {
             None
         };
-        Ok(Astn::DetachmentBrane {
+        self.leave();
+        self.finish(Astn::DetachmentBrane {
             statements: stmts,
             body,
         })
@@ -571,7 +661,10 @@ impl Parser {
     // --- expr: backtick chain (weakest) wrapping concat_level ---
     fn parse_expr(&mut self) -> Result<Astn> {
         if self.peek_token() == Some(&Token::If) {
-            return self.parse_if_expr();
+            self.enter()?;
+            let expr = self.parse_if_expr()?;
+            self.leave();
+            return self.finish(expr);
         }
         let mut elements = vec![self.parse_concat_level()?];
         while self.peek_token() == Some(&Token::Backtick) {
@@ -646,6 +739,7 @@ impl Parser {
     // parse_postfix_expr(), so `~=`/`?=`/`&`/`.`/`?`/`~`/`#`/`^`/`$` are NOT consumed.
     fn parse_arith_expr(&mut self) -> Result<Astn> {
         let mut left = self.parse_arith_mul_expr()?;
+        let mut links = 0;
         loop {
             match self.peek_token() {
                 Some(Token::Plus) => {
@@ -668,12 +762,14 @@ impl Parser {
                 }
                 _ => break,
             }
+            self.link(&mut links)?;
         }
         Ok(left)
     }
 
     fn parse_arith_mul_expr(&mut self) -> Result<Astn> {
         let mut left = self.parse_arith_unary_expr()?;
+        let mut links = 0;
         loop {
             match self.peek_token() {
                 Some(Token::Mul) => {
@@ -696,6 +792,7 @@ impl Parser {
                 }
                 _ => break,
             }
+            self.link(&mut links)?;
         }
         Ok(left)
     }
@@ -725,6 +822,7 @@ impl Parser {
     // --- addExpr ---
     fn parse_add_expr(&mut self) -> Result<Astn> {
         let mut left = self.parse_mul_expr()?;
+        let mut links = 0;
         loop {
             match self.peek_token() {
                 Some(Token::Plus) => {
@@ -747,6 +845,7 @@ impl Parser {
                 }
                 _ => break,
             }
+            self.link(&mut links)?;
         }
         Ok(left)
     }
@@ -754,6 +853,7 @@ impl Parser {
     // --- mulExpr ---
     fn parse_mul_expr(&mut self) -> Result<Astn> {
         let mut left = self.parse_unary_expr()?;
+        let mut links = 0;
         loop {
             match self.peek_token() {
                 Some(Token::Mul) => {
@@ -776,6 +876,7 @@ impl Parser {
                 }
                 _ => break,
             }
+            self.link(&mut links)?;
         }
         Ok(left)
     }
@@ -815,8 +916,10 @@ impl Parser {
     fn parse_postfix_expr(&mut self) -> Result<Astn> {
         // FOOP-37 §17: prefix `@` binds to the primary that follows, with its suffix chain.
         if self.eat(&Token::At) {
+            self.enter()?;
             let expr = self.parse_postfix_expr()?;
-            return Ok(Astn::SearchToReference { expr: Box::new(expr) });
+            self.leave();
+            return self.finish(Astn::SearchToReference { expr: Box::new(expr) });
         }
         let expr = self.parse_primary()?;
         self.apply_search_suffixes(expr)
@@ -834,6 +937,7 @@ impl Parser {
     /// so the leftmost suffix in the source is the innermost node.
     fn apply_search_suffixes(&mut self, anchor: Astn) -> Result<Astn> {
         let mut expr = anchor;
+        let mut links = 0;
         loop {
             match self.peek_token() {
                 Some(Token::Dot) => {
@@ -1028,6 +1132,7 @@ impl Parser {
                 }
                 _ => break,
             }
+            self.link(&mut links)?;
         }
         Ok(expr)
     }
@@ -1201,27 +1306,28 @@ impl Parser {
             }
             Some(Token::LParen) => {
                 self.advance();
-                let expr = self.parse_expr()?;
-                self.expect(&Token::RParen)?;
-                Ok(expr)
+                self.parse_enclosed(|p| p.expect(&Token::RParen).map(drop), |expr| expr)
             }
             Some(Token::LtLtLt) => {
                 self.advance();
-                let expr = self.parse_expr()?;
-                self.expect_closer(3)?;
-                Ok(Astn::UnstayFoolish { expr: Box::new(expr) })
+                self.parse_enclosed(
+                    |p| p.expect_closer(3),
+                    |expr| Astn::UnstayFoolish { expr: Box::new(expr) },
+                )
             }
             Some(Token::LtLt) => {
                 self.advance();
-                let expr = self.parse_expr()?;
-                self.expect_closer(2)?;
-                Ok(Astn::StayFullyFoolish { expr: Box::new(expr) })
+                self.parse_enclosed(
+                    |p| p.expect_closer(2),
+                    |expr| Astn::StayFullyFoolish { expr: Box::new(expr) },
+                )
             }
             Some(Token::Lt) => {
                 self.advance();
-                let expr = self.parse_expr()?;
-                self.expect_closer(1)?;
-                Ok(Astn::StayFoolish { expr: Box::new(expr) })
+                self.parse_enclosed(
+                    |p| p.expect_closer(1),
+                    |expr| Astn::StayFoolish { expr: Box::new(expr) },
+                )
             }
             Some(Token::Integer(n)) => {
                 self.advance();

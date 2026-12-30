@@ -153,6 +153,82 @@ pub enum Astn {
 }
 
 impl Astn {
+    /// The height of this tree in nodes (a leaf is 1), stopping early once it passes `cap`.
+    ///
+    /// Returns `cap + 1` for any tree taller than `cap`. Iterative, so the depth of the tree cannot
+    /// overflow the native stack: the parser calls this on trees it has just built, whose height is not yet
+    /// known to be safe for the recursive passes (FOOP-37 §11).
+    pub fn height_up_to(&self, cap: usize) -> usize {
+        let mut tallest = 0;
+        let mut pending = vec![(self, 1usize)];
+        while let Some((node, height)) = pending.pop() {
+            tallest = tallest.max(height);
+            if tallest > cap {
+                return cap + 1;
+            }
+            node.for_each_child(|child| pending.push((child, height + 1)));
+        }
+        tallest
+    }
+
+    /// Calls `visit` on every direct child. Exhaustive on purpose: a new variant must say what it holds.
+    fn for_each_child<'a>(&'a self, mut visit: impl FnMut(&'a Astn)) {
+        match self {
+            Astn::IntLit(_)
+            | Astn::UnknownLit
+            | Astn::Creation
+            | Astn::Identifier { .. }
+            | Astn::UnanchoredSeek { .. }
+            | Astn::UpwardSearch
+            | Astn::NotImplemented(_) => {}
+            Astn::Brane { statements, .. } => statements.iter().for_each(visit),
+            Astn::Concatenation { elements } | Astn::TailConcatenation { elements } => {
+                elements.iter().for_each(visit);
+            }
+            Astn::Assignment { expr, .. }
+            | Astn::UnaryOp { expr, .. }
+            | Astn::StayFoolish { expr }
+            | Astn::StayFullyFoolish { expr }
+            | Astn::UnstayFoolish { expr }
+            | Astn::SearchToReference { expr } => visit(expr),
+            Astn::BinaryOp { left, right, .. } => {
+                visit(left);
+                visit(right);
+            }
+            Astn::DotSearch { anchor, .. } | Astn::Seek { anchor, .. } | Astn::HeadTail { anchor, .. } => {
+                visit(anchor);
+            }
+            Astn::RegexpSearch { anchor, .. } => anchor.iter().for_each(|a| visit(a)),
+            Astn::ValueSearch {
+                anchor,
+                value_pattern,
+                ..
+            } => {
+                anchor.iter().for_each(|a| visit(a));
+                visit(value_pattern);
+            }
+            Astn::DetachmentBrane { statements, body } => {
+                statements.iter().for_each(&mut visit);
+                body.iter().for_each(|b| visit(b));
+            }
+            Astn::IfExpr {
+                condition,
+                then_body,
+                elif_clauses,
+                else_body,
+            } => {
+                visit(condition);
+                visit(then_body);
+                for (cond, body) in elif_clauses {
+                    visit(cond);
+                    visit(body);
+                }
+                else_body.iter().for_each(|b| visit(b));
+            }
+            Astn::ContextedSearch { inner } => visit(inner),
+        }
+    }
+
     pub fn is_constanic(&self) -> bool {
         matches!(self, Astn::IntLit(_) | Astn::UnknownLit)
     }
