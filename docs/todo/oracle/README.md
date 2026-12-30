@@ -187,9 +187,31 @@ does about 250 programs a second. `reduce.py` never removes a mark (that would c
 and never toggles by-reference. Scratch lives under `ORACLE_TMP` (default `/yolo/tmp/oracle`); `/yolo` is a
 shared tmpfs, so delete it when done.
 
+## D4 repaired: contexted head and tail
+
+**Repaired** D4 (`&^` / `&$`). Cause: the compiler built `X&^` and `X&$` from `Astn::HeadTail`, which
+carried only `offset` 0 / -1, and for a contexted index the offset is RELATIVE to the anchor's position, so
+`&^` was `&#0` (the anchor) and `&$` was `&#-1` (its predecessor). `FirSpec::Index` now has an `edge` flag
+(set for `^`/`$`); a contexted edge index addresses the home brane of the statement the anchor found by
+absolute position (`0` head, `-1` tail), in `fvm_storage.rs` (`Index`, `Braning` arm). The renderer keeps
+a contexted `&#0` / `&#-1` apart from `&^` / `&$` (it used to print both as the edge forms), and no longer
+prints a contexted edge index in the attached `name =^ anchor` spelling, which dropped the `&`.
+
+Decisions for the edges: head and tail are positions in the WHOLE home brane, so the tail of a flat brane is
+its LAST statement, including statements written after the reader (`{ a = 10; b = 20; c = 30; x = b&^;
+y = b&$; w = b$ }` has tail `w`, which is NK, so `y` is NK; the tail is `c` only if `c` is last). A statement
+that is its own head or tail reads itself and is NK, "a statement cannot read itself", as `&#0` already was.
+An empty home brane cannot hold an anchor, so it cannot arise. A head that is still waiting is carried like
+any found statement (it is cloned, and the result settles with it).
+
+Oracle, 150 `sh` and 150 `sx` programs of seed 5001: before (`HEAD~2`) `sh` 14 MATCH, 126 WRONG, 10 NK;
+after `sh` 150 MATCH. `sx` 150 MATCH before and after. The pin `defects/d4_*.foo` now prints `r0` 10, `r1` 40,
+`r2` 10, `r3` 40 (oracle values). Pre-existing, found on the way and NOT changed: `{ a = 1; x = a&~x; }`
+panics ("pre-constanic body in search candidate", `search_engine.rs`), a forward contexted search that
+reaches its own statement.
+
 ## Last Updated
 
-**Date**: 2026-12-29
+**Date**: 2026-12-30
 **Updated By**: Claude Code / claude-sonnet-5-5
-**Changes**: New. The generator, runner, reducer, four pinned defects (D1 to D4), counts for 37 800 programs
-and the spot checks.
+**Changes**: D4 repaired (section "D4 repaired"); the generator, runner and other defects unchanged.

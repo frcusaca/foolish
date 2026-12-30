@@ -443,7 +443,9 @@ home brane `H` (where `#0` addresses the anchor statement itself):
   → the ordinary anchored-index miss (NK on a settled brane).
 - **`&?name`** — scan **backward** through `H` from `p` for `name`.
 - **`&~name`** — scan **forward** through `H` from `p` for `name`.
-- **`&^` / `&$`** — head/tail of `H` (positional, but `H`-relative; equivalent to `&#`-to-edge).
+- **`&^` / `&$`** — head/tail of `H`: the FIRST and the LAST statement of the whole home brane (positional,
+  but `H`-relative; equivalent to `&#`-to-edge). The tail counts statements written after the reader too, and a
+  statement that is its own head or tail reads itself (NK). Not `&#0` / `&#-1`, which are relative to `p`.
 - **`&~=v` / `&?=v`** — contexted **value** search: forward/backward through `H` from `p` for a
   statement whose value equals `v` (the `&=`-search).
 
@@ -1288,18 +1290,7 @@ split out.)
 
 ## Last Updated
 
-**Date**: 2026-07-22
-**Updated By**: Claude Code 2.1.119 (Claude Code); Opus 4.8
-**Changes**: Added "Value-search rendering enhancement (sequencer)" appendix — flagged during einmo
-review of `value_search_expr_pattern.foo` (`a~=c-d+v` rendered a degenerate `?(pattern='', ANCHORED,
-ECONSTANIC)` instead of a value-search form showing anchor/value and its WOCONSTANIC Op+). Documents
-the render gap (SearchQuery surface has no value-search field), the repair (shared foolish-core render
-+ FirQueryable surface, both impls), and the two follow-on items in this branch: sequencer fix, then
-`flagged/` as a per-stage subdirectory with encapsulated move-into-`./flagged/`. FOOP-25 role is
-documentation-only for the flagged/ directory design.
-
-**Date**: 2026-07-06
-**Updated By**: Hephaestus / xiaomi/mimo-v2.5-pro
-**Changes**: All four post-implementation bugs fixed (A: parser value-pattern scope, B: unanchored
-miss settlement, C: alarm propagation). Removed MatchOutcome::Wait and ScanOutcome::Wait per
-stepping-order invariant. Re-added appendix with fix status.
+**Date**: 2026-12-30
+**Updated By**: Claude Code / claude-sonnet-5-5
+**Changes**: Clarified `&^` / `&$` in §C.3 (whole home brane; a self-read is NK; not relative to the anchor).
+Prior entries (2026-07-22 value-search rendering appendix; 2026-07-06 post-implementation bug fixes) live in `git log`.
