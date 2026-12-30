@@ -2335,9 +2335,7 @@ impl FVMStorage {
             && self.reference_of(root).is_none()
             && !self.is_shared_by_a_copy(root)
             && self.carried_result_holds_a_valueless_reference(root)
-            && (!self.carried_result_counts_by_position(root)
-                || (self.carried_result_misses_an_explicit_reference(root)
-                    && self.carried_result_mentions_an_enclosing_statement(root)))
+            && self.rule_c_variant_rescans(root)
         {
             return self.revive_as_written(root, new_parent, index, true, place);
         }
@@ -2631,6 +2629,28 @@ impl FVMStorage {
             let name = name.strip_suffix('$').unwrap_or(name);
             enclosing.contains(&name)
         })
+    }
+
+    fn rule_c_variant_rescans(&self, root: FirPointer) -> bool {
+        static V: std::sync::OnceLock<String> = std::sync::OnceLock::new();
+        let v = V.get_or_init(|| std::env::var("RULEC").unwrap_or_default());
+        match v.as_str() {
+            "h1" => {
+                !self.carried_result_counts_by_position(root)
+                    || self.carried_result_mentions_an_enclosing_statement(root)
+            }
+            "h2" => self.carried_result_mentions_an_enclosing_statement(root),
+            "h4" => {
+                !self.carried_result_counts_by_position(root)
+                    && self.carried_result_mentions_an_enclosing_statement(root)
+                    || (!self.carried_result_counts_by_position(root))
+            }
+            _ => {
+                !self.carried_result_counts_by_position(root)
+                    || (self.carried_result_misses_an_explicit_reference(root)
+                        && self.carried_result_mentions_an_enclosing_statement(root))
+            }
+        }
     }
 
     /// FOOP-37 §19: whether the result a search to value carries reaches, by reference, a label that
