@@ -371,6 +371,11 @@ pub enum FirSpec {
         contexted: bool,
         /// FOOP-37 §18: see `Search::by_ref`.
         by_ref: bool,
+        /// Written `^` or `$` (`Astn::HeadTail`), not `#N`. `offset` is then ABSOLUTE in the brane searched
+        /// (`0` the head, `-1` the tail). For a CONTEXTED index it is what separates `X&^`/`X&$` — the
+        /// head/tail of the anchor statement's home brane (FOOP-23 §C.3) — from `X&#0`/`X&#-1`, whose
+        /// offset is relative to the anchor's position.
+        edge: bool,
     },
     /// `referent` names the original found statement this reference wraps.
     FoolRef {
@@ -1408,6 +1413,7 @@ fn fir_op_step(ptr: FirPointer, storage: &mut FVMStorage, scope: ArenaScope) {
             anchored,
             contexted,
             by_ref: _,
+            edge,
         } => {
             // FOOP-37 §5: only what an UNANCHORED search brings back is carried in suspension.
             let keep_state = scope.has_ancestral_sfm && !anchored;
@@ -1499,9 +1505,18 @@ fn fir_op_step(ptr: FirPointer, storage: &mut FVMStorage, scope: ArenaScope) {
                             let referent = FirCursor::new(frf, storage).as_fool_ref_referent()?;
                             let h_brane = referent.home_brane(storage)?;
                             let p = h_brane.find_stmt_index(storage, referent)?;
-                            // Saturating: an overflowed target is out of the brane and must MISS, not panic.
-                            let target = (p as i32).saturating_add(offset);
                             let len = FirCursor::new(h_brane, storage).stmt_count().unwrap_or(0) as i32;
+                            // `X&^` / `X&$` address the edge of the home brane itself (FOOP-23 §C.3), not a
+                            // place relative to the anchor; `edge` offsets are absolute (`-1` is the tail).
+                            // `&#N` is relative. Saturating: an overflowed target is out of the brane and
+                            // must MISS, not panic.
+                            let target = if !edge {
+                                (p as i32).saturating_add(offset)
+                            } else if offset < 0 {
+                                len + offset
+                            } else {
+                                offset
+                            };
                             if target < 0 || target >= len {
                                 return None;
                             }

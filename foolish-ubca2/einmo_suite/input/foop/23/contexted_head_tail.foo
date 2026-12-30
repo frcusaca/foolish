@@ -1,0 +1,42 @@
+{
+	!!! FOOP-23 §C.3: `X&^` is the HEAD and `X&$` the TAIL of the HOME brane of the statement X was found in. !!!
+
+	flat = {10; mid = 20; 30; 40};
+
+	!! anchored on the second statement: the edges of `flat`, not its neighbours
+	want_10 = flat~mid&^;
+	want_40 = flat~mid&$;
+
+	!! anchored on the head itself, and on the tail itself
+	want_10_from_head = flat#0&^;
+	want_40_from_head = flat#0&$;
+	want_10_from_tail = flat#3&^;
+	want_40_from_tail = flat#3&$;
+
+	!! found by a value search, forward and backward
+	want_10_by_value = flat~=30&^;
+	want_40_by_value = flat?=20&$;
+
+	!! a one-statement brane is its own head and tail
+	solo = {5};
+	want_5_head = solo#0&^;
+	want_5_tail = solo#0&$;
+
+	!! the home brane is that of the statement FOUND, not the brane searched: `outer.inner` lives in `outer`
+	outer = {p = 1; inner = {u = 5; v = 6; w = 7}; q = 2};
+	want_1 = outer.inner&^;
+	want_2 = outer.inner&$;
+	want_5 = outer.inner.v&^;
+	want_7 = outer.inner.v&$;
+
+	!! a head or tail result carries a position like any search: stack another contexted search on it
+	want_20 = flat#2&^&#1;
+	want_30 = flat#1&$&#-1;
+
+	!! the relative forms are unchanged: `&#0` is the anchor, `&#-1` its predecessor
+	want_20_self = flat~mid&#0;
+	want_10_before = flat~mid&#-1;
+
+	!! contextless head and tail of a VALUE that is not a brane still miss
+	want_nk = flat#1^;
+}

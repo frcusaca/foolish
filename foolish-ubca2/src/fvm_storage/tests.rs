@@ -770,6 +770,7 @@ fn index_fir_structural_construction_and_accessors_round_trip() {
             anchored: true,
             contexted: false,
             by_ref: false,
+            edge: false,
         },
     );
 
@@ -1163,6 +1164,7 @@ fn comparison_settles_econstanic_when_an_operand_is_unevaluated_here() {
             anchored: true,
             contexted: false,
             by_ref: false,
+            edge: false,
         },
     );
     storage.with_mut(inner_search, |fir| fir.set_nyes(Nyes::Econstanic));
@@ -2353,6 +2355,7 @@ fn index_with_anchor_brane(offset: i32, anchored: bool) -> (FVMStorage, FirPoint
         anchored,
         contexted: false,
         by_ref: false,
+        edge: false,
     });
     let anchor_brane = idx.create_child(
         &mut storage,
@@ -2450,6 +2453,7 @@ fn index_fir_unanchored_negative_offset_finds_preceding_statement() {
             anchored: false,
             contexted: false,
             by_ref: false,
+            edge: false,
         },
     );
 
@@ -2486,6 +2490,7 @@ fn index_fir_unanchored_negative_offset_at_index_zero_settles_econstanic() {
             anchored: false,
             contexted: false,
             by_ref: false,
+            edge: false,
         },
     );
 
@@ -2508,6 +2513,7 @@ fn index_fir_anchor_not_a_brane_names_the_value() {
         anchored: true,
         contexted: false,
         by_ref: false,
+        edge: false,
     });
     idx.create_child(&mut storage, FirSpec::IndepInt { value: 4 });
 
@@ -2539,6 +2545,7 @@ fn index_fir_anchor_not_a_brane_and_unnameable_records_no_reason() {
         anchored: true,
         contexted: false,
         by_ref: false,
+        edge: false,
     });
     // An anchor that resolves to Nk (unnameable: as_i64() is None for
     // an Nk node) rather than to a brane or a nameable integer.
@@ -2598,6 +2605,7 @@ fn index_fir_contexted_finds_statement_relative_to_anchors_referent() {
         anchored: true,
         contexted: true,
         by_ref: false,
+        edge: false,
     });
     let anchor = idx.create_child(
         &mut storage,
@@ -2648,6 +2656,7 @@ fn index_fir_contexted_out_of_range_is_nk() {
         anchored: true,
         contexted: true,
         by_ref: false,
+        edge: false,
     });
     let anchor = idx.create_child(
         &mut storage,
@@ -5942,4 +5951,122 @@ fn a_call_supplied_name_in_a_nested_key_search_is_read_from_the_call() {
         want_1 = ({i = 1; b = 0; a = {key = 1; value = 7}} f)$;}";
     let (storage, result) = eval_program(program);
     assert_eq!(stmt_int_and_nyes(&storage, result, 4), (Some(1), Nyes::Constant));
+}
+
+/// FOOP-23 §C.3 / AGENTS.md §Searches: `X&^` is the HEAD (first statement) and `X&$` the TAIL (last
+/// statement) of the home brane of the statement `X` was found in, wherever the anchor stands. Oracle fuzzing
+/// found them returning neighbours (`&^` the anchor itself as `&#0`, `&$` the statement before it as `&#-1`),
+/// because the compiler dropped the head/tail distinction and built a relative index. Pin: docs/todo/oracle/
+/// defects/d4_contexted_head_and_tail_return_neighbours.foo.
+fn assert_ints(program: &str, expected: &[(usize, i64)]) {
+    let (storage, root) = eval_program(program);
+    for &(index, want) in expected {
+        assert_eq!(
+            stmt_int_and_nyes(&storage, root, index),
+            (Some(want), Nyes::Constant),
+            "{program}: statement {index}"
+        );
+    }
+}
+
+#[test]
+fn contexted_head_and_tail_of_a_middle_anchor_are_the_edges_of_its_home_brane() {
+    // The head is `a`, the tail is the LAST statement of the brane, `c`, wherever the readers stand.
+    assert_ints(
+        "{ a = 10; b = 20; x = b&^; y = b&$; c = 30; }",
+        &[(2, 10), (3, 30)],
+    );
+}
+
+#[test]
+fn contexted_tail_of_a_flat_brane_is_its_last_statement_even_when_that_is_not_the_anchors_neighbour() {
+    // The program as reported by the oracle's reducer: the TAIL of this brane is `w = b$`, which is NK
+    // (20 is not a brane), so `y = b&$` is that statement's value, NK; `x = b&^` is `a`. The reported
+    // expectation `y = 30` read the tail as `c`, but `c` is not last.
+    let program = "{ a = 10; b = 20; c = 30; x = b&^; y = b&$; z = b^; w = b$; }";
+    assert_ints(program, &[(3, 10)]);
+    let (storage, root) = eval_program(program);
+    for index in [4, 5, 6] {
+        assert_eq!(
+            stmt_body_and_nyes(&storage, root, index).1,
+            Nyes::Nk,
+            "statement {index}"
+        );
+    }
+}
+
+#[test]
+fn contexted_head_and_tail_when_the_anchor_is_the_first_or_the_last_statement() {
+    // The head/tail statement may itself be the anchor: `a&^` is `a`, `c&$` is `c`. (At the first
+    // statement `&$` used to run off the front and settle NK.)
+    assert_ints("{ a = 1; hh = a&^; ht = a&$; b = 2; c = 3; }", &[(1, 1), (2, 3)]);
+    assert_ints("{ a = 1; b = 2; c = 3; th = c&^; }", &[(3, 1)]);
+    assert_ints("{ a = 1; b = 2; tt = b&$; c = 3; }", &[(2, 3)]);
+}
+
+#[test]
+fn a_statement_that_is_its_own_head_or_tail_cannot_read_itself() {
+    // As with `&#0` at one's own position: the VM's existing rule, NK "a statement cannot read itself".
+    for program in ["{ a = 1; x = a&$; }", "{ x = 1; y = x&^; z = y&^; }"] {
+        let (storage, root) = eval_program(program);
+        let n = FirCursor::new(root, &storage).foolish_children().len();
+        let nks = (0..n)
+            .filter(|&i| stmt_body_and_nyes(&storage, root, i).1 == Nyes::Nk)
+            .count();
+        assert_eq!(nks, usize::from(program.contains("a&$")), "{program}");
+    }
+}
+
+#[test]
+fn contexted_head_and_tail_of_a_one_statement_brane_are_that_statement() {
+    assert_ints("{ t = {5}; x = t#0&^; y = t#0&$; }", &[(1, 5), (2, 5)]);
+}
+
+#[test]
+fn contexted_head_and_tail_use_the_home_brane_of_the_statement_found_not_the_brane_searched() {
+    // `outer.inner` found `inner` in OUTER, so its edges are `p` and `q`; `outer.inner.v` found `v` in INNER.
+    assert_ints(
+        "{ outer = {p = 1; inner = {u = 5; v = 6; w = 7}; q = 2}; \
+         oh = outer.inner&^; ot = outer.inner&$; ih = outer.inner.v&^; it = outer.inner.v&$; }",
+        &[(1, 1), (2, 2), (3, 5), (4, 7)],
+    );
+}
+
+#[test]
+fn contexted_head_and_tail_after_an_index_a_value_search_and_a_name_search() {
+    assert_ints(
+        "{ t = {10; w = 20; 30; 40}; \
+         by_name_h = t~w&^; by_name_t = t~w&$; by_index_h = t#2&^; by_index_t = t#2&$; \
+         by_value_h = t~=30&^; by_value_t = t~=30&$; by_back_h = t?=20&^; by_back_t = t?=20&$; }",
+        &[
+            (1, 10),
+            (2, 40),
+            (3, 10),
+            (4, 40),
+            (5, 10),
+            (6, 40),
+            (7, 10),
+            (8, 40),
+        ],
+    );
+}
+
+#[test]
+fn contexted_head_and_tail_stack_with_further_contexted_searches() {
+    // head of `t`'s brane then one past it; tail then one before it.
+    assert_ints(
+        "{ t = {10; 20; 30; 40}; x = t#2&^&#1; y = t#1&$&#-1; }",
+        &[(1, 20), (2, 30)],
+    );
+}
+
+#[test]
+fn contextless_head_tail_and_contexted_relative_index_are_unchanged() {
+    assert_ints(
+        "{ t = {10; 20; 30}; h = t^; l = t$; a = t#1&#0; p = t#1&#-1; n = t#1&#1; }",
+        &[(1, 10), (2, 30), (3, 20), (4, 10), (5, 30)],
+    );
+    // An anchored miss of a relative index is still NK; head/tail never miss on a non-empty brane.
+    let (storage, root) = eval_program("{ t = {10; 20}; m = t#0&#-1; }");
+    assert_eq!(stmt_body_and_nyes(&storage, root, 1).1, Nyes::Nk);
 }

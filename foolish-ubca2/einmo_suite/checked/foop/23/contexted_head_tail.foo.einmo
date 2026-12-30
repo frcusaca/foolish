@@ -1,0 +1,95 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: foop/23/contexted_head_tail.foo
+suite: foolish-ubca2/einmo_suite
+producer: dadfc31d
+generated: 2026-12-30T03:47:55.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+	!!! FOOP-23 §C.3: `X&^` is the HEAD and `X&$` the TAIL of the HOME brane of the statement X was found in. !!!
+
+	flat = {10; mid = 20; 30; 40};
+
+	!! anchored on the second statement: the edges of `flat`, not its neighbours
+	want_10 = flat~mid&^;
+	want_40 = flat~mid&$;
+
+	!! anchored on the head itself, and on the tail itself
+	want_10_from_head = flat#0&^;
+	want_40_from_head = flat#0&$;
+	want_10_from_tail = flat#3&^;
+	want_40_from_tail = flat#3&$;
+
+	!! found by a value search, forward and backward
+	want_10_by_value = flat~=30&^;
+	want_40_by_value = flat?=20&$;
+
+	!! a one-statement brane is its own head and tail
+	solo = {5};
+	want_5_head = solo#0&^;
+	want_5_tail = solo#0&$;
+
+	!! the home brane is that of the statement FOUND, not the brane searched: `outer.inner` lives in `outer`
+	outer = {p = 1; inner = {u = 5; v = 6; w = 7}; q = 2};
+	want_1 = outer.inner&^;
+	want_2 = outer.inner&$;
+	want_5 = outer.inner.v&^;
+	want_7 = outer.inner.v&$;
+
+	!! a head or tail result carries a position like any search: stack another contexted search on it
+	want_20 = flat#2&^&#1;
+	want_30 = flat#1&$&#-1;
+
+	!! the relative forms are unchanged: `&#0` is the anchor, `&#-1` its predecessor
+	want_20_self = flat~mid&#0;
+	want_10_before = flat~mid&#-1;
+
+	!! contextless head and tail of a VALUE that is not a brane still miss
+	want_nk = flat#1^;
+}
+①
+{
+  flat = {
+    10;
+    mid = 20;
+    30;
+    40
+  };
+  wantˍ10 = 10;
+  wantˍ40 = 40;
+  wantˍ10ˍfromˍhead = 10;
+  wantˍ40ˍfromˍhead = 40;
+  wantˍ10ˍfromˍtail = 10;
+  wantˍ40ˍfromˍtail = 40;
+  wantˍ10ˍbyˍvalue = 10;
+  wantˍ40ˍbyˍvalue = 40;
+  solo = {
+    5
+  };
+  wantˍ5ˍhead = 5;
+  wantˍ5ˍtail = 5;
+  outer = {
+    p = 1;
+    inner = {
+      u = 5;
+      v = 6;
+      w = 7
+    };
+    q = 2
+  };
+  wantˍ1 = 1;
+  wantˍ2 = 2;
+  wantˍ5 = 5;
+  wantˍ7 = 7;
+  wantˍ20 = 20;
+  wantˍ30 = 30;
+  wantˍ20ˍself = 20;
+  wantˍ10ˍbefore = 10;
+  wantˍnk =^ flat#1  !! NK: 20 is not a brane
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:4e03e139cc9fde79b2011862952e94406019f09e65b45d24bdd6b65613a6873f","timestamp":"2026-12-30T03:47:56.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:4e03e139cc9fde79b2011862952e94406019f09e65b45d24bdd6b65613a6873f","timestamp":"2026-12-30T03:47:56.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"n8qMqiNlHxST63nFR7NdcchPB6AO1s/ELkFNrM/uuqFFnCflkP+0mwsBBSu2v4dTK2bscnaXEdsMOfZo1M+TCw==","produced_by":"einmo 0.1.0 sha256:4e03e139cc9fde79b2011862952e94406019f09e65b45d24bdd6b65613a6873f","timestamp":"2026-12-30T03:47:56.000000000Z"}
+{"key":"stage:checked","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"yqHykHlNU9nI/XzfG5Udk9dl0Vn4unJJ9A2+BpqcQTA1Yi/49xTIJlyRtqLoERa/NsGEFzb8RUWKU7ZvscGxAQ==","produced_by":"einmo 0.1.0 sha256:4e03e139cc9fde79b2011862952e94406019f09e65b45d24bdd6b65613a6873f","timestamp":"2026-12-30T03:48:03.000000000Z"}

@@ -1145,6 +1145,7 @@ mod sift_tests {
             anchored: false,
             contexted: false,
             by_ref: false,
+            edge: false,
         }
     }
 
@@ -1167,6 +1168,7 @@ mod sift_tests {
             anchored: true,
             contexted: false,
             by_ref: false,
+            edge: false,
         };
         let (storage, stmt) = ladder_statement(12, anchored);
         assert!(!sift_holds_unresolved_relative_index(&storage, stmt));
