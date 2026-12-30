@@ -20,7 +20,7 @@ Programs are the mark-free forms (lookup table outside, read as `@rows`); templa
 | 128 | 12 076 | 11 437 | 656 | 3 916 815 | 0.50 s | 7.8 MB |
 | 256 | 23 852 | 22 701 | 1 296 | 15 368 079 | 2.09 s | 12.4 MB |
 
-Per extra level: **46 steps, 44 slots, 5 levels of depth**. Fixed cost about 350 steps / 220 slots
+Per extra level: **92 steps, 88 slots, 5 levels of depth** (corrected 2026-12-29: this said 46 and 44, half of what the table above gives, e.g. (6188 − 1772) / 48 = 92 steps; found by `design-iteration-2.md`). Fixed cost about 350 steps / 220 slots
 (the system brane and the program). Visits quadruple when N doubles.
 
 ## Sum (`n + ({n = n - 1} sum)$`)
@@ -53,7 +53,7 @@ About 95 steps and 90 slots per call of `fib`; depth grows 6 per level, so it st
    Time tracks visits at about 120–135 ns per visit in every run (15.4 M visits -> 2.09 s; 21.4 M -> 2.52 s),
    so the descent IS the running time: quadratic in depth for a deep recursion, and steps x depth in general.
 4. **Memory is about 385 bytes per slot, never reclaimed** (fib 16: 111 MB above baseline for 287 k
-   slots). A loop of one million iterations at 45 slots each would need about 17 GB.
+   slots). A loop of one million iterations at about 90 slots each would need about 34 GB (corrected 2026-12-29; this said 45 slots and 17 GB).
 5. Not measured here: the native-stack depth of the copy (`revive_at`), `value()` and the renderer,
    which also grow with nesting; no sampling profiler is installed on this machine (`perf`, `valgrind`
    absent), so the hot spot is established by the counter/time correlation above, not by samples.
@@ -71,6 +71,7 @@ About 95 steps and 90 slots per call of `fib`; depth grows 6 per level, so it st
 
 ## Last Updated
 
-**Date**: 2026-12-18
-**Updated By**: Claude Code / claude-fable-5-2
-**Changes**: Copied into the repository from session scratch space so it survives; a study document, not a specification. Nothing in it is in force.
+**Date**: 2026-12-29
+**Updated By**: Claude Code / claude-sonnet-5-5
+**Changes**: Corrected the per-level step and slot counts and the one-million-iteration estimate (they were
+half of what the table gives). Everything else as written 2026-12-18.
