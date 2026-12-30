@@ -65,9 +65,9 @@ ones refused): nesting 11, tree height 22; both limits are more than four times 
 
 What the pinned programs print now (CLI, exit status 1 and nothing on stdout):
 
-* `defects/p1_deep_parenthesised_sum_overflows_the_native_stack.foo`: `Error: Compilation failed: syntax error at line 9,
+* `defects/p1_deep_parenthesised_sum_overflows_the_native_stack.foo`: `Error: Compilation failed: syntax error at line 10,
   column 133: nesting too deep (limit 128 levels of braces, parentheses and marks)`.
-* `defects/p2_deeply_nested_branes_overflow_the_native_stack.foo`: `... line 4, column 385: nesting too deep (limit 128
+* `defects/p2_deeply_nested_branes_overflow_the_native_stack.foo`: `... line 5, column 385: nesting too deep (limit 128
   levels of braces, parentheses and marks)`.
 
 Programs between about 50 and 128 levels still answer the step-budget ALARM (the stepper's depth 100), unchanged.
