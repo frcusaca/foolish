@@ -985,6 +985,13 @@ A per-statement "old value" form was proposed and is **not built**; see
   `233168` only with both guards raised (FOOP-37 §11: 286 seconds); within the defaults it reaches the
   bound 10. Raising the guards is not a fix; see
   [the async FVM study](docs/todo/async-fvm/README.md) for the work this needs.
+- **Source nested more than 128 levels deep is refused.** Braces, parentheses, `<…>` marks, `@` and `if`
+  count one level each, and the syntax tree of one construct may be at most 384 nodes tall, so a chain of
+  more than about 380 links (`1 + 1 + …`, `a.b.c…`) is refused too. The program is then not run:
+  `foolish run` prints `Error: Compilation failed: syntax error at line L, column C: nesting too deep (limit
+  128 levels of braces, parentheses and marks)` and exits with status 1. (Before this, such a program aborted
+  the process.) The largest program in this repository nests 11 levels. Below the limits the depth limit of
+  100 above still answers `ALARM` for a deep recursion or nest.
 - **Positional partial application binds the last parameter first.** With `sub = {p1 = #-2; p2 = #-2;
   r = p1 - p2}`, `({10, 3} sub)$` is `7`, but applying one argument at a time, `part = {10} sub` and then
   `({3} part)$`, gives `-7`: the `10` went to `p2`. Named parameters (`inc = {p = 1} add` above) say which
@@ -1042,6 +1049,6 @@ The following documents in `docs/vintage_legacy/` document the original ubc0 imp
 
 ## Last Updated
 
-**Date**: 2026-12-29
+**Date**: 2026-12-30
 **Updated By**: Claude Code / claude-sonnet-5-5
-**Changes**: Added "Updating the state of a loop" to Calls and Marks (the silent wrong value of the natural call, two idioms that work today, all run). See `git log` for earlier entries.
+**Changes**: Limits today: source nested past 128 levels or 384 tree levels is refused by the parser instead of aborting. See `git log` for earlier entries.

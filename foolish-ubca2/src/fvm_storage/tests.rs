@@ -6121,3 +6121,113 @@ fn contextless_head_tail_and_contexted_relative_index_are_unchanged() {
     let (storage, root) = eval_program("{ t = {10; 20}; m = t#0&#-1; }");
     assert_eq!(stmt_body_and_nyes(&storage, root, 1).1, Nyes::Nk);
 }
+
+// ── Deeply nested SOURCE is a clean error, never a native stack overflow (FOOP-37 §11, oracle2 P1/P2) ──
+// Each test runs on a 2 MiB thread, the smallest stack the test harness gives a test; an overflow there
+// aborts the whole test process, so a passing run is the proof.
+
+fn on_small_stack<T: Send + 'static>(work: impl FnOnce() -> T + Send + 'static) -> T {
+    std::thread::Builder::new()
+        .stack_size(2 * 1024 * 1024)
+        .spawn(work)
+        .expect("thread spawns")
+        .join()
+        .expect("must not panic")
+}
+
+/// A program nested `levels` deep (the outer brane is level 1), by the same shapes the oracle's `st` family
+/// generates: parenthesised sums, nested branes read through a `.` chain, a flat sum, a `.` chain.
+fn deep_source(kind: &str, levels: usize) -> String {
+    match kind {
+        "paren sum" => format!(
+            "{{ r0 = {}1{}; }}",
+            "(".repeat(levels - 1),
+            " + 1)".repeat(levels - 1)
+        ),
+        "branes" => format!(
+            "{{ t = {}{{ x = 7 }}{}; r0 = t{}.x; }}",
+            "{ b = ".repeat(levels / 2 - 1),
+            " }".repeat(levels / 2 - 1),
+            ".b".repeat(levels / 2 - 1)
+        ),
+        "flat sum" => format!("{{ r0 = 1{}; }}", " + 1".repeat(levels)),
+        "dot chain" => format!("{{ t = {{ b = {{ x = 7 }} }}; r0 = t{}; }}", ".b".repeat(levels)),
+        other => panic!("unknown kind {other}"),
+    }
+}
+
+const DEEP_KINDS: [&str; 4] = ["paren sum", "branes", "flat sum", "dot chain"];
+
+#[test]
+fn a_two_thousand_level_source_is_a_compile_error_not_an_abort() {
+    for kind in DEEP_KINDS {
+        let source = deep_source(kind, 2_000);
+        let outcome = on_small_stack(move || {
+            let mut storage = FVMStorage::new();
+            compose_program_with_system(&mut storage, &source).map_err(|e| e.to_string())
+        });
+        let message = outcome.expect_err(kind);
+        assert!(message.contains("nesting too deep (limit"), "{kind}: {message}");
+    }
+}
+
+#[test]
+fn evaluate_arena_reports_too_deep_a_source_as_a_compilation_failure() {
+    let source = deep_source("paren sum", 600);
+    let outcome = on_small_stack(move || crate::UbcaEvaluator.evaluate_arena(&source).map(|_| ()));
+    let message = outcome.expect_err("refused");
+    assert!(message.starts_with("Compilation failed: "), "{message}");
+    assert!(message.contains("nesting too deep (limit"), "{message}");
+}
+
+#[test]
+fn the_pinned_p1_and_p2_programs_are_refused() {
+    let pins = [
+        include_str!(
+            "../../../docs/todo/oracle2/defects/p1_deep_parenthesised_sum_overflows_the_native_stack.foo"
+        ),
+        include_str!(
+            "../../../docs/todo/oracle2/defects/p2_deeply_nested_branes_overflow_the_native_stack.foo"
+        ),
+    ];
+    for source in pins {
+        let outcome = on_small_stack(move || crate::UbcaEvaluator.evaluate_arena(source).map(|_| ()));
+        assert!(outcome.expect_err("refused").contains("nesting too deep (limit"));
+    }
+}
+
+/// Sources at the parser's limits go through compile, step, and render on the small stack: the limits
+/// leave the later passes room.
+#[test]
+fn sources_at_the_limits_compile_evaluate_and_render_on_a_small_stack() {
+    use crate::sequencer::{SequenceMode, Ubca2Sequencer};
+    let at_limit = [
+        format!(
+            "{{ r0 = {}1{}; }}",
+            "(".repeat(foolish_parser::MAX_NESTING - 1),
+            " + 1)".repeat(foolish_parser::MAX_NESTING - 1)
+        ),
+        format!(
+            "{{ {}{{ x = 7 }}{} }}",
+            "b = { ".repeat(foolish_parser::MAX_NESTING - 2),
+            " }".repeat(foolish_parser::MAX_NESTING - 2)
+        ),
+        format!(
+            "{{ r0 = 1{}; }}",
+            " + 1".repeat(foolish_parser::MAX_TREE_HEIGHT - 3)
+        ),
+        format!(
+            "{{ t = {{ b = 1 }}; r0 = t{}; }}",
+            ".b".repeat(foolish_parser::MAX_TREE_HEIGHT - 4)
+        ),
+    ];
+    for source in at_limit {
+        let shown = source.chars().take(40).collect::<String>();
+        let rendered = on_small_stack(move || {
+            let (storage, firs) = crate::UbcaEvaluator.evaluate_arena(&source)?;
+            Ok::<_, String>(Ubca2Sequencer::format(&storage, firs[0], SequenceMode::Foolish))
+        });
+        // Whatever it answers (a value, or the documented step-budget ALARM), it answers.
+        assert!(rendered.is_ok(), "{shown}...: {rendered:?}");
+    }
+}
