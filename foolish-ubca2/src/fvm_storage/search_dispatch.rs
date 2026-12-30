@@ -717,7 +717,7 @@ pub(super) fn ab_search_by_pattern(
         return direct;
     }
     let mut iterations = 0;
-    let memoizable = direct_climb_enabled() && super::search_engine::plain_name(pattern).is_some();
+    let memoizable = memo_climb_enabled() && super::search_engine::plain_name(pattern).is_some();
     let result = if memoizable {
         let answer = storage.ab_climb_memoized(pattern, current_brane, &mut iterations);
         // The shadow check, in debug builds only: the walk (which never reads the memo) must agree.
@@ -799,6 +799,13 @@ mod memo_probe {
             m.insert((brane, pattern.to_owned()), (idx, len));
         });
     }
+}
+
+/// The chain memo is on unless `FOOLISH_CLIMB` is `reference` (everything off) or `nomemo` (the direct path
+/// stays; for measuring the memo alone).
+fn memo_climb_enabled() -> bool {
+    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *ON.get_or_init(|| !std::env::var("FOOLISH_CLIMB").is_ok_and(|v| v == "reference" || v == "nomemo"))
 }
 
 /// `FOOLISH_CLIMB=reference` turns the direct path off, for measuring before and after.
