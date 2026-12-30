@@ -32,8 +32,8 @@ runs now reach in minutes what took the whole box before, and then hit:
 n = 1000 does its first 8 M steps in 7.3 s and its last 0.97 M steps in 213 s. `FirPointer::value` follows the chain
 of settled results recursively (one level per call already concluded), and `check_recoordinated_null_const_conflict`
 (`search_dispatch.rs:398`) calls it for every statement that concludes. The chain grows with the number of frames
-unwound, so each concluding statement costs O(frames). gdb samples: 345 of the 410 sampled frames at the top of
-the stack were `FirPointer::value`, with a recursion up to 23,000 levels deep (n = 500); the climb counters are flat
+unwound, so each concluding statement costs O(frames). gdb samples: 345 of the 420 frames printed (the top 14 of each of 30
+samples) were `FirPointer::value`, and six full stacks were 955 to 23,113 frames deep (n = 500); the climb counters are flat
 (sections F, H). This is why every ladder rung for 7, 10, 12 beyond a few thousand steps' depth timed out.
 
 **A3. Euler 21 in its original form is now correct.** The nested-call fix is in this tree: `p21_orig.foo` gives 504
@@ -159,9 +159,9 @@ scratch target directory) was run under `gdb -batch` with SIGINT sent every 0.5 
 (`profile/sample.gdb`). A poor man's sampling profiler: 30 and 14 samples, so only the shape is reliable.
 
 * Euler 7 at n = 500, the unwind phase (30 samples, `profile/p07_500_unwind_samples.txt`): every sample is in
-  `FVMStorage::validate`, `get_nyes`, `settled_constanic_result` or `FirPointer::value`; 345 of about 410 frames at
-  levels 0 to 2 are `FirPointer::value`. Full-stack samples (6) had 955 to 23,113 frames, nearly all `value`
-  (14,673 to 86,062 `value` frames in the files), above `check_recoordinated_null_const_conflict`
+  `FVMStorage::validate`, `get_nyes`, `settled_constanic_result`, `Option::copied` or `FirPointer::value`, all leaf
+  helpers of `value`'s recursion; 345 of the 420 frames printed (14 per sample) are `FirPointer::value`.
+  Six full-stack samples had 955 to 23,113 frames (86,062 `value` frames in all, nearly every frame), above `check_recoordinated_null_const_conflict`
   (`search_dispatch.rs:398`), called from `fir_op_step` (the `Statement` arm, `fvm_storage.rs:1123`).
   By-kind act times at n = 300 (`FOOLISH_STATS=acts`): `Statement` 21 ms at step 1.1 M, 4,127 ms at the end
   (25 k more acts: 165 us each), every other kind within 5 ms to 100 ms. `climb_branes` and `pattern_matches` per
@@ -198,8 +198,8 @@ kills (measured).
 
 Euler 7 in detail, because it is the nearest of the three flat loops: the forward phase is 8.0 M of the 8.97 M steps
 at n = 1000, and the path depth is 29.5 per 1000 steps, so the real bound's forward phase (about 2.8 x 10^8 steps) reaches
-a path depth of about 8 to 9 M, 8 to 9 times the cap. The unwind cost per concluding statement is 4 ns times the
-chain (measured at n = 300: 165 us per act at depth 38 k); with 10^4 frames to conclude and a chain of that order
+a path depth of about 8 to 9 M, 8 to 9 times the cap. The unwind cost per concluding statement is about 4 ns per level of chain, taking the chain as about the path depth
+(an inference from n = 300: 165 us per act at depth 38 k); with 10^4 frames to conclude and a chain of that order
 times several, the unwind alone would take days to years at the real bound (a guess: it also leaves the cache).
 
 ## H. Defects pinned (small programs in `defects/`; no Rust changed)
@@ -216,8 +216,8 @@ runs need `ulimit -s unlimited`.
 **D2. A silent stall at path depth 1,000,000 (`path_depth_cap_stall.foo`).** Count-down 250,000 with `--max-steps 60000000`:
 13 s, "step budget exhausted", `max_path_depth=1000000`, slots frozen at 11.6 M while 60 M steps were counted. Every
 step after the cap is a counted no-op. A run that has reached the cap never finishes and never says why. Wanted at
-least: an error naming the limit; better: a limit that is not 1,000,000 (path entry is two words and a scope; a
-path of 10^8 entries is a few GB).
+least: an error naming the limit; better: a limit that is not 1,000,000 (the size of a path entry was not looked up; at 16 to 24 bytes a
+path of 10^8 entries would be 2 to 3 GB: a guess).
 
 **D3. `found_by_reference` walks everything the found statement holds, per find
 (`found_by_reference_sift_grows.foo`, Euler 4 at bound 99).** 26.7 us per step at 1.4 M steps against 5.7 at bound
@@ -238,7 +238,7 @@ complete inside about 40 GB and one working day.
    5.7 TB, 2.5 to 4 TB and 20 TB divided by 4 is still far too much.
 2. **D1 together with D2 (the unwind and the depth cap): unblocks Euler 7 only (with lean slots from item 1)**, and is
    the precondition for any flat loop to finish at all (the ladders for 7, 10, 12 are all bounded by it). D1 alone is
-   a few lines in one function and would turn the 7 ladder from 73, 220, 844 s into about 4, 9, 13 s. Alone it unblocks no real bound,
+   a few lines in one function and would turn the 7 ladder from 73, 220, 844 s into about 5, 9, 13 s (a guess: steps times the 0.9 us of the forward phase). Alone it unblocks no real bound,
    because of the cap and the memory.
 3. **D3 (found-by-reference sift): unblocks Euler 4 with lean slots (item 1).** Without it the run is not computable; with it,
    the per-step cost of the first 1 M steps (6 us, maybe lower: the 7 loop costs 0.9) would put the 1.6 x 10^8 steps at 3
