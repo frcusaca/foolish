@@ -437,13 +437,30 @@ def nest(it, v, rnd):
     return s, {'r0': '7', 'nest': str(it)}, it
 
 
+def marks(it, v, rnd):
+    """The same deep recursions called through marks and aliases: `<f>`, `alias = <f>`, `alias = f`, a UFM around
+    the call, and a name redefined AFTER the call.  v = 2 * call style + kind (0 down, 1 sum)."""
+    style, kind = divmod(v, 2)
+    val = "0" if kind == 0 else "n + ({n = n - 1} f)$"
+    e = 0 if kind == 0 else it * (it + 1) // 2
+    s = ("\tfrows = {\n\t\tkey = 'True; value = 0;\n\t\tkey = 'False; value = %s\n\t};\n"
+         "\tf = {r = @frows~key=({n, 0, 'eq}$)&#1};\n" % (val.replace("({n = n - 1} f)$", "({n = n - 1} f)$")))
+    if kind == 0:
+        s = s.replace("({n = n - 1} f)$", "({n = n - 1} f)$")
+        s = s.replace("value = 0\n", "value = ({n = n - 1} f)$\n")
+    call = ["\talias = <f>;\n\tr0 = ({n = %d} alias)$;\n", "\tr0 = (<<<{n = %d} f>>>)$;\n",
+            "\tr0 = ({n = %d} <f>)$;\n", "\talias = f;\n\tr0 = ({n = %d} alias)$;\n",
+            "\tlater = 7;\n\tr0 = ({n = %d} f)$;\n\tn = 5;\n"][style]
+    return s + call % it, {'r0': str(e)}, it
+
+
 SHAPES = {   # name: (function, number of variants)
     'down': (down, 6), 'sum': (sumn, 4), 'fibtree': (fibtree, 3), 'fibloop': (fibloop, 4),
     'gcdsub': (gcdsub, 2), 'gcdeuclid': (gcdeuclid, 2), 'collatz': (collatz, 1), 'digits': (digitsum, 1),
     'modpow': (modpow, 2), 'binrev': (binrev, 2), 'josephus': (josephus, 1), 'hanoi': (hanoi, 2),
     'evenodd': (evenodd, 2), 'twocall': (twocall, 3), 'factmod': (factmod, 2), 'nested2': (nested2, 2),
     'ack': (ack, 3), 'cyc3': (cyc3, 2), 'tabsum': (tabsum, 2),
-    'nest': (nest, 3),
+    'nest': (nest, 3), 'marks': (marks, 10),
 }
 MAX_MODEL_ITS = 60000   # (counted in the shape's own calls)     # model iteration count above which a program is not written (steps stay near 2 M)
 
