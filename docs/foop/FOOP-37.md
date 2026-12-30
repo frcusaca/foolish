@@ -320,6 +320,21 @@ Part V.
   budget !!` and carries the alarm reason `step budget exhausted` (earlier: `...within the limit of 9999
   steps !!` and `Iteration exceeded 9999`). Only the text changed; the budget, the evaluation and every
   other output are as before (baseline `foop/62/infinite_loop`, `moved-baselines` B13).
+- **Source nested deeper than 128 levels, or a syntax tree taller than 384, is refused by the parser** (oracle
+  round 2, P1/P2, 2026-12-30). Before, a sum of about 530 parentheses, 1 100 terms, or branes 390 deep
+  aborted the process with a native stack overflow: the recursive parser, `validate_astn` and `build_fir`
+  run before the stepper, so its depth limit of 100 never guarded them. Now `foolish_parser::parse` returns
+  `nesting too deep (limit 128 levels of braces, parentheses and marks)` or `nesting too deep (limit 384
+  levels of syntax tree)`, and `foolish run` prints `Error: Compilation failed: syntax error at line L, column
+  C: nesting too deep (...)` and exits 1. `MAX_NESTING` counts what is open at once: braces, parentheses,
+  marks `<` `<<` `<<<`, `@`, `[...]` and `if`; the outer brane is level 1. `MAX_TREE_HEIGHT` counts nodes on
+  the longest path of a closed construct, so a chain (`1 + 1 + ...`, `a.b.c...`, `#1#1...`) of more than
+  about 380 links is refused and chains inside nests add up. Measured over the 573 parseable `.foo` files of
+  the repository (einmo inputs, `docs/`, `future_exercise_inputs/`, `system/`): deepest nesting 11, tallest
+  tree 22, so each limit is more than four times the repository's maximum. The overflow depths measured
+  behind the choice are in `docs/todo/oracle2/README.md`. Unit tests only (a parse error is not an einmo
+  case): `foolish-parser/src/nesting_tests.rs` and the end-to-end tests at the end of
+  `foolish-ubca2/src/fvm_storage/tests.rs`, all on a 2 MiB thread.
 - **Integers are `i64`; there is no wrapping and no bignum** (ruling of 2026-12-24,
   `docs/todo/arithmetic/README.md`, README §"The Unknown"). A result that does not fit settles the
   operator NK with the reason "integer overflow", as division by zero settles NK; an integer literal above
@@ -1189,4 +1204,4 @@ the recursive row must survive the call's copy. A UFM removes it before any row 
 
 **Date**: 2026-12-30
 **Updated By**: Claude Code / claude-sonnet-5-5
-**Changes**: Open Question "Dependency readiness and forward reads": the forward name search panic is gone; it waits (WOCONSTANIC) and is not resolved in place. Earlier entries: see `git log docs/foop/FOOP-37.md`.
+**Changes**: §11 Limits: source nested past 128 levels or 384 tree levels is a parse error, not a native stack overflow (oracle2 P1/P2). Earlier entries: see `git log docs/foop/FOOP-37.md`.

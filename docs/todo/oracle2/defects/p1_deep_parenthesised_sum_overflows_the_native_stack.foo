@@ -1,4 +1,5 @@
 {
+	!! REPAIRED 2026-12-30: the parser now refuses this program: "nesting too deep (limit 128 levels of braces, parentheses and marks)", exit 1.
 	!! P1. PANIC (native stack overflow, the process aborts: exit -6).  OLD c77b213b: same; NEW: same.
 	!! Oracle family `st` (254 of 2 100 programs over three seeds, kinds lsum, rsum, flat, nest).
 	!! A left-nested sum of 600 parenthesised terms.  Expected r0 = 601 or the documented depth-limit ALARM

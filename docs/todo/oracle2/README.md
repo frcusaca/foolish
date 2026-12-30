@@ -7,7 +7,7 @@ reducer and the pinned defects.
 
 ## Defects, first
 
-Three distinct causes disagree with the oracle or crash. **None is new on the work branch**: each behaves the same on
+Three distinct causes disagree with the oracle or crash (P1 and P2, one cause, are REPAIRED on branch `claude/foop-37-nest-1346c51b`: see "P1/P2 repaired" below). **None is new on the work branch**: each behaves the same on
 the earlier commit `c77b213b` (built in a temporary clone, deleted). Pins are in `defects/`.
 
 | # | Pin | What is wrong | Class | OLD `c77b213b` | NEW `8f4dd687` |
@@ -23,6 +23,61 @@ difference is an improvement on NEW: `cx`/`cs` forward contexted searches PANIC 
 WRONG on OLD (the head/tail repair). No program is worse on NEW.
 
 D5 reduced: `t = {a = 9; b = 1 / 0; c = 2}`, `t?=9` and `t~=2` print NK; `t?a` prints 9.
+
+## P1/P2 repaired: the parser refuses deep source (2026-12-30)
+
+Cause: the recursive parser, `validate_astn`, `build_fir` and the renderer all recurse once per level on the native
+stack, and the stepper's `MAX_DEPTH = 100` never guards them (it runs after). Fix: `foolish_parser` refuses source
+nested more than `MAX_NESTING = 128` levels (braces, parentheses, marks, `@`, `[...]`, `if`; the outer brane is level 1)
+or whose tree is taller than `MAX_TREE_HEIGHT = 384` nodes, with `nesting too deep (limit N ...)`
+(`ParseError::Syntax`); chains are counted per link in the loops so a million-term sum is refused before it is built;
+`Astn::height_up_to` measures a closed construct iteratively. A counter of recursion alone is not enough: 100 levels
+each carrying a 100-link chain is 10 000 tall, so both bounds exist.
+
+First overflow depth per pass (levels at which the process aborts; `n` in the source shapes of the generator):
+
+| Pass | shape | dev build, 8 MB (the CLI) | test build, 2 MB (test threads) | dev build, 2 MB |
+|---|---|---|---|---|
+| parse (recursive descent) | parens / marks / sums `((1+1)+1)` | 531 | 881 | 131 |
+| parse | branes `t = {b = {b = ...` | 391 | 571 | 96 |
+| parse | `@@@x` (light frame) | more than 4 000 | 7 676 | 2 082 |
+| parse | flat `1 + 1 + ...`, `.b.b`, `#1#1`, `^^^`, `*`: loops | none (builds the tree) | none | none |
+| drop / validate | any tree | more than 4 000 | more than 12 000 | validate: branes 2 610 |
+| compile (`build_fir`) | left chains (`1 + 1`, `.b`, `#1`, `^`, marks in a chain) | 1 097 | 1 946 | 271 |
+| compile | branes | 796 | 1 629 | 196 |
+| compile | `({a} ({a} ...` | 953 | 1 589 | 234 |
+| render (`Ubca2Sequencer::format`) | branes | 796 | 1 254 | 196 |
+| render | other shapes | same as compile | same as compile | same |
+
+(Passes after the parse were measured on a tree parsed on a 1 GiB thread, then handled on a thread of the stated
+size. The whole-process CLI crash depths are the parse depths 531 / 391 for nests and the compile depth 1 097 for
+chains.) The test profile is `opt-level = 1` (workspace `Cargo.toml`), the dev profile `0`: frames are about
+4 times larger unoptimised, which is why test threads (2 MB, optimised) and the CLI (8 MB, unoptimised) end up at
+similar depths. A dev build run on a 2 MB thread is not a configuration anywhere in the repository.
+
+Limit chosen: 128 levels / 384 tree height. 128 is the minimum the task allows and is 3.0 times below the smallest
+CLI overflow (391 branes parse) and 4.5 times below the smallest test-thread overflow (571); 384 is 2.9 times below
+the smallest compile overflow in the CLI (1 097) and 5 times in a test thread. Brane nesting costs two tree levels
+each (brane and assignment), so `{b = {b = ...` is bounded by the 128 nesting levels (257 tall) not by the height.
+Repository maximum, measured by parsing every `.foo` under `foolish-ubca2/einmo_suite/input`, `docs`,
+`future_exercise_inputs`, `system` and `test-resources` (573 files parse; the two pinned P1/P2 programs are the only
+ones refused): nesting 11, tree height 22; both limits are more than four times that (the corpus test asserts it).
+
+What the pinned programs print now (CLI, exit status 1 and nothing on stdout):
+
+* `defects/p1_deep_parenthesised_sum_overflows_the_native_stack.foo`: `Error: Compilation failed: syntax error at line 9,
+  column 133: nesting too deep (limit 128 levels of braces, parentheses and marks)`.
+* `defects/p2_deeply_nested_branes_overflow_the_native_stack.foo`: `... line 4, column 385: nesting too deep (limit 128
+  levels of braces, parentheses and marks)`.
+
+Programs between about 50 and 128 levels still answer the step-budget ALARM (the stepper's depth 100), unchanged.
+
+Deep input that does not come from the parser (task item 5): a recursion `z = ({n = N} down)$` for N = 17, 100, 600,
+5 000, 100 000 (README "Recursion" `down` and `sum`), an infinite recursion through a call, a quote that contains
+itself, and a mutual brane reference read ten deep, all stop at the step budget and render without a crash, in a CLI
+whose stack was limited to 1 MB (`ulimit -s 1024`, dev build). The stepper's depth limit of 100 bounds the FIR that
+reaches the renderer, so no separate overflow was found there and nothing was changed. Not exhaustive: a different
+construct that copies a deep FIR without going through `step_inner` has not been looked for.
 
 ## Model corrections made while building (not defects)
 
@@ -120,4 +175,4 @@ and is deleted when done.
 
 **Date**: 2026-12-30
 **Updated By**: Claude Code / claude-sonnet-5-5
-**Changes**: Round 2 of the oracle: extended generator, three seeds, defects D5, P1, P2, D6 pinned.
+**Changes**: P1/P2 repaired by a parser nesting limit; per-pass overflow depths recorded. Earlier: round 2 of the oracle, defects D5, P1, P2, D6 pinned.
