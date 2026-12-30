@@ -488,3 +488,73 @@ turned into an explicit message. Not worth building now; the halt ruling (questi
 Threads for the Euler loops; `async fn`/futures (iteration 1 D3); a speculative scheduler that starts later
 statements before they are demanded (Foolish is eager and an unused statement's effects are visible: a halt,
 an alarm); dependency tracking for backward reads (they never wait).
+
+## 6. Staged plan, smallest first
+
+Each stage keeps printed output, step counts and slots allocated identical unless it says otherwise.
+
+| Stage | Change | Equivalence check | Acceptance measurement |
+|---|---|---|---|
+| **G0** (read-only counters and a census, no behaviour change) | G0.1 counter "a scan met a pre-constanic candidate", printed with the case name; G0.2 per-`FirSpec`-kind slot histogram per call of count-down and `e6_small`; G0.3 a test printing `size_of::<Slot>()`, `ProtoBrane`, `FirSpec`; G0.4 per-act log for T1/T-infinity | output and steps byte-equal | G0.1 names every checked case the read-wait rule would change (expect none); G0.2 turns the 25 to 40 residual slots guess into a number; G0.3 replaces section 3.2's inference |
+| **G1** `Rc<Identifier>` (and `Rc<str>` pattern) | type change | whole suite; RSS | `FirSpec` about 32 bytes; RSS per slot 385 down to about 270 on count-down 1024 and Euler 3 [guess] |
+| **G2** chain memo for plain names | section 4.3 | debug shadow check against the walk over the suite; `FOOLISH_CLIMB=reference` | Euler 7 n=500: climb iterations 105.8 M to under 2 M, time 80 s to about 15 s [guess], steps and slots equal |
+| **G3** mark-only collector, read-assert in `validate`, census | section 2.7 item 1 | byte-equal, zero read-of-dead panics over the suite | dead fraction at the end and at unwinds for count-down 1024, Euler 14 and 21 rungs; names the edge keeping the rest alive |
+| **G4** L1 and L2 (value-return for integers, drop unreadable `FoolRef`) | section 2.2 | with/without differential on 354 checked inputs, problems3, Euler rungs: output, steps, slots | after unwinds the dead fraction reaches near 100 percent (a returned frame unreachable) |
+| **G5** free with poison, then reuse | generation bump, free list, fix `pointer_at` generation in climb links | poison clean over the suite, then reuse clean | Euler 21 `a` below 1000 (13.1 M steps, 6.5 GB today) and Euler 14 below 1000 (9.7 GB): peak RSS flat, not growing with steps |
+| **G6** opaque trimming inside suspended frames | section 2.4 and 2.5 | poison over the suite | Euler 7 n=500 RSS 1.6 GB down by at least 5 times [guess] |
+| **G7** read-wait rule, single worker (after the owner rules on questions 1 to 3) | parking, cycle NK | the six control probes unchanged; `p1`, `p2`, `o3`, `o4` become einmo cases; every other checked case byte-equal | G0.1's list is empty or each listed case is reviewed one by one |
+| **G8** ready queue with one worker and schedule fuzzing | random legal orders | equals FIFO or the dependency reading | none beyond equality |
+| **G9** workers | only if G0.4 shows more than 2 times | | |
+
+Order rationale: G0 to G2 are cost and measurement with no semantic risk; G3 to G6 follow iteration 1's argument
+that collection is independent of scheduling and fails loudly when wrong; G7 onward waits for rulings.
+
+## Owner's questions for iteration 3
+
+Written for you to answer with a word each. Programs are in `docs/todo/async-fvm/probes/`.
+
+- [ ] **1. Reading a statement that comes later in the same brane.** In `p1.foo`, `{x = 1; a = 0; b = a&#3; x = 2; c = x;}`
+  the line `b = a&#3` reads `c = x`, two lines later, which has not run yet. Today `b` copies `c`'s code and runs
+  it at `b`, so `b = 1`. If a statement waits for what it reads, `b` waits for `c` and gets its result, `b = 2`.
+  Which is the language? The same choice decides `p2.foo` (99 today, 5 if waiting) and turns the crash in
+  `o3.foo` (`b = a&~c`) into `b = 5`. (Pinned as `awaiting_ruling_*` in `foolish-ubca2/src/fvm_storage/tests.rs`.)
+- [ ] **2. A value search must skip its own line.** In `p2.foo`, the forward value search starts after `a` and
+  passes `b`, the statement it is written in. To wait for everything it passes, it must be told never to wait
+  on its own statement. OK to state "a search never offers its own statement"?
+- [ ] **3. Do independent statements keep running after a stuck one?** In `o5.foo`, `'K = 2` conflicts with
+  `'K = 1`; today the brane stops and `w = 3 + 4` is shown unstepped. By dependency alone `w` is independent and
+  could run (`w = 7`). FOOP-86 section 6.3 says the brane halts. Keep the halt? The same question for a statement
+  that never finishes, as in `foolish-ubca2/einmo_suite/input/foop/62/infinite_loop.foo`.
+- [ ] **4. Two statements waiting on each other.** `{a = 0; b = a&#2; c = a&#1;}` gives NK for both today
+  ("a statement cannot read itself"). Is NK for a cycle the intended answer?
+- [ ] **5. What does the program print when the step budget runs out?** Today it prints every unfinished
+  statement as written, with the finished parts as they stand. Freeing finished sub-results inside the
+  unfinished top-level statement would print less detail. I keep the printed program tree untrimmed so that
+  nothing changes (`foop/62/infinite_loop` stays as checked). Is that enough, or may the cut-off tree differ?
+- [ ] **6. May the debug view differ when memory is being freed?** `foolish-cli step` and the detailed
+  renderer show every node, and returning an integer by value changes node numbers. May they differ, or must
+  freeing be switchable off for them (I propose: off by a flag, and the default decided by you)?
+- [ ] **7. May a `FoolRef` that no contexted search can ever read be dropped?** FOOP-23
+  (`docs/foop/FOOP-23.md`) calls it a strong reference. I read that only a contexted search whose anchor is that
+  node can use it, so dropping it changes no result; but it is your wording.
+- [ ] **8. Is returning a number by value (a fresh copy of the integer, rather than the same node) acceptable?**
+  Pointer sharing of conclusive integers is not language-visible as far as I can read, only arena-visible.
+- [ ] **9. Do you have programs with big independent parts?** Two long calls side by side in one brane, or
+  `(f)$ + (g)$` with heavy `f` and `g`. The Euler programs are one long chain, so parallel workers would not
+  speed them up; I need examples that would, before measuring (stage G0.4).
+- [ ] **10. Regular-expression names in ancestral searches** (a pattern with `.`, `*`, `[` and so on) are not
+  covered by the chain memo. Do real programs use them, or only plain names?
+
+## Where to look
+
+Section 1.2 and 1.3 give the waiting rule and the changed programs; 2.5 is the reader-by-reader table; 2.6 the
+reachability rule; 2.7 the test modes; 3.4 the fit table; 4.3 the memo and its soundness items; 5.1 the census;
+6 the stages; and the owner's questions follow it. F1 and F2 at the top correct earlier figures.
+
+## Last Updated
+
+**Date**: 2026-12-29
+**Updated By**: Claude Code / claude-sonnet-5-5
+**Changes**: Created: the second design iteration (rulings as constraints, the read-wait rule, the compact frame
+record and reachability rule, memory arithmetic, the chain memo, a parallelism census, a staged plan, ten owner
+questions).
