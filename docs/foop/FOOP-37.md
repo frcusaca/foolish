@@ -807,6 +807,14 @@ gives `s = 15` in both `big` and `again` (and `w = 15`): the `#-1` stays the `on
 brane as written … and runs there", so its `a` is the caller's and the outer comparison reads `i` and `n`;
 no reading gives `1`.
 
+**The F2 limit applies only to a result that mentions an enclosing statement (agent, 2026-12-30;
+`docs/todo/key-nk/README.md`).** A carried result that counts by position and holds a missed `@` search is
+scanned again only when its operands also name, as a plain search, a statement that encloses it
+(`f = {@c, <f>, 'eq}$`: keeping it takes another copy of `f` each time). Otherwise it is carried: rescanning
+counts `#-2`, `#-1` from the wrong line, and a comparison over a name only the call supplies
+(`ch~key=({@a, 1, 'gt}$)` on any line but the first) settled NK where §8 says it waits. Case
+`foop/37/z01_call_supplied_name_in_a_nested_key_search`.
+
 **A limit, recorded (Q37).** A concatenation's constituent written as a search is taken under a
 synthesized SF (§4), which keeps state. A reference in it to a valueless statement *outside the
 constituent* therefore keeps waiting on a statement that this state-keeping copy never steps again:
@@ -1175,10 +1183,6 @@ the recursive row must survive the call's copy. A UFM removes it before any row 
 
 ## Last Updated
 
-**Date**: 2026-12-29
+**Date**: 2026-12-30
 **Updated By**: Claude Code / claude-sonnet-5-5
-**Changes**: §11 Limits gained the 2026-12-29 ruling: the step limit is a stepper setting, not language, and
-its number is no longer printed (banner and alarm texts given). Open Questions gained "Dependency readiness
-and forward reads" (the pins and the owner's ruling; no behaviour changed). Earlier: §19b gained the
-self-mention note and Q33 resolved (to be confirmed by the human); §19 (c) gained its exceptions and the
-nested-call regression note. See `git log docs/foop/FOOP-37.md` for the earlier history.
+**Changes**: §19 (c) gained the key-nk note: the F2 limit applies only to a carried result that mentions a statement enclosing it. Earlier: §11 Limits (2026-12-29 ruling on the step limit), Open Questions, §19b self-mention note and Q33, §19 (c) exceptions and the nested-call regression note; see `git log docs/foop/FOOP-37.md`.

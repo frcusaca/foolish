@@ -2336,7 +2336,8 @@ impl FVMStorage {
             && !self.is_shared_by_a_copy(root)
             && self.carried_result_holds_a_valueless_reference(root)
             && (!self.carried_result_counts_by_position(root)
-                || self.carried_result_misses_an_explicit_reference(root))
+                || (self.carried_result_misses_an_explicit_reference(root)
+                    && self.carried_result_mentions_an_enclosing_statement(root)))
         {
             return self.revive_as_written(root, new_parent, index, true, place);
         }
@@ -2567,28 +2568,69 @@ impl FVMStorage {
     /// a comparison that read its operands correctly and counts them again from the wrong line (the pin
     /// `docs/todo/nested-call/top_statement_with_nested_call_in_loop.foo`).
     fn carried_result_misses_an_explicit_reference(&self, search: FirPointer) -> bool {
+        self.carried_result_own_operands(search).into_iter().any(|node| {
+            matches!(
+                self.get(node),
+                FirSpec::Search { by_ref: true, .. } | FirSpec::Index { by_ref: true, .. }
+            ) && self.get_nyes(node) == Nyes::Econstanic
+        })
+    }
+
+    /// The nodes of the result `search` carries that are its own operands: every node reached without
+    /// entering a nested brane or concatenation, through written children and carried results alike.
+    /// The region both [`Self::carried_result_misses_an_explicit_reference`] and
+    /// [`Self::carried_result_mentions_an_enclosing_statement`] read.
+    fn carried_result_own_operands(&self, search: FirPointer) -> Vec<FirPointer> {
         let Some(result) = FirCursor::new(search, self).ubc_children().first().copied() else {
-            return false;
+            return Vec::new();
         };
         let mut stack = vec![result];
         let mut seen = std::collections::HashSet::new();
+        let mut operands = Vec::new();
         while let Some(node) = stack.pop() {
             if !seen.insert(node) {
                 continue;
             }
-            match self.get(node) {
-                FirSpec::Brane { .. } | FirSpec::Concatenation { .. } => continue,
-                FirSpec::Search { by_ref: true, .. } | FirSpec::Index { by_ref: true, .. }
-                    if self.get_nyes(node) == Nyes::Econstanic =>
-                {
-                    return true;
-                }
-                _ => {}
+            if matches!(
+                self.get(node),
+                FirSpec::Brane { .. } | FirSpec::Concatenation { .. }
+            ) {
+                continue;
             }
+            operands.push(node);
             stack.extend(self.foolish_children(node).iter().copied());
             stack.extend(FirCursor::new(node, self).ubc_children().first().copied());
         }
-        false
+        operands
+    }
+
+    /// FOOP-37 §19b / FOOP-37 (key-nk): whether an operand of the result `search` carries, written as a
+    /// plain name search (quoted or not), the name of a statement that ENCLOSES `search`: the carried
+    /// result mentions the statement it lives in (`f = {@c, <f>, 'eq}$`). Carrying such a result takes
+    /// another copy of that statement each time round, which a rescan stops. A result that mentions no
+    /// enclosing statement has no such regress (`docs/todo/key-nk/README.md`).
+    fn carried_result_mentions_an_enclosing_statement(&self, search: FirPointer) -> bool {
+        let mut enclosing = Vec::new();
+        let mut at = search;
+        while !at.is_root(self) {
+            if let Some(identifier) = FirCursor::new(at, self).as_stmt_identifier() {
+                enclosing.push(identifier.searchable_name());
+            }
+            at = self.parent(at);
+        }
+        self.carried_result_own_operands(search).into_iter().any(|node| {
+            let FirSpec::Search {
+                pattern,
+                anchored: false,
+                ..
+            } = self.get(node)
+            else {
+                return false;
+            };
+            let name = pattern.strip_prefix('^').unwrap_or(pattern);
+            let name = name.strip_suffix('$').unwrap_or(name);
+            enclosing.contains(&name)
+        })
     }
 
     /// FOOP-37 §19: whether the result a search to value carries reaches, by reference, a label that

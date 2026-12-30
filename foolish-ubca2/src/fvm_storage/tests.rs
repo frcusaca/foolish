@@ -5911,3 +5911,35 @@ fn awaiting_ruling_a_self_referring_statement_runs_until_the_step_cap() {
     }
     assert!(!storage.get_nyes(roots[0]).is_constanic(), "ruling: perhaps NK");
 }
+
+/// Defect d1 of `docs/todo/problems4/defects/` (`docs/todo/key-nk/README.md`): a WRONG NK. A comparison
+/// written in the KEY argument of a value search, over a name that is not defined where it is written
+/// (`@a`, supplied later by a call), settled `NK: anchored search found no match` as soon as the search
+/// stood on any line but the first of its brane. FOOP-37 §8: a search over a waiting thing waits; NK is
+/// for a provable miss, and nothing here has been looked for yet.
+#[test]
+fn a_comparison_over_a_missed_reference_in_a_key_argument_waits_on_any_line() {
+    for program in [
+        "{q = 1; ch = {k = 'True}; z = ch~k=({@a, 1, 'gt}$);}",
+        "{q = 1; ch = {key = 'True; value = 1; key = 'False; value = 0}; z = ch~key=({@a, 1, 'gt}$)&#1;}",
+        "{q = 1; r = 2; ch = {k = 'True}; z = ch~k=({1, @a, 'gt}$);}",
+        "{q = 1; ch = {k = 'True}; z = ch~k=({@a, 1, 'eq}$);}",
+    ] {
+        let (storage, program_root) = eval_program(program);
+        let n = FirCursor::new(program_root, &storage).foolish_children().len();
+        let (_, last) = stmt_body_and_nyes(&storage, program_root, n - 1);
+        assert!(is_waiting(last), "{program}: `z` waits for `a`, got {last:?}");
+    }
+}
+
+/// The program that found it, reduced from `docs/todo/problems4/27`: the row of a table, at program level,
+/// reads another table with a key that compares a name only the call supplies. The call supplies it.
+#[test]
+fn a_call_supplied_name_in_a_nested_key_search_is_read_from_the_call() {
+    let program = "{aa = 1; ch = {key = 'True; value = 1; key = 'False; value = 0}; \
+        row = {key = 'True; value = 100; key = 'False; value = @ch~key=({@a~key=(1)&#1, b, 'gt}$)&#1}; \
+        f = {r = @row~key=({i, 2, 'gt}$)&#1}; \
+        want_1 = ({i = 1; b = 0; a = {key = 1; value = 7}} f)$;}";
+    let (storage, result) = eval_program(program);
+    assert_eq!(stmt_int_and_nyes(&storage, result, 4), (Some(1), Nyes::Constant));
+}
