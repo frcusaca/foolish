@@ -1,0 +1,23 @@
+{
+
+	!! Refactorable (tau) numbers, OEIS A033950: n is divisible by its own number of divisors: 1 2 8 9 12 18 24 36 40 56 ...
+	!! 12 has 6 divisors and 6 divides 12; 10 has 4 and 4 does not divide 10. The divisors are counted in pairs d and
+	!! n / d up to d * d <= n (a square root counts once), as in 17_abundant of problems3, then one comparison.
+	'mod = <<#-2 - #-2 / #-1 * #-1>>;
+	pair = {key = 'True; value = 1; key = 'False; value = 2};
+	hit = {key = 'True; value = ({nc = count + @pair~key=({d * d, n, 'eq}$)&#1; nd = d + 1; count = nc; d = nd} go)$; key = 'False; value = ({nd = d + 1; d = nd} go)$};
+	rows = {
+		key = 'True; value = count;
+		key = 'False; value = @hit~key=({{n, d, 'mod}$, 0, 'eq}$)&#1
+	};
+	go = {r = @rows~key=({d * d, n, 'gt}$)&#1};
+	refactorable = {
+		tau = ({n = n; d = 1; count = 0} go)$;
+		r = {n - n / tau * tau, 0, 'eq}$
+	};
+
+	want_True_for_12 = ({n = 12} refactorable)$;
+	want_False_for_10 = ({n = 10} refactorable)$;
+	want_True_for_18 = ({n = 18} refactorable)$;
+	want_True_for_36 = ({n = 36} refactorable)$;
+}
