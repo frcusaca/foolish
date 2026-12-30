@@ -10,6 +10,7 @@ coding."
 | [measurements-2026-12-18.md](measurements-2026-12-18.md) | Steps, arena slots, depth, time and memory against problem size, on an instrumented build |
 | [s2-results.md](s2-results.md) | Stage S2: the search costs removed (pattern compilation, shared-node sift, climb allocation, `is_at_or_beneath`), before and after |
 | [design-iteration-1.md](design-iteration-1.md) | The first design iteration: how evaluation proceeds today, what may be discarded, three scheduling architectures, concurrency, a staged path, prior art, nine questions for the human (Q1–Q9) |
+| [design-iteration-2.md](design-iteration-2.md) | The second iteration, under the owner's rulings: dependency readiness (the read-wait rule), garbage collection with a compact frame record and its reachability rule, memory arithmetic for Euler 7 to 21, a memo of the ancestral climb, a parallelism census, a staged plan G0 to G9, ten questions for the owner |
 | [order-dependence.md](order-dependence.md) | Today's output of the order-dependent probes, what a dependency reading says, and the tests that pin them |
 | [probes/](probes/) | The programs those documents cite (`o*`, `p*`, `q*`, `e6_*`, and the `*.tpl` templates) |
 
@@ -22,4 +23,4 @@ Both, and the other order-dependent programs, are in [order-dependence.md](order
 
 **Date**: 2026-12-29
 **Updated By**: Claude Code / claude-sonnet-5-5
-**Changes**: Added the row for `order-dependence.md` and brought the note on the two crashes up to date.
+**Changes**: Added the row for `design-iteration-2.md`.
