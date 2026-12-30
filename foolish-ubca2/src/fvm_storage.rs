@@ -2990,3 +2990,6 @@ mod stepper_tests;
 
 #[cfg(test)]
 mod climb_tests;
+
+#[cfg(test)]
+mod memo_tests;
