@@ -1,5 +1,11 @@
 # What was awkward writing Euler in Foolish (2026-12-24)
 
+> **Correction (2026-12-29).** The counts in this file for "update temporaries" (`nX = ...; X = nX`) count programs
+> that WRITE the temporary pair, not programs that NEED it. Rewriting all 146 ladder programs into the natural form
+> and running both showed 35 of 132 convertible programs differ (32 silent wrong values, 3 no answer); 97 give
+> identical answers. See `docs/todo/powers/simultaneous-update.md` (and its idioms: reorder the updates, or snapshot
+> the old state in the function). Read the "temporaries" counts below as text, not need.
+
 Discipline: every item below was met after the program was written with what exists (two ways where
 two exist: the mark-free lookup table read with `@`, and the `'cond` / `'mod` snippets). The proposals are
 the smallest addition each awkwardness suggests, not decisions; none is needed to make the 28 cases
@@ -144,4 +150,5 @@ argument brane of another call.
 
 **Date**: 2026-12-29
 **Updated By**: Claude Code / claude-sonnet-5-5
-**Changes**: Quotes of the step-cap banner and alarm now read the texts without the step number (FOOP-37 §11, the owner's ruling of 2026-12-29). See `git log` for earlier entries.
+**Changes**: Added the correction note on the "update temporaries" counts (text, not need) after the
+simultaneous-update proposal. Earlier history: `git log` on this file.

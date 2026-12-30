@@ -1,5 +1,11 @@
 # What was awkward writing 31 next-tier problems in Foolish (2026-12-24)
 
+> **Correction (2026-12-29).** The counts in this file for "update temporaries" (`nX = ...; X = nX`) count programs
+> that WRITE the temporary pair, not programs that NEED it. Rewriting all 146 ladder programs into the natural form
+> and running both showed 35 of 132 convertible programs differ (32 silent wrong values, 3 no answer); 97 give
+> identical answers. See `docs/todo/powers/simultaneous-update.md` (and its idioms: reorder the updates, or snapshot
+> the old state in the function). Read the "temporaries" counts below as text, not need.
+
 Same discipline as docs/todo/problems/ergonomics.md: each item was met AFTER the program was written with what
 exists, and the proposals are the smallest addition each awkwardness suggests, not decisions. Counts are of the
 31 programs in `foolish-ubca2/einmo_suite/input/problems2/`. **L** = a library brane (ordinary Foolish in
@@ -130,6 +136,7 @@ problem; a `fold` that takes the first element as its seed would give it, which 
 
 ## Last Updated
 
-**Date**: 2026-12-24
+**Date**: 2026-12-29
 **Updated By**: Claude Code / claude-sonnet-5-5
-**Changes**: First version, from writing 31 next-tier programs; two defects pinned.
+**Changes**: Added the correction note on the "update temporaries" counts (text, not need) after the
+simultaneous-update proposal. Earlier history: `git log` on this file.

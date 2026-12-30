@@ -1,5 +1,11 @@
 # What was awkward writing 22 graded problems in Foolish (2026-12-24)
 
+> **Correction (2026-12-29).** The counts in this file for "update temporaries" (`nX = ...; X = nX`) count programs
+> that WRITE the temporary pair, not programs that NEED it. Rewriting all 146 ladder programs into the natural form
+> and running both showed 35 of 132 convertible programs differ (32 silent wrong values, 3 no answer); 97 give
+> identical answers. See `docs/todo/powers/simultaneous-update.md` (and its idioms: reorder the updates, or snapshot
+> the old state in the function). Read the "temporaries" counts below as text, not need.
+
 Same discipline as docs/todo/euler/ergonomics.md: each item was met AFTER the program was written with what
 exists. Proposals are the smallest addition each awkwardness suggests, not decisions. Counts are of the 22
 programs in `foolish-ubca2/einmo_suite/input/problems/`. Two groups: **L** = a library brane (ordinary Foolish
@@ -130,4 +136,5 @@ tiny steps says "forever"); no language power needed.
 
 **Date**: 2026-12-29
 **Updated By**: Claude Code / claude-sonnet-5-5
-**Changes**: Quotes of the step-cap banner and alarm now read the texts without the step number (FOOP-37 §11, the owner's ruling of 2026-12-29). See `git log` for earlier entries.
+**Changes**: Added the correction note on the "update temporaries" counts (text, not need) after the
+simultaneous-update proposal. Earlier history: `git log` on this file.
