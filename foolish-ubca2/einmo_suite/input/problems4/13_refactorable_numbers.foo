@@ -1,6 +1,6 @@
 {
 
-	!! Refactorable (tau) numbers, OEIS A033950: n is divisible by its own number of divisors: 1 2 8 9 12 18 24 36 40 56 ...
+	!! Rosetta "Tau number" (refactorable numbers), OEIS A033950: n is divisible by its own number of divisors: 1 2 8 9 12 18 24 36 40 56 ...
 	!! 12 has 6 divisors and 6 divides 12; 10 has 4 and 4 does not divide 10. The divisors are counted in pairs d and
 	!! n / d up to d * d <= n (a square root counts once), as in 17_abundant of problems3, then one comparison.
 	'mod = <<#-2 - #-2 / #-1 * #-1>>;
