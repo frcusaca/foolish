@@ -286,8 +286,8 @@ is the reader table, not the tests; the tests catch my misreadings.
 
 ### 3.1 The measured base
 
-All from `euler-real2/results.md` §E and `s1-results.md`, and F1/F2 above. Calls are `slots / depth * 6` style
-estimates: depth per call is 5 to 6 [measured], so calls = depth / 6 [inference].
+All from `euler-real2/results.md` §E and `s1-results.md`, and F1/F2 above.
+Depth per call is 5 to 6 [measured], so calls = depth / 6 [inference].
 
 | Program | Steps | Slots | RSS | Depth | Bytes/slot | Bytes/step | Calls (depth/6) | Steps and bytes per call |
 |---|---|---|---|---|---|---|---|---|
@@ -361,3 +361,130 @@ also buys time.
 What is a guess, plainly: every residual per call; all real-bound step counts; the 3.5 to 4 times slot
 figure; the 15.8 versus 2.1 explanation. What is measured: the bytes per slot and per step, the depth, and the
 per-call slot counts of count-down.
+
+## 4. The cost of the climb without skipping a parent
+
+### 4.1 Where the cost is
+
+On the perf branch every null-characterized name (`'True`, `'eq`) already takes a direct path with a shadow check
+[code: climb.rs `climb_direct`; measured: `climb/results.md`, 100 percent of null searches]. What remains is
+class (b), a late-bound name found far up: Euler 7 n=500, 224,024 searches, 105.8 M climb iterations (472 levels
+each); Euler 10, 197,519 searches, 62.7 M [measured]. Per-step cost is 11.7 to 15.3 us at depth about 58 k
+against 2.1 to 2.3 us for Euler 14 and 21 at depth about 1.4 k [measured]; the difference is the climb [inference
+from the counters: 18 to 26 climb levels and 43 to 63 pattern matches per step].
+
+### 4.2 A per-brane name index is not enough
+
+An index makes the scan INSIDE one frame O(1), but frames are small (about 6 statements), so the scan is not
+the cost; the number of frames is. It also does nothing about the walk. Skip it.
+
+### 4.3 The chain memo (every parent is consulted logically)
+
+`ab_climb` from brane `c` is the recurrence
+
+```
+query(c, N):  st = get_my_statement(c); if st == c: None
+              pb = home_brane(st);  idx = find_stmt_index(pb, st)
+              if idx > 0 and name-scan(pb, positions 0..idx, N) hits S: Some(S)
+              else if pb == c: None  else query(pb, N)
+```
+
+[code: search_dispatch.rs `ab_climb`]. Memoize `query(c, N)` for plain names `N` (`search_engine::plain_name`),
+storing the found statement pointer (its NYES is read live, as the loop does). A search from the deepest frame
+scans its own few prefix positions, then asks its parent frame's memo: O(statements in one frame + 1) instead of
+O(depth). The first search for a name from a deep frame fills the memo for every frame it passes, once.
+
+**This is not skipping a parent.** The memo is the same function, evaluated once per (frame, name) and reused; the
+answer for every frame is exactly what the loop would compute there. C2 asked for correctness, and the proof
+obligation is that `query(c, N)` depends only on inputs that never change:
+
+1. `get_my_statement`, `home_brane`: parent links and node kinds, fixed at allocation (`parent` is never
+   written; a `FirSpec` variant never changes) [code: climb.rs module doc, F2 of its proof].
+2. The scanned prefix `0..idx`: the list is append-only between acts; `idx` is the FIRST position of `st`, and a
+   later append cannot move a first occurrence. The two removals (`revive_unstaying` truncate, `revive_at` pop)
+   undo an append in the same act. So at the time any search runs, the prefix is as it will be forever
+   **[inference from reading; the one thing to assert]**.
+3. Names: a `Statement`'s identifier is never written. The scan is `no_body_check`, so NYES is not read.
+4. `matches_pattern` is a pure function; the cache is only speed.
+5. The home brane of a statement is a `Brane` or `ConcatHelper`, never a `Concatenation` (whose statement count
+   changes when it joins) [inference: a statement's parent is always one of the two; to be confirmed with
+   `FirCursor::is_brane_like`]. If a `Concatenation` ever is `pb`, do not memoize the level.
+
+Regular-expression patterns (anything `plain_name` rejects) use the loop; they are not in any Euler program.
+
+Shadow check, as for the direct path: in debug builds compare every memo answer with the walk over the whole
+suite; `FOOLISH_CLIMB=reference` turns it off. Memory: store the memo inside the brane's slot (`Option<Box<small
+map>>`) so it dies with the frame under GC; about 24 bytes per (frame, name), a few names per frame, so a small
+fraction of the frame itself. No invalidation is ever needed (items 1 to 4), except that freeing a slot drops its
+entries and a key pointer carries its generation.
+
+Expected effect [guess, from the counters]: Euler 7 n=500 climb iterations 105.8 M to about 1 M; the 11.7 to 15.3
+us/step of the flat loops falls toward the 2 us/step of the flat-depth programs, about 5 to 7 times faster per
+step. It does not change steps or slots.
+
+### 4.4 Interaction with the rest
+
+The memo needs the intermediate frames alive (they are on the chain, 2.6), which is exactly the case where C2
+forbids freeing them. The memo, GC and the compact record compose; none of them changes which statement a name
+resolves to.
+
+## 5. Parallelism under dependency readiness
+
+### 5.1 Honest census: mostly one chain
+
+In the Euler programs the statements of one iteration form a short DAG and the iterations form a chain. For the
+six-state loop of `e6_small.foo` (`{ns = s + i; nq = q + i * i; ni = i + 1; s = ns; q = nq; i = ni} go`): `ns`,
+`nq`, `ni` depend only on the previous frame's values, so they are independent of each other (width 3); `s`,
+`q`, `i` each depend on one of them (width 3); the next iteration's `ns` needs this iteration's `s`. The critical
+path per iteration is: join, `ns`, `s`, the comparison and row selection for the next call. Of roughly 170 slots
+and about 200 steps per iteration, I would guess a third is parallelizable with width 3 [guess], so the best
+Amdahl speedup is about 1.3 times. Each act is 1 to 2 us, and handing a task to another thread costs about the
+same order, so I expect a net loss on these programs [inference]. The comparison `{i, n, 'gt}` has two
+independent operand statements (`i`, `n`), but each is one search plus one small copy.
+
+Where parallelism pays, because the work is large AND independent:
+
+| Shape | Why independent | Example (path) |
+|---|---|---|
+| Two or more heavy calls as siblings | neither reads the other; the read-wait rule makes a later reader wait | a brane `{s1 = ({…} sumA)$; s2 = ({…} sumB)$; total = s1 + s2}`; none in the suite that I know (X: ask the owner) |
+| Constituents of a concatenation | the join waits for all, but each constituent runs independently | `({n = a} f) ({m = b} g)` style |
+| Operands of an operator or comparison that are calls | operands queued left to right today | `(f)$ + (g)$` |
+| Lookup-table rows | **never run unless selected**: `@rows~key=…&#1` copies only the selected row, so there is nothing to parallelize and nothing wasted | `docs/todo/async-fvm/probes/down.tpl` |
+
+Euler 21's `da = ({n = a; …} d)$; dda = ({n = da; …} d)$` is a dependent pair (`dda` needs `da`).
+
+**Do not build before measuring:** record, for each act, which node it acted on and which statement each search
+waited for (one log line per act), build the DAG offline, and compute work T1 over critical path T-infinity. If
+T1/T-infinity is under 2 for the Euler and problems programs, stop (experiment G0.4).
+
+### 5.2 A minimal ready-queue design reusing the resumable path
+
+The stepper's `StepPath` is a stack of `(node, scope)` from the root to the node whose turn it is
+[code: stepper.rs; s1-results.md]. It is the degenerate ready queue: one worker, last-in-first-out, a parent
+parked while its front task runs. Generalize in three steps, each testable alone:
+
+1. **Parking.** Add `Parked: HashMap<FirPointer, Vec<FirPointer>>` (waiters by awaited statement). A search that
+   must wait (RW) stays BRANING, registers on T, and the path pops past it as if its front task were pending.
+   When T's NYES becomes constanic (`set_nyes`), its waiters are pushed back. One worker, LIFO, still yields
+   today's order for any program with no forward read (the parking never triggers), so step parity holds, and
+   the shadow descent can stay.
+2. **Several ready nodes.** Replace the stack by a deque of paths. With one worker and random pick among
+   independent ready nodes, run the schedule fuzzer (G8): results must equal FIFO's on programs without
+   forward reads, and equal the dependency reading on those with.
+3. **Workers.** Only after the DAG measure says it pays.
+
+### 5.3 The arena problem
+
+Every act takes `&mut FVMStorage` and may write beyond its subtree: `set_unsteppable_cause` on the home brane
+(a halt couples sibling statements), `has_references`, `copy_in_progress`, `copied_statements`, `touch()`, the
+slot vector itself (growth reallocates) [code: fvm_storage.rs]. One `&mut` means one worker. Two routes, both
+large: per-worker slot chunks with reserved index ranges and `UnsafeCell`-style access, with settled statements
+frozen and read lock-free and in-flight ones owned by one worker; or message passing with copy-out, which
+Foolish already does at every use. Both need the global fields made per-act (iteration 1's C5) and the halt
+turned into an explicit message. Not worth building now; the halt ruling (question 3) must come first.
+
+### 5.4 Not worth building
+
+Threads for the Euler loops; `async fn`/futures (iteration 1 D3); a speculative scheduler that starts later
+statements before they are demanded (Foolish is eager and an unused statement's effects are visible: a halt,
+an alarm); dependency tracking for backward reads (they never wait).
