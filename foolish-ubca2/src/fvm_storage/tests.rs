@@ -5568,7 +5568,7 @@ fn a_parameter_forwarded_under_its_own_name_reads_the_callers() {
     assert_eq!(stmt_int_and_nyes(&storage, result, 2), (Some(27), Nyes::Constant));
 }
 
-/// Defect F2b: the F2 limit (`carried_result_misses_an_explicit_reference`) must not reach a comparison
+/// Defect F2b: the F2 limit (the removed `@`-miss test) must not reach a comparison
 /// whose missed `@` search belongs to ANOTHER statement's call. SILENT WRONG VALUE: `1`. `db` is a
 /// statement read through a recoordinated brane (`{a = 6} {r = db}`); the argument `n` of its outer call is
 /// an inner call that has not concluded and holds a missed `@rows` search, and the comparison

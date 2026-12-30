@@ -111,7 +111,7 @@ einmo `foop/37/w02_call_in_an_argument_through_a_lookup_table` (default limits).
 
 ## Last Updated
 
-**Date**: 2026-12-29
+**Date**: 2026-12-30
 **Updated By**: Claude Code / claude-sonnet-5-5
-**Changes**: Added the regression of the self-mention limit (3ef70d21) over this fix: reduced program, the
+**Changes**: Superseded in part: the `@`-miss test (F2 limit) was removed and rule (c) simplified; see `docs/todo/rule-c/README.md`. Added the regression of the self-mention limit (3ef70d21) over this fix: reduced program, the
 distinguishing property, the rule and the tests.

@@ -79,4 +79,4 @@ an outer one there is the owner's to rule.
 
 **Date**: 2026-12-30
 **Updated By**: Claude Code / claude-sonnet-5-5
-**Changes**: New. d1 reduced, cause (`revive_at`, the F2 limit rescanning a positional comparison), fix, d2 relation.
+**Changes**: Superseded in part: the `@`-miss test (F2 limit) was removed and rule (c) simplified; see `docs/todo/rule-c/README.md`. New. d1 reduced, cause (`revive_at`, the F2 limit rescanning a positional comparison), fix, d2 relation.
