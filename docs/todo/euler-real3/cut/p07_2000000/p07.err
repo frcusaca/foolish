@@ -1,0 +1,3 @@
+STATS steps=2000000 slots=1436425 max_path_depth=59222 descent_visits=0 path_pushes=619104 rebuilds=1 shadow_compared=0 shadow_skipped=0 pattern_matches=424601 regex_compiles=14 regex_ms=0 climb_branes=97323 copied_nodes=1599704
+CLIMB null_searches=19752 null_iters=0 found_searches=156693 found_iters=97295 miss_searches=31 miss_iters=28 direct=19752 memo_entries=97323
+ALARM: step budget exhausted

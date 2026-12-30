@@ -1,0 +1,3 @@
+file=p21.foo status=done rc=0 secs=0.797 peak_kb=6944 time_says=0.78 s 290404 KB
+  wantˍ31626 =$ {a = 2; total = 0} go  !! BRANING
+STATS steps=1000000 slots=641148 max_path_depth=981 descent_visits=0 path_pushes=291057 rebuilds=1 shadow_compared=0 shadow_skipped=0 pattern_matches=180590 regex_compiles=19 regex_ms=0 climb_branes=39568 copied_nodes=710352

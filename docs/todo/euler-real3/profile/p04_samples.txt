@@ -1,0 +1,490 @@
+warning: Missing auto-load script at offset 0 in section .debug_gdb_scripts
+of file /yolo/target/foolish/foop-37-euler3-prof/release/foolish-cli.
+Use `info auto-load python-scripts [REGEXP]' to list them.
+warning: Error disabling address space randomization: Function not implemented
+
+This GDB supports auto-downloading debuginfo from the following URLs:
+  <https://debuginfod.ubuntu.com>
+Debuginfod has been disabled.
+To make this setting permanent, add 'set debuginfod enabled off' to .gdbinit.
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/usr/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Program received signal SIGINT, Interrupt.
+0x00005b716ee4d4a3 in foolish_ubca2::fvm_storage::FVMStorage::validate () at foolish-ubca2/src/fvm_storage.rs:502
+502	        assert_eq!(
+#0  0x00005b716ee4d4a3 in foolish_ubca2::fvm_storage::FVMStorage::validate () at foolish-ubca2/src/fvm_storage.rs:502
+#1  foolish_ubca2::fvm_storage::FVMStorage::get () at foolish-ubca2/src/fvm_storage.rs:511
+#2  foolish_ubca2::fvm_storage::search_dispatch::sift_holds_unresolved_relative_index::{closure#0} () at foolish-ubca2/src/fvm_storage/search_dispatch.rs:95
+#3  std::thread::local::LocalKey::try_with<core::cell::RefCell<(alloc::vec::Vec<u32, alloc::alloc::Global>, u32)>, foolish_ubca2::fvm_storage::search_dispatch::sift_holds_unresolved_relative_index::{closure_env#0}, bool> () at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/thread/local.rs:463
+#4  std::thread::local::LocalKey::with<core::cell::RefCell<(alloc::vec::Vec<u32, alloc::alloc::Global>, u32)>, foolish_ubca2::fvm_storage::search_dispatch::sift_holds_unresolved_relative_index::{closure_env#0}, bool> () at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/thread/local.rs:427
+#5  foolish_ubca2::fvm_storage::search_dispatch::sift_holds_unresolved_relative_index () at foolish-ubca2/src/fvm_storage/search_dispatch.rs:76
+#6  foolish_ubca2::fvm_storage::search_dispatch::reads_by_reference () at foolish-ubca2/src/fvm_storage/search_dispatch.rs:53
+#7  0x00005b716ee4cc70 in foolish_ubca2::fvm_storage::search_dispatch::settle_a_read_of_itself_memo::{closure#0} () at foolish-ubca2/src/fvm_storage/search_dispatch.rs:150
+#8  core::option::Option::get_or_insert_with<bool, foolish_ubca2::fvm_storage::search_dispatch::settle_a_read_of_itself_memo::{closure_env#0}> () at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/option.rs:1828
+#9  foolish_ubca2::fvm_storage::search_dispatch::settle_a_read_of_itself_memo () at foolish-ubca2/src/fvm_storage/search_dispatch.rs:150
+#10 0x00005b716ee4d9e7 in foolish_ubca2::fvm_storage::search_dispatch::found_by_reference () at foolish-ubca2/src/fvm_storage/search_dispatch.rs:227
+#11 0x00005b716ee497de in foolish_ubca2::fvm_storage::search_dispatch::handle_found () at foolish-ubca2/src/fvm_storage/search_dispatch.rs:261
+#12 0x00005b716ee38b38 in foolish_ubca2::fvm_storage::search_dispatch::name_search_step () at foolish-ubca2/src/fvm_storage/search_dispatch.rs:1045
+#13 foolish_ubca2::fvm_storage::fir_op_step () at foolish-ubca2/src/fvm_storage.rs:1461
+#14 0x00005b716ee5c71d in foolish_ubca2::fvm_storage::stepper::step () at foolish-ubca2/src/fvm_storage/stepper.rs:451
+#15 foolish_ubca2::fvm_storage::FirPointer::step () at foolish-ubca2/src/fvm_storage.rs:825
+#16 foolish_ubca2::fvm_storage::stepping::step_to_constanic_with_budget () at foolish-ubca2/src/fvm_storage/stepping.rs:64
+#17 foolish_ubca2::evaluator::UbcaEvaluator::evaluate_arena_with_budget () at foolish-ubca2/src/evaluator.rs:33
+#18 0x00005b716ee15090 in foolish_cli::evaluate_arena_with () at foolish-cli/src/main.rs:65
+#19 foolish_cli::cmd_run () at foolish-cli/src/main.rs:74
+#20 foolish_cli::main () at foolish-cli/src/main.rs:47
+
+Program received signal SIGINT, Interrupt.
+0x00005b716ee2f88a in foolish_ubca2::fvm_storage::FVMStorage::is_at_or_beneath () at foolish-ubca2/src/fvm_storage.rs:2738
+2738	            at = if self.slots[slot.jump.index as usize].depth >= target_depth {
+#0  0x00005b716ee2f88a in foolish_ubca2::fvm_storage::FVMStorage::is_at_or_beneath () at foolish-ubca2/src/fvm_storage.rs:2738
+#1  0x00005b716ee4cd69 in foolish_ubca2::fvm_storage::search_dispatch::settle_a_read_of_itself_memo () at foolish-ubca2/src/fvm_storage/search_dispatch.rs:158
+#2  0x00005b716ee4d9e7 in foolish_ubca2::fvm_storage::search_dispatch::found_by_reference () at foolish-ubca2/src/fvm_storage/search_dispatch.rs:227
+#3  0x00005b716ee497de in foolish_ubca2::fvm_storage::search_dispatch::handle_found () at foolish-ubca2/src/fvm_storage/search_dispatch.rs:261
+#4  0x00005b716ee38b38 in foolish_ubca2::fvm_storage::search_dispatch::name_search_step () at foolish-ubca2/src/fvm_storage/search_dispatch.rs:1045
+#5  foolish_ubca2::fvm_storage::fir_op_step () at foolish-ubca2/src/fvm_storage.rs:1461
+#6  0x00005b716ee5c71d in foolish_ubca2::fvm_storage::stepper::step () at foolish-ubca2/src/fvm_storage/stepper.rs:451
+#7  foolish_ubca2::fvm_storage::FirPointer::step () at foolish-ubca2/src/fvm_storage.rs:825
+#8  foolish_ubca2::fvm_storage::stepping::step_to_constanic_with_budget () at foolish-ubca2/src/fvm_storage/stepping.rs:64
+#9  foolish_ubca2::evaluator::UbcaEvaluator::evaluate_arena_with_budget () at foolish-ubca2/src/evaluator.rs:33
+#10 0x00005b716ee15090 in foolish_cli::evaluate_arena_with () at foolish-cli/src/main.rs:65
+#11 foolish_cli::cmd_run () at foolish-cli/src/main.rs:74
+#12 foolish_cli::main () at foolish-cli/src/main.rs:47
+
+Program received signal SIGINT, Interrupt.
+0x00005b716ee4d4bc in foolish_ubca2::fvm_storage::search_dispatch::sift_holds_unresolved_relative_index::{closure#0} () at foolish-ubca2/src/fvm_storage/search_dispatch.rs:95
+95	            match storage.get(node) {
+#0  0x00005b716ee4d4bc in foolish_ubca2::fvm_storage::search_dispatch::sift_holds_unresolved_relative_index::{closure#0} () at foolish-ubca2/src/fvm_storage/search_dispatch.rs:95
+#1  std::thread::local::LocalKey::try_with<core::cell::RefCell<(alloc::vec::Vec<u32, alloc::alloc::Global>, u32)>, foolish_ubca2::fvm_storage::search_dispatch::sift_holds_unresolved_relative_index::{closure_env#0}, bool> () at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/thread/local.rs:463
+#2  std::thread::local::LocalKey::with<core::cell::RefCell<(alloc::vec::Vec<u32, alloc::alloc::Global>, u32)>, foolish_ubca2::fvm_storage::search_dispatch::sift_holds_unresolved_relative_index::{closure_env#0}, bool> () at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/thread/local.rs:427
+#3  foolish_ubca2::fvm_storage::search_dispatch::sift_holds_unresolved_relative_index () at foolish-ubca2/src/fvm_storage/search_dispatch.rs:76
+#4  foolish_ubca2::fvm_storage::search_dispatch::reads_by_reference () at foolish-ubca2/src/fvm_storage/search_dispatch.rs:53
+#5  0x00005b716ee4cc70 in foolish_ubca2::fvm_storage::search_dispatch::settle_a_read_of_itself_memo::{closure#0} () at foolish-ubca2/src/fvm_storage/search_dispatch.rs:150
+#6  core::option::Option::get_or_insert_with<bool, foolish_ubca2::fvm_storage::search_dispatch::settle_a_read_of_itself_memo::{closure_env#0}> () at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/option.rs:1828
+#7  foolish_ubca2::fvm_storage::search_dispatch::settle_a_read_of_itself_memo () at foolish-ubca2/src/fvm_storage/search_dispatch.rs:150
+#8  0x00005b716ee4d9e7 in foolish_ubca2::fvm_storage::search_dispatch::found_by_reference () at foolish-ubca2/src/fvm_storage/search_dispatch.rs:227
+#9  0x00005b716ee497de in foolish_ubca2::fvm_storage::search_dispatch::handle_found () at foolish-ubca2/src/fvm_storage/search_dispatch.rs:261
+#10 0x00005b716ee38b38 in foolish_ubca2::fvm_storage::search_dispatch::name_search_step () at foolish-ubca2/src/fvm_storage/search_dispatch.rs:1045
+#11 foolish_ubca2::fvm_storage::fir_op_step () at foolish-ubca2/src/fvm_storage.rs:1461
+#12 0x00005b716ee5c71d in foolish_ubca2::fvm_storage::stepper::step () at foolish-ubca2/src/fvm_storage/stepper.rs:451
+#13 foolish_ubca2::fvm_storage::FirPointer::step () at foolish-ubca2/src/fvm_storage.rs:825
+#14 foolish_ubca2::fvm_storage::stepping::step_to_constanic_with_budget () at foolish-ubca2/src/fvm_storage/stepping.rs:64
+#15 foolish_ubca2::evaluator::UbcaEvaluator::evaluate_arena_with_budget () at foolish-ubca2/src/evaluator.rs:33
+#16 0x00005b716ee15090 in foolish_cli::evaluate_arena_with () at foolish-cli/src/main.rs:65
+#17 foolish_cli::cmd_run () at foolish-cli/src/main.rs:74
+#18 foolish_cli::main () at foolish-cli/src/main.rs:47
+
+Program received signal SIGINT, Interrupt.
+0x00005b716ee2db34 in core::option::Option::copied<foolish_ubca2::fvm_storage::FirPointer> () at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/option.rs:2142
+warning: 2142	/rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/option.rs: No such file or directory
+#0  0x00005b716ee2db34 in core::option::Option::copied<foolish_ubca2::fvm_storage::FirPointer> () at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/option.rs:2142
+#1  foolish_ubca2::fvm_storage::FirPointer::settled_constanic_result () at foolish-ubca2/src/fvm_storage.rs:792
+#2  0x00005b716ee2da66 in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:797
+#3  0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#4  0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#5  0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#6  0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#7  0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#8  0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#9  0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#10 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#11 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#12 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#13 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#14 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#15 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#16 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#17 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#18 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#19 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#20 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#21 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#22 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#23 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#24 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#25 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#26 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#27 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#28 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#29 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#30 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#31 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#32 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#33 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#34 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#35 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#36 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#37 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#38 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#39 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#40 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#41 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#42 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#43 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#44 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#45 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#46 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#47 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#48 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#49 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#50 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#51 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#52 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#53 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#54 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#55 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#56 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#57 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#58 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#59 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+
+Program received signal SIGINT, Interrupt.
+0x00005b716ee2db2b in core::slice::{impl#0}::first<foolish_ubca2::fvm_storage::FirPointer> () at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/slice/mod.rs:158
+warning: 158	/rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/slice/mod.rs: No such file or directory
+#0  0x00005b716ee2db2b in core::slice::{impl#0}::first<foolish_ubca2::fvm_storage::FirPointer> () at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/slice/mod.rs:158
+#1  foolish_ubca2::fvm_storage::FirPointer::settled_constanic_result () at foolish-ubca2/src/fvm_storage.rs:792
+#2  0x00005b716ee2da66 in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:797
+#3  0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#4  0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#5  0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#6  0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#7  0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#8  0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#9  0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#10 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#11 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#12 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#13 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#14 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#15 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#16 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#17 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#18 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#19 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#20 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#21 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#22 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#23 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#24 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#25 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#26 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#27 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#28 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#29 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#30 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#31 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#32 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#33 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#34 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#35 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#36 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#37 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#38 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#39 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#40 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#41 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#42 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#43 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#44 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#45 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#46 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#47 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#48 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#49 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#50 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#51 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#52 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#53 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#54 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#55 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#56 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#57 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#58 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#59 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+
+Program received signal SIGINT, Interrupt.
+0x00005b716ee5c806 in foolish_core::fir::Nyes::is_constanic () at foolish-core/src/fir.rs:137
+137	        matches!(
+#0  0x00005b716ee5c806 in foolish_core::fir::Nyes::is_constanic () at foolish-core/src/fir.rs:137
+#1  foolish_ubca2::fvm_storage::stepping::step_to_constanic_with_budget () at foolish-ubca2/src/fvm_storage/stepping.rs:65
+#2  foolish_ubca2::evaluator::UbcaEvaluator::evaluate_arena_with_budget () at foolish-ubca2/src/evaluator.rs:33
+#3  0x00005b716ee15090 in foolish_cli::evaluate_arena_with () at foolish-cli/src/main.rs:65
+#4  foolish_cli::cmd_run () at foolish-cli/src/main.rs:74
+#5  foolish_cli::main () at foolish-cli/src/main.rs:47
+
+Program received signal SIGINT, Interrupt.
+0x00005b716ee4d4a3 in foolish_ubca2::fvm_storage::FVMStorage::validate () at foolish-ubca2/src/fvm_storage.rs:502
+502	        assert_eq!(
+#0  0x00005b716ee4d4a3 in foolish_ubca2::fvm_storage::FVMStorage::validate () at foolish-ubca2/src/fvm_storage.rs:502
+#1  foolish_ubca2::fvm_storage::FVMStorage::get () at foolish-ubca2/src/fvm_storage.rs:511
+#2  foolish_ubca2::fvm_storage::search_dispatch::sift_holds_unresolved_relative_index::{closure#0} () at foolish-ubca2/src/fvm_storage/search_dispatch.rs:95
+#3  std::thread::local::LocalKey::try_with<core::cell::RefCell<(alloc::vec::Vec<u32, alloc::alloc::Global>, u32)>, foolish_ubca2::fvm_storage::search_dispatch::sift_holds_unresolved_relative_index::{closure_env#0}, bool> () at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/thread/local.rs:463
+#4  std::thread::local::LocalKey::with<core::cell::RefCell<(alloc::vec::Vec<u32, alloc::alloc::Global>, u32)>, foolish_ubca2::fvm_storage::search_dispatch::sift_holds_unresolved_relative_index::{closure_env#0}, bool> () at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/thread/local.rs:427
+#5  foolish_ubca2::fvm_storage::search_dispatch::sift_holds_unresolved_relative_index () at foolish-ubca2/src/fvm_storage/search_dispatch.rs:76
+#6  foolish_ubca2::fvm_storage::search_dispatch::reads_by_reference () at foolish-ubca2/src/fvm_storage/search_dispatch.rs:53
+#7  0x00005b716ee4cc70 in foolish_ubca2::fvm_storage::search_dispatch::settle_a_read_of_itself_memo::{closure#0} () at foolish-ubca2/src/fvm_storage/search_dispatch.rs:150
+#8  core::option::Option::get_or_insert_with<bool, foolish_ubca2::fvm_storage::search_dispatch::settle_a_read_of_itself_memo::{closure_env#0}> () at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/option.rs:1828
+#9  foolish_ubca2::fvm_storage::search_dispatch::settle_a_read_of_itself_memo () at foolish-ubca2/src/fvm_storage/search_dispatch.rs:150
+#10 0x00005b716ee4d9e7 in foolish_ubca2::fvm_storage::search_dispatch::found_by_reference () at foolish-ubca2/src/fvm_storage/search_dispatch.rs:227
+#11 0x00005b716ee497de in foolish_ubca2::fvm_storage::search_dispatch::handle_found () at foolish-ubca2/src/fvm_storage/search_dispatch.rs:261
+#12 0x00005b716ee38b38 in foolish_ubca2::fvm_storage::search_dispatch::name_search_step () at foolish-ubca2/src/fvm_storage/search_dispatch.rs:1045
+#13 foolish_ubca2::fvm_storage::fir_op_step () at foolish-ubca2/src/fvm_storage.rs:1461
+#14 0x00005b716ee5c71d in foolish_ubca2::fvm_storage::stepper::step () at foolish-ubca2/src/fvm_storage/stepper.rs:451
+#15 foolish_ubca2::fvm_storage::FirPointer::step () at foolish-ubca2/src/fvm_storage.rs:825
+#16 foolish_ubca2::fvm_storage::stepping::step_to_constanic_with_budget () at foolish-ubca2/src/fvm_storage/stepping.rs:64
+#17 foolish_ubca2::evaluator::UbcaEvaluator::evaluate_arena_with_budget () at foolish-ubca2/src/evaluator.rs:33
+#18 0x00005b716ee15090 in foolish_cli::evaluate_arena_with () at foolish-cli/src/main.rs:65
+#19 foolish_cli::cmd_run () at foolish-cli/src/main.rs:74
+#20 foolish_cli::main () at foolish-cli/src/main.rs:47
+
+Program received signal SIGINT, Interrupt.
+alloc::vec::Vec::pop<foolish_ubca2::fvm_storage::FirPointer, alloc::alloc::Global> () at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/alloc/src/vec/mod.rs:2824
+warning: 2824	/rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/alloc/src/vec/mod.rs: No such file or directory
+#0  alloc::vec::Vec::pop<foolish_ubca2::fvm_storage::FirPointer, alloc::alloc::Global> () at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/alloc/src/vec/mod.rs:2824
+#1  foolish_ubca2::fvm_storage::search_dispatch::sift_holds_unresolved_relative_index::{closure#0} () at foolish-ubca2/src/fvm_storage/search_dispatch.rs:86
+#2  std::thread::local::LocalKey::try_with<core::cell::RefCell<(alloc::vec::Vec<u32, alloc::alloc::Global>, u32)>, foolish_ubca2::fvm_storage::search_dispatch::sift_holds_unresolved_relative_index::{closure_env#0}, bool> () at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/thread/local.rs:463
+#3  std::thread::local::LocalKey::with<core::cell::RefCell<(alloc::vec::Vec<u32, alloc::alloc::Global>, u32)>, foolish_ubca2::fvm_storage::search_dispatch::sift_holds_unresolved_relative_index::{closure_env#0}, bool> () at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/thread/local.rs:427
+#4  foolish_ubca2::fvm_storage::search_dispatch::sift_holds_unresolved_relative_index () at foolish-ubca2/src/fvm_storage/search_dispatch.rs:76
+#5  foolish_ubca2::fvm_storage::search_dispatch::reads_by_reference () at foolish-ubca2/src/fvm_storage/search_dispatch.rs:53
+#6  0x00005b716ee4cc70 in foolish_ubca2::fvm_storage::search_dispatch::settle_a_read_of_itself_memo::{closure#0} () at foolish-ubca2/src/fvm_storage/search_dispatch.rs:150
+#7  core::option::Option::get_or_insert_with<bool, foolish_ubca2::fvm_storage::search_dispatch::settle_a_read_of_itself_memo::{closure_env#0}> () at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/option.rs:1828
+#8  foolish_ubca2::fvm_storage::search_dispatch::settle_a_read_of_itself_memo () at foolish-ubca2/src/fvm_storage/search_dispatch.rs:150
+#9  0x00005b716ee4d9e7 in foolish_ubca2::fvm_storage::search_dispatch::found_by_reference () at foolish-ubca2/src/fvm_storage/search_dispatch.rs:227
+#10 0x00005b716ee38997 in foolish_ubca2::fvm_storage::fir_op_step () at foolish-ubca2/src/fvm_storage.rs:1531
+#11 0x00005b716ee5c71d in foolish_ubca2::fvm_storage::stepper::step () at foolish-ubca2/src/fvm_storage/stepper.rs:451
+#12 foolish_ubca2::fvm_storage::FirPointer::step () at foolish-ubca2/src/fvm_storage.rs:825
+#13 foolish_ubca2::fvm_storage::stepping::step_to_constanic_with_budget () at foolish-ubca2/src/fvm_storage/stepping.rs:64
+#14 foolish_ubca2::evaluator::UbcaEvaluator::evaluate_arena_with_budget () at foolish-ubca2/src/evaluator.rs:33
+#15 0x00005b716ee15090 in foolish_cli::evaluate_arena_with () at foolish-cli/src/main.rs:65
+#16 foolish_cli::cmd_run () at foolish-cli/src/main.rs:74
+#17 foolish_cli::main () at foolish-cli/src/main.rs:47
+
+Program received signal SIGINT, Interrupt.
+0x00005b716ee2dae5 in foolish_ubca2::fvm_storage::FVMStorage::validate () at foolish-ubca2/src/fvm_storage.rs:502
+502	        assert_eq!(
+#0  0x00005b716ee2dae5 in foolish_ubca2::fvm_storage::FVMStorage::validate () at foolish-ubca2/src/fvm_storage.rs:502
+#1  foolish_ubca2::fvm_storage::FVMStorage::get_nyes () at foolish-ubca2/src/fvm_storage.rs:517
+#2  foolish_ubca2::fvm_storage::FirPointer::settled_constanic_result () at foolish-ubca2/src/fvm_storage.rs:788
+#3  0x00005b716ee2da66 in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:797
+#4  0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#5  0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#6  0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#7  0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#8  0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#9  0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#10 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#11 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#12 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#13 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#14 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#15 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#16 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#17 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#18 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#19 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#20 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#21 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#22 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#23 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#24 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#25 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#26 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#27 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#28 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#29 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#30 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#31 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#32 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#33 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#34 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#35 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#36 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#37 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#38 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#39 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#40 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#41 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#42 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#43 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#44 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#45 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#46 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#47 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#48 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#49 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#50 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#51 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#52 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#53 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#54 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#55 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#56 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#57 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#58 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#59 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+
+Program received signal SIGINT, Interrupt.
+foolish_ubca2::fvm_storage::search_dispatch::sift_holds_unresolved_relative_index::{closure#0} () at foolish-ubca2/src/fvm_storage/search_dispatch.rs:94
+94	            table[slot] = stamp;
+#0  foolish_ubca2::fvm_storage::search_dispatch::sift_holds_unresolved_relative_index::{closure#0} () at foolish-ubca2/src/fvm_storage/search_dispatch.rs:94
+#1  std::thread::local::LocalKey::try_with<core::cell::RefCell<(alloc::vec::Vec<u32, alloc::alloc::Global>, u32)>, foolish_ubca2::fvm_storage::search_dispatch::sift_holds_unresolved_relative_index::{closure_env#0}, bool> () at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/thread/local.rs:463
+#2  std::thread::local::LocalKey::with<core::cell::RefCell<(alloc::vec::Vec<u32, alloc::alloc::Global>, u32)>, foolish_ubca2::fvm_storage::search_dispatch::sift_holds_unresolved_relative_index::{closure_env#0}, bool> () at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/thread/local.rs:427
+#3  foolish_ubca2::fvm_storage::search_dispatch::sift_holds_unresolved_relative_index () at foolish-ubca2/src/fvm_storage/search_dispatch.rs:76
+#4  foolish_ubca2::fvm_storage::search_dispatch::reads_by_reference () at foolish-ubca2/src/fvm_storage/search_dispatch.rs:53
+#5  0x00005b716ee4cc70 in foolish_ubca2::fvm_storage::search_dispatch::settle_a_read_of_itself_memo::{closure#0} () at foolish-ubca2/src/fvm_storage/search_dispatch.rs:150
+#6  core::option::Option::get_or_insert_with<bool, foolish_ubca2::fvm_storage::search_dispatch::settle_a_read_of_itself_memo::{closure_env#0}> () at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/option.rs:1828
+#7  foolish_ubca2::fvm_storage::search_dispatch::settle_a_read_of_itself_memo () at foolish-ubca2/src/fvm_storage/search_dispatch.rs:150
+#8  0x00005b716ee4d9e7 in foolish_ubca2::fvm_storage::search_dispatch::found_by_reference () at foolish-ubca2/src/fvm_storage/search_dispatch.rs:227
+#9  0x00005b716ee497de in foolish_ubca2::fvm_storage::search_dispatch::handle_found () at foolish-ubca2/src/fvm_storage/search_dispatch.rs:261
+#10 0x00005b716ee38b38 in foolish_ubca2::fvm_storage::search_dispatch::name_search_step () at foolish-ubca2/src/fvm_storage/search_dispatch.rs:1045
+#11 foolish_ubca2::fvm_storage::fir_op_step () at foolish-ubca2/src/fvm_storage.rs:1461
+#12 0x00005b716ee5c71d in foolish_ubca2::fvm_storage::stepper::step () at foolish-ubca2/src/fvm_storage/stepper.rs:451
+#13 foolish_ubca2::fvm_storage::FirPointer::step () at foolish-ubca2/src/fvm_storage.rs:825
+#14 foolish_ubca2::fvm_storage::stepping::step_to_constanic_with_budget () at foolish-ubca2/src/fvm_storage/stepping.rs:64
+#15 foolish_ubca2::evaluator::UbcaEvaluator::evaluate_arena_with_budget () at foolish-ubca2/src/evaluator.rs:33
+#16 0x00005b716ee15090 in foolish_cli::evaluate_arena_with () at foolish-cli/src/main.rs:65
+#17 foolish_cli::cmd_run () at foolish-cli/src/main.rs:74
+#18 foolish_cli::main () at foolish-cli/src/main.rs:47
+
+Program received signal SIGINT, Interrupt.
+0x00005b716ee2dae5 in foolish_ubca2::fvm_storage::FVMStorage::validate () at foolish-ubca2/src/fvm_storage.rs:502
+502	        assert_eq!(
+#0  0x00005b716ee2dae5 in foolish_ubca2::fvm_storage::FVMStorage::validate () at foolish-ubca2/src/fvm_storage.rs:502
+#1  foolish_ubca2::fvm_storage::FVMStorage::get_nyes () at foolish-ubca2/src/fvm_storage.rs:517
+#2  foolish_ubca2::fvm_storage::FirPointer::settled_constanic_result () at foolish-ubca2/src/fvm_storage.rs:788
+#3  0x00005b716ee2da66 in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:797
+#4  0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#5  0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#6  0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#7  0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#8  0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#9  0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#10 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#11 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#12 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#13 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#14 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#15 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#16 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#17 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#18 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#19 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#20 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#21 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#22 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#23 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#24 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#25 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#26 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#27 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#28 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#29 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#30 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#31 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#32 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#33 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#34 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#35 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#36 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#37 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#38 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#39 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#40 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#41 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#42 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#43 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#44 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#45 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#46 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#47 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#48 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#49 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#50 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#51 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#52 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#53 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#54 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#55 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#56 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#57 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#58 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#59 0x00005b716ee2da7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+
+Program received signal SIGINT, Interrupt.
+0x00005b716ee4d50c in core::slice::index::{impl#2}::get<foolish_ubca2::fvm_storage::Slot> () at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/slice/index.rs:186
+warning: 186	/rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/slice/index.rs: No such file or directory
+#0  0x00005b716ee4d50c in core::slice::index::{impl#2}::get<foolish_ubca2::fvm_storage::Slot> () at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/slice/index.rs:186
+#1  core::slice::{impl#0}::get<foolish_ubca2::fvm_storage::Slot, usize> () at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/slice/mod.rs:578
+#2  foolish_ubca2::fvm_storage::FVMStorage::validate () at foolish-ubca2/src/fvm_storage.rs:500
+#3  foolish_ubca2::fvm_storage::FVMStorage::foolish_children () at foolish-ubca2/src/fvm_storage.rs:564
+#4  foolish_ubca2::fvm_storage::search_dispatch::sift_holds_unresolved_relative_index::{closure#0} () at foolish-ubca2/src/fvm_storage/search_dispatch.rs:105
+#5  std::thread::local::LocalKey::try_with<core::cell::RefCell<(alloc::vec::Vec<u32, alloc::alloc::Global>, u32)>, foolish_ubca2::fvm_storage::search_dispatch::sift_holds_unresolved_relative_index::{closure_env#0}, bool> () at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/thread/local.rs:463
+#6  std::thread::local::LocalKey::with<core::cell::RefCell<(alloc::vec::Vec<u32, alloc::alloc::Global>, u32)>, foolish_ubca2::fvm_storage::search_dispatch::sift_holds_unresolved_relative_index::{closure_env#0}, bool> () at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/thread/local.rs:427
+#7  foolish_ubca2::fvm_storage::search_dispatch::sift_holds_unresolved_relative_index () at foolish-ubca2/src/fvm_storage/search_dispatch.rs:76
+#8  foolish_ubca2::fvm_storage::search_dispatch::reads_by_reference () at foolish-ubca2/src/fvm_storage/search_dispatch.rs:53
+#9  0x00005b716ee4cc70 in foolish_ubca2::fvm_storage::search_dispatch::settle_a_read_of_itself_memo::{closure#0} () at foolish-ubca2/src/fvm_storage/search_dispatch.rs:150
+#10 core::option::Option::get_or_insert_with<bool, foolish_ubca2::fvm_storage::search_dispatch::settle_a_read_of_itself_memo::{closure_env#0}> () at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/option.rs:1828
+#11 foolish_ubca2::fvm_storage::search_dispatch::settle_a_read_of_itself_memo () at foolish-ubca2/src/fvm_storage/search_dispatch.rs:150
+#12 0x00005b716ee4d9e7 in foolish_ubca2::fvm_storage::search_dispatch::found_by_reference () at foolish-ubca2/src/fvm_storage/search_dispatch.rs:227
+#13 0x00005b716ee497de in foolish_ubca2::fvm_storage::search_dispatch::handle_found () at foolish-ubca2/src/fvm_storage/search_dispatch.rs:261
+#14 0x00005b716ee38b38 in foolish_ubca2::fvm_storage::search_dispatch::name_search_step () at foolish-ubca2/src/fvm_storage/search_dispatch.rs:1045
+#15 foolish_ubca2::fvm_storage::fir_op_step () at foolish-ubca2/src/fvm_storage.rs:1461
+#16 0x00005b716ee5c71d in foolish_ubca2::fvm_storage::stepper::step () at foolish-ubca2/src/fvm_storage/stepper.rs:451
+#17 foolish_ubca2::fvm_storage::FirPointer::step () at foolish-ubca2/src/fvm_storage.rs:825
+#18 foolish_ubca2::fvm_storage::stepping::step_to_constanic_with_budget () at foolish-ubca2/src/fvm_storage/stepping.rs:64
+#19 foolish_ubca2::evaluator::UbcaEvaluator::evaluate_arena_with_budget () at foolish-ubca2/src/evaluator.rs:33
+#20 0x00005b716ee15090 in foolish_cli::evaluate_arena_with () at foolish-cli/src/main.rs:65
+#21 foolish_cli::cmd_run () at foolish-cli/src/main.rs:74
+#22 foolish_cli::main () at foolish-cli/src/main.rs:47
+
+Program received signal SIGINT, Interrupt.
+0x00005b716ee4d4b1 in foolish_ubca2::fvm_storage::search_dispatch::sift_holds_unresolved_relative_index::{closure#0} () at foolish-ubca2/src/fvm_storage/search_dispatch.rs:95
+95	            match storage.get(node) {
+#0  0x00005b716ee4d4b1 in foolish_ubca2::fvm_storage::search_dispatch::sift_holds_unresolved_relative_index::{closure#0} () at foolish-ubca2/src/fvm_storage/search_dispatch.rs:95
+#1  std::thread::local::LocalKey::try_with<core::cell::RefCell<(alloc::vec::Vec<u32, alloc::alloc::Global>, u32)>, foolish_ubca2::fvm_storage::search_dispatch::sift_holds_unresolved_relative_index::{closure_env#0}, bool> () at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/thread/local.rs:463
+#2  std::thread::local::LocalKey::with<core::cell::RefCell<(alloc::vec::Vec<u32, alloc::alloc::Global>, u32)>, foolish_ubca2::fvm_storage::search_dispatch::sift_holds_unresolved_relative_index::{closure_env#0}, bool> () at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/thread/local.rs:427
+#3  foolish_ubca2::fvm_storage::search_dispatch::sift_holds_unresolved_relative_index () at foolish-ubca2/src/fvm_storage/search_dispatch.rs:76
+#4  foolish_ubca2::fvm_storage::search_dispatch::reads_by_reference () at foolish-ubca2/src/fvm_storage/search_dispatch.rs:53
+#5  0x00005b716ee4cc70 in foolish_ubca2::fvm_storage::search_dispatch::settle_a_read_of_itself_memo::{closure#0} () at foolish-ubca2/src/fvm_storage/search_dispatch.rs:150
+#6  core::option::Option::get_or_insert_with<bool, foolish_ubca2::fvm_storage::search_dispatch::settle_a_read_of_itself_memo::{closure_env#0}> () at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/option.rs:1828
+#7  foolish_ubca2::fvm_storage::search_dispatch::settle_a_read_of_itself_memo () at foolish-ubca2/src/fvm_storage/search_dispatch.rs:150
+#8  0x00005b716ee4d9e7 in foolish_ubca2::fvm_storage::search_dispatch::found_by_reference () at foolish-ubca2/src/fvm_storage/search_dispatch.rs:227
+#9  0x00005b716ee497de in foolish_ubca2::fvm_storage::search_dispatch::handle_found () at foolish-ubca2/src/fvm_storage/search_dispatch.rs:261
+#10 0x00005b716ee38b38 in foolish_ubca2::fvm_storage::search_dispatch::name_search_step () at foolish-ubca2/src/fvm_storage/search_dispatch.rs:1045
+#11 foolish_ubca2::fvm_storage::fir_op_step () at foolish-ubca2/src/fvm_storage.rs:1461
+#12 0x00005b716ee5c71d in foolish_ubca2::fvm_storage::stepper::step () at foolish-ubca2/src/fvm_storage/stepper.rs:451
+#13 foolish_ubca2::fvm_storage::FirPointer::step () at foolish-ubca2/src/fvm_storage.rs:825
+#14 foolish_ubca2::fvm_storage::stepping::step_to_constanic_with_budget () at foolish-ubca2/src/fvm_storage/stepping.rs:64
+#15 foolish_ubca2::evaluator::UbcaEvaluator::evaluate_arena_with_budget () at foolish-ubca2/src/evaluator.rs:33
+#16 0x00005b716ee15090 in foolish_cli::evaluate_arena_with () at foolish-cli/src/main.rs:65
+#17 foolish_cli::cmd_run () at foolish-cli/src/main.rs:74
+#18 foolish_cli::main () at foolish-cli/src/main.rs:47
+
+Program received signal SIGINT, Interrupt.
+foolish_ubca2::fvm_storage::search_dispatch::sift_holds_unresolved_relative_index::{closure#0} () at foolish-ubca2/src/fvm_storage/search_dispatch.rs:94
+94	            table[slot] = stamp;
+#0  foolish_ubca2::fvm_storage::search_dispatch::sift_holds_unresolved_relative_index::{closure#0} () at foolish-ubca2/src/fvm_storage/search_dispatch.rs:94
+#1  std::thread::local::LocalKey::try_with<core::cell::RefCell<(alloc::vec::Vec<u32, alloc::alloc::Global>, u32)>, foolish_ubca2::fvm_storage::search_dispatch::sift_holds_unresolved_relative_index::{closure_env#0}, bool> () at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/thread/local.rs:463
+#2  std::thread::local::LocalKey::with<core::cell::RefCell<(alloc::vec::Vec<u32, alloc::alloc::Global>, u32)>, foolish_ubca2::fvm_storage::search_dispatch::sift_holds_unresolved_relative_index::{closure_env#0}, bool> () at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/thread/local.rs:427
+#3  foolish_ubca2::fvm_storage::search_dispatch::sift_holds_unresolved_relative_index () at foolish-ubca2/src/fvm_storage/search_dispatch.rs:76
+#4  foolish_ubca2::fvm_storage::search_dispatch::reads_by_reference () at foolish-ubca2/src/fvm_storage/search_dispatch.rs:53
+#5  0x00005b716ee4cc70 in foolish_ubca2::fvm_storage::search_dispatch::settle_a_read_of_itself_memo::{closure#0} () at foolish-ubca2/src/fvm_storage/search_dispatch.rs:150
+#6  core::option::Option::get_or_insert_with<bool, foolish_ubca2::fvm_storage::search_dispatch::settle_a_read_of_itself_memo::{closure_env#0}> () at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/option.rs:1828
+#7  foolish_ubca2::fvm_storage::search_dispatch::settle_a_read_of_itself_memo () at foolish-ubca2/src/fvm_storage/search_dispatch.rs:150
+#8  0x00005b716ee4d9e7 in foolish_ubca2::fvm_storage::search_dispatch::found_by_reference () at foolish-ubca2/src/fvm_storage/search_dispatch.rs:227
+#9  0x00005b716ee497de in foolish_ubca2::fvm_storage::search_dispatch::handle_found () at foolish-ubca2/src/fvm_storage/search_dispatch.rs:261
+#10 0x00005b716ee38b38 in foolish_ubca2::fvm_storage::search_dispatch::name_search_step () at foolish-ubca2/src/fvm_storage/search_dispatch.rs:1045
+#11 foolish_ubca2::fvm_storage::fir_op_step () at foolish-ubca2/src/fvm_storage.rs:1461
+#12 0x00005b716ee5c71d in foolish_ubca2::fvm_storage::stepper::step () at foolish-ubca2/src/fvm_storage/stepper.rs:451
+#13 foolish_ubca2::fvm_storage::FirPointer::step () at foolish-ubca2/src/fvm_storage.rs:825
+#14 foolish_ubca2::fvm_storage::stepping::step_to_constanic_with_budget () at foolish-ubca2/src/fvm_storage/stepping.rs:64
+#15 foolish_ubca2::evaluator::UbcaEvaluator::evaluate_arena_with_budget () at foolish-ubca2/src/evaluator.rs:33
+#16 0x00005b716ee15090 in foolish_cli::evaluate_arena_with () at foolish-cli/src/main.rs:65
+#17 foolish_cli::cmd_run () at foolish-cli/src/main.rs:74
+#18 foolish_cli::main () at foolish-cli/src/main.rs:47
+Exception ignored on threading shutdown:
+Traceback (most recent call last):
+  File "/usr/lib/python3.14/threading.py", line 1559, in _shutdown
+    def _shutdown():
+KeyboardInterrupt: 

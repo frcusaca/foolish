@@ -1,0 +1,578 @@
+warning: Missing auto-load script at offset 0 in section .debug_gdb_scripts
+of file /yolo/target/foolish/foop-37-euler3-prof/release/foolish-cli.
+Use `info auto-load python-scripts [REGEXP]' to list them.
+warning: Error disabling address space randomization: Function not implemented
+
+This GDB supports auto-downloading debuginfo from the following URLs:
+  <https://debuginfod.ubuntu.com>
+Debuginfod has been disabled.
+To make this setting permanent, add 'set debuginfod enabled off' to .gdbinit.
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/usr/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Program received signal SIGINT, Interrupt.
+0x00005ca02725aae5 in foolish_ubca2::fvm_storage::FVMStorage::validate () at foolish-ubca2/src/fvm_storage.rs:502
+502	        assert_eq!(
+#0  0x00005ca02725aae5 in foolish_ubca2::fvm_storage::FVMStorage::validate () at foolish-ubca2/src/fvm_storage.rs:502
+#1  foolish_ubca2::fvm_storage::FVMStorage::get_nyes () at foolish-ubca2/src/fvm_storage.rs:517
+#2  foolish_ubca2::fvm_storage::FirPointer::settled_constanic_result () at foolish-ubca2/src/fvm_storage.rs:788
+#3  0x00005ca02725aa66 in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:797
+#4  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#5  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#6  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#7  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#8  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#9  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#10 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#11 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#12 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#13 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+
+Program received signal SIGINT, Interrupt.
+0x00005ca02725ab34 in core::option::Option::copied<foolish_ubca2::fvm_storage::FirPointer> () at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/option.rs:2142
+warning: 2142	/rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/option.rs: No such file or directory
+#0  0x00005ca02725ab34 in core::option::Option::copied<foolish_ubca2::fvm_storage::FirPointer> () at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/option.rs:2142
+#1  foolish_ubca2::fvm_storage::FirPointer::settled_constanic_result () at foolish-ubca2/src/fvm_storage.rs:792
+#2  0x00005ca02725aa66 in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:797
+#3  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#4  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#5  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#6  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#7  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#8  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#9  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#10 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#11 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#12 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#13 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+
+Program received signal SIGINT, Interrupt.
+0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+798	            Some(child) => child.value(storage),
+#0  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#1  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#2  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#3  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#4  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#5  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#6  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#7  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#8  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#9  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#10 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#11 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#12 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#13 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+
+Program received signal SIGINT, Interrupt.
+foolish_ubca2::fvm_storage::FVMStorage::validate () at foolish-ubca2/src/fvm_storage.rs:502
+502	        assert_eq!(
+#0  foolish_ubca2::fvm_storage::FVMStorage::validate () at foolish-ubca2/src/fvm_storage.rs:502
+#1  foolish_ubca2::fvm_storage::FVMStorage::get_nyes () at foolish-ubca2/src/fvm_storage.rs:517
+#2  foolish_ubca2::fvm_storage::FirPointer::settled_constanic_result () at foolish-ubca2/src/fvm_storage.rs:788
+#3  0x00005ca02725aa66 in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:797
+#4  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#5  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#6  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#7  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#8  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#9  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#10 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#11 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#12 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#13 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+
+Program received signal SIGINT, Interrupt.
+0x00005ca02725ab34 in core::option::Option::copied<foolish_ubca2::fvm_storage::FirPointer> () at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/option.rs:2142
+warning: 2142	/rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/option.rs: No such file or directory
+#0  0x00005ca02725ab34 in core::option::Option::copied<foolish_ubca2::fvm_storage::FirPointer> () at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/option.rs:2142
+#1  foolish_ubca2::fvm_storage::FirPointer::settled_constanic_result () at foolish-ubca2/src/fvm_storage.rs:792
+#2  0x00005ca02725aa66 in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:797
+#3  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#4  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#5  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#6  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#7  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#8  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#9  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#10 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#11 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#12 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#13 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+
+Program received signal SIGINT, Interrupt.
+0x00005ca02725aae5 in foolish_ubca2::fvm_storage::FVMStorage::validate () at foolish-ubca2/src/fvm_storage.rs:502
+502	        assert_eq!(
+#0  0x00005ca02725aae5 in foolish_ubca2::fvm_storage::FVMStorage::validate () at foolish-ubca2/src/fvm_storage.rs:502
+#1  foolish_ubca2::fvm_storage::FVMStorage::get_nyes () at foolish-ubca2/src/fvm_storage.rs:517
+#2  foolish_ubca2::fvm_storage::FirPointer::settled_constanic_result () at foolish-ubca2/src/fvm_storage.rs:788
+#3  0x00005ca02725aa66 in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:797
+#4  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#5  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#6  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#7  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#8  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#9  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#10 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#11 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#12 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#13 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+
+Program received signal SIGINT, Interrupt.
+0x00005ca02725aae5 in foolish_ubca2::fvm_storage::FVMStorage::validate () at foolish-ubca2/src/fvm_storage.rs:502
+502	        assert_eq!(
+#0  0x00005ca02725aae5 in foolish_ubca2::fvm_storage::FVMStorage::validate () at foolish-ubca2/src/fvm_storage.rs:502
+#1  foolish_ubca2::fvm_storage::FVMStorage::get_nyes () at foolish-ubca2/src/fvm_storage.rs:517
+#2  foolish_ubca2::fvm_storage::FirPointer::settled_constanic_result () at foolish-ubca2/src/fvm_storage.rs:788
+#3  0x00005ca02725aa66 in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:797
+#4  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#5  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#6  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#7  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#8  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#9  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#10 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#11 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#12 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#13 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+
+Program received signal SIGINT, Interrupt.
+0x00005ca02725ab34 in core::option::Option::copied<foolish_ubca2::fvm_storage::FirPointer> () at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/option.rs:2142
+warning: 2142	/rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/option.rs: No such file or directory
+#0  0x00005ca02725ab34 in core::option::Option::copied<foolish_ubca2::fvm_storage::FirPointer> () at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/option.rs:2142
+#1  foolish_ubca2::fvm_storage::FirPointer::settled_constanic_result () at foolish-ubca2/src/fvm_storage.rs:792
+#2  0x00005ca02725aa66 in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:797
+#3  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#4  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#5  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#6  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#7  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#8  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#9  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#10 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#11 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#12 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#13 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+
+Program received signal SIGINT, Interrupt.
+0x00005ca02725ab34 in core::option::Option::copied<foolish_ubca2::fvm_storage::FirPointer> () at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/option.rs:2142
+2142	in /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/option.rs
+#0  0x00005ca02725ab34 in core::option::Option::copied<foolish_ubca2::fvm_storage::FirPointer> () at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/option.rs:2142
+#1  foolish_ubca2::fvm_storage::FirPointer::settled_constanic_result () at foolish-ubca2/src/fvm_storage.rs:792
+#2  0x00005ca02725aa66 in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:797
+#3  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#4  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#5  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#6  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#7  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#8  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#9  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#10 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#11 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#12 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#13 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+
+Program received signal SIGINT, Interrupt.
+0x00005ca02725ab34 in core::option::Option::copied<foolish_ubca2::fvm_storage::FirPointer> () at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/option.rs:2142
+2142	in /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/option.rs
+#0  0x00005ca02725ab34 in core::option::Option::copied<foolish_ubca2::fvm_storage::FirPointer> () at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/option.rs:2142
+#1  foolish_ubca2::fvm_storage::FirPointer::settled_constanic_result () at foolish-ubca2/src/fvm_storage.rs:792
+#2  0x00005ca02725aa66 in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:797
+#3  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#4  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#5  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#6  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#7  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#8  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#9  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#10 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#11 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#12 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#13 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+
+Program received signal SIGINT, Interrupt.
+0x00005ca02725aaaf in foolish_ubca2::fvm_storage::{impl#15}::eq () at foolish-ubca2/src/fvm_storage.rs:25
+25	#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+#0  0x00005ca02725aaaf in foolish_ubca2::fvm_storage::{impl#15}::eq () at foolish-ubca2/src/fvm_storage.rs:25
+#1  foolish_ubca2::fvm_storage::FVMStorage::validate () at foolish-ubca2/src/fvm_storage.rs:493
+#2  foolish_ubca2::fvm_storage::FVMStorage::get_nyes () at foolish-ubca2/src/fvm_storage.rs:517
+#3  foolish_ubca2::fvm_storage::FirPointer::settled_constanic_result () at foolish-ubca2/src/fvm_storage.rs:788
+#4  0x00005ca02725aa66 in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:797
+#5  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#6  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#7  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#8  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#9  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#10 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#11 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#12 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#13 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+
+Program received signal SIGINT, Interrupt.
+0x00005ca02725ab34 in core::option::Option::copied<foolish_ubca2::fvm_storage::FirPointer> () at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/option.rs:2142
+warning: 2142	/rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/option.rs: No such file or directory
+#0  0x00005ca02725ab34 in core::option::Option::copied<foolish_ubca2::fvm_storage::FirPointer> () at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/option.rs:2142
+#1  foolish_ubca2::fvm_storage::FirPointer::settled_constanic_result () at foolish-ubca2/src/fvm_storage.rs:792
+#2  0x00005ca02725aa66 in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:797
+#3  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#4  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#5  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#6  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#7  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#8  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#9  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#10 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#11 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#12 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#13 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+
+Program received signal SIGINT, Interrupt.
+0x00005ca02725aae5 in foolish_ubca2::fvm_storage::FVMStorage::validate () at foolish-ubca2/src/fvm_storage.rs:502
+502	        assert_eq!(
+#0  0x00005ca02725aae5 in foolish_ubca2::fvm_storage::FVMStorage::validate () at foolish-ubca2/src/fvm_storage.rs:502
+#1  foolish_ubca2::fvm_storage::FVMStorage::get_nyes () at foolish-ubca2/src/fvm_storage.rs:517
+#2  foolish_ubca2::fvm_storage::FirPointer::settled_constanic_result () at foolish-ubca2/src/fvm_storage.rs:788
+#3  0x00005ca02725aa66 in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:797
+#4  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#5  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#6  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#7  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#8  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#9  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#10 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#11 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#12 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#13 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+
+Program received signal SIGINT, Interrupt.
+0x00005ca02725aae5 in foolish_ubca2::fvm_storage::FVMStorage::validate () at foolish-ubca2/src/fvm_storage.rs:502
+502	        assert_eq!(
+#0  0x00005ca02725aae5 in foolish_ubca2::fvm_storage::FVMStorage::validate () at foolish-ubca2/src/fvm_storage.rs:502
+#1  foolish_ubca2::fvm_storage::FVMStorage::get_nyes () at foolish-ubca2/src/fvm_storage.rs:517
+#2  foolish_ubca2::fvm_storage::FirPointer::settled_constanic_result () at foolish-ubca2/src/fvm_storage.rs:788
+#3  0x00005ca02725aa66 in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:797
+#4  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#5  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#6  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#7  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#8  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#9  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#10 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#11 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#12 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#13 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+
+Program received signal SIGINT, Interrupt.
+0x00005ca02725aaf7 in foolish_core::fir::Nyes::is_constanic () at foolish-core/src/fir.rs:137
+137	        matches!(
+#0  0x00005ca02725aaf7 in foolish_core::fir::Nyes::is_constanic () at foolish-core/src/fir.rs:137
+#1  foolish_ubca2::fvm_storage::FirPointer::settled_constanic_result () at foolish-ubca2/src/fvm_storage.rs:788
+#2  0x00005ca02725aa66 in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:797
+#3  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#4  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#5  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#6  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#7  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#8  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#9  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#10 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#11 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#12 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#13 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+
+Program received signal SIGINT, Interrupt.
+foolish_ubca2::fvm_storage::FVMStorage::validate () at foolish-ubca2/src/fvm_storage.rs:500
+500	            .get(index)
+#0  foolish_ubca2::fvm_storage::FVMStorage::validate () at foolish-ubca2/src/fvm_storage.rs:500
+#1  foolish_ubca2::fvm_storage::FirPointer::settled_constanic_result () at foolish-ubca2/src/fvm_storage.rs:791
+#2  0x00005ca02725aa66 in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:797
+#3  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#4  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#5  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#6  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#7  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#8  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#9  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#10 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#11 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#12 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#13 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+
+Program received signal SIGINT, Interrupt.
+0x00005ca02725aae5 in foolish_ubca2::fvm_storage::FVMStorage::validate () at foolish-ubca2/src/fvm_storage.rs:502
+502	        assert_eq!(
+#0  0x00005ca02725aae5 in foolish_ubca2::fvm_storage::FVMStorage::validate () at foolish-ubca2/src/fvm_storage.rs:502
+#1  foolish_ubca2::fvm_storage::FVMStorage::get_nyes () at foolish-ubca2/src/fvm_storage.rs:517
+#2  foolish_ubca2::fvm_storage::FirPointer::settled_constanic_result () at foolish-ubca2/src/fvm_storage.rs:788
+#3  0x00005ca02725aa66 in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:797
+#4  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#5  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#6  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#7  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#8  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#9  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#10 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#11 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#12 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#13 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+
+Program received signal SIGINT, Interrupt.
+0x00005ca02725aae5 in foolish_ubca2::fvm_storage::FVMStorage::validate () at foolish-ubca2/src/fvm_storage.rs:502
+502	        assert_eq!(
+#0  0x00005ca02725aae5 in foolish_ubca2::fvm_storage::FVMStorage::validate () at foolish-ubca2/src/fvm_storage.rs:502
+#1  foolish_ubca2::fvm_storage::FVMStorage::get_nyes () at foolish-ubca2/src/fvm_storage.rs:517
+#2  foolish_ubca2::fvm_storage::FirPointer::settled_constanic_result () at foolish-ubca2/src/fvm_storage.rs:788
+#3  0x00005ca02725aa66 in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:797
+#4  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#5  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#6  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#7  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#8  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#9  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#10 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#11 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#12 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#13 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+
+Program received signal SIGINT, Interrupt.
+0x00005ca02725aae5 in foolish_ubca2::fvm_storage::FVMStorage::validate () at foolish-ubca2/src/fvm_storage.rs:502
+502	        assert_eq!(
+#0  0x00005ca02725aae5 in foolish_ubca2::fvm_storage::FVMStorage::validate () at foolish-ubca2/src/fvm_storage.rs:502
+#1  foolish_ubca2::fvm_storage::FVMStorage::get_nyes () at foolish-ubca2/src/fvm_storage.rs:517
+#2  foolish_ubca2::fvm_storage::FirPointer::settled_constanic_result () at foolish-ubca2/src/fvm_storage.rs:788
+#3  0x00005ca02725aa66 in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:797
+#4  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#5  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#6  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#7  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#8  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#9  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#10 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#11 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#12 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#13 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+
+Program received signal SIGINT, Interrupt.
+0x00005ca02725aae5 in foolish_ubca2::fvm_storage::FVMStorage::validate () at foolish-ubca2/src/fvm_storage.rs:502
+502	        assert_eq!(
+#0  0x00005ca02725aae5 in foolish_ubca2::fvm_storage::FVMStorage::validate () at foolish-ubca2/src/fvm_storage.rs:502
+#1  foolish_ubca2::fvm_storage::FVMStorage::get_nyes () at foolish-ubca2/src/fvm_storage.rs:517
+#2  foolish_ubca2::fvm_storage::FirPointer::settled_constanic_result () at foolish-ubca2/src/fvm_storage.rs:788
+#3  0x00005ca02725aa66 in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:797
+#4  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#5  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#6  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#7  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#8  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#9  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#10 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#11 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#12 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#13 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+
+Program received signal SIGINT, Interrupt.
+0x00005ca02725aad9 in core::slice::index::{impl#2}::get<foolish_ubca2::fvm_storage::Slot> () at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/slice/index.rs:186
+warning: 186	/rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/slice/index.rs: No such file or directory
+#0  0x00005ca02725aad9 in core::slice::index::{impl#2}::get<foolish_ubca2::fvm_storage::Slot> () at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/slice/index.rs:186
+#1  core::slice::{impl#0}::get<foolish_ubca2::fvm_storage::Slot, usize> () at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/slice/mod.rs:578
+#2  foolish_ubca2::fvm_storage::FVMStorage::validate () at foolish-ubca2/src/fvm_storage.rs:500
+#3  foolish_ubca2::fvm_storage::FVMStorage::get_nyes () at foolish-ubca2/src/fvm_storage.rs:517
+#4  foolish_ubca2::fvm_storage::FirPointer::settled_constanic_result () at foolish-ubca2/src/fvm_storage.rs:788
+#5  0x00005ca02725aa66 in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:797
+#6  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#7  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#8  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#9  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#10 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#11 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#12 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#13 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+
+Program received signal SIGINT, Interrupt.
+0x00005ca02725aae5 in foolish_ubca2::fvm_storage::FVMStorage::validate () at foolish-ubca2/src/fvm_storage.rs:502
+502	        assert_eq!(
+#0  0x00005ca02725aae5 in foolish_ubca2::fvm_storage::FVMStorage::validate () at foolish-ubca2/src/fvm_storage.rs:502
+#1  foolish_ubca2::fvm_storage::FVMStorage::get_nyes () at foolish-ubca2/src/fvm_storage.rs:517
+#2  foolish_ubca2::fvm_storage::FirPointer::settled_constanic_result () at foolish-ubca2/src/fvm_storage.rs:788
+#3  0x00005ca02725aa66 in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:797
+#4  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#5  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#6  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#7  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#8  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#9  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#10 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#11 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#12 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#13 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+
+Program received signal SIGINT, Interrupt.
+0x00005ca02725ab34 in core::option::Option::copied<foolish_ubca2::fvm_storage::FirPointer> () at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/option.rs:2142
+warning: 2142	/rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/option.rs: No such file or directory
+#0  0x00005ca02725ab34 in core::option::Option::copied<foolish_ubca2::fvm_storage::FirPointer> () at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/option.rs:2142
+#1  foolish_ubca2::fvm_storage::FirPointer::settled_constanic_result () at foolish-ubca2/src/fvm_storage.rs:792
+#2  0x00005ca02725aa66 in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:797
+#3  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#4  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#5  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#6  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#7  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#8  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#9  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#10 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#11 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#12 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#13 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+
+Program received signal SIGINT, Interrupt.
+foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:796
+796	    pub fn value(self, storage: &FVMStorage) -> FirPointer {
+#0  foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:796
+#1  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#2  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#3  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#4  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#5  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#6  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#7  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#8  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#9  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#10 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#11 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#12 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#13 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+
+Program received signal SIGINT, Interrupt.
+0x00005ca02725aae5 in foolish_ubca2::fvm_storage::FVMStorage::validate () at foolish-ubca2/src/fvm_storage.rs:502
+502	        assert_eq!(
+#0  0x00005ca02725aae5 in foolish_ubca2::fvm_storage::FVMStorage::validate () at foolish-ubca2/src/fvm_storage.rs:502
+#1  foolish_ubca2::fvm_storage::FVMStorage::get_nyes () at foolish-ubca2/src/fvm_storage.rs:517
+#2  foolish_ubca2::fvm_storage::FirPointer::settled_constanic_result () at foolish-ubca2/src/fvm_storage.rs:788
+#3  0x00005ca02725aa66 in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:797
+#4  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#5  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#6  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#7  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#8  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#9  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#10 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#11 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#12 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#13 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+
+Program received signal SIGINT, Interrupt.
+0x00005ca02725aae5 in foolish_ubca2::fvm_storage::FVMStorage::validate () at foolish-ubca2/src/fvm_storage.rs:502
+502	        assert_eq!(
+#0  0x00005ca02725aae5 in foolish_ubca2::fvm_storage::FVMStorage::validate () at foolish-ubca2/src/fvm_storage.rs:502
+#1  foolish_ubca2::fvm_storage::FVMStorage::get_nyes () at foolish-ubca2/src/fvm_storage.rs:517
+#2  foolish_ubca2::fvm_storage::FirPointer::settled_constanic_result () at foolish-ubca2/src/fvm_storage.rs:788
+#3  0x00005ca02725aa66 in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:797
+#4  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#5  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#6  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#7  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#8  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#9  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#10 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#11 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#12 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#13 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+
+Program received signal SIGINT, Interrupt.
+0x00005ca02725aae5 in foolish_ubca2::fvm_storage::FVMStorage::validate () at foolish-ubca2/src/fvm_storage.rs:502
+502	        assert_eq!(
+#0  0x00005ca02725aae5 in foolish_ubca2::fvm_storage::FVMStorage::validate () at foolish-ubca2/src/fvm_storage.rs:502
+#1  foolish_ubca2::fvm_storage::FVMStorage::get_nyes () at foolish-ubca2/src/fvm_storage.rs:517
+#2  foolish_ubca2::fvm_storage::FirPointer::settled_constanic_result () at foolish-ubca2/src/fvm_storage.rs:788
+#3  0x00005ca02725aa66 in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:797
+#4  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#5  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#6  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#7  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#8  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#9  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#10 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#11 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#12 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#13 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+
+Program received signal SIGINT, Interrupt.
+0x00005ca02725aae5 in foolish_ubca2::fvm_storage::FVMStorage::validate () at foolish-ubca2/src/fvm_storage.rs:502
+502	        assert_eq!(
+#0  0x00005ca02725aae5 in foolish_ubca2::fvm_storage::FVMStorage::validate () at foolish-ubca2/src/fvm_storage.rs:502
+#1  foolish_ubca2::fvm_storage::FVMStorage::get_nyes () at foolish-ubca2/src/fvm_storage.rs:517
+#2  foolish_ubca2::fvm_storage::FirPointer::settled_constanic_result () at foolish-ubca2/src/fvm_storage.rs:788
+#3  0x00005ca02725aa66 in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:797
+#4  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#5  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#6  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#7  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#8  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#9  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#10 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#11 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#12 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#13 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+
+Program received signal SIGINT, Interrupt.
+0x00005ca02725aae5 in foolish_ubca2::fvm_storage::FVMStorage::validate () at foolish-ubca2/src/fvm_storage.rs:502
+502	        assert_eq!(
+#0  0x00005ca02725aae5 in foolish_ubca2::fvm_storage::FVMStorage::validate () at foolish-ubca2/src/fvm_storage.rs:502
+#1  foolish_ubca2::fvm_storage::FVMStorage::get_nyes () at foolish-ubca2/src/fvm_storage.rs:517
+#2  foolish_ubca2::fvm_storage::FirPointer::settled_constanic_result () at foolish-ubca2/src/fvm_storage.rs:788
+#3  0x00005ca02725aa66 in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:797
+#4  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#5  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#6  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#7  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#8  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#9  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#10 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#11 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#12 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#13 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+
+Program received signal SIGINT, Interrupt.
+0x00005ca02725aa45 in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:796
+796	    pub fn value(self, storage: &FVMStorage) -> FirPointer {
+#0  0x00005ca02725aa45 in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:796
+#1  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#2  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#3  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#4  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#5  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#6  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#7  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#8  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#9  0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#10 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#11 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#12 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+#13 0x00005ca02725aa7d in foolish_ubca2::fvm_storage::FirPointer::value () at foolish-ubca2/src/fvm_storage.rs:798
+{
+  nextˍprimeˍrows = {
+    key = 'True;
+    value = c;
+    key = 'False;
+    value =$ {nc = c + 2; nd = 3; nk = k + 1; c = nc; d = nd; k = nk} go
+  };
+  compositeˍrows = {
+    key = 'True;
+    value =$ {nc = c + 2; nd = 3; c = nc; d = nd} go;
+    key = 'False;
+    value =$ {nd = d + 2; d = nd} go
+  };
+  rows = {
+    key = 'True;
+    value = @nextˍprimeˍrows~key=({k + 1; n; 'eq}$)&#1;
+    key = 'False;
+    value = @compositeˍrows~key=({c - c / d * d; 0; 'eq}$)&#1
+  };
+  go = {
+    r = @rows~key=({d * d; c; 'gt}$)&#1
+  };
+  wantˍ104743 = 3571
+}
+[Inferior 1 (process 4090857) exited normally]
+s.gdb:65: Error in sourced command file:
+The program is not being run.
