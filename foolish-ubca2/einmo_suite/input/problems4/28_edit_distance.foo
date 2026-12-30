@@ -1,0 +1,27 @@
+{
+
+	!! Rosetta "Levenshtein distance" on lists of integers (there are no strings): the fewest insertions, deletions and
+	!! replacements that turn one list into the other. 1 2 3 against 2 3 4 is 2 (delete the 1, insert a 4); the budget takes only
+	!! the prefixes of length 1 and 2 of 1 2 against 2 3 (the full 2 by 2, answer 2, alarms). ed(i, j) is
+	!! the distance between the first i items of x and the first j of y: ed(0, j) = j, ed(i, 0) = i, else the least of
+	!! ed(i - 1, j) + 1, ed(i, j - 1) + 1 and ed(i - 1, j - 1) plus 0 when x[i] = y[j] and 1 when not. No memo.
+	xs = {key = 1; value = 1; key = 2; value = 2};
+	ys = {key = 1; value = 2; key = 2; value = 3};
+	pick = {key = 'True; value = a; key = 'False; value = b};
+	min2 = {r = @pick~key=({a, b, 'lt}$)&#1};
+	cost = {key = 'True; value = 0; key = 'False; value = 1};
+	inner = <<{
+		del = ({ni = i - 1; i = ni} ed)$ + 1;
+		ins = ({nj = j - 1; j = nj} ed)$ + 1;
+		sub = ({ni = i - 1; nj = j - 1; i = ni; j = nj} ed)$ + @cost~key=({@xs~key=(i)&#1, @ys~key=(j)&#1, 'eq}$)&#1;
+		m = ({a = del; b = ins} min2)$;
+		r = ({a = m; b = sub} min2)$
+	}>>;
+	jzero = {key = 'True; value = i; key = 'False; value = ({} inner)$};
+	rows = {key = 'True; value = j; key = 'False; value = @jzero~key=({j, 0, 'eq}$)&#1};
+	ed = {r = @rows~key=({i, 0, 'eq}$)&#1};
+
+	want_1_for_x1_y1 = ({i = 1; j = 1} ed)$;
+	want_1_for_x2_y1 = ({i = 2; j = 1} ed)$;
+	want_2_for_x1_y2 = ({i = 1; j = 2} ed)$;
+}

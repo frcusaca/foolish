@@ -20,6 +20,5 @@
 	};
 	lis = {cur = @a~key=(i)&#1; r = @rows~key=({i, n, 'gt}$)&#1};
 
-
 	want_3_for_6 = ({n = 6; i = 1; b = 0 - 1; a = first} lis)$;
 }
