@@ -13,6 +13,7 @@
 //! whether that brane is on the climb chain of the start and what the climb's scan there would do: the
 //! answer of the whole climb, in O(holders x log depth) instead of one step per ancestral brane.
 
+use super::search_engine::SearchPredicate;
 use super::*;
 use std::collections::HashMap;
 
@@ -81,6 +82,20 @@ impl NullDefs {
                 );
             }
         }
+    }
+}
+
+/// The chain memo (`docs/todo/climb/memo-proof.md`): per plain-name pattern, the answer of the climb from
+/// each frame. Interior mutability because searches read the arena through `&FVMStorage`; the memo is only
+/// speed, and an entry is exactly what the walk would answer from that frame.
+#[derive(Debug, Default)]
+pub(super) struct ClimbMemo {
+    by_pattern: std::cell::RefCell<HashMap<String, HashMap<u32, Option<FirPointer>>>>,
+}
+
+impl ClimbMemo {
+    pub(super) fn entries(&self) -> usize {
+        self.by_pattern.borrow().values().map(HashMap::len).sum()
     }
 }
 
@@ -248,5 +263,75 @@ impl FVMStorage {
             }
         }
         Some(None)
+    }
+}
+
+impl FVMStorage {
+    /// The climb of `ab_climb`, reusing and filling the chain memo. Returns the same answer as the walk
+    /// (proof: `docs/todo/climb/memo-proof.md`); `iterations` counts the levels actually visited.
+    ///
+    /// An entry `(c, pattern)` is `query(c, pattern)`; it is stored for a frame only if every level from
+    /// that frame upward scanned a `Brane` or `ConcatHelper` list with the statement present in it.
+    pub(super) fn ab_climb_memoized(
+        &self,
+        pattern: &str,
+        start: Option<FirPointer>,
+        iterations: &mut u64,
+    ) -> Option<(FirPointer, Nyes)> {
+        use super::search_dispatch::Level;
+        use super::search_dispatch::climb_level;
+        let mut current = start?;
+        let mut memo = self.climb_memo.by_pattern.borrow_mut();
+        if !memo.contains_key(pattern) {
+            memo.insert(pattern.to_owned(), HashMap::new());
+        }
+        let table = memo.get_mut(pattern).expect("inserted above");
+        let predicate = SearchPredicate::Name {
+            pattern: pattern.to_string(),
+        };
+        // Frames visited since the last level that may not be memoized.
+        let mut trail: Vec<u32> = Vec::new();
+        let answer = loop {
+            if let Some(&known) = table.get(&(self.validate(current) as u32)) {
+                break known;
+            }
+            *iterations += 1;
+            super::stepper::bump(&super::stepper::HOT.climb_branes, 1);
+            match climb_level(self, current, &predicate) {
+                Level::End { stable } => {
+                    if stable {
+                        trail.push(self.validate(current) as u32);
+                    } else {
+                        trail.clear();
+                    }
+                    break None;
+                }
+                Level::Hit { found, stable } => {
+                    if stable {
+                        trail.push(self.validate(current) as u32);
+                    } else {
+                        trail.clear();
+                    }
+                    break Some(found);
+                }
+                Level::Up { parent, stable } => {
+                    if stable {
+                        trail.push(self.validate(current) as u32);
+                    } else {
+                        trail.clear();
+                    }
+                    current = parent;
+                }
+            }
+        };
+        for frame in trail {
+            table.insert(frame, answer);
+        }
+        answer.map(|found| (found, self.get_nyes(found)))
+    }
+
+    /// Number of (frame, pattern) entries in the chain memo (for measuring).
+    pub(super) fn climb_memo_entries(&self) -> usize {
+        self.climb_memo.entries()
     }
 }

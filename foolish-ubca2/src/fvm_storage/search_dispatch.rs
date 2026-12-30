@@ -717,7 +717,22 @@ pub(super) fn ab_search_by_pattern(
         return direct;
     }
     let mut iterations = 0;
-    let result = ab_climb(storage, pattern, current_brane, &mut iterations);
+    let memoizable = direct_climb_enabled() && super::search_engine::plain_name(pattern).is_some();
+    let result = if memoizable {
+        let answer = storage.ab_climb_memoized(pattern, current_brane, &mut iterations);
+        // The shadow check, in debug builds only: the walk (which never reads the memo) must agree.
+        #[cfg(debug_assertions)]
+        {
+            let walked = ab_climb(storage, pattern, current_brane, &mut 0);
+            assert_eq!(
+                walked, answer,
+                "memoized climb disagrees with the walk for {pattern} from {current_brane:?}"
+            );
+        }
+        answer
+    } else {
+        ab_climb(storage, pattern, current_brane, &mut iterations)
+    };
     super::stepper::record_climb(
         super::stepper::ClimbClass::of(pattern, result.is_some()),
         iterations,
@@ -790,6 +805,56 @@ mod memo_probe {
 fn direct_climb_enabled() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *ON.get_or_init(|| !std::env::var("FOOLISH_CLIMB").is_ok_and(|v| v == "reference"))
+}
+
+/// What one level of the climb did (see [`climb_level`]). `stable` is false when the level cannot be
+/// memoized: the statement was not in a `Brane`/`ConcatHelper` list (`docs/todo/climb/memo-proof.md`, item 5).
+pub(super) enum Level {
+    /// The climb ends here with no answer.
+    End { stable: bool },
+    /// The level's scan found `found`.
+    Hit { found: FirPointer, stable: bool },
+    /// No hit; the climb continues from `parent`.
+    Up { parent: FirPointer, stable: bool },
+}
+
+/// One level of [`ab_climb`], the same steps in the same order.
+pub(super) fn climb_level(
+    storage: &FVMStorage,
+    current_brane: FirPointer,
+    predicate: &SearchPredicate,
+) -> Level {
+    let stmt = current_brane.get_my_statement(storage);
+    if stmt == current_brane {
+        return Level::End { stable: true };
+    }
+    let Some(parent_brane) = stmt.home_brane(storage) else {
+        return Level::End { stable: true };
+    };
+    let plain_list = matches!(
+        storage.get(parent_brane),
+        FirSpec::Brane { .. } | FirSpec::ConcatHelper
+    );
+    let idx = parent_brane.find_stmt_index(storage, stmt);
+    let stable = plain_list && idx.is_some();
+    if let Some(idx) = idx
+        && idx > 0
+    {
+        let mut nav = BraneNavigator::new(storage, parent_brane, false);
+        nav.set_range(0, idx - 1);
+        if let ScanOutcome::Found(found) =
+            contextful_search_scan_no_body_check(storage, &mut nav, predicate)
+        {
+            return Level::Hit { found, stable };
+        }
+    }
+    if parent_brane == current_brane {
+        return Level::End { stable };
+    }
+    Level::Up {
+        parent: parent_brane,
+        stable,
+    }
 }
 
 /// The climb itself; `iterations` counts the branes visited (for [`ab_search_by_pattern`]'s statistics).

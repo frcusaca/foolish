@@ -144,7 +144,9 @@ fn a_deep_frame_finds_the_nearest_definition_or_nothing() {
         // `d` is in `k`, beside `f`: it sees the root's.
         assert_eq!(climb(&storage, "a", start_d).map(|(s, _)| s), Some(outer_a));
         // A system name is found at the system brane, from the deepest frame.
-        let system_true = climb(&storage, "'True", start_c).map(|(s, _)| s).expect("system 'True");
+        let system_true = climb(&storage, "'True", start_c)
+            .map(|(s, _)| s)
+            .expect("system 'True");
         assert_eq!(system_true.home_brane(&storage), Some(root));
         // Nothing defines it: a miss from every frame.
         assert_eq!(climb(&storage, "zz", start_c), None);
@@ -214,7 +216,11 @@ fn append_statement(storage: &mut FVMStorage, brane: FirPointer, name: &str, val
     stmt
 }
 
-fn append_brane_statement(storage: &mut FVMStorage, brane: FirPointer, name: &str) -> (FirPointer, FirPointer) {
+fn append_brane_statement(
+    storage: &mut FVMStorage,
+    brane: FirPointer,
+    name: &str,
+) -> (FirPointer, FirPointer) {
     let line_number = storage.foolish_children(brane).len();
     let stmt = brane.create_child(
         storage,
@@ -250,7 +256,11 @@ fn a_statement_appended_to_a_frame_that_already_answered_is_not_seen_from_before
     // The nearer statement, after `g` in `f`.
     let nearer = append_statement(&mut storage, f_brane, "a", 7);
     assert_eq!(walk(&storage, "a", start).map(|(s, _)| s), Some(outer_a));
-    assert_eq!(climb(&storage, "a", start).map(|(s, _)| s), Some(outer_a), "stale or forward-looking");
+    assert_eq!(
+        climb(&storage, "a", start).map(|(s, _)| s),
+        Some(outer_a),
+        "stale or forward-looking"
+    );
     // A new frame written after it, in `f`, sees it, and beyond it still reaches the outer one.
     let (_, inner) = append_brane_statement(&mut storage, f_brane, "h");
     assert_eq!(climb(&storage, "a", inner).map(|(s, _)| s), Some(nearer));
@@ -271,7 +281,11 @@ fn a_name_that_missed_and_is_defined_later_in_an_outer_frame() {
         assert_eq!(climb(&storage, "zz", start), None);
     }
     let zz = append_statement(&mut storage, root, "zz", 1);
-    assert_eq!(climb(&storage, "zz", start), None, "the frame was written before `zz`");
+    assert_eq!(
+        climb(&storage, "zz", start),
+        None,
+        "the frame was written before `zz`"
+    );
     assert_eq!(walk(&storage, "zz", start), None);
     let (_, inner) = append_brane_statement(&mut storage, root, "late");
     assert_eq!(climb(&storage, "zz", inner).map(|(s, _)| s), Some(zz));
@@ -298,4 +312,25 @@ fn a_definition_appended_in_a_middle_frame_changes_only_the_frames_after_it() {
     let (_, after) = append_brane_statement(&mut storage, g_brane, "k");
     assert_eq!(climb(&storage, "a", after).map(|(s, _)| s), Some(mid));
     assert_climb_is_the_walk(&storage, "middle append");
+}
+
+/// The point of the memo: the first climb from a deep frame fills every frame it passes, so the next climb
+/// from the same frame, or from a frame one level deeper, visits one or two levels, not the whole chain.
+#[test]
+fn a_second_climb_visits_one_level_and_a_deeper_frame_two() {
+    let (mut storage, _) = compose_stepped("{a = 1; f = {b = 2; g = {c = 3; h = {d = 4; i = {e = a}}}}}");
+    let e = statement_named(&storage, "e", 0);
+    let i_brane = e.home_brane(&storage).unwrap();
+    let mut first = 0;
+    let found = storage.ab_climb_memoized("a", Some(i_brane), &mut first);
+    assert!(first >= 4, "the first climb walks the chain: {first}");
+    let mut second = 0;
+    assert_eq!(storage.ab_climb_memoized("a", Some(i_brane), &mut second), found);
+    assert_eq!(second, 0, "a memo hit at the start visits nothing");
+    // A frame written below `e`'s brane finds its parent's entry after one level.
+    let (_, deeper) = append_brane_statement(&mut storage, i_brane, "j");
+    let mut third = 0;
+    assert_eq!(storage.ab_climb_memoized("a", Some(deeper), &mut third), found);
+    assert_eq!(third, 1, "one level, then the parent's entry");
+    assert_eq!(walk(&storage, "a", deeper), found);
 }

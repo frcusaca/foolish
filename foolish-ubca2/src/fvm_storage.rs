@@ -288,6 +288,8 @@ pub struct FVMStorage {
     stats_by_kind: std::collections::BTreeMap<String, (u64, u64)>,
     /// Every null-characterized statement name the arena has seen, for the climb's direct path.
     null_defs: climb::NullDefs,
+    /// The chain memo of the ancestral climb (`docs/todo/climb/memo-proof.md`).
+    climb_memo: climb::ClimbMemo,
 }
 
 /// How a concatenation was spelled in source. Affects SEQUENCING ONLY — never evaluation (FOOP-65 §5.3).
@@ -450,6 +452,7 @@ impl FVMStorage {
             stats: stepper::StepStats::default(),
             stats_by_kind: std::collections::BTreeMap::new(),
             null_defs: climb::NullDefs::default(),
+            climb_memo: climb::ClimbMemo::default(),
         }
     }
 
