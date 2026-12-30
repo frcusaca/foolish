@@ -93,12 +93,6 @@ pub(super) struct ClimbMemo {
     by_pattern: std::cell::RefCell<HashMap<String, HashMap<u32, Option<FirPointer>>>>,
 }
 
-impl ClimbMemo {
-    pub(super) fn entries(&self) -> usize {
-        self.by_pattern.borrow().values().map(HashMap::len).sum()
-    }
-}
-
 fn is_brane_like_spec(spec: &FirSpec) -> bool {
     matches!(
         spec,
@@ -332,6 +326,11 @@ impl FVMStorage {
 
     /// Number of (frame, pattern) entries in the chain memo (for measuring).
     pub(super) fn climb_memo_entries(&self) -> usize {
-        self.climb_memo.entries()
+        self.climb_memo
+            .by_pattern
+            .borrow()
+            .values()
+            .map(HashMap::len)
+            .sum()
     }
 }
