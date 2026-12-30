@@ -309,6 +309,7 @@ have come to know. Foolish aims to be built for good, not evil.
   - [Search to value and search to reference](#search-to-value-and-search-to-reference)
   - [Choosing: a table and a selection](#choosing-a-table-and-a-selection)
   - [Recursion](#recursion)
+  - [Updating the state of a loop](#updating-the-state-of-a-loop)
   - [What is settled and what is draft](#what-is-settled-and-what-is-draft)
   - [Limits today](#limits-today)
   - [Open questions you may hit](#open-questions-you-may-hit)
@@ -908,6 +909,59 @@ each row and the selection; a quoted row is evaluated only when it is the row se
 
 Foolish does not detect cycles: a recursion with no row that stops it runs until the step limit.
 
+### Updating the state of a loop
+
+A loop carries its state in names (`a`, `b`, `k`) and each round calls the function with new values. The
+natural way to write the call is a trap, because the argument statements resolve **inside the joined brane,
+in order**, so `{a = b; b = a + b} go` reads the *already updated* `a` in its second line. With this
+Fibonacci loop the natural call gives a wrong value and no alarm:
+
+```foolish
+{
+	rows = {
+		key = 'True; value = a;
+		key = 'False; value = ({a = b; b = a + b; k = k - 1} go)$     !! natural form
+	};
+	go = {r = @rows~key=({k, 0, 'eq}$)&#1};
+	f12 = ({k = 12; a = 0; b = 1} go)$;        !! prints 2048; the right answer is 144
+}
+```
+
+(Run with `foolish-cli run`.) It is a **silent wrong value**, not an error. Marks do not fix it:
+`{a = @b; b = @a + @b}` also prints 2048, as do the `<b>`, `<<b>>` and `<<<b>>>` forms, because a mark
+changes *when* a name is looked up, not *where* the search starts. Two idioms work today.
+
+**Idiom 1: order the updates, with one temporary per cycle.** Rewrite each name only after everything that
+reads its old value; only a cycle (`a` and `b` read each other) needs a temporary. Same program, new call:
+
+```foolish
+f12 = ({k = 12; a = 0; b = 1} go)$;     !! rows' call is ({t = a + b; a = b; b = t; k = k - 1} go)$
+                                        !! f12 = 144 (run)
+```
+
+For gcd the call is `({t = x - x / y * y; x = y; y = t} gcd)$`, and the three checks of
+`foolish-ubca2/einmo_suite/input/euler/c01_gcd.foo` print 6, 1 and 21 (run). The wrong order is silent
+too: `{b = a + b; a = b; k = k - 1}` prints 2048 (run), so check the order by eye.
+
+**Idiom 2: snapshot the old state in the function.** Keep a copy of the state in `go` and read it in the
+call. The argument lines come before `old` in the joined brane, so they find the previous round's `old`:
+
+```foolish
+go = {old = {a = a; b = b; k = k}; r = @rows~key=({k, 0, 'eq}$)&#1};
+!! and in rows: ({a = old.b; b = old.a + old.b; k = old.k - 1} go)$       f12 = 144 (run)
+```
+
+For gcd, `gcd = {old = {x = x; y = y}; r = ...}` with the call
+`({x = old.y; y = old.x - old.x / old.y * old.y} gcd)$` prints 6, 1, 21 (run).
+
+**Always correct, never short:** one temporary per name, `{na = b; nb = a + b; nk = k - 1; a = na; b = nb;
+k = nk}`, prints 144 (run). **Positional arguments** also work (`({b, a + b, k - 1} go)$` with
+`go = {@a = #-3; @b = #-3; @k = #-3; ...}` and `({0, 1, 12} go)$`, 144 (run)), but need one
+`@name = #-N` parameter per name, in order.
+
+A per-statement "old value" form was proposed and is **not built**; see
+[the proposal](docs/todo/powers/simultaneous-update.md). The idioms above are the current answer.
+
 ### What is settled and what is draft
 
 - **Settled, ruled by the human:** a call as a concatenation; SFF and SF as described above, including that
@@ -990,4 +1044,4 @@ The following documents in `docs/vintage_legacy/` document the original ubc0 imp
 
 **Date**: 2026-12-29
 **Updated By**: Claude Code / claude-sonnet-5-5
-**Changes**: Quotes of the step-cap banner and alarm now read the texts without the step number (FOOP-37 §11, the owner's ruling of 2026-12-29). See `git log` for earlier entries.
+**Changes**: Added "Updating the state of a loop" to Calls and Marks (the silent wrong value of the natural call, two idioms that work today, all run). See `git log` for earlier entries.
