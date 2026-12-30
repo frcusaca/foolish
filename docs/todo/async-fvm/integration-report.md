@@ -166,9 +166,46 @@ Generators, runners and results are reproducible from `docs/todo/oracle/` and `d
 (`gen.py SEED 700 DIR`, `run.py DIR` with `FOOLISH_CLI`); the per-program runner I used only adds timing and the
 config environment.
 
+## H. Euler 19 speed restored (the sift)
+
+**Cause.** `sift_holds_unresolved_relative_index` (`search_dispatch.rs`), reached from `reads_by_reference` (its
+third clause: reader and found statement in the same brane), which `found_by_reference` asked TWICE per find, once
+through `settle_a_read_of_itself` and once itself. The sift walks `foolish_children`, and a resolved search holds
+the copy it took there, so a statement such as `nday = nextˍfirst` or `nsundays = sundays + ...` reaches 5 000 to 17 000
+distinct nodes (121 M nodes in the first 10 000 calls, 18 s of them in the sift, the answer `false` every time),
+at about 150 ns a node: a `HashSet<FirPointer>` (SipHash, rehash growth, cache misses). The perf branch had the same
+sift; the work branch makes more finds reach it. Not a new call site: counters showed `reads_by_reference` from
+`settle_a_read_of_itself` and from `found_by_reference` in equal number (every find).
+
+**Fix (no result changes).** (1) `found_by_reference` keeps the answer `settle_a_read_of_itself_memo` computed and
+does not ask again: the state is unchanged when the settle returns `false` (the sift is a pure read), so the two
+questions have one answer. (2) The visited set is a stamp per arena slot in a reused thread-local table (a new walk
+takes the next stamp; no clearing, no allocation but the stack). The walk, its order and its early exits are
+unchanged. Not done: memoising the answer per statement, since a found statement's body need not be constanic and
+its subtree can still change.
+
+**Proof of equality.** A debug-build shadow check ran the old hash-set sift beside the new one on every call and
+asserted equal answers; `cargo test --workspace --no-fail-fast` ran green under it (only `einmo_gate_verified`
+fails, as before). Removed afterwards. Unit tests added (resolved or NK index is not unresolved; mark reuse across
+walks and arenas); the five older sift tests pass before and after.
+
+| Program | Result | Before | After |
+|---|---|---|---|
+| Euler 1 (p01) | 233168 | 0.52 s | 0.37 s |
+| Euler 3 (p03) | 6857 | 3.62 s | 2.35 s |
+| Euler 9 (p09) | 31875000 | 0.15 s | 0.13 s |
+| Euler 15 (p15) | 137846528820 | 0.00 s | 0.00 s |
+| Euler 19 (p19) | 171 | 60.9 s (171 MB) | **9.8 s** (164 MB) |
+| count-down 1024 | 0 | 0.26 s | 0.29 s (noise) |
+| fibonacci 16 | 987 | 0.21 s | 0.19 s |
+
+Outputs of p01, p03, p09, p15, p19 equal the recorded `.out` files (STATS and time lines excluded); p19 steps 680 727,
+slots 356 280, `copied_nodes` 445 569, as on the integrated branch. Faster than the performance branch's 33.7 s as
+well, because that branch also paid the second sift per find.
+
 ## Last Updated
 
-**Date**: 2026-12-31
+**Date**: 2026-12-29
 **Updated By**: Claude Code / claude-sonnet-5-5
-**Changes**: New report: the integration of the stepper and search-cost branch, the differential over 47 192 oracle
-programs in six configurations, the real-bound Euler re-run, and the recommendation.
+**Changes**: Added section H: the Euler 19 slowdown traced to the unresolved-relative-index sift (asked twice per find,
+hash-set visited set) and fixed without changing any result; before/after table.

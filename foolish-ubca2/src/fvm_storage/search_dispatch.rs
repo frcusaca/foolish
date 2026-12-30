@@ -69,28 +69,53 @@ fn sift_holds_unresolved_relative_index(storage: &FVMStorage, stmt: FirPointer) 
     let Some(&body) = storage.foolish_children(stmt).first() else {
         return false;
     };
-    let mut stack = vec![body];
     // A node a search to reference holds is shared, so one node can be reached along many paths; what the
-    // walk asks of a node does not depend on the path, and each is asked once.
-    let mut seen = std::collections::HashSet::new();
-    while let Some(node) = stack.pop() {
-        if !seen.insert(node) {
-            continue;
+    // walk asks of a node does not depend on the path, and each is asked once. "Visited" is a stamp in a
+    // reused table indexed by slot (a hash set cost 150 ns a node on Euler 19, whose statements reach
+    // tens of thousands of nodes through the copies their searches hold); the walk allocates nothing.
+    SIFT_MARKS.with(|marks| {
+        let mut marks = marks.borrow_mut();
+        let (table, stamp) = &mut *marks;
+        *stamp = stamp.wrapping_add(1);
+        if *stamp == 0 {
+            table.iter_mut().for_each(|m| *m = 0);
+            *stamp = 1;
         }
-        match storage.get(node) {
-            FirSpec::Index { anchored: false, .. } => {
-                if FirCursor::new(node, storage).ubc_children().is_empty()
-                    && storage.get_nyes(node) != Nyes::Nk
-                {
-                    return true;
-                }
+        let stamp = *stamp;
+        let mut stack = vec![body];
+        while let Some(node) = stack.pop() {
+            let slot = node.index as usize;
+            if table.len() <= slot {
+                table.resize((slot + 1).next_power_of_two(), 0);
             }
-            // A nested brane counts its own lines; a concatenation is a brane in the making.
-            FirSpec::Brane { .. } | FirSpec::Concatenation { .. } => {}
-            _ => stack.extend(storage.foolish_children(node).iter().copied()),
+            if table[slot] == stamp {
+                continue;
+            }
+            table[slot] = stamp;
+            match storage.get(node) {
+                FirSpec::Index { anchored: false, .. } => {
+                    if FirCursor::new(node, storage).ubc_children().is_empty()
+                        && storage.get_nyes(node) != Nyes::Nk
+                    {
+                        return true;
+                    }
+                }
+                // A nested brane counts its own lines; a concatenation is a brane in the making.
+                FirSpec::Brane { .. } | FirSpec::Concatenation { .. } => {}
+                _ => stack.extend(storage.foolish_children(node).iter().copied()),
+            }
         }
-    }
-    false
+        false
+    })
+}
+
+thread_local! {
+    /// The sift's visited marks: one stamp per arena slot, and the stamp of the walk in progress. A slot
+    /// is visited in this walk when its mark equals the stamp; a new walk takes the next stamp, so the
+    /// table is never cleared (but for the wrap of the counter). Only the sift touches it, and the sift
+    /// does not nest. A pointer's slot index alone keys the mark, which is sound because one walk reads
+    /// one arena (the pointers it follows all belong to `storage`).
+    static SIFT_MARKS: std::cell::RefCell<(Vec<u32>, u32)> = const { std::cell::RefCell::new((Vec::new(), 0)) };
 }
 
 /// A statement cannot read itself. Called by every path that has just found `stmt` for search `ptr`,
@@ -109,8 +134,20 @@ fn sift_holds_unresolved_relative_index(storage: &FVMStorage, stmt: FirPointer) 
 /// NK, as an anchored search that finds nothing is NK: the same statement stands in the same place in
 /// every copy, so no recoordination can give it a value.
 fn settle_a_read_of_itself(storage: &mut FVMStorage, ptr: FirPointer, stmt: FirPointer) -> bool {
+    settle_a_read_of_itself_memo(storage, ptr, stmt, &mut None)
+}
+
+/// [`settle_a_read_of_itself`], leaving in `by_ref` the answer of [`reads_by_reference`] if it had to ask,
+/// so that a caller about to ask the same question of the same, unchanged state need not walk again
+/// (the question may cost a sift of the whole body).
+fn settle_a_read_of_itself_memo(
+    storage: &mut FVMStorage,
+    ptr: FirPointer,
+    stmt: FirPointer,
+    by_ref: &mut Option<bool>,
+) -> bool {
     let reads_itself = storage.is_at_or_beneath(ptr, stmt)
-        || (reads_by_reference(storage, ptr, stmt) && {
+        || (*by_ref.get_or_insert_with(|| reads_by_reference(storage, ptr, stmt)) && {
             let mut at = storage.foolish_children(stmt).first().copied();
             let mut seen = std::collections::HashSet::new();
             let mut ring = false;
@@ -184,10 +221,13 @@ fn is_a_copy_made_for_a_read_of(storage: &FVMStorage, ptr: FirPointer, stmt: Fir
 /// normally offer a search its own enclosing statement; if it ever does, a shared child pointing up the
 /// tree would make every walk over the result loop.
 pub(super) fn found_by_reference(storage: &mut FVMStorage, ptr: FirPointer, stmt: FirPointer) -> bool {
-    if settle_a_read_of_itself(storage, ptr, stmt) {
+    // Settling a read of itself changes nothing unless it settles `ptr`, so what it learnt of the
+    // reading (by reference or not) still holds when it returns `false`.
+    let mut by_ref = None;
+    if settle_a_read_of_itself_memo(storage, ptr, stmt, &mut by_ref) {
         return true;
     }
-    if !reads_by_reference(storage, ptr, stmt) {
+    if !by_ref.unwrap_or_else(|| reads_by_reference(storage, ptr, stmt)) {
         return false;
     }
     let Some(body) = storage.foolish_children(stmt).first().copied() else {
@@ -1339,6 +1379,37 @@ mod sift_tests {
         let nested = top.create_child(&mut storage, brane());
         nested.create_child(&mut storage, unresolved_relative_index());
         assert!(!sift_holds_unresolved_relative_index(&storage, stmt));
+    }
+
+    /// An index that has found something is not waiting for an argument; nor is one settled NK.
+    #[test]
+    fn a_resolved_or_nk_relative_index_is_not_unresolved() {
+        let (mut storage, stmt) = ladder_statement(2, FirSpec::IndepInt { value: 1 });
+        let top = storage.foolish_children(stmt)[0];
+        let index = top.create_child(&mut storage, unresolved_relative_index());
+        assert!(sift_holds_unresolved_relative_index(&storage, stmt));
+        let result = storage.make_orphan_child(index, FirSpec::IndepInt { value: 7 });
+        storage.get_mut(index).push_ubc_child(result, Nyes::Constant);
+        assert!(!sift_holds_unresolved_relative_index(&storage, stmt));
+
+        let (mut storage, stmt) = ladder_statement(2, FirSpec::IndepInt { value: 1 });
+        let top = storage.foolish_children(stmt)[0];
+        let index = top.create_child(&mut storage, unresolved_relative_index());
+        storage.with_mut(index, |fir| fir.set_nyes(Nyes::Nk));
+        assert!(!sift_holds_unresolved_relative_index(&storage, stmt));
+    }
+
+    /// The visited marks are reused between walks: a second walk over a different arena, and a repeat
+    /// walk over the same one, answer as the first did.
+    #[test]
+    fn repeated_walks_over_different_arenas_agree() {
+        for _ in 0..3 {
+            let (a, sa) = ladder_statement(5, unresolved_relative_index());
+            let (b, sb) = ladder_statement(30, FirSpec::IndepInt { value: 1 });
+            assert!(sift_holds_unresolved_relative_index(&a, sa));
+            assert!(!sift_holds_unresolved_relative_index(&b, sb));
+            assert!(sift_holds_unresolved_relative_index(&a, sa));
+        }
     }
 
     /// Two hundred rungs are 2^200 paths: a walk that follows every path never returns, a walk that
