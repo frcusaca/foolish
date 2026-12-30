@@ -1,0 +1,16 @@
+{
+
+	!! Rosetta "Van Eck sequence": start with 0; after each term, the next is 0 if the term is new, else the number of
+	!! places back to its previous appearance: 0 0 1 0 2 0 2 2 1 6 0 5 0 2 6 5 4 0 5 3 ...
+	!! Same seen-table workaround as 08_memory_game (see there), seeded with the single term 0 at place 1 and an
+	!! empty table. The table is not capped, the DEPTH is: about 16 terms.
+	rows = {
+		key = 'True; value = v;
+		key = 'False; value = ({nv = i - @({key = v; value = i} seen)?key=(v)&#1; nseen = (seen {key = v; value = i}); ni = i + 1; v = nv; i = ni; seen = nseen} go)$
+	};
+	go = {r = @rows~key=({i, n, 'eq}$)&#1};
+
+	want_1_for_term_3 = ({n = 3; i = 1; v = 0; seen = {}} go)$;
+	want_2_for_term_5 = ({n = 5; i = 1; v = 0; seen = {}} go)$;
+	want_6_for_term_10 = ({n = 10; i = 1; v = 0; seen = {}} go)$;
+}

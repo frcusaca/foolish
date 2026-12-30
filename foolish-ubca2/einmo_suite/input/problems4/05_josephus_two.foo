@@ -1,0 +1,17 @@
+{
+
+	!! Rosetta "Josephus problem" with every SECOND person removed: write n = 2 ** m + l with 0 <= l < 2 ** m;
+	!! the survivor is person 2 * l + 1 (counting from 1). Wikipedia's n = 41 gives 19.
+	!! Find the largest power of two p <= n by doubling, then answer 2 * (n - p) + 1.
+	rows = {
+		key = 'True; value = 2 * (n - p) + 1;
+		key = 'False; value = ({np = p * 2; p = np} go)$
+	};
+	go = {r = @rows~key=({p * 2, n, 'gt}$)&#1};
+
+	want_1_for_1 = ({n = 1; p = 1} go)$;
+	want_3_for_5 = ({n = 5; p = 1} go)$;
+	want_19_for_41 = ({n = 41; p = 1} go)$;
+	want_1_for_1024 = ({n = 1024; p = 1} go)$;
+	want_2047_for_2047 = ({n = 2047; p = 1} go)$;
+}

@@ -1,0 +1,15 @@
+{
+
+	!! Rosetta "Sum of a series", integer flavour: the sum of k * k * k for k = 1 .. n. The closed form is
+	!! (n * (n + 1) / 2) squared, so n = 10 gives 55 * 55 = 3025 and n = 12 gives 78 * 78 = 6084.
+	!! Walk k from 1 to n holding the running total.
+	rows = {
+		key = 'True; value = acc;
+		key = 'False; value = ({nacc = acc + k * k * k; nk = k + 1; acc = nacc; k = nk} go)$
+	};
+	go = {r = @rows~key=({k, n, 'gt}$)&#1};
+
+	want_3025_for_10 = ({n = 10; k = 1; acc = 0} go)$;
+	want_6084_for_12 = ({n = 12; k = 1; acc = 0} go)$;
+	want_1_for_1 = ({n = 1; k = 1; acc = 0} go)$;
+}

@@ -1,0 +1,20 @@
+{
+
+	!! Advent of Code 2020 day 15 "Rambunctious Recitation" (the memory game): after the starting numbers, each turn
+	!! the player says 0 if the last number was new, else how many turns ago it was said before. Starting 0, 3, 6 the
+	!! spoken numbers are 0 3 6 0 3 3 1 0 4 0 2 0 2 2 1 8 0 5 ... (the puzzle asks for the 2020th: 436).
+	!! A seen-set is a growing list, which Foolish has no value for. WORKAROUND: carry a table of rows
+	!! (key = number; value = turn) as an argument, and extend it by concatenation, `seen {new row}`. To read it
+	!! without a miss being NK, put a row `key = v; value = i` IN FRONT of the table: it answers "not seen, last
+	!! said now" (next = i - i = 0), and a later real row for v wins because the search runs backward.
+	rows = {
+		key = 'True; value = v;
+		key = 'False; value = ({nv = i - @({key = v; value = i} seen)?key=(v)&#1; nseen = (seen {key = v; value = i}); ni = i + 1; v = nv; i = ni; seen = nseen} go)$
+	};
+	go = {r = @rows~key=({i, n, 'eq}$)&#1};
+
+	want_0_for_turn_4 = ({n = 4; i = 3; v = 6; seen = {key = 0; value = 1; key = 3; value = 2}} go)$;
+	want_3_for_turn_6 = ({n = 6; i = 3; v = 6; seen = {key = 0; value = 1; key = 3; value = 2}} go)$;
+	want_1_for_turn_7 = ({n = 7; i = 3; v = 6; seen = {key = 0; value = 1; key = 3; value = 2}} go)$;
+	want_4_for_turn_9 = ({n = 9; i = 3; v = 6; seen = {key = 0; value = 1; key = 3; value = 2}} go)$;
+}

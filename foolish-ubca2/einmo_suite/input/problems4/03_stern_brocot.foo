@@ -1,0 +1,24 @@
+{
+
+	!! Rosetta "Stern-Brocot sequence": 1, 1, 2, 1, 3, 2, 3, 1, 4, 3, 5, 2, 5, 3, 4 ... (1-based). Building the list
+	!! needs a growing list, but the n-th term alone does not: it is Stern's diatomic function fusc(n), found by
+	!! reading n in binary from the low end with two accumulators (a, b), starting (1, 0):
+	!! an odd bit does b = a + b, an even bit does a = a + b, then n halves. The answer is b.
+	!! The index of the first 100 on Rosetta is 1179 (11 bits).
+	'mod = <<#-2 - #-2 / #-1 * #-1>>;
+	oddbit = {
+		key = 'True; value = ({nb = a + b; nn = n / 2; b = nb; n = nn} go)$;
+		key = 'False; value = ({na = a + b; nn = n / 2; a = na; n = nn} go)$
+	};
+	rows = {
+		key = 'True; value = b;
+		key = 'False; value = @oddbit~key=({{n, 2, 'mod}$, 1, 'eq}$)&#1
+	};
+	go = {r = @rows~key=({n, 0, 'eq}$)&#1};
+
+	want_1_for_1 = ({n = 1; a = 1; b = 0} go)$;
+	want_3_for_7 = ({n = 7; a = 1; b = 0} go)$;
+	want_5_for_11 = ({n = 11; a = 1; b = 0} go)$;
+	want_4_for_15 = ({n = 15; a = 1; b = 0} go)$;
+	want_100_for_1179 = ({n = 1179; a = 1; b = 0} go)$;
+}
