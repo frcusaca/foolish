@@ -206,12 +206,13 @@ any found statement (it is cloned, and the result settles with it).
 
 Oracle, 150 `sh` and 150 `sx` programs of seed 5001: before (`HEAD~2`) `sh` 14 MATCH, 126 WRONG, 10 NK;
 after `sh` 150 MATCH. `sx` 150 MATCH before and after. The pin `defects/d4_*.foo` now prints `r0` 10, `r1` 40,
-`r2` 10, `r3` 40 (oracle values). Pre-existing, found on the way and NOT changed: `{ a = 1; x = a&~x; }`
-panics ("pre-constanic body in search candidate", `search_engine.rs`), a forward contexted search that
-reaches its own statement.
+`r2` 10, `r3` 40 (oracle values). Pre-existing, found on the way: `{ a = 1; x = a&~x; }` panicked
+("pre-constanic body in search candidate", `search_engine.rs`), a forward contexted search that reaches its
+own statement; since 2026-12-30 it settles NK ("a statement cannot read itself"), and a forward search
+over a not-yet-stepped statement waits (WOCONSTANIC). No generator family emits `&~`, so no rerun applies.
 
 ## Last Updated
 
 **Date**: 2026-12-30
 **Updated By**: Claude Code / claude-sonnet-5-5
-**Changes**: D4 repaired (section "D4 repaired"); the generator, runner and other defects unchanged.
+**Changes**: The `a&~x` panic note now records its repair (NK for a read of itself; a wait for an unstepped candidate). Earlier entries: see `git log docs/todo/oracle/README.md`.

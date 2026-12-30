@@ -79,6 +79,9 @@ pub(crate) enum MatchOutcome {
     Approve,
     Reject,
     NkStop,
+    /// The candidate matches the predicate's name or position, but its body is not constanic yet, so
+    /// whether it is the answer is not ready to be read (FOOP-07 §4.2: a search over a waiting thing waits).
+    Pending,
 }
 
 /// Result of the core scan loop.
@@ -87,6 +90,9 @@ pub(crate) enum ScanOutcome {
     Found(FirPointer),
     NkStop,
     Miss,
+    /// The scan met a candidate that matches but is not yet constanic. The scan stops there: nothing
+    /// beyond it is offered, since the candidate might be the answer. The caller leaves the search waiting.
+    Pending(FirPointer),
 }
 
 /// Match predicates for the ContextfulSearch engine.
@@ -278,16 +284,16 @@ impl SearchPredicate {
     }
 }
 
-/// Check a candidate's body NYES after it passes positional/name gates. A pre-constanic body reaching
-/// this point is an internal-consistency violation, not a legitimate outcome — hence `unreachable!`
-/// rather than a handled case. NK → NkStop. Otherwise → Approve.
+/// Check a candidate's body NYES after it passes positional/name gates. A pre-constanic body is a
+/// candidate that is not ready yet (a contexted FORWARD search reaches statements the stepper has not
+/// stepped): → Pending, never a panic. NK → NkStop. Otherwise → Approve.
 fn check_body_nyes(storage: &FVMStorage, candidate: FirPointer) -> MatchOutcome {
     let nyes = storage
         .foolish_children(candidate)
         .first()
         .map(|&b| storage.get_nyes(b));
     match nyes {
-        Some(n) if !n.is_constanic() => unreachable!("pre-constanic body in search candidate"),
+        Some(n) if !n.is_constanic() => MatchOutcome::Pending,
         Some(Nyes::Nk) => MatchOutcome::NkStop,
         _ => MatchOutcome::Approve,
     }
@@ -394,6 +400,7 @@ pub(crate) fn contextful_search_scan(
             MatchOutcome::Approve => return ScanOutcome::Found(candidate),
             MatchOutcome::Reject => {}
             MatchOutcome::NkStop => return ScanOutcome::NkStop,
+            MatchOutcome::Pending => return ScanOutcome::Pending(candidate),
         }
     }
     ScanOutcome::Miss
@@ -414,6 +421,7 @@ pub(crate) fn contextful_search_scan_no_body_check(
             MatchOutcome::Approve => return ScanOutcome::Found(candidate),
             MatchOutcome::Reject => {}
             MatchOutcome::NkStop => return ScanOutcome::NkStop,
+            MatchOutcome::Pending => return ScanOutcome::Pending(candidate),
         }
     }
     ScanOutcome::Miss

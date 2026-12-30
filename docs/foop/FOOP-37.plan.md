@@ -499,9 +499,13 @@ Both are the agent's mechanism for the outcome the human ruled (Q27).
 - [x] The checked gate passes with the new cases and the two re-promoted `r12`, `r14` (comment edits
       only); every other checked file was restored from git after `einmo promote` re-stamped all of
       them. `verified/` is untouched. (2026-12-18, time not recorded)
-- [ ] Fix the forward contexted name search panic found above, or rule on it — before merge — and flip
+- [x] Fix the forward contexted name search panic found above, or rule on it — before merge — and flip
       `known_defect_forward_contexted_name_search_over_an_unstepped_statement_panics` to the ruled
       outcome. Confirm that no einmo case covers it yet: add one when the outcome is ruled.
+      Repaired to a WAIT (WOCONSTANIC, resolved only when copied; a read of itself is NK); the pin became
+      `forward_contexted_name_search_over_an_unstepped_statement_waits`, einmo case
+      `foop/23/forward_search_over_unfinished_statement_waits`. The in-place resolution awaits the
+      scheduler change (design-iteration-2.md); see order-dependence.md. (2026-12-29 20:04:43)
 - [ ] The human rules on Q35, Q36, Q37 (and confirms Q27, Q29); each `awaiting_ruling_…` test flips.
 - [x] Run all tests — old and new — and make sure they all pass correctly.
       (2026-12-24 12:00; everything passes except `einmo_gate_verified`, red for cases awaiting the
@@ -531,9 +535,6 @@ Both are the agent's mechanism for the outcome the human ruled (Q27).
 
 ## Last Updated
 
-**Date**: 2026-12-24
-**Updated By**: Claude Code / claude-sonnet-5-5 (finishing work begun by claude-fable-5-2)
-**Changes**: Added Phase 5d, the independent review's repairs: findings A–E repaired, F, G and the
-constituent limit pinned as rulings, the forward-name-search panic recorded with the two-checkbox
-deferral, H/J/K done, and the Promotion Review Gate for `v01`–`v04`. Phases 0–5c as before; Phase 6
-(merge) awaits the human.
+**Date**: 2026-12-30
+**Updated By**: Claude Code / claude-sonnet-5-5
+**Changes**: Checked the forward-name-search panic fix box: repaired to a wait, new unit tests and einmo case. Earlier entries: see `git log docs/foop/FOOP-37.plan.md`.

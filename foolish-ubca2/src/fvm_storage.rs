@@ -888,6 +888,9 @@ pub(crate) fn search_name_finds_this_creation(
                     // An Nk candidate halts the scan, exactly as it would halt a real search: the answer is
                     // not knowable, so the name cannot be justified here.
                     ScanOutcome::NkStop => return false,
+                    // Not reachable with a NameValue predicate (its body gate is `default_equal`); stated so
+                    // that a changed predicate cannot slip into a panic or a wrong answer.
+                    ScanOutcome::Pending(_) => return false,
                     ScanOutcome::Miss => {}
                 }
             }

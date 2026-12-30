@@ -1,0 +1,44 @@
+#einmo 1 encoding=utf-8 separator=①\n
+test: foop/23/forward_search_over_unfinished_statement_waits.foo
+suite: /yolo/foolish/.claude/worktrees/foop-37-nopanic/foolish-ubca2/einmo_suite
+producer: fa3275e9
+producer-diff: sha256:7eeb96e3b362337a623bfe6dc33b08f52b23ceb748241afa8695d67b127057f8
+generated: 2026-12-30T04:02:31.000000000Z
+status: normal
+status-detail: 
+sections: INPUT, OUTPUT, COMMENTS, STAMPS①
+{
+	!! A contexted FORWARD name search that reaches a later statement not yet stepped WAITS
+	!! (WOCONSTANIC, printed as written); it used to abort the interpreter. FOOP-07 4.2, FOOP-37 8.
+
+	anchor = 0;
+
+	!! waits_for_a_sum: `later_sum` is 2 + 3, unstepped when the search runs.
+	waits_for_a_sum = anchor&~later_sum;
+	later_sum = 2 + 3;
+
+	!! a later reader's copy re-runs the search after `later_sum` concluded: equals 5.
+	copy_finds_five = waits_for_a_sum;
+
+	!! finds_a_literal: a literal is born INDEPENDENT, so the search finds 3 at once.
+	finds_a_literal = anchor&~later_lit;
+	later_lit = 3;
+
+	!! reads_itself_is_nk: reaching its own statement can never be ready.
+	reads_itself_is_nk = anchor&~reads_itself_is_nk;
+}
+①
+{
+  anchor = 0;
+  waitsˍforˍaˍsum = anchor&~laterˍsum;
+  laterˍsum = 5;
+  copyˍfindsˍfive = 5;
+  findsˍaˍliteral = 3;
+  laterˍlit = 3;
+  readsˍitselfˍisˍnk = anchor&~readsˍitselfˍisˍnk  !! NK: a statement cannot read itself
+}①
+①
+{"key":"compiled","pubkey":"a5e456f9286268d2c0ab99878bfff84c7a24e14ad14bf51e696d2f5ddf37a6fa","signs":"pubkey:configured","signature":"aNqg5JP11ZPMotuOeo3+mRViOjJJb5QR1ppoMEK93peEbc3xOBz4V12CTF0iRZlvPeis9dshg+6O1xSCSomxDQ==","produced_by":"einmo 0.1.0 sha256:f2a6af67980323c26fb8116d146ca09572eba283f06e5b6e3f525f615f205f29","timestamp":"2026-12-30T04:02:31.000000000Z"}
+{"key":"configured","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"pubkey:stage:output","signature":"M3aNLgUg1ksoQWATcmgfOA13Wg2dfPdQj+qQJj6msspFMVayFVyKGCiqyPLI9YLCbRh4lAel1MzjNQWBdmzhDw==","produced_by":"einmo 0.1.0 sha256:f2a6af67980323c26fb8116d146ca09572eba283f06e5b6e3f525f615f205f29","timestamp":"2026-12-30T04:02:31.000000000Z"}
+{"key":"stage:output","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"ULrQBIoNlME8ltjylv9xLyiJ0GeEFc2QUv5Q9Q4Uqch7Bwi4q5GdwM+lgpVgz8VeZ4d3XCkitrxaIEajEWA7DQ==","produced_by":"einmo 0.1.0 sha256:f2a6af67980323c26fb8116d146ca09572eba283f06e5b6e3f525f615f205f29","timestamp":"2026-12-30T04:02:31.000000000Z"}
+{"key":"stage:checked","pubkey":"5b846599cda83acb9a67774f4d6970a396e0efb72cb508e544ef3c94c90e4853","signs":"prior-bytes","signature":"aNXd2z116kx0H4wWZfacluOxzq4HCUOu+aJZ7P3COybTluo2+8i4X2+NOpaYWd1h9w/66Mq+VesmPNVuWLHDDw==","produced_by":"einmo 0.1.0 sha256:55d1a8e8b952f97603ba7bfadbac8e7757c6bd290cb58b96d0aa80537be240dd","timestamp":"2026-12-30T04:04:09.000000000Z"}

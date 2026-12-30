@@ -5241,14 +5241,65 @@ fn a_statement_that_reads_itself_settles_nk() {
     assert_ne!(stmt_body_and_nyes(&storage, program, 0).1, Nyes::Nk);
 }
 
-/// KNOWN DEFECT, pinned (docs/todo/async-fvm, question Q6; on `jia` as well): a contexted FORWARD name
-/// search that reaches a statement not yet stepped panics in the scan's body check, where the same read
-/// by index copies the unstepped body. What it should do is the human's to rule. When repaired, this
-/// test stops panicking and must be rewritten to assert the ruled outcome.
+/// REPAIRED (was a pinned panic; docs/todo/async-fvm/order-dependence.md `o3`): a contexted FORWARD name
+/// search that reaches a statement not yet stepped used to die in the scan's body check. It now WAITS
+/// (FOOP-07 §4.2, FOOP-37 §8): `b` settles WOCONSTANIC, printed as written, neither a value nor NK; and
+/// `c`, which waiting does not hold back, runs to `5`.
 #[test]
-#[should_panic(expected = "pre-constanic body in search candidate")]
-fn known_defect_forward_contexted_name_search_over_an_unstepped_statement_panics() {
-    let _ = eval_program("{a = 0; b = a&~c; c = 2 + 3;}");
+fn forward_contexted_name_search_over_an_unstepped_statement_waits() {
+    let (storage, program) = eval_program("{a = 0; b = a&~c; c = 2 + 3;}");
+    assert_eq!(
+        stmt_body_and_nyes(&storage, program, 1).1,
+        Nyes::Woconstanic,
+        "waits_b"
+    );
+    assert_eq!(
+        stmt_int_and_nyes(&storage, program, 2),
+        (Some(5), Nyes::Constant),
+        "c still runs"
+    );
+}
+
+/// A later reader that COPIES the waiting `b` re-runs its search once `c` has concluded, and finds `5`.
+/// This is the only way a wait is resolved today: a wait is never revisited in place, because a constanic
+/// statement is not stepped again (the true dependency semantics needs the scheduler change in
+/// docs/todo/async-fvm/design-iteration-2.md).
+#[test]
+fn a_copy_of_a_waiting_forward_search_resolves_after_its_target_concluded() {
+    let (storage, program) = eval_program("{a = 0; b = a&~c; c = 2 + 3; d = b;}");
+    assert_eq!(stmt_body_and_nyes(&storage, program, 1).1, Nyes::Woconstanic);
+    assert_eq!(stmt_int_and_nyes(&storage, program, 3), (Some(5), Nyes::Constant));
+}
+
+/// A statement waiting on ITSELF can never become ready, so it is NK as `b = a&#1` is (`p3`): the search
+/// reaches its own statement, whose body is the search under construction.
+#[test]
+fn forward_contexted_name_search_reaching_its_own_statement_settles_nk() {
+    let (storage, program) = eval_program("{ a = 1; b = 2; x = a&~x; }");
+    assert_eq!(stmt_body_and_nyes(&storage, program, 2).1, Nyes::Nk);
+    assert_eq!(
+        stmt_int_and_nyes(&storage, program, 1),
+        (Some(2), Nyes::Independent)
+    );
+}
+
+/// The engine reports the unready candidate as `Pending` and stops there, rather than panicking or
+/// skipping it: the candidate might be the answer.
+#[test]
+fn name_scan_stops_pending_at_a_candidate_that_is_not_constanic() {
+    use super::search_engine::{BraneNavigator, ScanOutcome, SearchPredicate, contextful_search_scan};
+    let (mut storage, program) = eval_program("{a = 0; c = 2 + 3; d = 4;}");
+    let c = FirCursor::new(program, &storage).stmt_at(1).expect("c");
+    let body = storage.foolish_children(c)[0];
+    storage.with_mut(body, |fir| fir.set_nyes(Nyes::Embryonic));
+    let predicate = SearchPredicate::Name {
+        pattern: "c".to_owned(),
+    };
+    let mut nav = BraneNavigator::new(&storage, program, true);
+    assert_eq!(
+        contextful_search_scan(&storage, &mut nav, &predicate),
+        ScanOutcome::Pending(c)
+    );
 }
 
 /// AWAITING A RULING, pinned as it stands (FOOP-37 Q35, review finding F): a callee NAME written in call
@@ -5785,27 +5836,27 @@ fn awaiting_ruling_forward_value_scan_after_the_candidates_ran_matches_the_compu
     assert_eq!(stmt_int_and_nyes(&storage, program, 4), (Some(5), Nyes::Constant));
 }
 
-/// AWAITING A RULING (probe `o3`) and a DEFECT: a contexted forward NAME search that reaches a later
-/// statement whose body is not a literal (`c = 2 + 3`, not yet stepped) PANICS in `search_engine.rs`
-/// (`unreachable!`, "pre-constanic body in search candidate"). A panic is a defect to be repaired as soon
-/// as the owner rules the reading; it is never acceptable behaviour. Under a dependency reading `b` waits
-/// (WOCONSTANIC) on `c` and then settles `5`. When repaired this test stops panicking and must be
-/// rewritten to assert `Some(5)`. (`known_defect_forward_contexted_name_search_over_an_unstepped_statement_panics`
-/// pins the same program and is named in FOOP-37.plan.md.)
+/// AWAITING A RULING (probe `o3`), the PANIC REPAIRED: `b` waits (WOCONSTANIC) on the later `c = 2 + 3`
+/// and is printed as written; it is not resolved in place. A dependency reading would also settle
+/// `b = 5` afterwards; that part awaits the scheduler change (design-iteration-2.md). `c = 5` today.
 #[test]
-#[should_panic(expected = "pre-constanic body in search candidate")]
-fn awaiting_ruling_forward_name_search_over_an_unstepped_statement_panics() {
-    let _ = eval_program("{a = 0; b = a&~c; c = 2 + 3;}");
+fn awaiting_ruling_forward_name_search_over_an_unstepped_statement_waits() {
+    let (storage, program) = eval_program("{a = 0; b = a&~c; c = 2 + 3;}");
+    assert_eq!(stmt_body_and_nyes(&storage, program, 1).1, Nyes::Woconstanic);
+    assert_eq!(stmt_int_and_nyes(&storage, program, 2), (Some(5), Nyes::Constant));
 }
 
-/// AWAITING A RULING (probe `o4`, as the probe file is written: `c = x + 10` is not a literal) and a
-/// DEFECT: the same panic with two earlier `x` definitions in play. A dependency reading waits on `c` and
-/// gives `b = 12` (`c`'s own `x` is the later `x = 2`). Repair means this stops panicking and asserts
-/// `Some(12)`.
+/// AWAITING A RULING (probe `o4`, `c = x + 10` is not a literal), the PANIC REPAIRED: the same wait with
+/// two earlier `x` definitions in play. `b` waits; `c`'s own `x` is the later `x = 2`, so `c = 12`. A
+/// dependency reading would give `b = 12` once resolved; today `b` stays waiting.
 #[test]
-#[should_panic(expected = "pre-constanic body in search candidate")]
-fn awaiting_ruling_forward_name_search_over_an_unstepped_sum_panics() {
-    let _ = eval_program("{x = 1; a = 0; b = a&~c; x = 2; c = x + 10;}");
+fn awaiting_ruling_forward_name_search_over_an_unstepped_sum_waits() {
+    let (storage, program) = eval_program("{x = 1; a = 0; b = a&~c; x = 2; c = x + 10;}");
+    assert_eq!(stmt_body_and_nyes(&storage, program, 2).1, Nyes::Woconstanic);
+    assert_eq!(
+        stmt_int_and_nyes(&storage, program, 4),
+        (Some(12), Nyes::Constant)
+    );
 }
 
 /// AWAITING A RULING (the design study's `o4` reading, "with `c = 3` it works"): when the later statement
