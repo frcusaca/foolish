@@ -1,0 +1,15 @@
+{
+	!! D4. SILENT WRONG VALUE (OLD c77b213b: same; NEW ecd2e899: same).  Found by oracle families `sx`/`sh`.
+	!! FOOP-23 §C.3 and AGENTS.md: `&^` is the head of the anchor's home brane, `&$` its tail.
+	!! Observed: `X&^` returns the anchor statement itself (like `&#0`) and `X&$` the statement BEFORE it
+	!! (like `&#-1`).  No einmo input uses `&^` or `&$` (grep over foolish-ubca2/einmo_suite/input).
+
+	t = {10; w = 20; 30; 40};
+	r0 = t~w&^;      !! oracle 10, observed 20
+	r1 = t~w&$;      !! oracle 40, observed 10
+	r2 = t#2&^;      !! oracle 10, observed 30
+	r3 = t#2&$;      !! oracle 40, observed 20
+	r4 = t#2&#-2;    !! 10 (correct: `&#k` is fine)
+	r5 = t^;         !! 10 (the contextless forms are fine)
+	r6 = t$;         !! 40
+}

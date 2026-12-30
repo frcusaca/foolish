@@ -1,0 +1,22 @@
+{
+	!! D3. SILENT WRONG VALUE (OLD c77b213b: same; NEW ecd2e899: same).  Found by oracle family `lb`, whose
+	!! first form let a library function call its sibling; the generator now avoids that.
+	!! r0 prints 407; a lexical reading gives 12 = (4 + 1) + 7.
+	!!
+	!! lib.h calls its sibling g.  Called as `lib.h` from outside, the `g` in h's body is looked up again where
+	!! the call stands and finds the OTHER g (x100), while `k` in the same body keeps the lib's k (7).  So a
+	!! plain name read stays bound (`a = 5; f = {r = a + 1}; ({a = 1} f)$` is 6), but a function name in a
+	!! nested call does not: FOOP-37 §7, "A copy that resets a concatenation does not carry its join ...
+	!! joins again when stepped", rescans the constituent `g`.  With no `g` outside the library the same
+	!! program does not answer at all (`r =$ {gp1 = hp1 - 6} g` printed back, no alarm).
+	!! Whether that is the intended scoping of function names is for the owner; it is silent.
+
+	lib = {
+		g = {r = gp1 + 1};
+		k = 7;
+		h = {r = ({gp1 = hp1 - 6} g)$ + k};
+	};
+	g = {r = gp1 * 100};
+	k = 1000;
+	r0 = ({hp1 = 10} lib.h)$;     !! lexical 12, observed 407
+}

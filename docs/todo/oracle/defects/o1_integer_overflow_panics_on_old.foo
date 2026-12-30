@@ -1,0 +1,10 @@
+{
+	!! O1. NOT a defect on the work branch: pinned because the old commit c77b213b PANICKED here
+	!! ("attempt to multiply with overflow", fvm_storage.rs:1776, exit 101, debug build) and
+	!! ecd2e899 settles NK ("integer overflow").  Found by oracle family `a` (a-5001-518, an unread
+	!! inner brane multiplying two ten-digit numbers).  Not part of the 37 800-program counts on NEW.
+
+	a = 10000000000;
+	r0 = a * a;       !! NK: integer overflow (NEW);  panic (OLD)
+	r1 = a * 3;       !! 30000000000
+}
