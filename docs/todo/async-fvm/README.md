@@ -22,8 +22,11 @@ Two crashes found by the study and present on `jia` as well: `{a = 0; b = a&~c; 
 `{a = 0; b = a&#1; c = 7;}` overflowed the native stack (`probes/p3.foo`; repaired on the work branch).
 Both, and the other order-dependent programs, are in [order-dependence.md](order-dependence.md).
 
+The value chain (`FirPointer::value`, `as_i64`) is iterative with an epoch-guarded shortcut cache:
+[value-chain-proof.md](value-chain-proof.md), measurements in [value-chain-results.md](value-chain-results.md).
+
 ## Last Updated
 
 **Date**: 2026-12-31
 **Updated By**: Claude Code / claude-sonnet-5-5
-**Changes**: Merged the stepper and search-cost branch: kept the index rows of both sides (`s1-results.md`, `s2-results.md`, `../climb/`, `design-iteration-2.md`, `order-dependence.md`) and added the row for `integration-report.md`.
+**Changes**: Added the value-chain proof and results (iterative `value`, shortcut cache, nesting alarm).

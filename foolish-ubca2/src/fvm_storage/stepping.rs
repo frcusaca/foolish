@@ -96,7 +96,7 @@ fn report_stats_if_asked(storage: &FVMStorage) {
     eprintln!(
         "STATS steps={} slots={} max_path_depth={} descent_visits={} path_pushes={} rebuilds={} \
          shadow_compared={} shadow_skipped={} pattern_matches={} regex_compiles={} regex_ms={} \
-         climb_branes={} copied_nodes={}",
+         climb_branes={} copied_nodes={} chain_bumps={}",
         s.steps,
         storage.slot_count(),
         s.max_path_depth,
@@ -109,7 +109,8 @@ fn report_stats_if_asked(storage: &FVMStorage) {
         load(&HOT.regex_compiles),
         load(&HOT.regex_nanos) / 1_000_000,
         load(&HOT.climb_branes),
-        load(&HOT.copied_nodes)
+        load(&HOT.copied_nodes),
+        s.chain_bumps
     );
     let class = |i: usize| (load(&HOT.climb_by_class[i][0]), load(&HOT.climb_by_class[i][1]));
     let (null, found, missed) = (class(0), class(1), class(2));
